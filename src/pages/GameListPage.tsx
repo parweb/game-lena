@@ -1,18 +1,22 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { GameList } from '../components/GameList';
+import { useUser } from '../context/UserContext';
 import { navigateWithTransition } from '../utils/navigation';
-import { users } from '../data';
 import type { Game } from '../types';
 
 export function GameListPage() {
   const navigate = useNavigate();
-  const { userId } = useParams<{ userId: string }>();
+  const { selectedUser, setSelectedUser } = useUser();
 
-  const user = users.find(u => u.id === userId);
+  // If no user selected, redirect to home
+  useEffect(() => {
+    if (!selectedUser) {
+      navigateWithTransition(navigate, '/');
+    }
+  }, [selectedUser, navigate]);
 
-  if (!user) {
-    // If user not found, redirect to home
-    navigateWithTransition(navigate, '/');
+  if (!selectedUser) {
     return null;
   }
 
@@ -21,12 +25,14 @@ export function GameListPage() {
   };
 
   const handleBack = () => {
+    // Clear selected user and go back to user selection
+    setSelectedUser(null);
     navigateWithTransition(navigate, '/');
   };
 
   return (
     <GameList
-      user={user}
+      user={selectedUser}
       onSelectGame={handleSelectGame}
       onBack={handleBack}
     />
