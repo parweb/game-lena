@@ -41,12 +41,14 @@
     </style>
 </head>
 <body>
-    <div id="message">Clique partout pour jouer! Déplace les fleurs!</div>
+    <div id="message">Trouve les lettres pour faire: <span id="targetWord" style="font-size: 36px; color: #FFD700; text-shadow: 3px 3px 6px rgba(0,0,0,0.7);"></span></div>
     <canvas id="gameCanvas"></canvas>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        const messageDiv = document.getElementById('message');
+        const targetWordSpan = document.getElementById('targetWord');
 
         canvas.width = 800;
         canvas.height = 600;
@@ -478,6 +480,11 @@
         // Compteur de clics pour jouer des sons d'encouragement
         let clickCount = 0;
 
+        // Timers pour animations spontanées
+        let nextKoalaAction = Date.now() + 8000; // Koala bouge dans 8 secondes
+        let nextGoatAction = Date.now() + 12000; // Biquette bouge dans 12 secondes
+        let nextAnimalSound = Date.now() + 15000; // Son d'animal dans 15 secondes
+
         // Couleurs du ciel et de l'herbe
         const skyColors = ['#4169E1', '#87CEEB', '#6495ED', '#4682B4', '#B0C4DE', '#9370DB'];
         let currentSkyColor = 0;
@@ -495,8 +502,8 @@
 
         // Animations pour les nuages
         const clouds = [
-            { x: 200, y: 80, baseY: 80, wiggle: 0 },
-            { x: 590, y: 120, baseY: 120, wiggle: 0 }
+            { x: 200, baseX: 200, y: 80, baseY: 80, wiggle: 0, driftSpeed: 0.05 },
+            { x: 590, baseX: 590, y: 120, baseY: 120, wiggle: 0, driftSpeed: 0.08 }
         ];
 
         // Animation du ciel et de l'herbe
@@ -507,8 +514,17 @@
         let draggedObject = null;
         let mouseOffset = { x: 0, y: 0 };
 
+        // Système de mots cibles
+        const targetWords = ['LÉNA', 'NOAH', 'PAPA', 'MAMAN'];
+        let currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
+        let wonGame = false;
+
+        // Afficher le mot cible
+        targetWordSpan.textContent = currentTargetWord;
+
         // Système de lettres et chiffres
-        const availableLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+        // Lettres nécessaires pour tous les mots: L, É, N, A, O, H, P, M
+        const availableLetters = ['A', 'E', 'L', 'N', 'O', 'H', 'P', 'M'];
         const availableNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
         const letterColors = ['#FF69B4', '#FFD700', '#FF6347', '#87CEEB', '#90EE90', '#FF1493'];
 
@@ -547,9 +563,100 @@
         const conveyorSpeed = 1.5; // Vitesse lente pour débutant (pixels par frame)
         const conveyorBeltOffset = Date.now() * 0.05; // Pour l'animation du tapis
 
+        // Vérifier si on a gagné (toutes les lettres du mot cible sont dans le panier)
+        function checkWinCondition() {
+            if (wonGame) return false;
+
+            // Compter les lettres dans le panier
+            const basketLetterCount = {};
+            basket.items.forEach(letter => {
+                // Normaliser: traiter É comme E
+                const normalized = letter.replace('É', 'E');
+                basketLetterCount[normalized] = (basketLetterCount[normalized] || 0) + 1;
+            });
+
+            // Compter les lettres nécessaires dans le mot cible
+            const targetLetterCount = {};
+            const normalizedTarget = currentTargetWord.replace('É', 'E');
+            for (let char of normalizedTarget) {
+                targetLetterCount[char] = (targetLetterCount[char] || 0) + 1;
+            }
+
+            // Vérifier si on a toutes les lettres nécessaires
+            for (let char in targetLetterCount) {
+                if ((basketLetterCount[char] || 0) < targetLetterCount[char]) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // Système de lettres volantes pour la victoire
+        let winningLetters = [];
+
+        // Animation de victoire!
+        function celebrateWin() {
+            wonGame = true;
+            playHappySound();
+
+            // Changer le message
+            messageDiv.innerHTML = '<span style="font-size: 48px; color: #FFD700; animation: bounce 0.5s ease-in-out infinite;">🎉 BRAVO! TU AS GAGNÉ! 🎉</span>';
+
+            // ÉNORME explosion d'étoiles partout!
+            for (let i = 0; i < 100; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                createStarBurst(x, y, 5);
+            }
+
+            // Faire danser tous les personnages!
+            animateCharacter(koala);
+            animateCharacter(goat);
+            animateBasket();
+            child.jumping = true;
+            child.jumpSpeed = -25;
+            child.scale = 1.5;
+
+            // Créer des lettres volantes qui forment le mot gagnant!
+            const word = currentTargetWord;
+            for (let i = 0; i < word.length; i++) {
+                const angle = (Math.PI * 2 * i) / word.length;
+                winningLetters.push({
+                    char: word[i],
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    targetX: canvas.width / 2 + Math.cos(angle) * 150,
+                    targetY: canvas.height / 2 + Math.sin(angle) * 150,
+                    scale: 2,
+                    rotation: 0,
+                    rotationSpeed: (Math.random() - 0.5) * 0.2,
+                    color: letterColors[i % letterColors.length],
+                    pulsePhase: i * 0.5
+                });
+            }
+
+            // Sons de célébration en série
+            setTimeout(() => playHappySound(), 200);
+            setTimeout(() => playHappySound(), 400);
+            setTimeout(() => playSparkleSound(), 300);
+            setTimeout(() => playKoalaSound(), 500);
+            setTimeout(() => playGoatSound(), 600);
+
+            // Nouveau mot après 5 secondes
+            setTimeout(() => {
+                wonGame = false;
+                winningLetters = [];
+                currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
+                targetWordSpan.textContent = currentTargetWord;
+                messageDiv.innerHTML = 'Trouve les lettres pour faire: <span id="targetWord" style="font-size: 36px; color: #FFD700; text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">' + currentTargetWord + '</span>';
+                basket.items = [];
+            }, 5000);
+        }
+
         // Créer une lettre ou un chiffre sur le tapis roulant
         function createLetterOrNumber() {
-            const isLetter = Math.random() > 0.5;
+            const isLetter = Math.random() > 0.7; // Plus de lettres que de chiffres!
             const char = isLetter
                 ? availableLetters[Math.floor(Math.random() * availableLetters.length)]
                 : availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
@@ -888,8 +995,57 @@
                 goat.rotation = 0;
             }
 
+            // Animations spontanées du koala
+            if (Date.now() >= nextKoalaAction && !koala.jumping) {
+                const action = Math.random();
+                if (action < 0.4) {
+                    // Le koala saute spontanément
+                    animateCharacter(koala);
+                    playKoalaSound();
+                    createStarBurst(koala.x, koala.y - 50, 10);
+                } else if (action < 0.7) {
+                    // Le koala fait juste un wiggle
+                    koala.wiggle = 8;
+                    koala.scale = 1.1;
+                } else {
+                    // Le koala se tourne un peu (regarde autour)
+                    koala.rotation = (Math.random() - 0.5) * 0.2;
+                }
+                nextKoalaAction = Date.now() + (8000 + Math.random() * 8000); // 8-16 secondes
+            }
+
+            // Animations spontanées de la biquette
+            if (Date.now() >= nextGoatAction && !goat.jumping) {
+                const action = Math.random();
+                if (action < 0.4) {
+                    // La biquette saute spontanément
+                    animateCharacter(goat);
+                    playGoatSound();
+                    createStarBurst(goat.x, goat.y - 50, 10);
+                } else if (action < 0.7) {
+                    // La biquette fait juste un wiggle
+                    goat.wiggle = 8;
+                    goat.scale = 1.1;
+                } else {
+                    // La biquette se tourne un peu
+                    goat.rotation = (Math.random() - 0.5) * 0.2;
+                }
+                nextGoatAction = Date.now() + (10000 + Math.random() * 10000); // 10-20 secondes
+            }
+
+            // Sons d'animaux aléatoires (ambiance)
+            if (Date.now() >= nextAnimalSound) {
+                const soundChoice = Math.random();
+                if (soundChoice < 0.5) {
+                    playKoalaSound();
+                } else {
+                    playGoatSound();
+                }
+                nextAnimalSound = Date.now() + (15000 + Math.random() * 15000); // 15-30 secondes
+            }
+
             // Fleurs
-            flowers.forEach(flower => {
+            flowers.forEach((flower, index) => {
                 if (flower.jumping && !flower.dragging) {
                     flower.jumpSpeed += 0.6;
                     flower.y += flower.jumpSpeed;
@@ -907,19 +1063,42 @@
                     if (flower.scale < 1) flower.scale = 1;
                 }
 
-                // Retour progressif à la rotation normale
-                if (Math.abs(flower.rotation) > 0.01) {
-                    flower.rotation *= 0.9;
-                } else {
-                    flower.rotation = 0;
+                // Balancement permanent des fleurs (comme dans le vent)
+                if (!flower.jumping && !flower.dragging) {
+                    // Chaque fleur a un décalage différent pour un effet naturel
+                    const timeOffset = index * 1.5;
+                    const time = Date.now() * 0.001 + timeOffset;
+
+                    // Balancement doux de gauche à droite
+                    flower.rotation = Math.sin(time * 0.8) * 0.15;
+
+                    // Léger mouvement vertical (comme si elle se balance)
+                    flower.y = flower.baseY + Math.sin(time * 0.6) * 3;
+                }
+
+                // Si on vient de cliquer dessus, rotation plus forte qui se réduit
+                if (flower.jumping || Math.abs(flower.rotation) > 0.2) {
+                    if (Math.abs(flower.rotation) > 0.15) {
+                        flower.rotation *= 0.9;
+                    }
                 }
             });
 
             // Nuages
             clouds.forEach(cloud => {
+                // Wiggle vertical quand on clique
                 if (cloud.wiggle > 0) {
                     cloud.wiggle -= 0.8;
                     cloud.y = cloud.baseY + Math.sin(Date.now() * 0.02) * cloud.wiggle;
+                }
+
+                // Dérive lente et continue des nuages (comme le vent)
+                cloud.x += cloud.driftSpeed;
+
+                // Si le nuage sort de l'écran à droite, le ramener à gauche
+                if (cloud.x > canvas.width + 100) {
+                    cloud.x = -100;
+                    cloud.baseX = cloud.x;
                 }
             });
 
@@ -962,6 +1141,11 @@
                         lettersAndNumbers.splice(i, 1);
                         playHappySound();
                         createStarBurst(basket.x, basket.y, 20);
+
+                        // Vérifier si on a gagné!
+                        if (checkWinCondition()) {
+                            celebrateWin();
+                        }
                     } else {
                         // Continuer à voler
                         const speed = 8;
@@ -1094,6 +1278,36 @@
             } else {
                 child.rotation = 0;
             }
+
+            // Animation de respiration/balancement de l'enfant (quand pas en action)
+            if (!child.jumping && !child.eating) {
+                const time = Date.now() * 0.001;
+                // Léger balancement de haut en bas (respiration)
+                child.y = child.baseY + Math.sin(time * 2) * 2;
+                // Très légère rotation (regarde autour)
+                if (Math.abs(child.rotation) < 0.05) {
+                    child.rotation = Math.sin(time * 0.5) * 0.05;
+                }
+            }
+
+            // Animation des lettres de victoire
+            if (wonGame && winningLetters.length > 0) {
+                const time = Date.now() * 0.001;
+                winningLetters.forEach(letter => {
+                    // Se déplacer vers la position cible
+                    const dx = letter.targetX - letter.x;
+                    const dy = letter.targetY - letter.y;
+                    letter.x += dx * 0.1;
+                    letter.y += dy * 0.1;
+
+                    // Rotation continue
+                    letter.rotation += letter.rotationSpeed;
+
+                    // Pulse (effet de respiration)
+                    const pulse = Math.sin(time * 3 + letter.pulsePhase) * 0.2 + 1;
+                    letter.scale = 2 + pulse;
+                });
+            }
         }
 
         // Dessin
@@ -1112,23 +1326,23 @@
             ctx.fillStyle = '#FFFFFF';
             ctx.globalAlpha = 0.7;
 
-            // Premier nuage
+            // Premier nuage (avec dérive)
             ctx.save();
             ctx.translate(0, clouds[0].y - clouds[0].baseY);
             ctx.beginPath();
-            ctx.arc(150, clouds[0].baseY, 40, 0, Math.PI * 2);
-            ctx.arc(200, clouds[0].baseY, 50, 0, Math.PI * 2);
-            ctx.arc(250, clouds[0].baseY, 40, 0, Math.PI * 2);
+            ctx.arc(clouds[0].x - 50, clouds[0].baseY, 40, 0, Math.PI * 2);
+            ctx.arc(clouds[0].x, clouds[0].baseY, 50, 0, Math.PI * 2);
+            ctx.arc(clouds[0].x + 50, clouds[0].baseY, 40, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
 
-            // Deuxième nuage
+            // Deuxième nuage (avec dérive)
             ctx.save();
             ctx.translate(0, clouds[1].y - clouds[1].baseY);
             ctx.beginPath();
-            ctx.arc(550, clouds[1].baseY, 35, 0, Math.PI * 2);
-            ctx.arc(590, clouds[1].baseY, 45, 0, Math.PI * 2);
-            ctx.arc(630, clouds[1].baseY, 35, 0, Math.PI * 2);
+            ctx.arc(clouds[1].x - 40, clouds[1].baseY, 35, 0, Math.PI * 2);
+            ctx.arc(clouds[1].x, clouds[1].baseY, 45, 0, Math.PI * 2);
+            ctx.arc(clouds[1].x + 40, clouds[1].baseY, 35, 0, Math.PI * 2);
             ctx.fill();
             ctx.restore();
 
@@ -1254,6 +1468,41 @@
 
                 ctx.restore();
             });
+
+            // Dessiner les lettres de victoire (par dessus tout!)
+            if (wonGame && winningLetters.length > 0) {
+                winningLetters.forEach(letter => {
+                    ctx.save();
+                    ctx.translate(letter.x, letter.y);
+                    ctx.rotate(letter.rotation);
+                    ctx.scale(letter.scale, letter.scale);
+
+                    // Halo lumineux
+                    ctx.shadowColor = letter.color;
+                    ctx.shadowBlur = 30;
+
+                    // Fond coloré rond
+                    ctx.fillStyle = letter.color;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Bordure épaisse
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+
+                    // Lettre
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = 'white';
+                    ctx.font = 'bold 40px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(letter.char, 0, 3);
+
+                    ctx.restore();
+                });
+            }
         }
 
         // Boucle de jeu
