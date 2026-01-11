@@ -449,6 +449,105 @@
         let draggedObject = null;
         let mouseOffset = { x: 0, y: 0 };
 
+        // Système de lettres et chiffres
+        const availableLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+        const availableNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        const letterColors = ['#FF69B4', '#FFD700', '#FF6347', '#87CEEB', '#90EE90', '#FF1493'];
+
+        let lettersAndNumbers = [];
+        let basket = { x: 700, y: 520, items: [] };
+        let nextSpawnTime = Date.now() + 2000; // Premier spawn dans 2 secondes
+
+        // Créer une lettre ou un chiffre
+        function createLetterOrNumber() {
+            const isLetter = Math.random() > 0.5;
+            const char = isLetter
+                ? availableLetters[Math.floor(Math.random() * availableLetters.length)]
+                : availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+
+            const x = Math.random() * (canvas.width - 100) + 50;
+            const y = canvas.height - 150; // Juste au-dessus de l'herbe
+
+            lettersAndNumbers.push({
+                char: char,
+                x: x,
+                y: y,
+                baseY: y,
+                color: letterColors[Math.floor(Math.random() * letterColors.length)],
+                scale: 1,
+                rotation: 0,
+                wiggle: 0,
+                collected: false,
+                flyingToBasket: false,
+                flySpeed: 0
+            });
+        }
+
+        // Dessiner le panier
+        function drawBasket(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Corps du panier
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.moveTo(-30, 0);
+            ctx.lineTo(-25, 30);
+            ctx.lineTo(25, 30);
+            ctx.lineTo(30, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bord du panier
+            ctx.strokeStyle = '#654321';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Anse
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, 25, Math.PI, 0, false);
+            ctx.stroke();
+
+            // Afficher le nombre d'items
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(basket.items.length, 0, 15);
+
+            ctx.restore();
+        }
+
+        // Dessiner une lettre ou un chiffre
+        function drawLetterOrNumber(item) {
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            ctx.rotate(item.rotation);
+            ctx.scale(item.scale, item.scale);
+
+            // Fond coloré rond
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, 25, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bordure
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Lettre/chiffre
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 30px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(item.char, 0, 2);
+
+            ctx.restore();
+        }
+
         // Animation de saut pour les personnages
         function animateCharacter(character) {
             if (!character.jumping) {
@@ -586,6 +685,44 @@
                     stars.splice(i, 1);
                 }
             }
+
+            // Spawn de nouvelles lettres/chiffres
+            if (Date.now() >= nextSpawnTime && lettersAndNumbers.length < 6) {
+                createLetterOrNumber();
+                nextSpawnTime = Date.now() + 3000; // Prochain spawn dans 3 secondes
+            }
+
+            // Mise à jour des lettres/chiffres
+            for (let i = lettersAndNumbers.length - 1; i >= 0; i--) {
+                const item = lettersAndNumbers[i];
+
+                if (item.flyingToBasket) {
+                    // Voler vers le panier
+                    const dx = basket.x - item.x;
+                    const dy = basket.y - item.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 10) {
+                        // Arrivé au panier
+                        basket.items.push(item.char);
+                        lettersAndNumbers.splice(i, 1);
+                        playHappySound();
+                        createStarBurst(basket.x, basket.y, 20);
+                    } else {
+                        // Continuer à voler
+                        const speed = 8;
+                        item.x += (dx / distance) * speed;
+                        item.y += (dy / distance) * speed;
+                        item.rotation += 0.2;
+                        item.scale -= 0.01;
+                        if (item.scale < 0.3) item.scale = 0.3;
+                    }
+                } else {
+                    // Animation de flottement
+                    item.y = item.baseY + Math.sin(Date.now() * 0.003 + item.x) * 5;
+                    item.rotation = Math.sin(Date.now() * 0.002 + item.x) * 0.1;
+                }
+            }
         }
 
         // Dessin
@@ -674,6 +811,23 @@
             ctx.translate(-goat.x, -goat.y);
             drawGoat(goat.x, goat.y, 1);
             ctx.restore();
+
+            // Dessiner les lettres et chiffres
+            lettersAndNumbers.forEach(item => {
+                if (!item.flyingToBasket) {
+                    drawLetterOrNumber(item);
+                }
+            });
+
+            // Dessiner le panier
+            drawBasket(basket.x, basket.y);
+
+            // Dessiner les lettres en vol vers le panier (par dessus tout)
+            lettersAndNumbers.forEach(item => {
+                if (item.flyingToBasket) {
+                    drawLetterOrNumber(item);
+                }
+            });
         }
 
         // Boucle de jeu
@@ -688,6 +842,26 @@
             const rect = canvas.getBoundingClientRect();
             const mouseX = event.clientX - rect.left;
             const mouseY = event.clientY - rect.top;
+
+            // Vérifier si on clique sur une lettre/chiffre (PRIORITÉ ABSOLUE)
+            for (let i = lettersAndNumbers.length - 1; i >= 0; i--) {
+                const item = lettersAndNumbers[i];
+                if (!item.flyingToBasket) {
+                    const dist = Math.sqrt(
+                        Math.pow(mouseX - item.x, 2) +
+                        Math.pow(mouseY - item.y, 2)
+                    );
+
+                    if (dist < 30) {
+                        // Attraper la lettre/chiffre
+                        item.flyingToBasket = true;
+                        item.scale = 1.5;
+                        playPickupSound();
+                        createStarBurst(item.x, item.y, 15);
+                        return;
+                    }
+                }
+            }
 
             // Vérifier si on clique sur le koala (PRIORITÉ)
             const distKoala = Math.sqrt(
