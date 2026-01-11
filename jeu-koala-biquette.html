@@ -633,7 +633,7 @@
         let mouseOffset = { x: 0, y: 0 };
 
         // Système de mots cibles
-        const targetWords = ['LÉNA', 'NOAH', 'PAPA', 'MAMAN'];
+        const targetWords = ['LÉNA', 'NOAH', 'PAPA', 'MAMAN', 'TATA', 'MAMIE', 'TONTON', 'YOUWENN', 'LUCCA'];
         let currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
         let wonGame = false;
         let foundLettersIndices = []; // Indices des lettres trouvées
@@ -683,8 +683,8 @@
         }
 
         // Système de lettres et chiffres
-        // Lettres nécessaires pour tous les mots: L, É, N, A, O, H, P, M
-        const availableLetters = ['A', 'E', 'L', 'N', 'O', 'H', 'P', 'M'];
+        // Lettres nécessaires pour tous les mots: A, C, E, H, I, L, M, N, O, P, T, U, W, Y
+        const availableLetters = ['A', 'C', 'E', 'H', 'I', 'L', 'M', 'N', 'O', 'P', 'T', 'U', 'W', 'Y'];
         const availableNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
         const letterColors = ['#FF69B4', '#FFD700', '#FF6347', '#87CEEB', '#90EE90', '#FF1493'];
 
