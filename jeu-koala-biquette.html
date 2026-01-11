@@ -658,8 +658,8 @@
                     // Son de victoire intermédiaire!
                     playIntermediateVictorySound();
 
-                    // Petite explosion d'étoiles au milieu de l'écran en haut
-                    createStarBurst(canvas.width / 2, 150, 25);
+                    // Petite explosion d'étoiles au milieu de l'écran (sur le mot)
+                    createStarBurst(canvas.width / 2, canvas.height / 2, 25);
 
                     return true; // Lettre du mot trouvée!
                 }
@@ -1486,7 +1486,7 @@
             if (wonGame) {
                 // Message de victoire
                 const time = Date.now() * 0.001;
-                const bounceY = 100 + Math.sin(time * 3) * 20;
+                const bounceY = canvas.height / 2 + Math.sin(time * 3) * 20;
                 const scale = 1 + Math.sin(time * 2) * 0.2;
 
                 ctx.save();
@@ -1511,7 +1511,7 @@
                 const letterSpacing = 60;
                 const totalWidth = currentTargetWord.length * letterSpacing;
                 const startX = (canvas.width - totalWidth) / 2 + letterSpacing / 2;
-                const baseY = 150;
+                const baseY = canvas.height / 2; // Exactement au milieu vertical du canvas
 
                 for (let i = 0; i < currentTargetWord.length; i++) {
                     const letter = currentTargetWord[i];
@@ -1584,13 +1584,13 @@
                 const sparkleScale2 = 0.8 + Math.sin(time * 3 + 1) * 0.3;
 
                 ctx.save();
-                ctx.translate(startX - 50, 150);
+                ctx.translate(startX - 50, baseY);
                 ctx.scale(sparkleScale1, sparkleScale1);
                 ctx.fillText('✨', 0, 0);
                 ctx.restore();
 
                 ctx.save();
-                ctx.translate(startX + totalWidth + 30, 150);
+                ctx.translate(startX + totalWidth + 30, baseY);
                 ctx.scale(sparkleScale2, sparkleScale2);
                 ctx.fillText('⭐', 0, 0);
                 ctx.restore();
