@@ -132,6 +132,9 @@
     <div id="message">Trouve les lettres pour faire:<br><span class="sparkle-emoji">✨</span><span id="targetWord"></span><span class="sparkle-emoji">⭐</span></div>
     <canvas id="gameCanvas"></canvas>
 
+    <!-- API de points pour l'application principale -->
+    <script src="game-api.js"></script>
+
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -658,6 +661,11 @@
                     // Son de victoire intermédiaire!
                     playIntermediateVictorySound();
 
+                    // Attribution de points pour la lettre trouvée
+                    if (window.GameAPI) {
+                        GameAPI.itemCollected(`lettre ${newLetter}`);
+                    }
+
                     // Petite explosion d'étoiles au milieu de l'écran (sur le mot)
                     createStarBurst(canvas.width / 2, canvas.height / 2, 25);
 
@@ -744,6 +752,11 @@
         function celebrateWin() {
             wonGame = true;
             playHappySound();
+
+            // Attribution de points pour le mot complété
+            if (window.GameAPI) {
+                GameAPI.levelCompleted(1);
+            }
 
             // ÉNORME explosion d'étoiles partout!
             for (let i = 0; i < 100; i++) {
