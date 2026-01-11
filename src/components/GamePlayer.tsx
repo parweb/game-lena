@@ -80,7 +80,6 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
               >
                 <span className="text-5xl">{user.avatar}</span>
                 <div className="text-left">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">👆 Cliquer pour changer</p>
                   <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
                     {user.name}
                   </p>

@@ -4,22 +4,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-fredoka: 'Fredoka', cursive;
-  --font-baloo: 'Baloo 2', cursive;
-
   --color-candy-pink: #FF6B9D;
   --color-candy-purple: #C06FF0;
   --color-candy-blue: #6BA3FF;
   --color-candy-green: #6BFFB8;
-  --color-candy-yellow: #FFD93D;
-  --color-candy-orange: #FF9B6B;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
@@ -43,7 +34,6 @@
     position: relative;
   }
 
-  /* Magical floating confetti background */
   body::before {
     content: '';
     position: fixed;
@@ -61,7 +51,6 @@
     z-index: 0;
   }
 
-  /* Sparkle stars */
   body::after {
     content: '✨';
     position: fixed;
@@ -73,7 +62,6 @@
   }
 }
 
-/* Whimsical animations */
 @keyframes gradientDrift {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -122,19 +110,6 @@
   100% { filter: hue-rotate(360deg); }
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 20px rgba(255, 107, 157, 0.5),
-                0 0 40px rgba(192, 111, 240, 0.3),
-                0 0 60px rgba(107, 163, 255, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(255, 107, 157, 0.8),
-                0 0 60px rgba(192, 111, 240, 0.5),
-                0 0 90px rgba(107, 163, 255, 0.3);
-  }
-}
-
 @keyframes spin-wobble {
   0% { transform: rotate(0deg) scale(1); }
   25% { transform: rotate(90deg) scale(1.1); }
@@ -166,7 +141,6 @@
   }
 }
 
-/* Utility classes */
 .animate-bounce-playful {
   animation: bounce-playful 2s ease-in-out infinite;
 }
@@ -195,7 +169,6 @@
   animation: rainbow-shift 8s linear infinite;
 }
 
-/* View Transitions with extra playfulness */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
     animation: zoom-out-rotate 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -231,7 +204,6 @@
   }
 }
 
-/* Bubbly buttons */
 .btn-playful {
   font-family: 'Fredoka', cursive;
   font-weight: 700;
@@ -251,7 +223,6 @@
   transform: scale(0.95);
 }
 
-/* Candy card style */
 .card-candy {
   background: white;
   border-radius: 2.5rem;

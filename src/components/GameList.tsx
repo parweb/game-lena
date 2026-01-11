@@ -80,7 +80,6 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
           >
             <span className="text-7xl animate-bounce-playful">{user.avatar}</span>
             <div style={{ fontFamily: 'Baloo 2, cursive' }} className="text-left">
-              <p className="text-lg font-bold text-gray-500">Joueur: (cliquer pour changer)</p>
               <p
                 className="text-4xl font-black"
                 style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}
