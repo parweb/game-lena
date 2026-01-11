@@ -1,5 +1,7 @@
 import { games } from '../data';
 import type { User, Game } from '../types';
+import { playChirpSound, playBoingSound, playWhooshSound, playClickSound } from '../utils/sounds';
+import { useEffect } from 'react';
 
 interface GameListProps {
   user: User;
@@ -7,118 +9,192 @@ interface GameListProps {
   onBack: () => void;
 }
 
-const difficultyColors = {
-  easy: 'bg-green-500',
-  medium: 'bg-yellow-500',
-  hard: 'bg-red-500'
+const difficultyConfig = {
+  easy: { color: '#6BFFB8', emoji: '⭐', label: 'Facile' },
+  medium: { color: '#FFD93D', emoji: '⭐⭐', label: 'Moyen' },
+  hard: { color: '#FF6B9D', emoji: '⭐⭐⭐', label: 'Difficile' }
 };
 
-const difficultyLabels = {
-  easy: '⭐ Facile',
-  medium: '⭐⭐ Moyen',
-  hard: '⭐⭐⭐ Difficile'
-};
+const decorativeEmojis = ['🎪', '🎨', '🎭', '🎸', '🎺', '🎹'];
 
 export function GameList({ user, onSelectGame, onBack }: GameListProps) {
+  useEffect(() => {
+    playChirpSound();
+  }, []);
+
+  const handleGameClick = (game: Game) => {
+    playBoingSound();
+    setTimeout(() => onSelectGame(game), 150);
+  };
+
+  const handleBackClick = () => {
+    playWhooshSound();
+    setTimeout(onBack, 100);
+  };
+
   return (
-    <div
-      className="min-h-screen bg-gradient-to-br from-blue-400 via-purple-400 to-pink-400 p-8"
-      style={{ backgroundColor: user.color + '40' }}
-    >
-      {/* Header */}
-      <div className="max-w-7xl mx-auto mb-12">
-        <div className="flex items-center justify-between mb-8">
+    <div className="min-h-screen relative p-8 overflow-hidden">
+      {/* Floating decorations */}
+      {decorativeEmojis.map((emoji, i) => (
+        <div
+          key={i}
+          className="absolute text-6xl opacity-15 pointer-events-none animate-float-soft"
+          style={{
+            left: `${Math.random() * 100}%`,
+            top: `${Math.random() * 100}%`,
+            animationDelay: `${i * 0.7}s`,
+            animationDuration: `${5 + Math.random() * 3}s`
+          }}
+        >
+          {emoji}
+        </div>
+      ))}
+
+      {/* Header Section */}
+      <div className="relative max-w-7xl mx-auto mb-12 z-10">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between mb-12 flex-wrap gap-6">
+          {/* Back Button */}
           <button
-            onClick={onBack}
-            className="bg-white hover:bg-gray-100 text-gray-800 font-black text-2xl py-4 px-8 rounded-2xl shadow-xl transform transition-all hover:scale-110 active:scale-95"
+            onClick={handleBackClick}
+            onMouseEnter={() => playClickSound()}
+            className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 transition-all active:scale-95 shadow-2xl animate-pop-in"
+            style={{
+              backgroundColor: user.color,
+              fontFamily: 'Fredoka, cursive'
+            }}
           >
             ← Retour
           </button>
 
-          <div className="flex items-center gap-6 bg-white rounded-3xl py-4 px-8 shadow-2xl border-4 border-white">
-            <span className="text-6xl">{user.avatar}</span>
-            <div>
-              <p className="text-sm font-bold text-gray-600">Joueur:</p>
-              <p className="text-3xl font-black text-gray-800">{user.name}</p>
+          {/* User Badge */}
+          <div
+            className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in"
+            style={{
+              borderColor: user.color,
+              animationDelay: '0.1s'
+            }}
+          >
+            <span className="text-7xl animate-bounce-playful">{user.avatar}</span>
+            <div style={{ fontFamily: 'Baloo 2, cursive' }}>
+              <p className="text-lg font-bold text-gray-500">Joueur:</p>
+              <p
+                className="text-4xl font-black"
+                style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}
+              >
+                {user.name}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="text-center animate-bounce-slow">
-          <h1 className="text-6xl font-black text-white mb-4 drop-shadow-2xl">
-            🎯 Choisis ton jeu! 🎯
-          </h1>
+        {/* Title */}
+        <div className="text-center mb-8 animate-pop-in" style={{ animationDelay: '0.2s' }}>
+          <div className="relative inline-block">
+            <div
+              className="absolute -inset-3 rounded-full blur-3xl opacity-30"
+              style={{ backgroundColor: user.color }}
+            ></div>
+            <h1
+              className="relative text-7xl md:text-8xl font-black text-transparent bg-clip-text animate-bounce-playful"
+              style={{
+                fontFamily: 'Fredoka, cursive',
+                backgroundImage: `linear-gradient(135deg, ${user.color}, #FF6B9D, #C06FF0)`
+              }}
+            >
+              🎯 Choisis ton aventure! 🎯
+            </h1>
+          </div>
         </div>
       </div>
 
       {/* Games Grid */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        {games.map((game) => (
-          <button
-            key={game.id}
-            onClick={() => onSelectGame(game)}
-            className="group relative transform transition-all duration-300 hover:scale-105 hover:rotate-1 focus:scale-105 focus:rotate-1 outline-none text-left"
-          >
-            {/* Card */}
-            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border-8 border-white transform transition-all group-hover:shadow-[0_0_60px_rgba(255,255,255,0.9)]">
-              {/* Thumbnail Preview */}
-              <div className="relative aspect-video bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 overflow-hidden">
-                {/* Game Preview Image */}
-                {game.previewImage ? (
-                  <img
-                    src={game.previewImage}
-                    alt={game.title}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-9xl">
-                      {game.thumbnail}
+      <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 z-10">
+        {games.map((game, index) => {
+          const difficulty = difficultyConfig[game.difficulty];
+          return (
+            <button
+              key={game.id}
+              onClick={() => handleGameClick(game)}
+              onMouseEnter={() => playClickSound()}
+              className="group relative outline-none text-left animate-pop-in"
+              style={{ animationDelay: `${0.3 + index * 0.15}s` }}
+            >
+              {/* Glow effect */}
+              <div
+                className="absolute -inset-3 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity blur-2xl"
+                style={{ backgroundColor: difficulty.color + '80' }}
+              ></div>
+
+              {/* Card */}
+              <div
+                className="card-candy relative overflow-hidden"
+                style={{ borderColor: difficulty.color }}
+              >
+                {/* Preview Image Section */}
+                <div className="relative aspect-video overflow-hidden">
+                  {game.previewImage ? (
+                    <img
+                      src={game.previewImage}
+                      alt={game.title}
+                      className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 flex items-center justify-center">
+                      <div className="text-9xl group-hover:animate-jello">
+                        {game.thumbnail}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Difficulty Badge */}
+                  <div
+                    className="absolute top-6 right-6 text-white font-black text-xl py-3 px-6 rounded-full shadow-2xl z-10 transform group-hover:scale-110 transition-transform"
+                    style={{
+                      backgroundColor: difficulty.color,
+                      fontFamily: 'Fredoka, cursive'
+                    }}
+                  >
+                    {difficulty.emoji} {difficulty.label}
+                  </div>
+
+                  {/* Play Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <div className="transform scale-0 group-hover:scale-100 transition-transform bg-white rounded-full p-8 shadow-2xl animate-bounce-playful">
+                      <svg className="w-20 h-20 text-[#6BFFB8]" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                      </svg>
                     </div>
                   </div>
-                )}
-
-                {/* Difficulty Badge */}
-                <div className={`absolute top-4 right-4 ${difficultyColors[game.difficulty]} text-white font-black text-lg py-2 px-4 rounded-full shadow-lg z-10`}>
-                  {difficultyLabels[game.difficulty]}
                 </div>
 
-                {/* Play Button Overlay */}
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all flex items-center justify-center z-10">
-                  <div className="transform scale-0 group-hover:scale-100 transition-transform bg-white rounded-full p-6 shadow-2xl">
-                    <svg className="w-16 h-16 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z"/>
-                    </svg>
-                  </div>
+                {/* Game Info */}
+                <div className="p-8">
+                  <h3
+                    className="text-4xl font-black text-[#2D1B4E] mb-4 group-hover:scale-105 transition-transform"
+                    style={{ fontFamily: 'Fredoka, cursive' }}
+                  >
+                    {game.thumbnail} {game.title}
+                  </h3>
+                  <p
+                    className="text-2xl font-bold text-gray-600"
+                    style={{ fontFamily: 'Baloo 2, cursive' }}
+                  >
+                    {game.description}
+                  </p>
+                </div>
+
+                {/* Corner Decorations */}
+                <div className="absolute top-6 left-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
+                  🎮
+                </div>
+                <div className="absolute bottom-6 right-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble" style={{ animationDelay: '0.3s' }}>
+                  ✨
                 </div>
               </div>
-
-              {/* Game Info */}
-              <div className="p-6">
-                <h3 className="text-3xl font-black text-gray-800 mb-3 group-hover:text-purple-600 transition-colors">
-                  {game.title}
-                </h3>
-                <p className="text-xl font-bold text-gray-600">
-                  {game.description}
-                </p>
-              </div>
-
-              {/* Sparkles */}
-              <div className="absolute -top-3 -left-3 opacity-0 group-hover:opacity-100 transition-opacity text-4xl animate-spin-slow">
-                ✨
-              </div>
-              <div className="absolute -top-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity text-4xl animate-spin-slow-reverse">
-                ⭐
-              </div>
-              <div className="absolute -bottom-3 -left-3 opacity-0 group-hover:opacity-100 transition-opacity text-4xl animate-pulse">
-                🎮
-              </div>
-              <div className="absolute -bottom-3 -right-3 opacity-0 group-hover:opacity-100 transition-opacity text-4xl animate-pulse">
-                🎯
-              </div>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

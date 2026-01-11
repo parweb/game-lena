@@ -1,65 +1,138 @@
 import { users } from '../data';
 import type { User } from '../types';
+import { playVictorySound, playSparkleSound, playBubbleSound } from '../utils/sounds';
+import { useEffect } from 'react';
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
 }
 
+const floatingEmojis = ['🎈', '🎪', '🎠', '🎡', '🎢', '🎭', '🎨', '🎯', '🎲', '🎳'];
+
 export function UserSelection({ onSelectUser }: UserSelectionProps) {
+  // Play entrance sound
+  useEffect(() => {
+    playVictorySound();
+  }, []);
+
+  const handleUserClick = (user: User) => {
+    playSparkleSound();
+    setTimeout(() => onSelectUser(user), 200);
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-400 to-blue-400 flex flex-col items-center justify-center p-8">
-      {/* Title */}
-      <div className="mb-16 text-center animate-bounce-slow">
-        <h1 className="text-7xl font-black text-white mb-4 drop-shadow-2xl tracking-wider">
-          🎮 GAME CENTER 🎮
+    <div className="min-h-screen relative flex flex-col items-center justify-center p-8 overflow-hidden">
+      {/* Floating decorative emojis */}
+      {floatingEmojis.map((emoji, i) => (
+        <div
+          key={i}
+          className="absolute text-6xl opacity-20 pointer-events-none animate-float-soft"
+          style={{
+            left: `${Math.random() * 100}%`,
+            top: `${Math.random() * 100}%`,
+            animationDelay: `${i * 0.5}s`,
+            animationDuration: `${4 + Math.random() * 4}s`
+          }}
+        >
+          {emoji}
+        </div>
+      ))}
+
+      {/* Magical Title */}
+      <div className="relative mb-20 text-center animate-pop-in" style={{ animationDelay: '0.2s' }}>
+        <div className="absolute -inset-4 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-full blur-3xl opacity-30 animate-pulse"></div>
+        <h1
+          className="relative text-8xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-6 animate-bounce-playful"
+          style={{ fontFamily: 'Fredoka, cursive' }}
+        >
+          🎮 BIENVENUE! 🎮
         </h1>
-        <p className="text-3xl font-bold text-white drop-shadow-lg">
-          Qui veut jouer aujourd'hui?
+        <p
+          className="relative text-4xl font-bold text-[#2D1B4E] animate-wiggle"
+          style={{ fontFamily: 'Baloo 2, cursive', animationDuration: '2s' }}
+        >
+          Qui veut s'amuser aujourd'hui? ✨
         </p>
       </div>
 
-      {/* User Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-6xl w-full">
-        {users.map((user) => (
+      {/* User Cards Grid */}
+      <div className="relative grid grid-cols-2 md:grid-cols-4 gap-10 max-w-7xl w-full mb-16">
+        {users.map((user, index) => (
           <button
             key={user.id}
-            onClick={() => onSelectUser(user)}
-            className="group relative transform transition-all duration-300 hover:scale-110 hover:-rotate-2 focus:scale-110 focus:-rotate-2 outline-none"
+            onClick={() => handleUserClick(user)}
+            onMouseEnter={() => playBubbleSound()}
+            className="group relative outline-none animate-pop-in"
+            style={{ animationDelay: `${0.4 + index * 0.1}s` }}
           >
-            {/* Card Background */}
+            {/* Magic glow effect */}
+            <div className="absolute -inset-2 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow"
+              style={{
+                background: `radial-gradient(circle at 50% 50%, ${user.color}40, transparent 70%)`
+              }}
+            ></div>
+
+            {/* Card */}
             <div
-              className="bg-white rounded-3xl p-8 shadow-2xl border-8 border-white transform transition-all group-hover:shadow-[0_0_50px_rgba(255,255,255,0.8)] group-focus:shadow-[0_0_50px_rgba(255,255,255,0.8)]"
-              style={{ backgroundColor: user.color }}
+              className="card-candy relative overflow-hidden"
+              style={{
+                borderColor: user.color,
+                backgroundColor: 'white'
+              }}
             >
-              {/* Avatar */}
-              <div className="text-9xl mb-6 transform transition-transform group-hover:animate-bounce-fast">
-                {user.avatar}
-              </div>
+              {/* Colorful blob background */}
+              <div
+                className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl"
+                style={{ backgroundColor: user.color }}
+              ></div>
 
-              {/* Name */}
-              <div className="bg-white rounded-2xl py-4 px-6 shadow-lg">
-                <p className="text-3xl font-black text-gray-800 tracking-wide">
+              {/* Content */}
+              <div className="relative p-8">
+                {/* Avatar with bounce */}
+                <div className="text-9xl mb-6 transform transition-all group-hover:scale-125 group-hover:animate-jello">
+                  {user.avatar}
+                </div>
+
+                {/* Name badge */}
+                <div
+                  className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform"
+                  style={{
+                    backgroundColor: user.color,
+                    fontFamily: 'Fredoka, cursive'
+                  }}
+                >
                   {user.name}
-                </p>
+                </div>
               </div>
 
-              {/* Sparkles Effect */}
-              <div className="absolute -top-4 -right-4 opacity-0 group-hover:opacity-100 transition-opacity text-5xl animate-spin-slow">
+              {/* Decorative corner sparkles */}
+              <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
+                ⭐
+              </div>
+              <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble" style={{ animationDelay: '0.5s' }}>
                 ✨
               </div>
-              <div className="absolute -bottom-4 -left-4 opacity-0 group-hover:opacity-100 transition-opacity text-5xl animate-spin-slow-reverse">
-                ⭐
+              <div className="absolute top-4 left-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful">
+                🎵
+              </div>
+              <div className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful" style={{ animationDelay: '0.3s' }}>
+                🎪
               </div>
             </div>
           </button>
         ))}
       </div>
 
-      {/* Footer */}
-      <div className="mt-16 text-center">
-        <p className="text-2xl font-bold text-white drop-shadow-lg animate-pulse">
-          👆 Clique sur ton personnage! 👆
-        </p>
+      {/* Fun Footer */}
+      <div className="relative text-center animate-pop-in" style={{ animationDelay: '0.8s' }}>
+        <div className="inline-block">
+          <p
+            className="text-4xl font-bold text-[#2D1B4E] px-8 py-4 bg-white/80 backdrop-blur-sm rounded-full shadow-2xl border-4 border-[#FF6B9D] animate-bounce-playful"
+            style={{ fontFamily: 'Baloo 2, cursive' }}
+          >
+            👆 Clique sur ton avatar! 👆
+          </p>
+        </div>
       </div>
     </div>
   );

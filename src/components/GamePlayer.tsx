@@ -1,4 +1,6 @@
 import type { Game } from '../types';
+import { playWhooshSound, playClickSound } from '../utils/sounds';
+import { useEffect } from 'react';
 
 interface GamePlayerProps {
   game: Game;
@@ -6,35 +8,89 @@ interface GamePlayerProps {
 }
 
 export function GamePlayer({ game, onBack }: GamePlayerProps) {
-  return (
-    <div className="fixed inset-0 bg-black flex flex-col">
-      {/* Top Bar */}
-      <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 flex items-center justify-between shadow-2xl z-10">
-        <button
-          onClick={onBack}
-          className="bg-white hover:bg-gray-100 text-gray-800 font-black text-xl py-3 px-6 rounded-xl shadow-lg transform transition-all hover:scale-110 active:scale-95 flex items-center gap-2"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
-          </svg>
-          Retour aux jeux
-        </button>
+  useEffect(() => {
+    playClickSound();
+  }, []);
 
-        <div className="text-white font-black text-2xl flex items-center gap-4">
-          <span className="text-4xl">{game.thumbnail}</span>
-          {game.title}
+  const handleBack = () => {
+    playWhooshSound();
+    setTimeout(onBack, 100);
+  };
+
+  return (
+    <div className="fixed inset-0 flex flex-col" style={{ background: 'linear-gradient(135deg, #FFE5EC 0%, #E5F5FF 100%)' }}>
+      {/* Magical Top Bar */}
+      <div
+        className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)',
+          fontFamily: 'Fredoka, cursive'
+        }}
+      >
+        {/* Animated sparkles background */}
+        <div className="absolute inset-0 opacity-20">
+          {[...Array(10)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute text-4xl animate-float-soft"
+              style={{
+                left: `${i * 10}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${i * 0.3}s`
+              }}
+            >
+              ✨
+            </div>
+          ))}
         </div>
 
+        {/* Back Button */}
+        <button
+          onClick={handleBack}
+          onMouseEnter={() => playClickSound()}
+          className="relative bg-white text-[#2D1B4E] font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-[#FFD93D]"
+        >
+          <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={4}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Retour</span>
+        </button>
+
+        {/* Game Title */}
+        <div className="relative flex items-center gap-5 bg-white/95 backdrop-blur-sm px-8 py-4 rounded-full shadow-2xl border-4 border-white z-10">
+          <span className="text-6xl animate-bounce-playful">{game.thumbnail}</span>
+          <div className="text-left">
+            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">En cours</p>
+            <p className="text-3xl font-black text-[#2D1B4E]">{game.title}</p>
+          </div>
+        </div>
+
+        {/* Spacer for layout balance */}
         <div className="w-48"></div>
       </div>
 
-      {/* Game iframe */}
-      <iframe
-        src={game.path}
-        className="flex-1 w-full h-full border-0"
-        title={game.title}
-        allow="autoplay; fullscreen"
-      />
+      {/* Game Container with fancy border */}
+      <div className="flex-1 relative p-4 overflow-hidden">
+        {/* Decorative corner elements */}
+        <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10">🎮</div>
+        <div className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '1s' }}>🎯</div>
+        <div className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '2s' }}>⭐</div>
+        <div className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '3s' }}>✨</div>
+
+        {/* Game iframe with fancy frame */}
+        <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
+          {/* Rainbow border glow */}
+          <div className="absolute -inset-1 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-3xl blur-xl opacity-50 animate-pulse"></div>
+
+          {/* The actual game */}
+          <iframe
+            src={game.path}
+            className="relative w-full h-full border-0 rounded-2xl bg-white"
+            title={game.title}
+            allow="autoplay; fullscreen"
+          />
+        </div>
+      </div>
     </div>
   );
 }
