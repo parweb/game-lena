@@ -1,11 +1,13 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { GamePlayer } from '../components/GamePlayer';
+import { useUser } from '../context/UserContext';
 import { navigateWithTransition } from '../utils/navigation';
 import { games } from '../data';
 
 export function GamePlayerPage() {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
+  const { selectedUser } = useUser();
 
   const game = games.find(g => g.id === gameId);
 
@@ -19,5 +21,5 @@ export function GamePlayerPage() {
     navigateWithTransition(navigate, -1 as any);
   };
 
-  return <GamePlayer game={game} onBack={handleBack} />;
+  return <GamePlayer game={game} user={selectedUser} onBack={handleBack} />;
 }

@@ -1,13 +1,14 @@
-import type { Game } from '../types';
+import type { Game, User } from '../types';
 import { playWhooshSound, playClickSound } from '../utils/sounds';
 import { useEffect } from 'react';
 
 interface GamePlayerProps {
   game: Game;
+  user: User | null;
   onBack: () => void;
 }
 
-export function GamePlayer({ game, onBack }: GamePlayerProps) {
+export function GamePlayer({ game, user, onBack }: GamePlayerProps) {
   useEffect(() => {
     playClickSound();
   }, []);
@@ -56,13 +57,27 @@ export function GamePlayer({ game, onBack }: GamePlayerProps) {
           <span>Retour</span>
         </button>
 
-        {/* Game Title */}
+        {/* Game & User Info */}
         <div className="relative flex items-center gap-5 bg-white/95 backdrop-blur-sm px-8 py-4 rounded-full shadow-2xl border-4 border-white z-10">
           <span className="text-6xl animate-bounce-playful">{game.thumbnail}</span>
           <div className="text-left">
             <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">En cours</p>
             <p className="text-3xl font-black text-[#2D1B4E]">{game.title}</p>
           </div>
+          {user && (
+            <>
+              <div className="h-12 w-px bg-gray-300 mx-2"></div>
+              <div className="flex items-center gap-3">
+                <span className="text-5xl">{user.avatar}</span>
+                <div className="text-left">
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Joueur</p>
+                  <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
+                    {user.name}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Spacer for layout balance */}
