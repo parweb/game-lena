@@ -170,6 +170,35 @@
             oscillator.stop(audioContext.currentTime + 0.1);
         }
 
+        // Son d'explosion rigolo pour le panier
+        function playExplosionSound() {
+            // Son 1: Boing descendant
+            const osc1 = audioContext.createOscillator();
+            const gain1 = audioContext.createGain();
+            osc1.connect(gain1);
+            gain1.connect(audioContext.destination);
+            osc1.frequency.setValueAtTime(600, audioContext.currentTime);
+            osc1.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.4);
+            gain1.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            osc1.type = 'square';
+            osc1.start(audioContext.currentTime);
+            osc1.stop(audioContext.currentTime + 0.4);
+
+            // Son 2: Whoosh
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.frequency.setValueAtTime(100, audioContext.currentTime + 0.1);
+            osc2.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.3);
+            gain2.gain.setValueAtTime(0.2, audioContext.currentTime + 0.1);
+            gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            osc2.type = 'sawtooth';
+            osc2.start(audioContext.currentTime + 0.1);
+            osc2.stop(audioContext.currentTime + 0.3);
+        }
+
         // Système de particules pour les étoiles
         const stars = [];
 
@@ -455,8 +484,19 @@
         const letterColors = ['#FF69B4', '#FFD700', '#FF6347', '#87CEEB', '#90EE90', '#FF1493'];
 
         let lettersAndNumbers = [];
-        let basket = { x: 700, y: 520, items: [] };
+        let basket = {
+            x: 700,
+            y: 520,
+            baseY: 520,
+            items: [],
+            jumping: false,
+            jumpSpeed: 0,
+            scale: 1,
+            rotation: 0,
+            wiggle: 0
+        };
         let nextSpawnTime = Date.now() + 2000; // Premier spawn dans 2 secondes
+        let escapedLetters = []; // Lettres qui s'échappent du panier
 
         // Créer une lettre ou un chiffre
         function createLetterOrNumber() {
@@ -572,6 +612,48 @@
         // Animation pour les nuages
         function animateCloud(cloud) {
             cloud.wiggle = 20;
+        }
+
+        // Animation pour le panier
+        function animateBasket() {
+            if (!basket.jumping) {
+                basket.jumping = true;
+                basket.jumpSpeed = -18;
+                basket.scale = 1.3;
+                basket.rotation = (Math.random() - 0.5) * 0.5;
+                basket.wiggle = 15;
+            }
+        }
+
+        // Explosion rigolote du panier - toutes les lettres s'échappent!
+        function explodeBasket() {
+            if (basket.items.length === 0) return;
+
+            playExplosionSound();
+            createStarBurst(basket.x, basket.y, 50); // GROSSE explosion d'étoiles!
+
+            // Faire s'échapper toutes les lettres dans différentes directions
+            basket.items.forEach((char, index) => {
+                const angle = (Math.PI * 2 * index) / basket.items.length + Math.random() * 0.5;
+                const speed = 5 + Math.random() * 3;
+
+                escapedLetters.push({
+                    char: char,
+                    x: basket.x,
+                    y: basket.y,
+                    speedX: Math.cos(angle) * speed,
+                    speedY: Math.sin(angle) * speed - 8, // Vers le haut!
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.3,
+                    scale: 1.5,
+                    color: letterColors[Math.floor(Math.random() * letterColors.length)],
+                    life: 1,
+                    gravity: 0.2
+                });
+            });
+
+            basket.items = []; // Vider le panier
+            basket.scale = 1.5; // Le panier grossit de surprise!
         }
 
         // Mise à jour de l'animation
@@ -723,6 +805,54 @@
                     item.rotation = Math.sin(Date.now() * 0.002 + item.x) * 0.1;
                 }
             }
+
+            // Mise à jour du panier
+            if (basket.jumping) {
+                basket.jumpSpeed += 0.8;
+                basket.y += basket.jumpSpeed;
+
+                if (basket.y >= basket.baseY) {
+                    basket.y = basket.baseY;
+                    basket.jumping = false;
+                    basket.jumpSpeed = 0;
+                }
+            }
+
+            if (basket.wiggle > 0) {
+                basket.wiggle -= 0.5;
+            }
+
+            if (basket.scale > 1) {
+                basket.scale -= 0.015;
+                if (basket.scale < 1) basket.scale = 1;
+            }
+
+            if (Math.abs(basket.rotation) > 0.01) {
+                basket.rotation *= 0.85;
+            } else {
+                basket.rotation = 0;
+            }
+
+            // Mise à jour des lettres échappées (l'effet rigolo!)
+            for (let i = escapedLetters.length - 1; i >= 0; i--) {
+                const letter = escapedLetters[i];
+
+                letter.speedY += letter.gravity; // Gravité
+                letter.x += letter.speedX;
+                letter.y += letter.speedY;
+                letter.rotation += letter.rotationSpeed;
+                letter.life -= 0.01;
+
+                // Rebondir sur les bords
+                if (letter.x < 0 || letter.x > canvas.width) {
+                    letter.speedX *= -0.8;
+                }
+
+                // Supprimer si hors écran ou vie épuisée
+                if (letter.life <= 0 || letter.y > canvas.height + 100) {
+                    escapedLetters.splice(i, 1);
+                }
+            }
         }
 
         // Dessin
@@ -819,14 +949,53 @@
                 }
             });
 
-            // Dessiner le panier
+            // Dessiner le panier avec animations
+            ctx.save();
+            ctx.translate(basket.x, basket.y);
+            ctx.rotate(basket.rotation);
+            ctx.scale(basket.scale, basket.scale);
+            if (basket.wiggle > 0) {
+                const wiggleAmount = Math.sin(Date.now() * 0.05) * basket.wiggle;
+                ctx.translate(wiggleAmount, 0);
+            }
+            ctx.translate(-basket.x, -basket.y);
             drawBasket(basket.x, basket.y);
+            ctx.restore();
 
             // Dessiner les lettres en vol vers le panier (par dessus tout)
             lettersAndNumbers.forEach(item => {
                 if (item.flyingToBasket) {
                     drawLetterOrNumber(item);
                 }
+            });
+
+            // Dessiner les lettres échappées (effet rigolo!)
+            escapedLetters.forEach(letter => {
+                ctx.save();
+                ctx.globalAlpha = letter.life;
+                ctx.translate(letter.x, letter.y);
+                ctx.rotate(letter.rotation);
+                ctx.scale(letter.scale, letter.scale);
+
+                // Fond coloré rond
+                ctx.fillStyle = letter.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, 25, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Bordure
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Lettre/chiffre
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(letter.char, 0, 2);
+
+                ctx.restore();
             });
         }
 
@@ -861,6 +1030,25 @@
                         return;
                     }
                 }
+            }
+
+            // Vérifier si on clique sur le panier (PRIORITÉ)
+            const distBasket = Math.sqrt(
+                Math.pow(mouseX - basket.x, 2) +
+                Math.pow(mouseY - basket.y, 2)
+            );
+
+            if (distBasket < 40) {
+                // Animation du panier
+                animateBasket();
+                playKoalaSound();
+                createStarBurst(basket.x, basket.y - 30, 15);
+
+                // EFFET RIGOLO: Explosion si le panier contient des lettres!
+                if (basket.items.length > 0) {
+                    explodeBasket();
+                }
+                return;
             }
 
             // Vérifier si on clique sur le koala (PRIORITÉ)
