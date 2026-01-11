@@ -26,9 +26,7 @@
 
   body {
     font-family: 'Baloo 2', cursive;
-    background: linear-gradient(135deg, #FFE5EC 0%, #FFF5F7 25%, #E5F5FF 50%, #F0E5FF 75%, #FFE5EC 100%);
-    background-size: 400% 400%;
-    animation: gradientDrift 20s ease infinite;
+    background: url('/background.jpeg') center/cover fixed;
     color: var(--foreground);
     overflow-x: hidden;
     position: relative;
@@ -60,11 +58,6 @@
     z-index: 1;
     opacity: 0.6;
   }
-}
-
-@keyframes gradientDrift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
 }
 
 @keyframes floatAround {
