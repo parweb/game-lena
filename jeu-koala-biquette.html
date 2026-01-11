@@ -656,10 +656,21 @@
 
         // Créer une lettre ou un chiffre sur le tapis roulant
         function createLetterOrNumber() {
-            const isLetter = Math.random() > 0.7; // Plus de lettres que de chiffres!
-            const char = isLetter
-                ? availableLetters[Math.floor(Math.random() * availableLetters.length)]
-                : availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            let char;
+
+            // 80% de chances d'avoir une lettre du mot cible!
+            const targetLetterChance = Math.random();
+            if (targetLetterChance < 0.8 && !wonGame) {
+                // Prendre une lettre du mot cible
+                const normalizedTarget = currentTargetWord.replace('É', 'E');
+                char = normalizedTarget[Math.floor(Math.random() * normalizedTarget.length)];
+            } else {
+                // 15% autres lettres, 5% chiffres
+                const isLetter = Math.random() > 0.25;
+                char = isLetter
+                    ? availableLetters[Math.floor(Math.random() * availableLetters.length)]
+                    : availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
+            }
 
             // Apparaît à gauche du tapis roulant
             const x = -50;
