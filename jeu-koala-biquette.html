@@ -402,7 +402,8 @@
             scale: 1,
             jumping: false,
             jumpSpeed: 0,
-            wiggle: 0
+            wiggle: 0,
+            rotation: 0
         };
 
         const goat = {
@@ -412,7 +413,8 @@
             scale: 1,
             jumping: false,
             jumpSpeed: 0,
-            wiggle: 0
+            wiggle: 0,
+            rotation: 0
         };
 
         // Compteur de clics pour jouer des sons d'encouragement
@@ -451,8 +453,10 @@
         function animateCharacter(character) {
             if (!character.jumping) {
                 character.jumping = true;
-                character.jumpSpeed = -15;
-                character.wiggle = 10;
+                character.jumpSpeed = -20; // Saut plus haut!
+                character.wiggle = 15;
+                character.scale = 1.3; // Grossit quand on clique!
+                character.rotation = (Math.random() - 0.5) * 0.4; // Tourne un peu!
             }
         }
 
@@ -460,9 +464,9 @@
         function animateFlower(flower) {
             if (!flower.jumping && !flower.dragging) {
                 flower.jumping = true;
-                flower.jumpSpeed = -12;
-                flower.scale = 1.3;
-                flower.rotation = (Math.random() - 0.5) * 0.5;
+                flower.jumpSpeed = -15; // Saut plus haut!
+                flower.scale = 1.5; // Encore plus gros!
+                flower.rotation = (Math.random() - 0.5) * 0.6; // Tourne plus!
             }
         }
 
@@ -489,6 +493,19 @@
                 koala.wiggle -= 0.5;
             }
 
+            // Retour progressif à la taille normale pour le koala
+            if (koala.scale > 1) {
+                koala.scale -= 0.015;
+                if (koala.scale < 1) koala.scale = 1;
+            }
+
+            // Retour progressif à la rotation normale pour le koala
+            if (Math.abs(koala.rotation) > 0.01) {
+                koala.rotation *= 0.85;
+            } else {
+                koala.rotation = 0;
+            }
+
             // Biquette
             if (goat.jumping) {
                 goat.jumpSpeed += 0.8;
@@ -503,6 +520,19 @@
 
             if (goat.wiggle > 0) {
                 goat.wiggle -= 0.5;
+            }
+
+            // Retour progressif à la taille normale pour la biquette
+            if (goat.scale > 1) {
+                goat.scale -= 0.015;
+                if (goat.scale < 1) goat.scale = 1;
+            }
+
+            // Retour progressif à la rotation normale pour la biquette
+            if (Math.abs(goat.rotation) > 0.01) {
+                goat.rotation *= 0.85;
+            } else {
+                goat.rotation = 0;
             }
 
             // Fleurs
@@ -620,21 +650,29 @@
             // Dessiner les étoiles
             stars.forEach(star => star.draw());
 
-            // Dessiner les personnages avec effet wiggle
+            // Dessiner les personnages avec effet wiggle, scale et rotation
             ctx.save();
+            ctx.translate(koala.x, koala.y);
+            ctx.rotate(koala.rotation);
+            ctx.scale(koala.scale, koala.scale);
             if (koala.wiggle > 0) {
                 const wiggleAmount = Math.sin(Date.now() * 0.05) * koala.wiggle;
                 ctx.translate(wiggleAmount, 0);
             }
-            drawKoala(koala.x, koala.y, koala.scale);
+            ctx.translate(-koala.x, -koala.y);
+            drawKoala(koala.x, koala.y, 1);
             ctx.restore();
 
             ctx.save();
+            ctx.translate(goat.x, goat.y);
+            ctx.rotate(goat.rotation);
+            ctx.scale(goat.scale, goat.scale);
             if (goat.wiggle > 0) {
                 const wiggleAmount = Math.sin(Date.now() * 0.05) * goat.wiggle;
                 ctx.translate(wiggleAmount, 0);
             }
-            drawGoat(goat.x, goat.y, goat.scale);
+            ctx.translate(-goat.x, -goat.y);
+            drawGoat(goat.x, goat.y, 1);
             ctx.restore();
         }
 
