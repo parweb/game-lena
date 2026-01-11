@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu du Koala et de la Biquette</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #87CEEB 0%, #4682B4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            border: 5px solid #1E3A8A;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        #message {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            font-weight: bold;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="message">Clique partout pour jouer! Déplace les fleurs!</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Système audio
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Son pour le koala (son grave et doux)
+        function playKoalaSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.3);
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.type = 'sine';
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // Son pour la biquette (son aigu et joyeux)
+        function playGoatSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.15);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.3);
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.type = 'square';
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // Son de scintillement pour les étoiles
+        function playSparkleSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(2000, audioContext.currentTime + 0.1);
+
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+            oscillator.type = 'sine';
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Son d'encouragement joyeux
+        function playHappySound() {
+            const notes = [523.25, 659.25, 783.99]; // Do, Mi, Sol
+            notes.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.1);
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime + index * 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.1 + 0.2);
+
+                oscillator.type = 'sine';
+                oscillator.start(audioContext.currentTime + index * 0.1);
+                oscillator.stop(audioContext.currentTime + index * 0.1 + 0.2);
+            });
+        }
+
+        // Son pour changement de couleur
+        function playColorChangeSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.2);
+
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+
+            oscillator.type = 'triangle';
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }
+
+        // Son pour ramasser un objet
+        function playPickupSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+
+            oscillator.type = 'sine';
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Système de particules pour les étoiles
+        const stars = [];
+
+        class Star {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 20 + 10;
+                this.speedX = (Math.random() - 0.5) * 4;
+                this.speedY = -Math.random() * 3 - 2;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.2;
+                this.life = 1;
+                this.decay = Math.random() * 0.02 + 0.01;
+                this.color = ['#FFD700', '#FFFF00', '#FFA500', '#FF69B4', '#87CEEB'][Math.floor(Math.random() * 5)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.speedY += 0.2;
+                this.rotation += this.rotationSpeed;
+                this.life -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const angle = (i * 4 * Math.PI) / 5;
+                    const x = Math.cos(angle) * this.size;
+                    const y = Math.sin(angle) * this.size;
+                    if (i === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            isDead() {
+                return this.life <= 0;
+            }
+        }
+
+        // Créer une explosion d'étoiles
+        function createStarBurst(x, y, count = 15) {
+            for (let i = 0; i < count; i++) {
+                stars.push(new Star(x, y));
+            }
+            playSparkleSound();
+        }
+
+        // Dessiner un koala simplifié
+        function drawKoala(x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Corps
+            ctx.fillStyle = '#808080';
+            ctx.beginPath();
+            ctx.ellipse(0, 20, 35, 45, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tête
+            ctx.fillStyle = '#A9A9A9';
+            ctx.beginPath();
+            ctx.arc(0, -20, 40, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Oreilles
+            ctx.fillStyle = '#696969';
+            ctx.beginPath();
+            ctx.arc(-30, -35, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(30, -35, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Oreilles intérieures
+            ctx.fillStyle = '#FFB6C1';
+            ctx.beginPath();
+            ctx.arc(-30, -35, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(30, -35, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yeux
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(-15, -25, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(15, -25, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nez
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 8, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Dessiner une biquette (chèvre) simplifiée
+        function drawGoat(x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Corps
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.ellipse(0, 20, 40, 35, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Tête
+            ctx.fillStyle = '#F5F5F5';
+            ctx.beginPath();
+            ctx.ellipse(0, -15, 30, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cornes
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-20, -30);
+            ctx.lineTo(-25, -50);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(20, -30);
+            ctx.lineTo(25, -50);
+            ctx.stroke();
+
+            // Oreilles
+            ctx.fillStyle = '#FFB6C1';
+            ctx.beginPath();
+            ctx.ellipse(-18, -20, 8, 12, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(18, -20, 8, 12, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yeux
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(-10, -15, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(10, -15, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Museau
+            ctx.fillStyle = '#FFB6C1';
+            ctx.beginPath();
+            ctx.ellipse(0, -5, 12, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nez
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(0, -5, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pattes
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.moveTo(-20, 50);
+            ctx.lineTo(-20, 70);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(20, 50);
+            ctx.lineTo(20, 70);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Dessiner une fleur
+        function drawFlower(x, y, petalColor) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Tige
+            ctx.strokeStyle = '#228B22';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, 30);
+            ctx.stroke();
+
+            // Centre de la fleur
+            ctx.fillStyle = '#FFD700';
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pétales
+            ctx.fillStyle = petalColor;
+            for (let i = 0; i < 6; i++) {
+                const angle = (i * Math.PI * 2) / 6;
+                const px = Math.cos(angle) * 15;
+                const py = Math.sin(angle) * 15;
+                ctx.beginPath();
+                ctx.ellipse(px, py, 10, 7, angle, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        // Objets personnages
+        const koala = {
+            x: 200,
+            y: 300,
+            baseY: 300,
+            scale: 1,
+            jumping: false,
+            jumpSpeed: 0,
+            wiggle: 0
+        };
+
+        const goat = {
+            x: 600,
+            y: 300,
+            baseY: 300,
+            scale: 1,
+            jumping: false,
+            jumpSpeed: 0,
+            wiggle: 0
+        };
+
+        // Compteur de clics pour jouer des sons d'encouragement
+        let clickCount = 0;
+
+        // Couleurs du ciel et de l'herbe
+        const skyColors = ['#4169E1', '#87CEEB', '#6495ED', '#4682B4', '#B0C4DE', '#9370DB'];
+        let currentSkyColor = 0;
+
+        const grassColors = ['#90EE90', '#7FFF00', '#32CD32', '#00FA9A', '#ADFF2F', '#98FB98'];
+        let currentGrassColor = 0;
+
+        // Fleurs avec animations
+        const flowers = [
+            { x: 100, y: 450, baseY: 450, color: '#FF69B4', dragging: false, jumping: false, jumpSpeed: 0, scale: 1, rotation: 0 },
+            { x: 300, y: 470, baseY: 470, color: '#FF1493', dragging: false, jumping: false, jumpSpeed: 0, scale: 1, rotation: 0 },
+            { x: 500, y: 460, baseY: 460, color: '#FFA500', dragging: false, jumping: false, jumpSpeed: 0, scale: 1, rotation: 0 },
+            { x: 700, y: 450, baseY: 450, color: '#FF6347', dragging: false, jumping: false, jumpSpeed: 0, scale: 1, rotation: 0 }
+        ];
+
+        // Animations pour les nuages
+        const clouds = [
+            { x: 200, y: 80, baseY: 80, wiggle: 0 },
+            { x: 590, y: 120, baseY: 120, wiggle: 0 }
+        ];
+
+        // Animation du ciel et de l'herbe
+        let skyPulse = 0;
+        let grassPulse = 0;
+
+        // Système de drag and drop
+        let draggedObject = null;
+        let mouseOffset = { x: 0, y: 0 };
+
+        // Animation de saut pour les personnages
+        function animateCharacter(character) {
+            if (!character.jumping) {
+                character.jumping = true;
+                character.jumpSpeed = -15;
+                character.wiggle = 10;
+            }
+        }
+
+        // Animation de saut pour les fleurs
+        function animateFlower(flower) {
+            if (!flower.jumping && !flower.dragging) {
+                flower.jumping = true;
+                flower.jumpSpeed = -12;
+                flower.scale = 1.3;
+                flower.rotation = (Math.random() - 0.5) * 0.5;
+            }
+        }
+
+        // Animation pour les nuages
+        function animateCloud(cloud) {
+            cloud.wiggle = 20;
+        }
+
+        // Mise à jour de l'animation
+        function update() {
+            // Koala
+            if (koala.jumping) {
+                koala.jumpSpeed += 0.8;
+                koala.y += koala.jumpSpeed;
+
+                if (koala.y >= koala.baseY) {
+                    koala.y = koala.baseY;
+                    koala.jumping = false;
+                    koala.jumpSpeed = 0;
+                }
+            }
+
+            if (koala.wiggle > 0) {
+                koala.wiggle -= 0.5;
+            }
+
+            // Biquette
+            if (goat.jumping) {
+                goat.jumpSpeed += 0.8;
+                goat.y += goat.jumpSpeed;
+
+                if (goat.y >= goat.baseY) {
+                    goat.y = goat.baseY;
+                    goat.jumping = false;
+                    goat.jumpSpeed = 0;
+                }
+            }
+
+            if (goat.wiggle > 0) {
+                goat.wiggle -= 0.5;
+            }
+
+            // Fleurs
+            flowers.forEach(flower => {
+                if (flower.jumping && !flower.dragging) {
+                    flower.jumpSpeed += 0.6;
+                    flower.y += flower.jumpSpeed;
+
+                    if (flower.y >= flower.baseY) {
+                        flower.y = flower.baseY;
+                        flower.jumping = false;
+                        flower.jumpSpeed = 0;
+                    }
+                }
+
+                // Retour progressif à la taille normale
+                if (flower.scale > 1) {
+                    flower.scale -= 0.02;
+                    if (flower.scale < 1) flower.scale = 1;
+                }
+
+                // Retour progressif à la rotation normale
+                if (Math.abs(flower.rotation) > 0.01) {
+                    flower.rotation *= 0.9;
+                } else {
+                    flower.rotation = 0;
+                }
+            });
+
+            // Nuages
+            clouds.forEach(cloud => {
+                if (cloud.wiggle > 0) {
+                    cloud.wiggle -= 0.8;
+                    cloud.y = cloud.baseY + Math.sin(Date.now() * 0.02) * cloud.wiggle;
+                }
+            });
+
+            // Pulse du ciel et de l'herbe
+            if (skyPulse > 0) {
+                skyPulse -= 0.05;
+            }
+            if (grassPulse > 0) {
+                grassPulse -= 0.05;
+            }
+
+            // Mise à jour des étoiles
+            stars.forEach(star => star.update());
+            // Supprimer les étoiles mortes
+            for (let i = stars.length - 1; i >= 0; i--) {
+                if (stars[i].isDead()) {
+                    stars.splice(i, 1);
+                }
+            }
+        }
+
+        // Dessin
+        function draw() {
+            // Fond bleu (couleur changeante avec effet pulse)
+            ctx.fillStyle = skyColors[currentSkyColor];
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Effet pulse sur le ciel
+            if (skyPulse > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + (skyPulse * 0.3) + ')';
+                ctx.fillRect(0, 0, canvas.width, canvas.height - 100);
+            }
+
+            // Nuages animés
+            ctx.fillStyle = '#FFFFFF';
+            ctx.globalAlpha = 0.7;
+
+            // Premier nuage
+            ctx.save();
+            ctx.translate(0, clouds[0].y - clouds[0].baseY);
+            ctx.beginPath();
+            ctx.arc(150, clouds[0].baseY, 40, 0, Math.PI * 2);
+            ctx.arc(200, clouds[0].baseY, 50, 0, Math.PI * 2);
+            ctx.arc(250, clouds[0].baseY, 40, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Deuxième nuage
+            ctx.save();
+            ctx.translate(0, clouds[1].y - clouds[1].baseY);
+            ctx.beginPath();
+            ctx.arc(550, clouds[1].baseY, 35, 0, Math.PI * 2);
+            ctx.arc(590, clouds[1].baseY, 45, 0, Math.PI * 2);
+            ctx.arc(630, clouds[1].baseY, 35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.globalAlpha = 1;
+
+            // Herbe (couleur changeante avec effet pulse)
+            ctx.fillStyle = grassColors[currentGrassColor];
+            ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+
+            // Effet pulse sur l'herbe
+            if (grassPulse > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + (grassPulse * 0.3) + ')';
+                ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
+            }
+
+            // Dessiner les fleurs avec animations
+            flowers.forEach(flower => {
+                ctx.save();
+                ctx.translate(flower.x, flower.y);
+                ctx.rotate(flower.rotation);
+                ctx.scale(flower.scale, flower.scale);
+                ctx.translate(-flower.x, -flower.y);
+                drawFlower(flower.x, flower.y, flower.color);
+                ctx.restore();
+            });
+
+            // Dessiner les étoiles
+            stars.forEach(star => star.draw());
+
+            // Dessiner les personnages avec effet wiggle
+            ctx.save();
+            if (koala.wiggle > 0) {
+                const wiggleAmount = Math.sin(Date.now() * 0.05) * koala.wiggle;
+                ctx.translate(wiggleAmount, 0);
+            }
+            drawKoala(koala.x, koala.y, koala.scale);
+            ctx.restore();
+
+            ctx.save();
+            if (goat.wiggle > 0) {
+                const wiggleAmount = Math.sin(Date.now() * 0.05) * goat.wiggle;
+                ctx.translate(wiggleAmount, 0);
+            }
+            drawGoat(goat.x, goat.y, goat.scale);
+            ctx.restore();
+        }
+
+        // Boucle de jeu
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Gestion des événements souris
+        canvas.addEventListener('mousedown', (event) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = event.clientX - rect.left;
+            const mouseY = event.clientY - rect.top;
+
+            // Vérifier si on clique sur un nuage
+            // Premier nuage
+            const dist1 = Math.sqrt(Math.pow(mouseX - 200, 2) + Math.pow(mouseY - 80, 2));
+            if (dist1 < 60) {
+                animateCloud(clouds[0]);
+                playSparkleSound();
+                createStarBurst(mouseX, mouseY, 15);
+                return;
+            }
+
+            // Deuxième nuage
+            const dist2 = Math.sqrt(Math.pow(mouseX - 590, 2) + Math.pow(mouseY - 120, 2));
+            if (dist2 < 55) {
+                animateCloud(clouds[1]);
+                playSparkleSound();
+                createStarBurst(mouseX, mouseY, 15);
+                return;
+            }
+
+            // Vérifier si on clique sur le ciel (en haut)
+            if (mouseY < canvas.height - 100 && mouseY > 200) {
+                currentSkyColor = (currentSkyColor + 1) % skyColors.length;
+                skyPulse = 1;
+                playColorChangeSound();
+                createStarBurst(mouseX, mouseY, 10);
+                return;
+            }
+
+            // Vérifier si on clique sur l'herbe (en bas)
+            if (mouseY >= canvas.height - 100) {
+                currentGrassColor = (currentGrassColor + 1) % grassColors.length;
+                grassPulse = 1;
+                playColorChangeSound();
+                createStarBurst(mouseX, mouseY, 10);
+                return;
+            }
+
+            // Vérifier si on clique sur une fleur
+            for (let i = flowers.length - 1; i >= 0; i--) {
+                const flower = flowers[i];
+                const dist = Math.sqrt(
+                    Math.pow(mouseX - flower.x, 2) +
+                    Math.pow(mouseY - flower.y, 2)
+                );
+
+                if (dist < 25) {
+                    // Animation de la fleur
+                    animateFlower(flower);
+                    playPickupSound();
+                    createStarBurst(flower.x, flower.y - 20, 12);
+
+                    // Démarrer le drag
+                    draggedObject = { type: 'flower', object: flower };
+                    flower.dragging = true;
+                    mouseOffset.x = mouseX - flower.x;
+                    mouseOffset.y = mouseY - flower.y;
+                    return;
+                }
+            }
+
+            // Vérifier si on clique sur le koala
+            const distKoala = Math.sqrt(
+                Math.pow(mouseX - koala.x, 2) +
+                Math.pow(mouseY - koala.y, 2)
+            );
+
+            if (distKoala < 80) {
+                // Simple clic = sauter
+                animateCharacter(koala);
+                playKoalaSound();
+                createStarBurst(koala.x, koala.y - 50, 20);
+                clickCount++;
+                if (clickCount % 5 === 0) {
+                    playHappySound();
+                    createStarBurst(canvas.width / 2, 100, 30);
+                }
+                return;
+            }
+
+            // Vérifier si on clique sur la biquette
+            const distGoat = Math.sqrt(
+                Math.pow(mouseX - goat.x, 2) +
+                Math.pow(mouseY - goat.y, 2)
+            );
+
+            if (distGoat < 80) {
+                // Simple clic = sauter
+                animateCharacter(goat);
+                playGoatSound();
+                createStarBurst(goat.x, goat.y - 50, 20);
+                clickCount++;
+                if (clickCount % 5 === 0) {
+                    playHappySound();
+                    createStarBurst(canvas.width / 2, 100, 30);
+                }
+                return;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (event) => {
+            if (draggedObject) {
+                const rect = canvas.getBoundingClientRect();
+                const mouseX = event.clientX - rect.left;
+                const mouseY = event.clientY - rect.top;
+
+                draggedObject.object.x = mouseX - mouseOffset.x;
+                draggedObject.object.y = mouseY - mouseOffset.y;
+
+                // Limiter aux bords du canvas
+                if (draggedObject.object.x < 50) draggedObject.object.x = 50;
+                if (draggedObject.object.x > canvas.width - 50) draggedObject.object.x = canvas.width - 50;
+                if (draggedObject.object.y < 50) draggedObject.object.y = 50;
+                if (draggedObject.object.y > canvas.height - 150) draggedObject.object.y = canvas.height - 150;
+
+                // Mettre à jour baseY pour les personnages
+                if (draggedObject.type === 'koala' || draggedObject.type === 'goat') {
+                    draggedObject.object.baseY = draggedObject.object.y;
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            if (draggedObject) {
+                playSparkleSound();
+                createStarBurst(draggedObject.object.x, draggedObject.object.y, 15);
+
+                if (draggedObject.type === 'flower') {
+                    draggedObject.object.dragging = false;
+                    draggedObject.object.baseY = draggedObject.object.y;
+                }
+
+                draggedObject = null;
+            }
+        });
+
+        // Démarrer le jeu
+        gameLoop();
+    </script>
+</body>
+</html>
