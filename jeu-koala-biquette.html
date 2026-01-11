@@ -27,21 +27,91 @@
             top: 20px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 28px;
+            font-size: 32px;
             color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
             font-weight: bold;
-            animation: bounce 2s ease-in-out infinite;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            z-index: 1000;
         }
 
         @keyframes bounce {
             0%, 100% { transform: translateX(-50%) translateY(0px); }
             50% { transform: translateX(-50%) translateY(-10px); }
         }
+
+        @keyframes targetWordBounce {
+            0% {
+                transform: scale(1) rotate(-3deg);
+                text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            }
+            25% {
+                transform: scale(1.15) rotate(3deg);
+                text-shadow: 5px 5px 15px rgba(255,215,0,0.8);
+            }
+            50% {
+                transform: scale(1.3) rotate(-3deg);
+                text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            }
+            75% {
+                transform: scale(1.15) rotate(3deg);
+                text-shadow: 5px 5px 15px rgba(255,105,180,0.8);
+            }
+            100% {
+                transform: scale(1) rotate(-3deg);
+                text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            }
+        }
+
+        @keyframes rainbowShine {
+            0% { color: #FFD700; }
+            16% { color: #FF69B4; }
+            33% { color: #87CEEB; }
+            50% { color: #90EE90; }
+            66% { color: #FFA500; }
+            83% { color: #FF6347; }
+            100% { color: #FFD700; }
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .sparkle-emoji {
+            display: inline-block;
+            font-size: 28px;
+            animation: sparkle 1s ease-in-out infinite;
+            margin: 0 8px;
+        }
+
+        .sparkle-emoji:nth-child(1) { animation-delay: 0s; }
+        .sparkle-emoji:nth-child(2) { animation-delay: 0.3s; }
+        .sparkle-emoji:nth-child(3) { animation-delay: 0.6s; }
+
+        #targetWord {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive, sans-serif;
+            font-size: 56px !important;
+            font-weight: 900;
+            display: inline-block;
+            animation: targetWordBounce 1.5s ease-in-out infinite, rainbowShine 3s linear infinite;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8), 0 0 20px rgba(255,215,0,0.6);
+            letter-spacing: 4px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+            border-radius: 20px;
+            border: 4px solid rgba(255,255,255,0.5);
+        }
     </style>
 </head>
 <body>
-    <div id="message">Trouve les lettres pour faire: <span id="targetWord" style="font-size: 36px; color: #FFD700; text-shadow: 3px 3px 6px rgba(0,0,0,0.7);"></span></div>
+    <div id="message">Trouve les lettres pour faire:<br><span class="sparkle-emoji">✨</span><span id="targetWord"></span><span class="sparkle-emoji">⭐</span></div>
     <canvas id="gameCanvas"></canvas>
 
     <script>
@@ -648,8 +718,7 @@
                 wonGame = false;
                 winningLetters = [];
                 currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
-                targetWordSpan.textContent = currentTargetWord;
-                messageDiv.innerHTML = 'Trouve les lettres pour faire: <span id="targetWord" style="font-size: 36px; color: #FFD700; text-shadow: 3px 3px 6px rgba(0,0,0,0.7);">' + currentTargetWord + '</span>';
+                messageDiv.innerHTML = 'Trouve les lettres pour faire:<br><span class="sparkle-emoji">✨</span><span id="targetWord">' + currentTargetWord + '</span><span class="sparkle-emoji">⭐</span>';
                 basket.items = [];
             }, 5000);
         }
