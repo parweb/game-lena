@@ -100,13 +100,40 @@
             font-size: 56px !important;
             font-weight: 900;
             display: inline-block;
-            animation: targetWordBounce 1.5s ease-in-out infinite, rainbowShine 3s linear infinite;
-            text-shadow: 4px 4px 8px rgba(0,0,0,0.8), 0 0 20px rgba(255,215,0,0.6);
-            letter-spacing: 4px;
+            letter-spacing: 8px;
             padding: 10px 20px;
             background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
             border-radius: 20px;
             border: 4px solid rgba(255,255,255,0.5);
+        }
+
+        .target-letter {
+            display: inline-block;
+            animation: targetWordBounce 1.5s ease-in-out infinite;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.8), 0 0 20px rgba(255,215,0,0.6);
+            transition: all 0.3s ease;
+        }
+
+        .target-letter:nth-child(1) { animation-delay: 0s; }
+        .target-letter:nth-child(2) { animation-delay: 0.1s; }
+        .target-letter:nth-child(3) { animation-delay: 0.2s; }
+        .target-letter:nth-child(4) { animation-delay: 0.3s; }
+        .target-letter:nth-child(5) { animation-delay: 0.4s; }
+
+        .target-letter.found {
+            color: #00FF00 !important;
+            text-shadow: 0 0 20px #00FF00, 0 0 40px #00FF00, 4px 4px 8px rgba(0,0,0,0.8);
+            animation: targetWordBounce 1.5s ease-in-out infinite, foundLetterPulse 0.5s ease-in-out;
+        }
+
+        @keyframes foundLetterPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.5) rotate(10deg); }
+            100% { transform: scale(1); }
+        }
+
+        .target-letter:not(.found) {
+            animation: targetWordBounce 1.5s ease-in-out infinite, rainbowShine 3s linear infinite;
         }
     </style>
 </head>
@@ -240,6 +267,27 @@
             oscillator.type = 'sine';
             oscillator.start(audioContext.currentTime);
             oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        // Son de victoire intermédiaire (quand on trouve une lettre du mot!)
+        function playIntermediateVictorySound() {
+            // Triple son joyeux ascendant
+            const notes = [659.25, 783.99, 1046.50]; // Mi, Sol, Do aigu
+            notes.forEach((freq, index) => {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + index * 0.08);
+                gainNode.gain.setValueAtTime(0.25, audioContext.currentTime + index * 0.08);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + index * 0.08 + 0.15);
+
+                oscillator.type = 'sine';
+                oscillator.start(audioContext.currentTime + index * 0.08);
+                oscillator.stop(audioContext.currentTime + index * 0.08 + 0.15);
+            });
         }
 
         // Son "miam" pour l'enfant qui mange
@@ -588,9 +636,51 @@
         const targetWords = ['LÉNA', 'NOAH', 'PAPA', 'MAMAN'];
         let currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
         let wonGame = false;
+        let foundLettersIndices = []; // Indices des lettres trouvées
+
+        // Fonction pour afficher le mot avec des lettres séparées
+        function displayTargetWord() {
+            targetWordSpan.innerHTML = '';
+            for (let i = 0; i < currentTargetWord.length; i++) {
+                const span = document.createElement('span');
+                span.className = 'target-letter';
+                span.textContent = currentTargetWord[i];
+                span.dataset.index = i;
+                targetWordSpan.appendChild(span);
+            }
+        }
 
         // Afficher le mot cible
-        targetWordSpan.textContent = currentTargetWord;
+        displayTargetWord();
+
+        // Mettre à jour l'affichage des lettres trouvées
+        function updateFoundLetters(newLetter) {
+            // Normaliser la lettre (É -> E)
+            const normalizedLetter = newLetter.replace('É', 'E');
+            const normalizedTarget = currentTargetWord.replace('É', 'E');
+
+            // Chercher la première occurrence non trouvée de cette lettre
+            for (let i = 0; i < normalizedTarget.length; i++) {
+                if (normalizedTarget[i] === normalizedLetter && !foundLettersIndices.includes(i)) {
+                    foundLettersIndices.push(i);
+
+                    // Mettre à jour visuellement la lettre
+                    const letterSpans = targetWordSpan.querySelectorAll('.target-letter');
+                    if (letterSpans[i]) {
+                        letterSpans[i].classList.add('found');
+                    }
+
+                    // Son de victoire intermédiaire!
+                    playIntermediateVictorySound();
+
+                    // Petite explosion d'étoiles sur le mot
+                    createStarBurst(targetWordSpan.offsetLeft + targetWordSpan.offsetWidth / 2, targetWordSpan.offsetTop + 50, 15);
+
+                    return true; // Lettre du mot trouvée!
+                }
+            }
+            return false; // Pas une lettre du mot ou déjà trouvée
+        }
 
         // Système de lettres et chiffres
         // Lettres nécessaires pour tous les mots: L, É, N, A, O, H, P, M
@@ -717,9 +807,20 @@
             setTimeout(() => {
                 wonGame = false;
                 winningLetters = [];
+                foundLettersIndices = []; // Réinitialiser les lettres trouvées
                 currentTargetWord = targetWords[Math.floor(Math.random() * targetWords.length)];
-                messageDiv.innerHTML = 'Trouve les lettres pour faire:<br><span class="sparkle-emoji">✨</span><span id="targetWord">' + currentTargetWord + '</span><span class="sparkle-emoji">⭐</span>';
+                messageDiv.innerHTML = 'Trouve les lettres pour faire:<br><span class="sparkle-emoji">✨</span><span id="targetWord"></span><span class="sparkle-emoji">⭐</span>';
                 basket.items = [];
+
+                // Re-créer l'affichage du mot avec les spans
+                const newTargetWordSpan = document.getElementById('targetWord');
+                for (let i = 0; i < currentTargetWord.length; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'target-letter';
+                    span.textContent = currentTargetWord[i];
+                    span.dataset.index = i;
+                    newTargetWordSpan.appendChild(span);
+                }
             }, 5000);
         }
 
@@ -1219,7 +1320,15 @@
                         // Arrivé au panier
                         basket.items.push(item.char);
                         lettersAndNumbers.splice(i, 1);
-                        playHappySound();
+
+                        // Vérifier si c'est une lettre du mot cible
+                        const isTargetLetter = updateFoundLetters(item.char);
+
+                        if (!isTargetLetter) {
+                            // Son normal si ce n'est pas une lettre du mot
+                            playHappySound();
+                        }
+
                         createStarBurst(basket.x, basket.y, 20);
 
                         // Vérifier si on a gagné!
