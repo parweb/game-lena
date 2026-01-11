@@ -1,6 +1,11 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import type { User } from '../types';
-import { saveUserPoints } from '../hooks/useUsersWithPoints';
+import {
+  getSelectedUserId,
+  setSelectedUserId,
+  getSelectedUser,
+  addPointsToUser
+} from '../store/usersStore';
 
 interface UserContextType {
   selectedUser: User | null;
@@ -8,39 +13,18 @@ interface UserContextType {
   returnPath: string | null;
   setReturnPath: (path: string | null) => void;
   addPoints: (points: number, reason?: string) => void;
+  refreshUser: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'game-lena-selected-user';
 const RETURN_PATH_KEY = 'game-lena-return-path';
 
-// Load user from localStorage
-function loadUserFromStorage(): User | null {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : null;
-  } catch (error) {
-    console.error('Failed to load user from localStorage:', error);
-    return null;
-  }
-}
-
-// Save user to localStorage
-function saveUserToStorage(user: User | null) {
-  try {
-    if (user) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  } catch (error) {
-    console.error('Failed to save user to localStorage:', error);
-  }
-}
-
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [selectedUser, setSelectedUser] = useState<User | null>(loadUserFromStorage);
+  const [selectedUser, setSelectedUserState] = useState<User | null>(() => {
+    return getSelectedUser();
+  });
+
   const [returnPath, setReturnPath] = useState<string | null>(() => {
     try {
       return localStorage.getItem(RETURN_PATH_KEY);
@@ -49,30 +33,55 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  const addPoints = (points: number, reason?: string) => {
-    if (selectedUser) {
-      const updatedUser = { ...selectedUser, points: selectedUser.points + points };
-      setSelectedUser(updatedUser);
+  // Rafraîchir l'utilisateur depuis le store
+  const refreshUser = useCallback(() => {
+    const userId = getSelectedUserId();
+    if (userId) {
+      const user = getSelectedUser();
+      setSelectedUserState(user);
+    }
+  }, []);
 
-      // Sauvegarder les points dans le localStorage global
-      saveUserPoints(selectedUser.id, updatedUser.points);
+  // Setter qui sauvegarde aussi l'ID dans le store
+  const setSelectedUser = useCallback((user: User | null) => {
+    setSelectedUserState(user);
+    setSelectedUserId(user?.id || null);
+  }, []);
 
-      // Dispatch custom events for animations/notifications
+  // Ajouter des points
+  const addPoints = useCallback((points: number, reason?: string) => {
+    if (!selectedUser) return;
+
+    // Mettre à jour dans le store
+    const updatedUser = addPointsToUser(selectedUser.id, points);
+
+    if (updatedUser) {
+      // Mettre à jour le state local
+      setSelectedUserState(updatedUser);
+
+      // Dispatch event pour les notifications
       window.dispatchEvent(new CustomEvent('pointsEarned', {
         detail: { points, reason, totalPoints: updatedUser.points }
       }));
-
-      // Notify other components that points were updated
-      window.dispatchEvent(new Event('userPointsUpdated'));
     }
-  };
-
-  // Save to localStorage whenever selectedUser changes
-  useEffect(() => {
-    saveUserToStorage(selectedUser);
   }, [selectedUser]);
 
-  // Save returnPath to localStorage
+  // Écouter les changements du store (ex: autre onglet)
+  useEffect(() => {
+    const handleStoreUpdate = () => {
+      refreshUser();
+    };
+
+    window.addEventListener('usersStoreUpdated', handleStoreUpdate);
+    window.addEventListener('storage', handleStoreUpdate);
+
+    return () => {
+      window.removeEventListener('usersStoreUpdated', handleStoreUpdate);
+      window.removeEventListener('storage', handleStoreUpdate);
+    };
+  }, [refreshUser]);
+
+  // Sauvegarder returnPath
   useEffect(() => {
     try {
       if (returnPath) {
@@ -86,7 +95,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, [returnPath]);
 
   return (
-    <UserContext.Provider value={{ selectedUser, setSelectedUser, returnPath, setReturnPath, addPoints }}>
+    <UserContext.Provider value={{
+      selectedUser,
+      setSelectedUser,
+      returnPath,
+      setReturnPath,
+      addPoints,
+      refreshUser
+    }}>
       {children}
     </UserContext.Provider>
   );
