@@ -675,8 +675,8 @@
                     // Son de victoire intermédiaire!
                     playIntermediateVictorySound();
 
-                    // Petite explosion d'étoiles sur le mot
-                    createStarBurst(currentTargetWordSpan.offsetLeft + currentTargetWordSpan.offsetWidth / 2, currentTargetWordSpan.offsetTop + 50, 15);
+                    // Petite explosion d'étoiles au milieu de l'écran en haut
+                    createStarBurst(canvas.width / 2, 100, 15);
 
                     return true; // Lettre du mot trouvée!
                 }
