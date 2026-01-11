@@ -1,9 +1,22 @@
 import { serve } from "bun";
+import { file } from "bun";
 import index from "./index.html";
+import { join } from "path";
 
 const server = serve({
   port: 10111,
   routes: {
+    // Serve static game files from games directory
+    "/games/*": async (req) => {
+      const url = new URL(req.url);
+      const filePath = join(process.cwd(), url.pathname);
+      try {
+        return new Response(file(filePath));
+      } catch (e) {
+        return new Response("Game not found", { status: 404 });
+      }
+    },
+
     // Serve index.html for all unmatched routes.
     "/*": index,
 

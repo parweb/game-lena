@@ -7,30 +7,49 @@ import "./index.css";
 
 type Screen = 'user-selection' | 'game-list' | 'game-player';
 
+// Helper function to transition with View Transitions API
+function transitionView(callback: () => void) {
+  if ('startViewTransition' in document) {
+    (document as any).startViewTransition(() => {
+      callback();
+    });
+  } else {
+    callback();
+  }
+}
+
 export function App() {
   const [screen, setScreen] = useState<Screen>('user-selection');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
 
   const handleSelectUser = (user: User) => {
-    setSelectedUser(user);
-    setScreen('game-list');
+    transitionView(() => {
+      setSelectedUser(user);
+      setScreen('game-list');
+    });
   };
 
   const handleSelectGame = (game: Game) => {
-    setSelectedGame(game);
-    setScreen('game-player');
+    transitionView(() => {
+      setSelectedGame(game);
+      setScreen('game-player');
+    });
   };
 
   const handleBackToUserSelection = () => {
-    setSelectedUser(null);
-    setSelectedGame(null);
-    setScreen('user-selection');
+    transitionView(() => {
+      setSelectedUser(null);
+      setSelectedGame(null);
+      setScreen('user-selection');
+    });
   };
 
   const handleBackToGameList = () => {
-    setSelectedGame(null);
-    setScreen('game-list');
+    transitionView(() => {
+      setSelectedGame(null);
+      setScreen('game-list');
+    });
   };
 
   if (screen === 'user-selection') {
