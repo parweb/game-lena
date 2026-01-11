@@ -170,6 +170,35 @@
             oscillator.stop(audioContext.currentTime + 0.1);
         }
 
+        // Son "miam" pour l'enfant qui mange
+        function playEatingSound() {
+            // Son 1: Miam montant
+            const osc1 = audioContext.createOscillator();
+            const gain1 = audioContext.createGain();
+            osc1.connect(gain1);
+            gain1.connect(audioContext.destination);
+            osc1.frequency.setValueAtTime(400, audioContext.currentTime);
+            osc1.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+            gain1.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gain1.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            osc1.type = 'sine';
+            osc1.start(audioContext.currentTime);
+            osc1.stop(audioContext.currentTime + 0.2);
+
+            // Son 2: Gulp
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            osc2.frequency.setValueAtTime(300, audioContext.currentTime + 0.15);
+            osc2.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.25);
+            gain2.gain.setValueAtTime(0.15, audioContext.currentTime + 0.15);
+            gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            osc2.type = 'triangle';
+            osc2.start(audioContext.currentTime + 0.15);
+            osc2.stop(audioContext.currentTime + 0.25);
+        }
+
         // Son d'explosion rigolo pour le panier
         function playExplosionSound() {
             // Son 1: Boing descendant
@@ -498,6 +527,21 @@
         let nextSpawnTime = Date.now() + 2000; // Premier spawn dans 2 secondes
         let escapedLetters = []; // Lettres qui s'échappent du panier
 
+        // L'enfant qui mange les lettres
+        let child = {
+            x: 750,
+            y: 480,
+            baseY: 480,
+            scale: 1,
+            mouthOpen: 0, // 0 = fermée, 1 = ouverte
+            eating: false,
+            jumping: false,
+            jumpSpeed: 0,
+            rotation: 0,
+            wiggle: 0,
+            eatenCount: 0
+        };
+
         // Paramètres du tapis roulant
         const conveyorBeltY = 540; // Position Y du tapis roulant
         const conveyorSpeed = 1.5; // Vitesse lente pour débutant (pixels par frame)
@@ -607,6 +651,83 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(basket.items.length, 0, 15);
+
+            ctx.restore();
+        }
+
+        // Dessiner l'enfant
+        function drawChild(x, y, mouthOpen) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Corps (robe/vêtement)
+            ctx.fillStyle = '#FF69B4'; // Rose
+            ctx.beginPath();
+            ctx.ellipse(0, 25, 30, 40, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bras gauche
+            ctx.strokeStyle = '#FFB6C1';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-20, 15);
+            ctx.lineTo(-35, 30);
+            ctx.stroke();
+
+            // Bras droit
+            ctx.beginPath();
+            ctx.moveTo(20, 15);
+            ctx.lineTo(35, 30);
+            ctx.stroke();
+
+            // Tête
+            ctx.fillStyle = '#FFDAB9'; // Couleur peau
+            ctx.beginPath();
+            ctx.arc(0, -10, 25, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cheveux
+            ctx.fillStyle = '#8B4513';
+            ctx.beginPath();
+            ctx.arc(-10, -20, 12, 0, Math.PI * 2);
+            ctx.arc(0, -25, 12, 0, Math.PI * 2);
+            ctx.arc(10, -20, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Yeux
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(-8, -12, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(8, -12, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Bouche - change selon mouthOpen
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (mouthOpen > 0.5) {
+                // Bouche grande ouverte (mange!)
+                ctx.arc(0, 0, 8 * mouthOpen, 0, Math.PI);
+                ctx.fillStyle = '#FF6347';
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // Bouche souriante
+                ctx.arc(0, 0, 6, 0, Math.PI);
+                ctx.stroke();
+            }
+
+            // Joues roses
+            ctx.fillStyle = 'rgba(255, 182, 193, 0.5)';
+            ctx.beginPath();
+            ctx.arc(-12, -5, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(12, -5, 5, 0, Math.PI * 2);
+            ctx.fill();
 
             ctx.restore();
         }
@@ -857,11 +978,34 @@
                     // Légère animation de rebond
                     item.y = item.baseY + Math.sin(item.x * 0.05) * 2;
 
-                    // Supprimer si hors de l'écran
-                    if (item.x > canvas.width + 50) {
+                    // Si arrive près de l'enfant, il la mange!
+                    if (item.x >= 720) {
+                        item.onConveyor = false;
+                        item.eatenByChild = true;
+                        child.eating = true;
+                        child.mouthOpen = 1;
+                        child.scale = 1.2;
+                        playEatingSound();
+                        createStarBurst(child.x, child.y - 10, 10);
+                    }
+                } else if (item.eatenByChild) {
+                    // Voler vers la bouche de l'enfant
+                    const dx = child.x - item.x;
+                    const dy = child.y - 10 - item.y; // Vers la bouche
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 5) {
+                        // Mangé!
                         lettersAndNumbers.splice(i, 1);
-                        // Petit son triste si la lettre est ratée
-                        playColorChangeSound();
+                        child.eatenCount++;
+                    } else {
+                        // Continuer à voler vers la bouche
+                        const speed = 6;
+                        item.x += (dx / distance) * speed;
+                        item.y += (dy / distance) * speed;
+                        item.rotation += 0.3;
+                        item.scale -= 0.02;
+                        if (item.scale < 0.2) item.scale = 0.2;
                     }
                 }
             }
@@ -912,6 +1056,43 @@
                 if (letter.life <= 0 || letter.y > canvas.height + 100) {
                     escapedLetters.splice(i, 1);
                 }
+            }
+
+            // Mise à jour de l'enfant
+            if (child.jumping) {
+                child.jumpSpeed += 0.8;
+                child.y += child.jumpSpeed;
+
+                if (child.y >= child.baseY) {
+                    child.y = child.baseY;
+                    child.jumping = false;
+                    child.jumpSpeed = 0;
+                }
+            }
+
+            if (child.wiggle > 0) {
+                child.wiggle -= 0.5;
+            }
+
+            // Bouche se ferme progressivement après avoir mangé
+            if (child.mouthOpen > 0) {
+                child.mouthOpen -= 0.05;
+                if (child.mouthOpen < 0) {
+                    child.mouthOpen = 0;
+                    child.eating = false;
+                }
+            }
+
+            // Retour à la taille normale
+            if (child.scale > 1) {
+                child.scale -= 0.015;
+                if (child.scale < 1) child.scale = 1;
+            }
+
+            if (Math.abs(child.rotation) > 0.01) {
+                child.rotation *= 0.85;
+            } else {
+                child.rotation = 0;
             }
         }
 
@@ -1025,6 +1206,19 @@
             drawBasket(basket.x, basket.y);
             ctx.restore();
 
+            // Dessiner l'enfant avec animations
+            ctx.save();
+            ctx.translate(child.x, child.y);
+            ctx.rotate(child.rotation);
+            ctx.scale(child.scale, child.scale);
+            if (child.wiggle > 0) {
+                const wiggleAmount = Math.sin(Date.now() * 0.05) * child.wiggle;
+                ctx.translate(wiggleAmount, 0);
+            }
+            ctx.translate(-child.x, -child.y);
+            drawChild(child.x, child.y, child.mouthOpen);
+            ctx.restore();
+
             // Dessiner les lettres en vol vers le panier (par dessus tout)
             lettersAndNumbers.forEach(item => {
                 if (item.flyingToBasket) {
@@ -1094,6 +1288,24 @@
                         return;
                     }
                 }
+            }
+
+            // Vérifier si on clique sur l'enfant (PRIORITÉ)
+            const distChild = Math.sqrt(
+                Math.pow(mouseX - child.x, 2) +
+                Math.pow(mouseY - child.y, 2)
+            );
+
+            if (distChild < 50) {
+                // Animation de l'enfant
+                child.jumping = true;
+                child.jumpSpeed = -18;
+                child.scale = 1.3;
+                child.rotation = (Math.random() - 0.5) * 0.4;
+                child.wiggle = 15;
+                playGoatSound();
+                createStarBurst(child.x, child.y - 30, 15);
+                return;
             }
 
             // Vérifier si on clique sur le panier (PRIORITÉ)
