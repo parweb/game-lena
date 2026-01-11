@@ -1056,6 +1056,9 @@
             }
         }
 
+        // Variable pour l'effet de perte
+        let lossFlash = 0;
+
         // Explosion rigolote du panier - toutes les lettres s'échappent!
         function explodeBasket() {
             if (basket.items.length === 0) return;
@@ -1085,6 +1088,21 @@
 
             basket.items = []; // Vider le panier
             basket.scale = 1.5; // Le panier grossit de surprise!
+
+            // RÉINITIALISER le progrès du mot trouvé!
+            foundLettersIndices = [];
+
+            // Effet visuel de perte sur le mot
+            lossFlash = 1;
+
+            // Explosion d'étoiles ROUGES au centre pour montrer la perte
+            for (let i = 0; i < 30; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 100;
+                const x = canvas.width / 2 + Math.cos(angle) * distance;
+                const y = canvas.height / 2 + Math.sin(angle) * distance;
+                createStarBurst(x, y, 3);
+            }
         }
 
         // Mise à jour de l'animation
@@ -1260,6 +1278,12 @@
             }
             if (grassPulse > 0) {
                 grassPulse -= 0.05;
+            }
+
+            // Effet de perte (flash rouge)
+            if (lossFlash > 0) {
+                lossFlash -= 0.03;
+                if (lossFlash < 0) lossFlash = 0;
             }
 
             // Mise à jour des étoiles
@@ -1518,14 +1542,25 @@
                     const x = startX + i * letterSpacing;
 
                     // Animation de rebond
-                    const bounceOffset = Math.sin(time * 1.5 + i * 0.2) * 10;
-                    const y = baseY + bounceOffset;
+                    let bounceOffset = Math.sin(time * 1.5 + i * 0.2) * 10;
+                    let y = baseY + bounceOffset;
 
                     // Animation de rotation
-                    const rotation = Math.sin(time + i * 0.3) * 0.1;
+                    let rotation = Math.sin(time + i * 0.3) * 0.1;
 
                     // Animation de scale
-                    const scaleAnim = 1 + Math.sin(time * 2 + i * 0.5) * 0.1;
+                    let scaleAnim = 1 + Math.sin(time * 2 + i * 0.5) * 0.1;
+
+                    // EFFET DE PERTE: Flash rouge et tremblement
+                    if (lossFlash > 0) {
+                        // Tremblement violent
+                        const shake = lossFlash * 20;
+                        y += (Math.random() - 0.5) * shake;
+                        rotation += (Math.random() - 0.5) * lossFlash * 0.5;
+
+                        // Pulse d'échelle
+                        scaleAnim *= (1 + lossFlash * 0.3);
+                    }
 
                     ctx.save();
                     ctx.translate(x, y);
@@ -1536,7 +1571,12 @@
                     const isFound = foundLettersIndices.includes(i);
 
                     // Fond coloré
-                    if (isFound) {
+                    if (lossFlash > 0) {
+                        // EFFET DE PERTE: Flash rouge intense!
+                        ctx.shadowColor = '#FF0000';
+                        ctx.shadowBlur = 50 * lossFlash;
+                        ctx.fillStyle = '#FF0000';
+                    } else if (isFound) {
                         // Lettre trouvée = VERT FLUO avec glow
                         ctx.shadowColor = '#00FF00';
                         ctx.shadowBlur = 40;
@@ -1845,7 +1885,10 @@
                 playKoalaSound();
                 createStarBurst(basket.x, basket.y - 30, 15);
 
-                // Note: On ne fait plus exploser le panier pour ne pas perdre les lettres trouvées!
+                // EFFET RIGOLO: Explosion du panier - on perd tout!
+                if (basket.items.length > 0) {
+                    explodeBasket();
+                }
                 return;
             }
 
