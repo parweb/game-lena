@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import type { User } from '../types';
+import { saveUserPoints } from '../hooks/useUsersWithPoints';
 
 interface UserContextType {
   selectedUser: User | null;
@@ -53,10 +54,16 @@ export function UserProvider({ children }: { children: ReactNode }) {
       const updatedUser = { ...selectedUser, points: selectedUser.points + points };
       setSelectedUser(updatedUser);
 
-      // Dispatch custom event for animations/notifications
+      // Sauvegarder les points dans le localStorage global
+      saveUserPoints(selectedUser.id, updatedUser.points);
+
+      // Dispatch custom events for animations/notifications
       window.dispatchEvent(new CustomEvent('pointsEarned', {
         detail: { points, reason, totalPoints: updatedUser.points }
       }));
+
+      // Notify other components that points were updated
+      window.dispatchEvent(new Event('userPointsUpdated'));
     }
   };
 

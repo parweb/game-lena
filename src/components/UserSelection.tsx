@@ -1,7 +1,7 @@
-import { users } from '../data';
 import type { User } from '../types';
 import { playVictorySound, playSparkleSound, playBubbleSound } from '../utils/sounds';
 import { useEffect } from 'react';
+import { useUsersWithPoints } from '../hooks/useUsersWithPoints';
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
@@ -10,6 +10,9 @@ interface UserSelectionProps {
 const floatingEmojis = ['🎈', '🎪', '🎠', '🎡', '🎢', '🎭', '🎨', '🎯', '🎲', '🎳'];
 
 export function UserSelection({ onSelectUser }: UserSelectionProps) {
+  // Load users with their current points
+  const users = useUsersWithPoints();
+
   // Play entrance sound
   useEffect(() => {
     playVictorySound();
@@ -102,6 +105,13 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                   }}
                 >
                   {user.name}
+                </div>
+
+                {/* Points display */}
+                <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-[#FFD93D] shadow-lg">
+                  <p className="text-2xl font-black text-[#FFD93D]" style={{ fontFamily: 'Fredoka, cursive' }}>
+                    ⭐ {user.points} points
+                  </p>
                 </div>
               </div>
 
