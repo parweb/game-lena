@@ -3,6 +3,7 @@ import { UserProvider } from './context/UserContext';
 import { UserSelectionPage } from './pages/UserSelectionPage';
 import { GameListPage } from './pages/GameListPage';
 import { GamePlayerPage } from './pages/GamePlayerPage';
+import { ProfileEditorPage } from './pages/ProfileEditorPage';
 import { PointsNotificationManager } from './components/PointsNotificationManager';
 import "./index.css";
 
@@ -15,6 +16,7 @@ export function App() {
           <Route path="/" element={<UserSelectionPage />} />
           <Route path="/games" element={<GameListPage />} />
           <Route path="/play/:gameId" element={<GamePlayerPage />} />
+          <Route path="/edit-profile/:userId" element={<ProfileEditorPage />} />
         </Routes>
       </UserProvider>
     </BrowserRouter>

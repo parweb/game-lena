@@ -1,7 +1,9 @@
 import type { User } from '../types';
-import { playVictorySound, playSparkleSound, playBubbleSound } from '../utils/sounds';
+import { playVictorySound, playSparkleSound, playBubbleSound, playClickSound } from '../utils/sounds';
 import { useEffect } from 'react';
 import { useUsersWithPoints } from '../hooks/useUsersWithPoints';
+import { useNavigate } from 'react-router-dom';
+import { navigateWithTransition } from '../utils/navigation';
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
@@ -10,10 +12,9 @@ interface UserSelectionProps {
 const floatingEmojis = ['🎈', '🎪', '🎠', '🎡', '🎢', '🎭', '🎨', '🎯', '🎲', '🎳'];
 
 export function UserSelection({ onSelectUser }: UserSelectionProps) {
-  // Load users with their current points
   const users = useUsersWithPoints();
+  const navigate = useNavigate();
 
-  // Play entrance sound
   useEffect(() => {
     playVictorySound();
   }, []);
@@ -21,6 +22,12 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const handleUserClick = (user: User) => {
     playSparkleSound();
     setTimeout(() => onSelectUser(user), 200);
+  };
+
+  const handleEditClick = (e: React.MouseEvent, user: User) => {
+    e.stopPropagation();
+    playClickSound();
+    setTimeout(() => navigateWithTransition(navigate, `/edit-profile/${user.id}`), 100);
   };
 
   return (
@@ -61,10 +68,8 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       {/* User Cards Grid */}
       <div className="relative grid grid-cols-2 md:grid-cols-4 gap-10 max-w-7xl w-full mb-16">
         {users.map((user, index) => (
-          <button
+          <div
             key={user.id}
-            onClick={() => handleUserClick(user)}
-            onMouseEnter={() => playBubbleSound()}
             className="group relative outline-none animate-pop-in"
             style={{ animationDelay: `${0.4 + index * 0.1}s` }}
           >
@@ -75,9 +80,22 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
               }}
             ></div>
 
+            {/* Edit Button */}
+            <button
+              onClick={(e) => handleEditClick(e, user)}
+              onMouseEnter={() => playClickSound()}
+              className="absolute -top-3 -right-3 z-20 bg-white text-3xl p-3 rounded-full shadow-xl border-4 transform hover:scale-110 transition-all active:scale-95"
+              style={{ borderColor: user.color }}
+              title="Modifier le profil"
+            >
+              ✏️
+            </button>
+
             {/* Card */}
-            <div
-              className="card-candy relative overflow-hidden"
+            <button
+              onClick={() => handleUserClick(user)}
+              onMouseEnter={() => playBubbleSound()}
+              className="card-candy relative overflow-hidden w-full text-left"
               style={{
                 borderColor: user.color,
                 backgroundColor: 'white'
@@ -128,8 +146,8 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
               <div className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful" style={{ animationDelay: '0.3s' }}>
                 🎪
               </div>
-            </div>
-          </button>
+            </button>
+          </div>
         ))}
       </div>
 

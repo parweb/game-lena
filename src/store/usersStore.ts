@@ -112,6 +112,23 @@ export function getSelectedUser(): User | null {
   return loadUser(userId);
 }
 
+// Mettre à jour le profil d'un utilisateur (nom et avatar)
+export function updateUserProfile(userId: string, name: string, avatar: string): User | null {
+  const users = loadAllUsers();
+  const user = users[userId];
+
+  if (!user) {
+    console.error(`User ${userId} not found`);
+    return null;
+  }
+
+  user.name = name;
+  user.avatar = avatar;
+  saveAllUsers(users);
+
+  return user;
+}
+
 // Réinitialiser tous les points (utile pour debug/testing)
 export function resetAllPoints(): void {
   const users = loadAllUsers();
