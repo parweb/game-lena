@@ -11,5 +11,6 @@ export interface Game {
   description: string;
   thumbnail: string;
   path: string;
+  previewImage?: string;
   difficulty: 'easy' | 'medium' | 'hard';
 }

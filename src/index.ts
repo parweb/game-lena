@@ -17,6 +17,17 @@ const server = serve({
       }
     },
 
+    // Serve preview images from public directory
+    "/previews/*": async (req) => {
+      const url = new URL(req.url);
+      const filePath = join(process.cwd(), 'public', url.pathname);
+      try {
+        return new Response(file(filePath));
+      } catch (e) {
+        return new Response("Preview not found", { status: 404 });
+      }
+    },
+
     // Serve index.html for all unmatched routes.
     "/*": index,
 

@@ -62,18 +62,29 @@ export function GameList({ user, onSelectGame, onBack }: GameListProps) {
             {/* Card */}
             <div className="bg-white rounded-3xl shadow-2xl overflow-hidden border-8 border-white transform transition-all group-hover:shadow-[0_0_60px_rgba(255,255,255,0.9)]">
               {/* Thumbnail Preview */}
-              <div className="relative aspect-video bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 flex items-center justify-center">
-                <div className="text-9xl transform transition-transform group-hover:scale-125 group-hover:animate-bounce-fast">
-                  {game.thumbnail}
-                </div>
+              <div className="relative aspect-video bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 overflow-hidden">
+                {/* Game Preview Image */}
+                {game.previewImage ? (
+                  <img
+                    src={game.previewImage}
+                    alt={game.title}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-9xl">
+                      {game.thumbnail}
+                    </div>
+                  </div>
+                )}
 
                 {/* Difficulty Badge */}
-                <div className={`absolute top-4 right-4 ${difficultyColors[game.difficulty]} text-white font-black text-lg py-2 px-4 rounded-full shadow-lg`}>
+                <div className={`absolute top-4 right-4 ${difficultyColors[game.difficulty]} text-white font-black text-lg py-2 px-4 rounded-full shadow-lg z-10`}>
                   {difficultyLabels[game.difficulty]}
                 </div>
 
                 {/* Play Button Overlay */}
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all flex items-center justify-center">
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all flex items-center justify-center z-10">
                   <div className="transform scale-0 group-hover:scale-100 transition-transform bg-white rounded-full p-6 shadow-2xl">
                     <svg className="w-16 h-16 text-green-500" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z"/>
