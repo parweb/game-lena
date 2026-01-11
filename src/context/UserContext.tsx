@@ -4,11 +4,14 @@ import type { User } from '../types';
 interface UserContextType {
   selectedUser: User | null;
   setSelectedUser: (user: User | null) => void;
+  returnPath: string | null;
+  setReturnPath: (path: string | null) => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'game-lena-selected-user';
+const RETURN_PATH_KEY = 'game-lena-return-path';
 
 // Load user from localStorage
 function loadUserFromStorage(): User | null {
@@ -36,14 +39,34 @@ function saveUserToStorage(user: User | null) {
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [selectedUser, setSelectedUser] = useState<User | null>(loadUserFromStorage);
+  const [returnPath, setReturnPath] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(RETURN_PATH_KEY);
+    } catch {
+      return null;
+    }
+  });
 
   // Save to localStorage whenever selectedUser changes
   useEffect(() => {
     saveUserToStorage(selectedUser);
   }, [selectedUser]);
 
+  // Save returnPath to localStorage
+  useEffect(() => {
+    try {
+      if (returnPath) {
+        localStorage.setItem(RETURN_PATH_KEY, returnPath);
+      } else {
+        localStorage.removeItem(RETURN_PATH_KEY);
+      }
+    } catch (error) {
+      console.error('Failed to save return path:', error);
+    }
+  }, [returnPath]);
+
   return (
-    <UserContext.Provider value={{ selectedUser, setSelectedUser }}>
+    <UserContext.Provider value={{ selectedUser, setSelectedUser, returnPath, setReturnPath }}>
       {children}
     </UserContext.Provider>
   );

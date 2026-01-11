@@ -6,9 +6,10 @@ interface GamePlayerProps {
   game: Game;
   user: User | null;
   onBack: () => void;
+  onUserClick?: () => void;
 }
 
-export function GamePlayer({ game, user, onBack }: GamePlayerProps) {
+export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps) {
   useEffect(() => {
     playClickSound();
   }, []);
@@ -64,18 +65,22 @@ export function GamePlayer({ game, user, onBack }: GamePlayerProps) {
             <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">En cours</p>
             <p className="text-3xl font-black text-[#2D1B4E]">{game.title}</p>
           </div>
-          {user && (
+          {user && onUserClick && (
             <>
               <div className="h-12 w-px bg-gray-300 mx-2"></div>
-              <div className="flex items-center gap-3">
+              <button
+                onClick={onUserClick}
+                onMouseEnter={() => playClickSound()}
+                className="flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer rounded-full px-4 py-2 hover:bg-white/50"
+              >
                 <span className="text-5xl">{user.avatar}</span>
                 <div className="text-left">
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Joueur</p>
+                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">Joueur (changer)</p>
                   <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
                     {user.name}
                   </p>
                 </div>
-              </div>
+              </button>
             </>
           )}
         </div>

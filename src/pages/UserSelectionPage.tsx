@@ -7,20 +7,28 @@ import type { User } from '../types';
 
 export function UserSelectionPage() {
   const navigate = useNavigate();
-  const { selectedUser, setSelectedUser } = useUser();
+  const { selectedUser, setSelectedUser, returnPath, setReturnPath } = useUser();
 
-  // If user already selected (from localStorage), redirect to games
+  // If user already selected (from localStorage) and no returnPath, redirect to games
   useEffect(() => {
-    if (selectedUser) {
+    if (selectedUser && !returnPath) {
       navigateWithTransition(navigate, '/games');
     }
-  }, [selectedUser, navigate]);
+  }, [selectedUser, returnPath, navigate]);
 
   const handleSelectUser = (user: User) => {
-    // Update user in context (state) but don't put in URL
+    // Update user in context
     setSelectedUser(user);
-    // Navigate to /games
-    navigateWithTransition(navigate, '/games');
+
+    // If there's a return path, go back there
+    if (returnPath) {
+      const path = returnPath;
+      setReturnPath(null); // Clear return path
+      navigateWithTransition(navigate, path);
+    } else {
+      // Otherwise go to games
+      navigateWithTransition(navigate, '/games');
+    }
   };
 
   return <UserSelection onSelectUser={handleSelectUser} />;

@@ -7,6 +7,7 @@ interface GameListProps {
   user: User;
   onSelectGame: (game: Game) => void;
   onBack: () => void;
+  onUserClick?: () => void;
 }
 
 const difficultyConfig = {
@@ -17,7 +18,7 @@ const difficultyConfig = {
 
 const decorativeEmojis = ['🎪', '🎨', '🎭', '🎸', '🎺', '🎹'];
 
-export function GameList({ user, onSelectGame, onBack }: GameListProps) {
+export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListProps) {
   useEffect(() => {
     playChirpSound();
   }, []);
@@ -67,17 +68,19 @@ export function GameList({ user, onSelectGame, onBack }: GameListProps) {
             ← Retour
           </button>
 
-          {/* User Badge */}
-          <div
-            className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in"
+          {/* User Badge - Clickable */}
+          <button
+            onClick={onUserClick}
+            onMouseEnter={() => playClickSound()}
+            className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in transform hover:scale-105 transition-transform cursor-pointer"
             style={{
               borderColor: user.color,
               animationDelay: '0.1s'
             }}
           >
             <span className="text-7xl animate-bounce-playful">{user.avatar}</span>
-            <div style={{ fontFamily: 'Baloo 2, cursive' }}>
-              <p className="text-lg font-bold text-gray-500">Joueur:</p>
+            <div style={{ fontFamily: 'Baloo 2, cursive' }} className="text-left">
+              <p className="text-lg font-bold text-gray-500">Joueur: (cliquer pour changer)</p>
               <p
                 className="text-4xl font-black"
                 style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}
@@ -85,7 +88,7 @@ export function GameList({ user, onSelectGame, onBack }: GameListProps) {
                 {user.name}
               </p>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* Title */}
