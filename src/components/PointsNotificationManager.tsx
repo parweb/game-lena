@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { PointsNotification } from './PointsNotification';
+
+interface Notification {
+  id: string;
+  points: number;
+  reason?: string;
+}
+
+export function PointsNotificationManager() {
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  useEffect(() => {
+    const handlePointsEarned = (event: CustomEvent) => {
+      const { points, reason } = event.detail;
+
+      if (points > 0) {
+        const notification: Notification = {
+          id: `${Date.now()}-${Math.random()}`,
+          points,
+          reason,
+        };
+
+        setNotifications((prev) => [...prev, notification]);
+      }
+    };
+
+    window.addEventListener('pointsEarned', handlePointsEarned as EventListener);
+
+    return () => {
+      window.removeEventListener('pointsEarned', handlePointsEarned as EventListener);
+    };
+  }, []);
+
+  const removeNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  return (
+    <>
+      {notifications.map((notification, index) => (
+        <div
+          key={notification.id}
+          style={{
+            position: 'fixed',
+            top: `${6 + index * 7}rem`,
+            right: '2rem',
+            zIndex: 50,
+          }}
+        >
+          <PointsNotification
+            points={notification.points}
+            reason={notification.reason}
+            onComplete={() => removeNotification(notification.id)}
+          />
+        </div>
+      ))}
+    </>
+  );
+}

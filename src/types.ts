@@ -3,6 +3,7 @@ export interface User {
   name: string;
   avatar: string;
   color: string;
+  points: number;
 }
 
 export interface Game {

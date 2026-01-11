@@ -1,6 +1,8 @@
 import type { Game, User } from '../types';
 import { playWhooshSound, playClickSound } from '../utils/sounds';
 import { useEffect } from 'react';
+import { useGameMessages } from '../hooks/useGameMessages';
+import { useUser } from '../context/UserContext';
 
 interface GamePlayerProps {
   game: Game;
@@ -10,8 +12,16 @@ interface GamePlayerProps {
 }
 
 export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps) {
+  const { addPoints } = useUser();
+
+  // Listen to game messages
+  useGameMessages();
+
   useEffect(() => {
     playClickSound();
+
+    // Award points for starting a game
+    addPoints(5, 'Lancement du jeu');
   }, []);
 
   const handleBack = () => {
@@ -83,6 +93,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
                   <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
                     {user.name}
                   </p>
+                  <p className="text-lg font-bold text-[#FFD93D]">⭐ {user.points} points</p>
                 </div>
               </button>
             </>

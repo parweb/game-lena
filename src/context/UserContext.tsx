@@ -6,6 +6,7 @@ interface UserContextType {
   setSelectedUser: (user: User | null) => void;
   returnPath: string | null;
   setReturnPath: (path: string | null) => void;
+  addPoints: (points: number, reason?: string) => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -47,6 +48,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  const addPoints = (points: number, reason?: string) => {
+    if (selectedUser) {
+      const updatedUser = { ...selectedUser, points: selectedUser.points + points };
+      setSelectedUser(updatedUser);
+
+      // Dispatch custom event for animations/notifications
+      window.dispatchEvent(new CustomEvent('pointsEarned', {
+        detail: { points, reason, totalPoints: updatedUser.points }
+      }));
+    }
+  };
+
   // Save to localStorage whenever selectedUser changes
   useEffect(() => {
     saveUserToStorage(selectedUser);
@@ -66,7 +79,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   }, [returnPath]);
 
   return (
-    <UserContext.Provider value={{ selectedUser, setSelectedUser, returnPath, setReturnPath }}>
+    <UserContext.Provider value={{ selectedUser, setSelectedUser, returnPath, setReturnPath, addPoints }}>
       {children}
     </UserContext.Provider>
   );

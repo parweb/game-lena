@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exemple de Jeu avec Points</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      max-width: 600px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    button {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .score {
+      font-size: 2rem;
+      margin: 20px 0;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+    }
+
+    .instructions {
+      margin-top: 30px;
+      font-size: 0.9rem;
+      opacity: 0.8;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🎮 Jeu d'Exemple</h1>
+
+    <div class="score">
+      Score du jeu: <span id="score">0</span>
+    </div>
+
+    <div>
+      <button onclick="collectStar()">⭐ Collecter une étoile</button>
+      <button onclick="completeLevel()">🏁 Compléter un niveau</button>
+      <button onclick="unlockAchievement()">🏆 Débloquer un succès</button>
+      <button onclick="performAction()">✨ Faire une action</button>
+      <button onclick="winGame()">👑 Gagner le jeu!</button>
+    </div>
+
+    <div class="instructions">
+      <p><strong>Instructions:</strong></p>
+      <p>Cliquez sur les boutons pour tester le système de points!</p>
+      <p>Chaque action envoie un message à l'application et attribue des points au joueur.</p>
+    </div>
+  </div>
+
+  <!-- Inclure l'API de points -->
+  <script src="game-api.js"></script>
+
+  <script>
+    let gameScore = 0;
+    let currentLevel = 1;
+
+    function updateScore(points) {
+      gameScore += points;
+      document.getElementById('score').textContent = gameScore;
+    }
+
+    function collectStar() {
+      updateScore(10);
+      GameAPI.itemCollected('étoile');
+    }
+
+    function completeLevel() {
+      updateScore(50);
+      GameAPI.levelCompleted(currentLevel);
+      currentLevel++;
+    }
+
+    function unlockAchievement() {
+      updateScore(100);
+      GameAPI.achievementUnlocked('Premier succès!');
+    }
+
+    function performAction() {
+      updateScore(5);
+      GameAPI.actionPerformed('Action ludique');
+    }
+
+    function winGame() {
+      updateScore(200);
+      GameAPI.gameCompleted();
+      alert('🎉 Félicitations! Tu as gagné le jeu!');
+    }
+
+    // Le jeu démarre automatiquement
+    console.log('🎮 Jeu chargé!');
+    GameAPI.gameStarted();
+  </script>
+</body>
+</html>

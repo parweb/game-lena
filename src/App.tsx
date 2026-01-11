@@ -3,12 +3,14 @@ import { UserProvider } from './context/UserContext';
 import { UserSelectionPage } from './pages/UserSelectionPage';
 import { GameListPage } from './pages/GameListPage';
 import { GamePlayerPage } from './pages/GamePlayerPage';
+import { PointsNotificationManager } from './components/PointsNotificationManager';
 import "./index.css";
 
 export function App() {
   return (
     <BrowserRouter>
       <UserProvider>
+        <PointsNotificationManager />
         <Routes>
           <Route path="/" element={<UserSelectionPage />} />
           <Route path="/games" element={<GameListPage />} />

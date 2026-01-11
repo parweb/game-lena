@@ -86,6 +86,7 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
               >
                 {user.name}
               </p>
+              <p className="text-2xl font-bold text-[#FFD93D] mt-1">⭐ {user.points} points</p>
             </div>
           </button>
         </div>
