@@ -1,39 +1,57 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { APITester } from "./APITester";
+import { useState } from 'react';
+import { UserSelection } from './components/UserSelection';
+import { GameList } from './components/GameList';
+import { GamePlayer } from './components/GamePlayer';
+import type { User, Game } from './types';
 import "./index.css";
 
-import logo from "./logo.svg";
-import reactLogo from "./react.svg";
+type Screen = 'user-selection' | 'game-list' | 'game-player';
 
 export function App() {
-  return (
-    <div className="container mx-auto p-8 text-center relative z-10">
-      <div className="flex justify-center items-center gap-8 mb-8">
-        <img
-          src={logo}
-          alt="Bun Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#646cffaa] scale-120"
-        />
-        <img
-          src={reactLogo}
-          alt="React Logo"
-          className="h-36 p-6 transition-all duration-300 hover:drop-shadow-[0_0_2em_#61dafbaa] [animation:spin_20s_linear_infinite]"
-        />
-      </div>
-      <Card>
-        <CardHeader className="gap-4">
-          <CardTitle className="text-3xl font-bold">Bun + React</CardTitle>
-          <CardDescription>
-            Edit <code className="rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono">src/App.tsx</code> and save to
-            test HMR
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <APITester />
-        </CardContent>
-      </Card>
-    </div>
-  );
+  const [screen, setScreen] = useState<Screen>('user-selection');
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+
+  const handleSelectUser = (user: User) => {
+    setSelectedUser(user);
+    setScreen('game-list');
+  };
+
+  const handleSelectGame = (game: Game) => {
+    setSelectedGame(game);
+    setScreen('game-player');
+  };
+
+  const handleBackToUserSelection = () => {
+    setSelectedUser(null);
+    setSelectedGame(null);
+    setScreen('user-selection');
+  };
+
+  const handleBackToGameList = () => {
+    setSelectedGame(null);
+    setScreen('game-list');
+  };
+
+  if (screen === 'user-selection') {
+    return <UserSelection onSelectUser={handleSelectUser} />;
+  }
+
+  if (screen === 'game-list' && selectedUser) {
+    return (
+      <GameList
+        user={selectedUser}
+        onSelectGame={handleSelectGame}
+        onBack={handleBackToUserSelection}
+      />
+    );
+  }
+
+  if (screen === 'game-player' && selectedGame) {
+    return <GamePlayer game={selectedGame} onBack={handleBackToGameList} />;
+  }
+
+  return null;
 }
 
 export default App;
