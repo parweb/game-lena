@@ -1507,17 +1507,6 @@
             } else if (!wonGame) {
                 const time = Date.now() * 0.001;
 
-                // Texte "Trouve les lettres pour faire:"
-                ctx.save();
-                ctx.font = 'bold 24px Comic Sans MS, cursive';
-                ctx.fillStyle = 'white';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-                ctx.shadowBlur = 10;
-                ctx.fillText('Trouve les lettres pour faire:', canvas.width / 2, 80);
-                ctx.restore();
-
                 // Dessiner les lettres du mot cible avec animations
                 const letterSpacing = 60;
                 const totalWidth = currentTargetWord.length * letterSpacing;
