@@ -498,15 +498,21 @@
         let nextSpawnTime = Date.now() + 2000; // Premier spawn dans 2 secondes
         let escapedLetters = []; // Lettres qui s'échappent du panier
 
-        // Créer une lettre ou un chiffre
+        // Paramètres du tapis roulant
+        const conveyorBeltY = 540; // Position Y du tapis roulant
+        const conveyorSpeed = 1.5; // Vitesse lente pour débutant (pixels par frame)
+        const conveyorBeltOffset = Date.now() * 0.05; // Pour l'animation du tapis
+
+        // Créer une lettre ou un chiffre sur le tapis roulant
         function createLetterOrNumber() {
             const isLetter = Math.random() > 0.5;
             const char = isLetter
                 ? availableLetters[Math.floor(Math.random() * availableLetters.length)]
                 : availableNumbers[Math.floor(Math.random() * availableNumbers.length)];
 
-            const x = Math.random() * (canvas.width - 100) + 50;
-            const y = canvas.height - 150; // Juste au-dessus de l'herbe
+            // Apparaît à gauche du tapis roulant
+            const x = -50;
+            const y = conveyorBeltY;
 
             lettersAndNumbers.push({
                 char: char,
@@ -519,8 +525,53 @@
                 wiggle: 0,
                 collected: false,
                 flyingToBasket: false,
-                flySpeed: 0
+                flySpeed: 0,
+                onConveyor: true // Sur le tapis roulant
             });
+        }
+
+        // Dessiner le tapis roulant
+        function drawConveyorBelt() {
+            const beltY = conveyorBeltY;
+            const beltHeight = 40;
+
+            // Fond du tapis
+            ctx.fillStyle = '#654321';
+            ctx.fillRect(0, beltY - beltHeight/2, canvas.width, beltHeight);
+
+            // Bordures
+            ctx.strokeStyle = '#3d2817';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(0, beltY - beltHeight/2, canvas.width, beltHeight);
+
+            // Lignes du tapis qui bougent (effet de mouvement)
+            ctx.strokeStyle = '#8B6F47';
+            ctx.lineWidth = 3;
+            const lineSpacing = 30;
+            const offset = (Date.now() * 0.05) % lineSpacing;
+
+            for (let x = -lineSpacing + offset; x < canvas.width; x += lineSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(x, beltY - beltHeight/2 + 5);
+                ctx.lineTo(x + 15, beltY - beltHeight/2 + 5);
+                ctx.moveTo(x + 5, beltY + beltHeight/2 - 5);
+                ctx.lineTo(x + 20, beltY + beltHeight/2 - 5);
+                ctx.stroke();
+            }
+
+            // Flèche pour indiquer la direction
+            ctx.fillStyle = '#FF6347';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 3;
+            const arrowX = 50;
+            const arrowY = beltY;
+            ctx.beginPath();
+            ctx.moveTo(arrowX, arrowY);
+            ctx.lineTo(arrowX + 30, arrowY);
+            ctx.lineTo(arrowX + 25, arrowY - 10);
+            ctx.moveTo(arrowX + 30, arrowY);
+            ctx.lineTo(arrowX + 25, arrowY + 10);
+            ctx.stroke();
         }
 
         // Dessiner le panier
@@ -768,10 +819,10 @@
                 }
             }
 
-            // Spawn de nouvelles lettres/chiffres
-            if (Date.now() >= nextSpawnTime && lettersAndNumbers.length < 6) {
+            // Spawn de nouvelles lettres/chiffres sur le tapis roulant
+            if (Date.now() >= nextSpawnTime && lettersAndNumbers.length < 5) {
                 createLetterOrNumber();
-                nextSpawnTime = Date.now() + 3000; // Prochain spawn dans 3 secondes
+                nextSpawnTime = Date.now() + 2500; // Prochain spawn dans 2.5 secondes
             }
 
             // Mise à jour des lettres/chiffres
@@ -799,10 +850,19 @@
                         item.scale -= 0.01;
                         if (item.scale < 0.3) item.scale = 0.3;
                     }
-                } else {
-                    // Animation de flottement
-                    item.y = item.baseY + Math.sin(Date.now() * 0.003 + item.x) * 5;
-                    item.rotation = Math.sin(Date.now() * 0.002 + item.x) * 0.1;
+                } else if (item.onConveyor) {
+                    // Déplacer sur le tapis roulant
+                    item.x += conveyorSpeed;
+
+                    // Légère animation de rebond
+                    item.y = item.baseY + Math.sin(item.x * 0.05) * 2;
+
+                    // Supprimer si hors de l'écran
+                    if (item.x > canvas.width + 50) {
+                        lettersAndNumbers.splice(i, 1);
+                        // Petit son triste si la lettre est ratée
+                        playColorChangeSound();
+                    }
                 }
             }
 
@@ -902,6 +962,9 @@
                 ctx.fillStyle = 'rgba(255, 255, 255, ' + (grassPulse * 0.3) + ')';
                 ctx.fillRect(0, canvas.height - 100, canvas.width, 100);
             }
+
+            // Dessiner le tapis roulant
+            drawConveyorBelt();
 
             // Dessiner les fleurs avec animations
             flowers.forEach(flower => {
@@ -1024,6 +1087,7 @@
                     if (dist < 30) {
                         // Attraper la lettre/chiffre
                         item.flyingToBasket = true;
+                        item.onConveyor = false; // Sort du tapis roulant
                         item.scale = 1.5;
                         playPickupSound();
                         createStarBurst(item.x, item.y, 15);
