@@ -689,44 +689,45 @@
             const mouseX = event.clientX - rect.left;
             const mouseY = event.clientY - rect.top;
 
-            // Vérifier si on clique sur un nuage
-            // Premier nuage
-            const dist1 = Math.sqrt(Math.pow(mouseX - 200, 2) + Math.pow(mouseY - 80, 2));
-            if (dist1 < 60) {
-                animateCloud(clouds[0]);
-                playSparkleSound();
-                createStarBurst(mouseX, mouseY, 15);
+            // Vérifier si on clique sur le koala (PRIORITÉ)
+            const distKoala = Math.sqrt(
+                Math.pow(mouseX - koala.x, 2) +
+                Math.pow(mouseY - koala.y, 2)
+            );
+
+            if (distKoala < 80) {
+                // Simple clic = sauter
+                animateCharacter(koala);
+                playKoalaSound();
+                createStarBurst(koala.x, koala.y - 50, 20);
+                clickCount++;
+                if (clickCount % 5 === 0) {
+                    playHappySound();
+                    createStarBurst(canvas.width / 2, 100, 30);
+                }
                 return;
             }
 
-            // Deuxième nuage
-            const dist2 = Math.sqrt(Math.pow(mouseX - 590, 2) + Math.pow(mouseY - 120, 2));
-            if (dist2 < 55) {
-                animateCloud(clouds[1]);
-                playSparkleSound();
-                createStarBurst(mouseX, mouseY, 15);
+            // Vérifier si on clique sur la biquette (PRIORITÉ)
+            const distGoat = Math.sqrt(
+                Math.pow(mouseX - goat.x, 2) +
+                Math.pow(mouseY - goat.y, 2)
+            );
+
+            if (distGoat < 80) {
+                // Simple clic = sauter
+                animateCharacter(goat);
+                playGoatSound();
+                createStarBurst(goat.x, goat.y - 50, 20);
+                clickCount++;
+                if (clickCount % 5 === 0) {
+                    playHappySound();
+                    createStarBurst(canvas.width / 2, 100, 30);
+                }
                 return;
             }
 
-            // Vérifier si on clique sur le ciel (en haut)
-            if (mouseY < canvas.height - 100 && mouseY > 200) {
-                currentSkyColor = (currentSkyColor + 1) % skyColors.length;
-                skyPulse = 1;
-                playColorChangeSound();
-                createStarBurst(mouseX, mouseY, 10);
-                return;
-            }
-
-            // Vérifier si on clique sur l'herbe (en bas)
-            if (mouseY >= canvas.height - 100) {
-                currentGrassColor = (currentGrassColor + 1) % grassColors.length;
-                grassPulse = 1;
-                playColorChangeSound();
-                createStarBurst(mouseX, mouseY, 10);
-                return;
-            }
-
-            // Vérifier si on clique sur une fleur
+            // Vérifier si on clique sur une fleur (PRIORITÉ)
             for (let i = flowers.length - 1; i >= 0; i--) {
                 const flower = flowers[i];
                 const dist = Math.sqrt(
@@ -749,41 +750,40 @@
                 }
             }
 
-            // Vérifier si on clique sur le koala
-            const distKoala = Math.sqrt(
-                Math.pow(mouseX - koala.x, 2) +
-                Math.pow(mouseY - koala.y, 2)
-            );
-
-            if (distKoala < 80) {
-                // Simple clic = sauter
-                animateCharacter(koala);
-                playKoalaSound();
-                createStarBurst(koala.x, koala.y - 50, 20);
-                clickCount++;
-                if (clickCount % 5 === 0) {
-                    playHappySound();
-                    createStarBurst(canvas.width / 2, 100, 30);
-                }
+            // Vérifier si on clique sur un nuage
+            // Premier nuage
+            const dist1 = Math.sqrt(Math.pow(mouseX - 200, 2) + Math.pow(mouseY - 80, 2));
+            if (dist1 < 60) {
+                animateCloud(clouds[0]);
+                playSparkleSound();
+                createStarBurst(mouseX, mouseY, 15);
                 return;
             }
 
-            // Vérifier si on clique sur la biquette
-            const distGoat = Math.sqrt(
-                Math.pow(mouseX - goat.x, 2) +
-                Math.pow(mouseY - goat.y, 2)
-            );
+            // Deuxième nuage
+            const dist2 = Math.sqrt(Math.pow(mouseX - 590, 2) + Math.pow(mouseY - 120, 2));
+            if (dist2 < 55) {
+                animateCloud(clouds[1]);
+                playSparkleSound();
+                createStarBurst(mouseX, mouseY, 15);
+                return;
+            }
 
-            if (distGoat < 80) {
-                // Simple clic = sauter
-                animateCharacter(goat);
-                playGoatSound();
-                createStarBurst(goat.x, goat.y - 50, 20);
-                clickCount++;
-                if (clickCount % 5 === 0) {
-                    playHappySound();
-                    createStarBurst(canvas.width / 2, 100, 30);
-                }
+            // Vérifier si on clique sur l'herbe (en bas) - AVANT le ciel
+            if (mouseY >= canvas.height - 100) {
+                currentGrassColor = (currentGrassColor + 1) % grassColors.length;
+                grassPulse = 1;
+                playColorChangeSound();
+                createStarBurst(mouseX, mouseY, 10);
+                return;
+            }
+
+            // Vérifier si on clique sur le ciel (en haut) - EN DERNIER
+            if (mouseY < canvas.height - 100 && mouseY > 200) {
+                currentSkyColor = (currentSkyColor + 1) % skyColors.length;
+                skyPulse = 1;
+                playColorChangeSound();
+                createStarBurst(mouseX, mouseY, 10);
                 return;
             }
         });
