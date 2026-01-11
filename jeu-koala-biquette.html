@@ -664,8 +664,10 @@
                 if (normalizedTarget[i] === normalizedLetter && !foundLettersIndices.includes(i)) {
                     foundLettersIndices.push(i);
 
-                    // Mettre à jour visuellement la lettre
-                    const letterSpans = targetWordSpan.querySelectorAll('.target-letter');
+                    // Récupérer l'élément actuel du DOM (important après une victoire!)
+                    const currentTargetWordSpan = document.getElementById('targetWord');
+                    const letterSpans = currentTargetWordSpan.querySelectorAll('.target-letter');
+
                     if (letterSpans[i]) {
                         letterSpans[i].classList.add('found');
                     }
@@ -674,7 +676,7 @@
                     playIntermediateVictorySound();
 
                     // Petite explosion d'étoiles sur le mot
-                    createStarBurst(targetWordSpan.offsetLeft + targetWordSpan.offsetWidth / 2, targetWordSpan.offsetTop + 50, 15);
+                    createStarBurst(currentTargetWordSpan.offsetLeft + currentTargetWordSpan.offsetWidth / 2, currentTargetWordSpan.offsetTop + 50, 15);
 
                     return true; // Lettre du mot trouvée!
                 }
