@@ -2,10 +2,28 @@ import { serve } from "bun";
 import { file } from "bun";
 import index from "./index.html";
 import { join } from "path";
+import { generatePreview } from "./preview-generator";
 
 const server = serve({
   port: 10111,
   routes: {
+    // Generate game previews on-demand with caching
+    "/api/preview/:gameId": async (req) => {
+      const gameId = req.params.gameId;
+      try {
+        const imageBuffer = await generatePreview(gameId);
+        return new Response(imageBuffer, {
+          headers: {
+            "Content-Type": "image/png",
+            "Cache-Control": "public, max-age=31536000", // Cache for 1 year
+          },
+        });
+      } catch (error) {
+        console.error(`Error generating preview for ${gameId}:`, error);
+        return new Response("Preview generation failed", { status: 500 });
+      }
+    },
+
     // Serve static game files from games directory
     "/games/*": async (req) => {
       const url = new URL(req.url);

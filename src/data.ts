@@ -34,7 +34,7 @@ export const games: Game[] = [
     description: 'Trouve les lettres pour former des mots!',
     thumbnail: '🐨',
     path: '/games/jeu-koala-biquette.html',
-    previewImage: '/previews/koala-basic.png',
+    previewImage: '/api/preview/koala-basic',
     difficulty: 'easy'
   },
   {
@@ -43,7 +43,7 @@ export const games: Game[] = [
     description: 'Version avancée avec plein de fonctionnalités!',
     thumbnail: '⭐',
     path: '/games/jeu-koala-biquette-advanced.html',
-    previewImage: '/previews/koala-advanced.png',
+    previewImage: '/api/preview/koala-advanced',
     difficulty: 'medium'
   }
 ];
