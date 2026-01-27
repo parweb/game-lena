@@ -1,16 +1,18 @@
-import puppeteer from 'puppeteer-core';
-import { join } from 'path';
-import { pathToFileURL } from 'url';
-import { existsSync } from 'fs';
-import { mkdir, readFile } from 'fs/promises';
+import puppeteer from "puppeteer-core";
+import { join } from "path";
+import { pathToFileURL } from "url";
+import { existsSync } from "fs";
+import { mkdir, readFile } from "fs/promises";
 
-const CHROME_PATH = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const CACHE_DIR = join(process.cwd(), 'public', 'previews');
+const CHROME_PATH =
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CACHE_DIR = join(process.cwd(), "public", "previews");
 
 // Mapping of game IDs to their file paths
 const gameFiles: Record<string, string> = {
-  'koala-basic': 'games/jeu-koala-biquette.html',
-  'koala-advanced': 'games/jeu-koala-biquette-advanced.html'
+  "koala-basic": "games/jeu-koala-biquette.html",
+  "koala-advanced": "games/jeu-koala-biquette-advanced.html",
+  "falling-cube": "games/failling-cube.html",
 };
 
 export async function generatePreview(gameId: string): Promise<Buffer> {
@@ -39,7 +41,7 @@ export async function generatePreview(gameId: string): Promise<Buffer> {
   const browser = await puppeteer.launch({
     executablePath: CHROME_PATH,
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
 
   try {
@@ -47,16 +49,16 @@ export async function generatePreview(gameId: string): Promise<Buffer> {
     await page.setViewport({ width: 1280, height: 720 });
 
     await page.goto(fileUrl, {
-      waitUntil: 'networkidle0'
+      waitUntil: "networkidle0",
     });
 
     // Wait for animations to settle
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise((resolve) => setTimeout(resolve, 2000));
 
     // Take screenshot and save to cache
     const screenshot = await page.screenshot({
       path: cacheFile,
-      type: 'png'
+      type: "png",
     });
 
     await page.close();

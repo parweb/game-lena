@@ -1,19 +1,38 @@
-import type { User } from '../types';
-import { playVictorySound, playSparkleSound, playBubbleSound, playClickSound } from '../utils/sounds';
-import { useEffect } from 'react';
-import { useUsersWithPoints } from '../hooks/useUsersWithPoints';
-import { useNavigate } from 'react-router-dom';
-import { navigateWithTransition } from '../utils/navigation';
+import type { User } from "../types";
+import {
+  playVictorySound,
+  playSparkleSound,
+  playBubbleSound,
+  playClickSound,
+} from "../utils/sounds";
+import { useEffect, useState } from "react";
+import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
+import { useNavigate } from "react-router-dom";
+import { navigateWithTransition } from "../utils/navigation";
+import { AddUserModal } from "./AddUserModal";
+import { addUser } from "../store/usersStore";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
 }
 
-const floatingEmojis = ['🎈', '🎪', '🎠', '🎡', '🎢', '🎭', '🎨', '🎯', '🎲', '🎳'];
+const floatingEmojis = [
+  "🎈",
+  "🎪",
+  "🎠",
+  "🎡",
+  "🎢",
+  "🎭",
+  "🎨",
+  "🎯",
+  "🎲",
+  "🎳",
+];
 
 export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const users = useUsersWithPoints();
   const navigate = useNavigate();
+  const [showAddUserModal, setShowAddUserModal] = useState(false);
 
   useEffect(() => {
     playVictorySound();
@@ -27,7 +46,20 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const handleEditClick = (e: React.MouseEvent, user: User) => {
     e.stopPropagation();
     playClickSound();
-    setTimeout(() => navigateWithTransition(navigate, `/edit-profile/${user.id}`), 100);
+    setTimeout(
+      () => navigateWithTransition(navigate, `/edit-profile/${user.id}`),
+      100
+    );
+  };
+
+  const handleAddUser = (name: string, avatar: string, color: string) => {
+    addUser(name, avatar, color);
+    setShowAddUserModal(false);
+  };
+
+  const handleAddUserClick = () => {
+    playClickSound();
+    setShowAddUserModal(true);
   };
 
   return (
@@ -41,7 +73,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
             left: `${Math.random() * 100}%`,
             top: `${Math.random() * 100}%`,
             animationDelay: `${i * 0.5}s`,
-            animationDuration: `${4 + Math.random() * 4}s`
+            animationDuration: `${4 + Math.random() * 4}s`,
           }}
         >
           {emoji}
@@ -49,17 +81,20 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       ))}
 
       {/* Magical Title */}
-      <div className="relative mb-20 text-center animate-pop-in" style={{ animationDelay: '0.2s' }}>
+      <div
+        className="relative mb-20 text-center animate-pop-in"
+        style={{ animationDelay: "0.2s" }}
+      >
         <div className="absolute -inset-4 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-full blur-3xl opacity-30 animate-pulse"></div>
         <h1
           className="relative text-8xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-6 animate-bounce-playful"
-          style={{ fontFamily: 'Fredoka, cursive' }}
+          style={{ fontFamily: "Fredoka, cursive" }}
         >
           🎮 BIENVENUE! 🎮
         </h1>
         <p
           className="relative text-4xl font-bold text-[#2D1B4E] animate-wiggle"
-          style={{ fontFamily: 'Baloo 2, cursive', animationDuration: '2s' }}
+          style={{ fontFamily: "Baloo 2, cursive", animationDuration: "2s" }}
         >
           Qui veut s'amuser aujourd'hui? ✨
         </p>
@@ -74,9 +109,10 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
             style={{ animationDelay: `${0.4 + index * 0.1}s` }}
           >
             {/* Magic glow effect */}
-            <div className="absolute -inset-2 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow"
+            <div
+              className="absolute -inset-2 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow"
               style={{
-                background: `radial-gradient(circle at 50% 50%, ${user.color}40, transparent 70%)`
+                background: `radial-gradient(circle at 50% 50%, ${user.color}40, transparent 70%)`,
               }}
             ></div>
 
@@ -98,7 +134,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
               className="card-candy relative overflow-hidden w-full text-left"
               style={{
                 borderColor: user.color,
-                backgroundColor: 'white'
+                backgroundColor: "white",
               }}
             >
               {/* Colorful blob background */}
@@ -119,7 +155,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                   className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform"
                   style={{
                     backgroundColor: user.color,
-                    fontFamily: 'Fredoka, cursive'
+                    fontFamily: "Fredoka, cursive",
                   }}
                 >
                   {user.name}
@@ -127,7 +163,10 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
 
                 {/* Points display */}
                 <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-[#FFD93D] shadow-lg">
-                  <p className="text-2xl font-black text-[#FFD93D]" style={{ fontFamily: 'Fredoka, cursive' }}>
+                  <p
+                    className="text-2xl font-black text-[#FFD93D]"
+                    style={{ fontFamily: "Fredoka, cursive" }}
+                  >
                     ⭐ {user.points} points
                   </p>
                 </div>
@@ -137,31 +176,95 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
               <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
                 ⭐
               </div>
-              <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble" style={{ animationDelay: '0.5s' }}>
+              <div
+                className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble"
+                style={{ animationDelay: "0.5s" }}
+              >
                 ✨
               </div>
               <div className="absolute top-4 left-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful">
                 🎵
               </div>
-              <div className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful" style={{ animationDelay: '0.3s' }}>
+              <div
+                className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful"
+                style={{ animationDelay: "0.3s" }}
+              >
                 🎪
               </div>
             </button>
           </div>
         ))}
-      </div>
 
-      {/* Fun Footer */}
-      <div className="relative text-center animate-pop-in" style={{ animationDelay: '0.8s' }}>
-        <div className="inline-block">
-          <p
-            className="text-4xl font-bold text-[#2D1B4E] px-8 py-4 bg-white/80 backdrop-blur-sm rounded-full shadow-2xl border-4 border-[#FF6B9D] animate-bounce-playful"
-            style={{ fontFamily: 'Baloo 2, cursive' }}
+        {/* Add User Button */}
+        <div
+          className="group relative outline-none animate-pop-in"
+          style={{ animationDelay: `${0.4 + users.length * 0.1}s` }}
+        >
+          <button
+            onClick={handleAddUserClick}
+            onMouseEnter={() => playBubbleSound()}
+            className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left"
+            style={{
+              borderColor: "#9370DB",
+              backgroundColor: "white",
+              minHeight: "400px",
+            }}
           >
-            👆 Clique sur ton avatar! 👆
-          </p>
+            {/* Colorful blob background */}
+            <div
+              className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl"
+              style={{ backgroundColor: "#9370DB" }}
+            ></div>
+
+            {/* Content */}
+            <div className="relative text-center">
+              {/* Plus icon with bounce */}
+              <div className="text-9xl mb-6 transform transition-all group-hover:scale-125 group-hover:animate-jello">
+                ➕
+              </div>
+
+              {/* Text badge */}
+              <div
+                className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform"
+                style={{
+                  backgroundColor: "#9370DB",
+                  fontFamily: "Fredoka, cursive",
+                }}
+              >
+                NOUVEAU JOUEUR
+              </div>
+            </div>
+
+            {/* Decorative corner sparkles */}
+            <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
+              ⭐
+            </div>
+            <div
+              className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble"
+              style={{ animationDelay: "0.5s" }}
+            >
+              ✨
+            </div>
+            <div className="absolute top-4 left-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful">
+              🎵
+            </div>
+            <div
+              className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful"
+              style={{ animationDelay: "0.3s" }}
+            >
+              🎪
+            </div>
+          </button>
         </div>
       </div>
+
+      {/* Add User Modal */}
+      {showAddUserModal && (
+        <AddUserModal
+          onSave={handleAddUser}
+          onCancel={() => setShowAddUserModal(false)}
+        />
+      )}
     </div>
   );
 }

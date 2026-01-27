@@ -1,27 +1,34 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { ProfileEditor } from '../components/ProfileEditor';
-import { useUser } from '../context/UserContext';
-import { updateUserProfile } from '../store/usersStore';
+import { updateUserProfile, loadUser, deleteUser } from '../store/usersStore';
 import { navigateWithTransition } from '../utils/navigation';
 import { playWhooshSound } from '../utils/sounds';
 
 export function ProfileEditorPage() {
   const navigate = useNavigate();
   const { userId } = useParams<{ userId: string }>();
-  const { selectedUser, refreshUser } = useUser();
 
-  // Si pas d'utilisateur ou mauvais ID, retour
-  if (!selectedUser || selectedUser.id !== userId) {
+  // Charger l'utilisateur depuis le store avec l'ID de l'URL
+  const user = userId ? loadUser(userId) : null;
+
+  // Si pas d'utilisateur trouvé, retour à la sélection
+  if (!user) {
     navigateWithTransition(navigate, '/');
     return null;
   }
 
   const handleSave = (name: string, avatar: string) => {
     // Mettre à jour dans le store
-    updateUserProfile(selectedUser.id, name, avatar);
+    updateUserProfile(user.id, name, avatar);
 
-    // Rafraîchir l'utilisateur dans le contexte
-    refreshUser();
+    // Retour à la sélection
+    playWhooshSound();
+    setTimeout(() => navigateWithTransition(navigate, '/'), 100);
+  };
+
+  const handleDelete = () => {
+    // Supprimer l'utilisateur du store
+    deleteUser(user.id);
 
     // Retour à la sélection
     playWhooshSound();
@@ -35,9 +42,10 @@ export function ProfileEditorPage() {
 
   return (
     <ProfileEditor
-      user={selectedUser}
+      user={user}
       onSave={handleSave}
       onCancel={handleCancel}
+      onDelete={handleDelete}
     />
   );
 }

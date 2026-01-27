@@ -60,6 +60,22 @@ export function saveUser(user: User): void {
   saveAllUsers(users);
 }
 
+// Mettre à jour la dernière activité d'un utilisateur
+export function updateUserActivity(userId: string): User | null {
+  const users = loadAllUsers();
+  const user = users[userId];
+
+  if (!user) {
+    console.error(`User ${userId} not found`);
+    return null;
+  }
+
+  user.lastActivity = Date.now();
+  saveAllUsers(users);
+
+  return user;
+}
+
 // Ajouter des points à un utilisateur
 export function addPointsToUser(userId: string, points: number): User | null {
   const users = loadAllUsers();
@@ -71,15 +87,20 @@ export function addPointsToUser(userId: string, points: number): User | null {
   }
 
   user.points = (user.points || 0) + points;
+  user.lastActivity = Date.now();
   saveAllUsers(users);
 
   return user;
 }
 
-// Obtenir tous les utilisateurs sous forme de tableau
+// Obtenir tous les utilisateurs sous forme de tableau (triés par dernière activité)
 export function getAllUsersArray(): User[] {
   const users = loadAllUsers();
-  return Object.values(users);
+  return Object.values(users).sort((a, b) => {
+    const aActivity = a.lastActivity || 0;
+    const bActivity = b.lastActivity || 0;
+    return bActivity - aActivity; // Plus récent en premier
+  });
 }
 
 // ============================================
@@ -112,6 +133,31 @@ export function getSelectedUser(): User | null {
   return loadUser(userId);
 }
 
+// Ajouter un nouvel utilisateur
+export function addUser(name: string, avatar: string, color: string): User {
+  const users = loadAllUsers();
+
+  // Forcer le nom en majuscules
+  const upperName = name.toUpperCase();
+
+  // Générer un ID unique basé sur le nom et un timestamp
+  const id = `${upperName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+
+  const newUser: User = {
+    id,
+    name: upperName,
+    avatar,
+    color,
+    points: 0,
+    lastActivity: Date.now()
+  };
+
+  users[id] = newUser;
+  saveAllUsers(users);
+
+  return newUser;
+}
+
 // Mettre à jour le profil d'un utilisateur (nom et avatar)
 export function updateUserProfile(userId: string, name: string, avatar: string): User | null {
   const users = loadAllUsers();
@@ -122,11 +168,32 @@ export function updateUserProfile(userId: string, name: string, avatar: string):
     return null;
   }
 
-  user.name = name;
+  user.name = name.toUpperCase();
   user.avatar = avatar;
+  user.lastActivity = Date.now();
   saveAllUsers(users);
 
   return user;
+}
+
+// Supprimer un utilisateur
+export function deleteUser(userId: string): boolean {
+  const users = loadAllUsers();
+
+  if (!users[userId]) {
+    console.error(`User ${userId} not found`);
+    return false;
+  }
+
+  delete users[userId];
+  saveAllUsers(users);
+
+  // Si c'était l'utilisateur sélectionné, le désélectionner
+  if (getSelectedUserId() === userId) {
+    setSelectedUserId(null);
+  }
+
+  return true;
 }
 
 // Réinitialiser tous les points (utile pour debug/testing)

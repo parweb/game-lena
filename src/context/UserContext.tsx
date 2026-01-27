@@ -4,7 +4,8 @@ import {
   getSelectedUserId,
   setSelectedUserId,
   getSelectedUser,
-  addPointsToUser
+  addPointsToUser,
+  updateUserActivity
 } from '../store/usersStore';
 
 interface UserContextType {
@@ -46,6 +47,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const setSelectedUser = useCallback((user: User | null) => {
     setSelectedUserState(user);
     setSelectedUserId(user?.id || null);
+
+    // Mettre à jour la dernière activité
+    if (user?.id) {
+      updateUserActivity(user.id);
+    }
   }, []);
 
   // Ajouter des points

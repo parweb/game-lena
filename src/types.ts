@@ -4,6 +4,7 @@ export interface User {
   avatar: string;
   color: string;
   points: number;
+  lastActivity?: number; // Timestamp de la dernière activité
 }
 
 export interface Game {

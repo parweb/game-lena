@@ -33,29 +33,21 @@ export const users: User[] = [
 
 export const games: Game[] = [
   {
-    id: "exemple-jeu",
-    title: "Jeu d'Exemple",
-    description: "Démo du système de points!",
-    thumbnail: "🎮",
-    path: "/games/exemple-jeu.html",
-    difficulty: "easy",
-  },
-  {
     id: "koala-basic",
     title: "Koala et Biquette",
     description: "Trouve les lettres pour former des mots!",
     thumbnail: "🐨",
-    path: "/games/jeu-koala-biquette.html",
-    previewImage: "/api/preview/koala-basic",
+    path: "/games/jeu-koala-biquette-advanced.html",
+    previewImage: "/api/preview/koala-advanced",
     difficulty: "easy",
   },
   {
-    id: "koala-advanced",
-    title: "Koala et Biquette Pro",
-    description: "Version avancée avec plein de fonctionnalités!",
-    thumbnail: "⭐",
-    path: "/games/jeu-koala-biquette-advanced.html",
-    previewImage: "/api/preview/koala-advanced",
-    difficulty: "medium",
+    id: "falling-cube",
+    title: "Cube qui tombe",
+    description: "Trouve les lettres pour former des mots!",
+    thumbnail: "🐨",
+    path: "/games/failling-cube.html",
+    previewImage: "/api/preview/falling-cube",
+    difficulty: "easy",
   },
 ];
