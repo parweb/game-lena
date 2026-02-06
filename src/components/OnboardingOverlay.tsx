@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { playClickSound, playSparkleSound, playChirpSound } from "../utils/sounds";
 
 const ONBOARDING_DONE_KEY = "game-lena-onboarding-done";
@@ -65,6 +65,12 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [isAnimating, setIsAnimating] = useState(false);
+  const goToTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Nettoyer le timeout au unmount
+  useEffect(() => {
+    return () => clearTimeout(goToTimerRef.current);
+  }, []);
 
   const isLastStep = currentStep === steps.length - 1;
   const step = steps[currentStep]!;
@@ -82,7 +88,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
       setDirection(dir);
       setIsAnimating(true);
       // Let the exit animation run, then switch step
-      setTimeout(() => {
+      goToTimerRef.current = setTimeout(() => {
         setCurrentStep(nextIndex);
         setIsAnimating(false);
       }, 250);

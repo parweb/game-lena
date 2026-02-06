@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getGameStats } from '../store/gameHistoryStore';
 import { games } from '../data';
 
@@ -8,7 +8,19 @@ interface GameStatsProps {
 }
 
 export function GameStats({ userId, userColor }: GameStatsProps) {
-  const stats = useMemo(() => getGameStats(userId), [userId]);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  const refresh = useCallback(() => {
+    setRefreshTick(t => t + 1);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('gameHistoryUpdated', refresh);
+    return () => window.removeEventListener('gameHistoryUpdated', refresh);
+  }, [refresh]);
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stats = useMemo(() => getGameStats(userId), [userId, refreshTick]);
 
   // Trouver le jeu favori dans le catalogue
   const favoriteGame = useMemo(() => {

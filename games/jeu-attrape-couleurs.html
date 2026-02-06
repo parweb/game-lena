@@ -711,6 +711,9 @@ function onBubbleClick(e, bubble) {
         if (bubble.el.parentNode) {
             bubble.el.parentNode.removeChild(bubble.el);
         }
+        // Retirer la bulle du tableau pour libérer la mémoire
+        const idx = bubbles.indexOf(bubble);
+        if (idx !== -1) bubbles.splice(idx, 1);
     }, 400);
 }
 

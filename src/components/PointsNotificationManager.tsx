@@ -21,7 +21,14 @@ export function PointsNotificationManager() {
           reason,
         };
 
-        setNotifications((prev) => [...prev, notification]);
+        setNotifications((prev) => {
+          const next = [...prev, notification];
+          // Plafonner à 5 notifications max (drop des plus anciennes)
+          if (next.length > 5) {
+            return next.slice(next.length - 5);
+          }
+          return next;
+        });
       }
     };
 

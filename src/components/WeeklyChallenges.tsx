@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getWeeklyChallenges, getChallengeProgress, getISOWeekNumber } from '../utils/challenges';
 import type { Challenge } from '../utils/challenges';
 import { getChallengeData, claimChallengeReward } from '../store/challengeStore';
@@ -15,6 +15,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   const [challenges] = useState<Challenge[]>(() => getWeeklyChallenges());
   const [challengeData, setChallengeData] = useState(() => getChallengeData(userId));
   const [claimedAnimations, setClaimedAnimations] = useState<Set<string>>(new Set());
+  const claimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const weekNum = getISOWeekNumber();
 
   // Rafraichir les donnees quand le store change
@@ -28,6 +29,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
     window.addEventListener('challengeDataUpdated', refreshData);
     return () => {
       window.removeEventListener('challengeDataUpdated', refreshData);
+      clearTimeout(claimTimerRef.current);
     };
   }, [refreshData]);
 
@@ -39,7 +41,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
 
       // Animation de reclamation
       setClaimedAnimations(prev => new Set(prev).add(challenge.id));
-      setTimeout(() => {
+      claimTimerRef.current = setTimeout(() => {
         setClaimedAnimations(prev => {
           const next = new Set(prev);
           next.delete(challenge.id);

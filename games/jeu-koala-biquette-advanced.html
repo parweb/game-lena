@@ -522,9 +522,11 @@
             }
         }
 
-        // Créer une explosion d'étoiles
+        // Créer une explosion d'étoiles (plafonnées à 200 max)
         function createStarBurst(x, y, count = 15) {
-            for (let i = 0; i < count; i++) {
+            const room = 200 - stars.length;
+            const actual = Math.min(count, room);
+            for (let i = 0; i < actual; i++) {
                 stars.push(new Star(x, y));
             }
             playSparkleSound();
@@ -1452,11 +1454,9 @@
             // Mise à jour des étoiles
             stars.forEach(star => star.update());
             // Supprimer les étoiles mortes
-            for (let i = stars.length - 1; i >= 0; i--) {
-                if (stars[i].isDead()) {
-                    stars.splice(i, 1);
-                }
-            }
+            const alive = stars.filter(s => !s.isDead());
+            stars.length = 0;
+            stars.push(...alive);
 
             // Spawn de nouvelles lettres/chiffres sur le tapis roulant
             if (Date.now() >= nextSpawnTime && lettersAndNumbers.length < 5) {
@@ -2067,10 +2067,11 @@
         }
 
         // Boucle de jeu
+        let animFrameId = null;
         function gameLoop() {
             update();
             draw();
-            requestAnimationFrame(gameLoop);
+            animFrameId = requestAnimationFrame(gameLoop);
         }
 
         // Gestion des événements souris

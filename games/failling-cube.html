@@ -172,6 +172,7 @@
         let highScore = localStorage.getItem('zarmaHighScore') || 0;
         let streak = 0;
         let frameCount = 0;
+        let animFrameId = null;
 
         // Player
         const player = {
@@ -452,6 +453,11 @@
         // Game over
         function gameOver() {
             gameState = 'gameOver';
+            // Arrêter la boucle rAF
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
             gameOverEl.classList.add('show');
             finalScoreEl.textContent = `Score: ${score}`;
 
@@ -481,6 +487,11 @@
 
             if (typeof GameAPI !== 'undefined') {
                 GameAPI.gameStarted();
+            }
+
+            // Relancer la boucle
+            if (!animFrameId) {
+                gameLoop();
             }
         }
 
@@ -515,7 +526,7 @@
             drawStars();
             drawPlayer();
 
-            requestAnimationFrame(gameLoop);
+            animFrameId = requestAnimationFrame(gameLoop);
         }
 
         // Initialize

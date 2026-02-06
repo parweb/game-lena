@@ -54,6 +54,9 @@ export function recordGamePlay(userId: string, gameId: string, points: number): 
   }
 
   saveHistory(history);
+
+  // Notifier les composants qui écoutent les mises à jour
+  window.dispatchEvent(new Event('gameHistoryUpdated'));
 }
 
 // Retourner l'historique d'un utilisateur, trié par date desc

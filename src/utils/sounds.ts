@@ -26,6 +26,9 @@ function getAudioContext(): AudioContext | null {
   if (!audioContext) {
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
   }
+  if (audioContext.state === 'suspended') {
+    audioContext.resume();
+  }
   return audioContext;
 }
 
@@ -46,6 +49,7 @@ export function playPopSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
 
   osc.type = 'sine';
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.1);
 }
@@ -67,6 +71,7 @@ export function playSparkleSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
 
   osc.type = 'sine';
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.2);
 }
@@ -88,6 +93,7 @@ export function playBoingSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
 
   osc.type = 'square';
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.3);
 }
@@ -113,6 +119,7 @@ export function playChirpSound() {
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
 
     osc.type = 'sine';
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(ctx.currentTime + (i * 0.02));
     osc.stop(ctx.currentTime + 0.15);
   }
@@ -141,6 +148,7 @@ export function playWhooshSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
 
   osc.type = 'sawtooth';
+  osc.onended = () => { osc.disconnect(); filter.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.3);
 }
@@ -164,6 +172,7 @@ export function playVictorySound() {
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (i * 0.1) + 0.5);
 
     osc.type = 'triangle';
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(ctx.currentTime + (i * 0.1));
     osc.stop(ctx.currentTime + (i * 0.1) + 0.5);
   });
@@ -186,6 +195,7 @@ export function playBubbleSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
 
   osc.type = 'sine';
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.08);
 }
@@ -207,6 +217,7 @@ export function playClickSound() {
   gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
 
   osc.type = 'square';
+  osc.onended = () => { osc.disconnect(); gain.disconnect(); };
   osc.start(ctx.currentTime);
   osc.stop(ctx.currentTime + 0.05);
 }

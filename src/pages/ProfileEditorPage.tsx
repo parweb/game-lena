@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
 import { ProfileEditor } from '../components/ProfileEditor';
 import { updateUserProfile, loadUser, deleteUser } from '../store/usersStore';
 import { navigateWithTransition } from '../utils/navigation';
@@ -12,8 +13,13 @@ export function ProfileEditorPage() {
   const user = userId ? loadUser(userId) : null;
 
   // Si pas d'utilisateur trouvé, retour à la sélection
+  useEffect(() => {
+    if (!user) {
+      navigateWithTransition(navigate, '/');
+    }
+  }, [user, navigate]);
+
   if (!user) {
-    navigateWithTransition(navigate, '/');
     return null;
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 interface PointsNotificationProps {
   points: number;
@@ -8,14 +8,18 @@ interface PointsNotificationProps {
 
 export function PointsNotification({ points, reason, onComplete }: PointsNotificationProps) {
   const [isVisible, setIsVisible] = useState(true);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsVisible(false);
-      setTimeout(onComplete, 300); // Wait for exit animation
+      fadeTimerRef.current = setTimeout(onComplete, 300); // Wait for exit animation
     }, 2000);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(fadeTimerRef.current);
+    };
   }, [onComplete]);
 
   return (

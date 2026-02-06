@@ -21,13 +21,14 @@ export function GamePlayerPage() {
     }
   }, [selectedUser, navigate, gameId, setReturnPath]);
 
-  if (!selectedUser) {
-    return null;
-  }
+  // Redirect to home if game not found
+  useEffect(() => {
+    if (selectedUser && !game) {
+      navigateWithTransition(navigate, '/');
+    }
+  }, [selectedUser, game, navigate]);
 
-  if (!game) {
-    // If game not found, redirect to home
-    navigateWithTransition(navigate, '/');
+  if (!selectedUser || !game) {
     return null;
   }
 

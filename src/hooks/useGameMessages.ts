@@ -45,6 +45,8 @@ const VALID_EVENTS = new Set(Object.keys(POINTS_CONFIG));
 export function useGameMessages() {
   const { addPoints, selectedUser } = useUser();
   const lastEventTimes = useRef(new Map<string, number>());
+  const selectedUserRef = useRef(selectedUser);
+  selectedUserRef.current = selectedUser;
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -83,8 +85,9 @@ export function useGameMessages() {
         addPoints(points, reason);
 
         // Enregistrer les points pour les defis hebdomadaires
-        if (selectedUser?.id) {
-          recordPointsEarned(selectedUser.id, points);
+        const user = selectedUserRef.current;
+        if (user?.id) {
+          recordPointsEarned(user.id, points);
         }
 
         // Play sound based on event type
@@ -114,5 +117,5 @@ export function useGameMessages() {
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [addPoints, selectedUser]);
+  }, [addPoints]);
 }

@@ -567,6 +567,7 @@ function safeGameEvent(fn) {
     const canvas = document.getElementById('stars-canvas');
     const ctx = canvas.getContext('2d');
     let stars = [];
+    let starAnimId = null;
 
     function resize() {
         canvas.width = window.innerWidth;
@@ -598,12 +599,12 @@ function safeGameEvent(fn) {
             ctx.fillStyle = `rgba(255,255,255,${a})`;
             ctx.fill();
         }
-        requestAnimationFrame(draw);
+        starAnimId = requestAnimationFrame(draw);
     }
 
     window.addEventListener('resize', resize);
     resize();
-    requestAnimationFrame(draw);
+    starAnimId = requestAnimationFrame(draw);
 })();
 
 // ---- Confetti ----

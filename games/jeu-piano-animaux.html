@@ -551,6 +551,7 @@ let isPlaying = false;
 let isListening = false;
 let audioCtx = null;
 let keyElements = [];
+let sequenceTimers = [];
 
 // ===================== ELEMENTS DOM =====================
 const startScreen = document.getElementById('startScreen');
@@ -683,6 +684,7 @@ function startGame() {
 
 // ===================== CHARGEMENT NIVEAU =====================
 function loadLevel(levelIndex) {
+    clearSequenceTimers();
     const level = LEVELS[levelIndex];
     currentSequenceIndex = 0;
     levelErrors = 0;
@@ -732,7 +734,13 @@ function generateAndPlaySequence() {
 }
 
 // ===================== JOUER UNE SEQUENCE =====================
+function clearSequenceTimers() {
+    sequenceTimers.forEach(id => clearTimeout(id));
+    sequenceTimers = [];
+}
+
 function playSequence(seq, callback) {
+    clearSequenceTimers();
     isPlaying = true;
     let i = 0;
     const noteDelay = 600;
@@ -740,7 +748,10 @@ function playSequence(seq, callback) {
     function playNext() {
         if (i >= seq.length) {
             isPlaying = false;
-            if (callback) setTimeout(callback, 400);
+            if (callback) {
+                const tid = setTimeout(callback, 400);
+                sequenceTimers.push(tid);
+            }
             return;
         }
 
@@ -749,7 +760,8 @@ function playSequence(seq, callback) {
         playNote(ANIMALS[noteIndex].freq, 0.4);
 
         i++;
-        setTimeout(playNext, noteDelay);
+        const tid = setTimeout(playNext, noteDelay);
+        sequenceTimers.push(tid);
     }
 
     playNext();

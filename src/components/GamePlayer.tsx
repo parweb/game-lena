@@ -41,7 +41,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
       recordGamePlayed(user.id, game.id);
       recordPointsEarned(user.id, 5);
     }
-  }, []);
+  }, [addPoints, user, game]);
 
   const handleBack = () => {
     playWhooshSound();

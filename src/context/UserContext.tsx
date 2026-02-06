@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useState, useEffect, useRef, ReactNode, useCallback, useMemo } from 'react';
 import type { User } from '../types';
 import {
   getSelectedUserId,
@@ -34,6 +34,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  // Ref pour accéder à selectedUser sans le capturer dans les deps
+  const selectedUserRef = useRef(selectedUser);
+  selectedUserRef.current = selectedUser;
+
   // Rafraîchir l'utilisateur depuis le store
   const refreshUser = useCallback(() => {
     const userId = getSelectedUserId();
@@ -54,12 +58,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Ajouter des points
+  // Ajouter des points — identité stable grâce au ref
   const addPoints = useCallback((points: number, reason?: string) => {
-    if (!selectedUser) return;
+    const user = selectedUserRef.current;
+    if (!user) return;
 
     // Mettre à jour dans le store
-    const updatedUser = addPointsToUser(selectedUser.id, points);
+    const updatedUser = addPointsToUser(user.id, points);
 
     if (updatedUser) {
       // Mettre à jour le state local
@@ -70,7 +75,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         detail: { points, reason, totalPoints: updatedUser.points }
       }));
     }
-  }, [selectedUser]);
+  }, []);
 
   // Écouter les changements du store (ex: autre onglet)
   useEffect(() => {
@@ -100,15 +105,18 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   }, [returnPath]);
 
+  // Mémoiser la valeur du contexte pour éviter les re-renders des consumers
+  const value = useMemo(() => ({
+    selectedUser,
+    setSelectedUser,
+    returnPath,
+    setReturnPath,
+    addPoints,
+    refreshUser
+  }), [selectedUser, setSelectedUser, returnPath, setReturnPath, addPoints, refreshUser]);
+
   return (
-    <UserContext.Provider value={{
-      selectedUser,
-      setSelectedUser,
-      returnPath,
-      setReturnPath,
-      addPoints,
-      refreshUser
-    }}>
+    <UserContext.Provider value={value}>
       {children}
     </UserContext.Provider>
   );
