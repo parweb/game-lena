@@ -5,7 +5,7 @@ import {
   playBubbleSound,
   playClickSound,
 } from "../utils/sounds";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
 import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
@@ -33,6 +33,15 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const users = useUsersWithPoints();
   const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+
+  const floatingPositions = useMemo(
+    () => floatingEmojis.map(() => ({
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      duration: 4 + Math.random() * 4,
+    })),
+    []
+  );
 
   useEffect(() => {
     playVictorySound();
@@ -70,10 +79,10 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
           key={i}
           className="absolute text-6xl opacity-20 pointer-events-none animate-float-soft"
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: `${floatingPositions[i]?.left ?? 0}%`,
+            top: `${floatingPositions[i]?.top ?? 0}%`,
             animationDelay: `${i * 0.5}s`,
-            animationDuration: `${4 + Math.random() * 4}s`,
+            animationDuration: `${floatingPositions[i]?.duration ?? 4}s`,
           }}
         >
           {emoji}

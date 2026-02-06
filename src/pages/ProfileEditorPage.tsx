@@ -17,9 +17,9 @@ export function ProfileEditorPage() {
     return null;
   }
 
-  const handleSave = (name: string, avatar: string) => {
+  const handleSave = (name: string, avatar: string, color: string) => {
     // Mettre à jour dans le store
-    updateUserProfile(user.id, name, avatar);
+    updateUserProfile(user.id, name, avatar, color);
 
     // Retour à la sélection
     playWhooshSound();

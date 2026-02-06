@@ -158,8 +158,8 @@ export function addUser(name: string, avatar: string, color: string): User {
   return newUser;
 }
 
-// Mettre à jour le profil d'un utilisateur (nom et avatar)
-export function updateUserProfile(userId: string, name: string, avatar: string): User | null {
+// Mettre à jour le profil d'un utilisateur (nom, avatar et couleur)
+export function updateUserProfile(userId: string, name: string, avatar: string, color?: string): User | null {
   const users = loadAllUsers();
   const user = users[userId];
 
@@ -170,10 +170,19 @@ export function updateUserProfile(userId: string, name: string, avatar: string):
 
   user.name = name.toUpperCase();
   user.avatar = avatar;
+  if (color) {
+    user.color = color;
+  }
   user.lastActivity = Date.now();
   saveAllUsers(users);
 
   return user;
+}
+
+// Vérifier s'il reste plus d'un utilisateur
+export function getUserCount(): number {
+  const users = loadAllUsers();
+  return Object.keys(users).length;
 }
 
 // Supprimer un utilisateur
@@ -182,6 +191,11 @@ export function deleteUser(userId: string): boolean {
 
   if (!users[userId]) {
     console.error(`User ${userId} not found`);
+    return false;
+  }
+
+  // Empêcher la suppression du dernier utilisateur
+  if (Object.keys(users).length <= 1) {
     return false;
   }
 

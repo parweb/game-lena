@@ -1,7 +1,7 @@
 import { games } from '../data';
 import type { User, Game } from '../types';
 import { playChirpSound, playBoingSound, playWhooshSound, playClickSound } from '../utils/sounds';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 interface GameListProps {
   user: User;
@@ -19,6 +19,15 @@ const difficultyConfig = {
 const decorativeEmojis = ['🎪', '🎨', '🎭', '🎸', '🎺', '🎹'];
 
 export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListProps) {
+  const decorativePositions = useMemo(
+    () => decorativeEmojis.map(() => ({
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      duration: 5 + Math.random() * 3,
+    })),
+    []
+  );
+
   useEffect(() => {
     playChirpSound();
   }, []);
@@ -41,10 +50,10 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
           key={i}
           className="absolute text-6xl opacity-15 pointer-events-none animate-float-soft"
           style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
+            left: `${decorativePositions[i]?.left ?? 0}%`,
+            top: `${decorativePositions[i]?.top ?? 0}%`,
             animationDelay: `${i * 0.7}s`,
-            animationDuration: `${5 + Math.random() * 3}s`
+            animationDuration: `${decorativePositions[i]?.duration ?? 5}s`
           }}
         >
           {emoji}

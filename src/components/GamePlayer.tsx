@@ -1,6 +1,6 @@
 import type { Game, User } from '../types';
 import { playWhooshSound, playClickSound } from '../utils/sounds';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { useGameMessages } from '../hooks/useGameMessages';
 import { useUser } from '../context/UserContext';
 
@@ -16,6 +16,11 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
 
   // Listen to game messages
   useGameMessages();
+
+  const sparklePositions = useMemo(
+    () => [...Array(10)].map((_, i) => ({ top: Math.random() * 100 })),
+    []
+  );
 
   const hasStarted = useRef(false);
 
@@ -45,13 +50,13 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
       >
         {/* Animated sparkles background */}
         <div className="absolute inset-0 opacity-20">
-          {[...Array(10)].map((_, i) => (
+          {sparklePositions.map((pos, i) => (
             <div
               key={i}
               className="absolute text-4xl animate-float-soft"
               style={{
                 left: `${i * 10}%`,
-                top: `${Math.random() * 100}%`,
+                top: `${pos.top}%`,
                 animationDelay: `${i * 0.3}s`
               }}
             >

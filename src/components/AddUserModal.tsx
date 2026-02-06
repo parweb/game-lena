@@ -1,48 +1,31 @@
 import { useState } from 'react';
 import { playClickSound, playSparkleSound } from '../utils/sounds';
+import { EMOJI_OPTIONS, COLOR_OPTIONS } from '../constants';
 
 interface AddUserModalProps {
   onSave: (name: string, avatar: string, color: string) => void;
   onCancel: () => void;
 }
 
-const EMOJI_OPTIONS = [
-  '🦄', '🚀', '🦖', '🦁', '🐨', '🐼', '🦊', '🐯', '🐸', '🦋',
-  '🌈', '⭐', '🎨', '🎮', '🎪', '🎭', '🎯', '🎸', '🎺', '🎹',
-  '🍕', '🍰', '🍦', '🍓', '🍇', '🍉', '🍌', '🍒', '🍑', '🍍',
-  '⚽', '🏀', '🎾', '🏐', '🏈', '⚾', '🥎', '🏓', '🏸', '🏒',
-  '🌟', '💫', '✨', '💖', '💝', '💗', '💕', '💞', '💓', '💘'
-];
-
-const COLOR_OPTIONS = [
-  { name: 'Rose', value: '#FF69B4' },
-  { name: 'Bleu', value: '#4169E1' },
-  { name: 'Rouge', value: '#e14141' },
-  { name: 'Vert', value: '#32CD32' },
-  { name: 'Jaune', value: '#FFD700' },
-  { name: 'Orange', value: '#FF8C00' },
-  { name: 'Violet', value: '#9370DB' },
-  { name: 'Turquoise', value: '#40E0D0' },
-  { name: 'Corail', value: '#FF6B6B' },
-  { name: 'Indigo', value: '#6366F1' }
-];
-
 export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('🎮');
   const [color, setColor] = useState('#FF69B4');
+  const [error, setError] = useState('');
 
   const handleSave = () => {
     if (name.trim() === '') {
-      alert('Le prénom ne peut pas être vide!');
+      setError('Le prénom ne peut pas être vide!');
       return;
     }
+    setError('');
     playSparkleSound();
     onSave(name.trim().toUpperCase(), avatar, color);
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value.toUpperCase());
+    if (error) setError('');
   };
 
   const handleCancel = () => {
@@ -96,15 +79,20 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
             value={name}
             onChange={handleNameChange}
             onFocus={() => playClickSound()}
-            className="w-full text-3xl font-black px-6 py-4 rounded-2xl border-4 focus:outline-none focus:ring-4 uppercase"
+            className={`w-full text-3xl font-black px-6 py-4 rounded-2xl border-4 focus:outline-none focus:ring-4 uppercase ${error ? 'border-red-400 ring-red-200' : ''}`}
             style={{
-              borderColor: color,
+              borderColor: error ? undefined : color,
               color: color
             }}
             placeholder="Entre ton prénom..."
             maxLength={20}
             autoFocus
           />
+          {error && (
+            <p className="mt-2 text-xl font-bold text-red-500 animate-bounce-playful">
+              ⚠️ {error}
+            </p>
+          )}
         </div>
 
         {/* Color Selector */}
@@ -128,7 +116,6 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
                 }`}
                 style={{
                   backgroundColor: colorOption.value,
-                  ringColor: colorOption.value
                 }}
                 title={colorOption.name}
               >
@@ -158,7 +145,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
                     : 'hover:bg-white/50'
                 }`}
                 style={{
-                  ringColor: avatar === emoji ? color : 'transparent'
+                  outlineColor: avatar === emoji ? color : 'transparent'
                 }}
               >
                 {emoji}

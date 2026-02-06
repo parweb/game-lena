@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { playVictorySound, playSparkleSound, playBoingSound } from '../utils/sounds';
 
@@ -23,7 +23,7 @@ export interface GameMessage {
 }
 
 // Points configuration for different events
-const POINTS_CONFIG = {
+const POINTS_CONFIG: Record<string, number> = {
   GAME_STARTED: 5,
   GAME_COMPLETED: 50,
   LEVEL_COMPLETED: 20,
@@ -32,8 +32,18 @@ const POINTS_CONFIG = {
   ITEM_COLLECTED: 10,
 };
 
+// Max points per single event to prevent abuse
+const MAX_POINTS_PER_EVENT = 100;
+
+// Minimum interval between same event type (ms)
+const RATE_LIMIT_MS = 500;
+
+// Valid event types
+const VALID_EVENTS = new Set(Object.keys(POINTS_CONFIG));
+
 export function useGameMessages() {
   const { addPoints } = useUser();
+  const lastEventTimes = useRef(new Map<string, number>());
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -42,15 +52,29 @@ export function useGameMessages() {
         return;
       }
 
-      const message = event.data as GameMessage;
+      const message = event.data;
 
       // Validate message structure
       if (!message || message.type !== 'GAME_EVENT' || !message.event) {
         return;
       }
 
-      // Calculate points
-      const points = message.points ?? POINTS_CONFIG[message.event] ?? 0;
+      // Validate event type
+      if (!VALID_EVENTS.has(message.event)) {
+        return;
+      }
+
+      // Rate limiting per event type
+      const now = Date.now();
+      const lastTime = lastEventTimes.current.get(message.event) ?? 0;
+      if (now - lastTime < RATE_LIMIT_MS) {
+        return;
+      }
+      lastEventTimes.current.set(message.event, now);
+
+      // Calculate and clamp points
+      const rawPoints = message.points ?? POINTS_CONFIG[message.event] ?? 0;
+      const points = Math.min(Math.max(0, rawPoints), MAX_POINTS_PER_EVENT);
 
       if (points > 0) {
         // Add points with reason

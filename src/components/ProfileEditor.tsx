@@ -1,42 +1,42 @@
 import { useState } from 'react';
 import type { User } from '../types';
 import { playClickSound, playSparkleSound } from '../utils/sounds';
+import { EMOJI_OPTIONS, COLOR_OPTIONS } from '../constants';
+import { getUserCount } from '../store/usersStore';
 
 interface ProfileEditorProps {
   user: User;
-  onSave: (name: string, avatar: string) => void;
+  onSave: (name: string, avatar: string, color: string) => void;
   onCancel: () => void;
   onDelete?: () => void;
 }
 
-const EMOJI_OPTIONS = [
-  '🦄', '🚀', '🦖', '🦁', '🐨', '🐼', '🦊', '🐯', '🐸', '🦋',
-  '🌈', '⭐', '🎨', '🎮', '🎪', '🎭', '🎯', '🎸', '🎺', '🎹',
-  '🍕', '🍰', '🍦', '🍓', '🍇', '🍉', '🍌', '🍒', '🍑', '🍍',
-  '⚽', '🏀', '🎾', '🏐', '🏈', '⚾', '🥎', '🏓', '🏸', '🏒',
-  '🌟', '💫', '✨', '💖', '💝', '💗', '💕', '💞', '💓', '💘'
-];
-
 export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEditorProps) {
   const [name, setName] = useState(user.name);
   const [avatar, setAvatar] = useState(user.avatar);
+  const [color, setColor] = useState(user.color);
+  const [error, setError] = useState('');
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  const isLastUser = getUserCount() <= 1;
 
   const handleSave = () => {
     if (name.trim() === '') {
-      alert('Le prénom ne peut pas être vide!');
+      setError('Le prénom ne peut pas être vide!');
       return;
     }
+    setError('');
     playSparkleSound();
-    onSave(name.trim().toUpperCase(), avatar);
+    onSave(name.trim().toUpperCase(), avatar, color);
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value.toUpperCase());
+    if (error) setError('');
   };
 
   const handleDelete = () => {
-    const confirmed = window.confirm(`Es-tu sûr de vouloir supprimer ${user.name}? Cette action est irréversible!`);
-    if (confirmed && onDelete) {
+    if (onDelete) {
       playClickSound();
       onDelete();
     }
@@ -50,9 +50,9 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in">
       <div
-        className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in"
+        className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in max-h-[95vh] overflow-y-auto"
         style={{
-          borderColor: user.color,
+          borderColor: color,
           fontFamily: 'Fredoka, cursive'
         }}
       >
@@ -61,7 +61,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
           <h2 className="text-5xl font-black text-[#2D1B4E] mb-2">
             ✏️ Modifier le profil
           </h2>
-          <p className="text-2xl font-bold" style={{ color: user.color }}>
+          <p className="text-2xl font-bold" style={{ color }}>
             Personnalise ton avatar!
           </p>
         </div>
@@ -75,7 +75,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
             <p className="text-sm font-bold text-gray-500 uppercase">Aperçu</p>
             <p
               className="text-4xl font-black"
-              style={{ color: user.color }}
+              style={{ color }}
             >
               {name || '???'}
             </p>
@@ -83,7 +83,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
         </div>
 
         {/* Name Input */}
-        <div className="mb-8">
+        <div className="mb-6">
           <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
             📝 Prénom
           </label>
@@ -92,14 +92,49 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
             value={name}
             onChange={handleNameChange}
             onFocus={() => playClickSound()}
-            className="w-full text-3xl font-black px-6 py-4 rounded-2xl border-4 focus:outline-none focus:ring-4 uppercase"
+            className={`w-full text-3xl font-black px-6 py-4 rounded-2xl border-4 focus:outline-none focus:ring-4 uppercase ${error ? 'border-red-400 ring-red-200' : ''}`}
             style={{
-              borderColor: user.color,
-              color: user.color
+              borderColor: error ? undefined : color,
+              color: color
             }}
             placeholder="Entre ton prénom..."
             maxLength={20}
           />
+          {error && (
+            <p className="mt-2 text-xl font-bold text-red-500 animate-bounce-playful">
+              ⚠️ {error}
+            </p>
+          )}
+        </div>
+
+        {/* Color Selector */}
+        <div className="mb-6">
+          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+            🎨 Couleur
+          </label>
+          <div className="grid grid-cols-5 gap-3">
+            {COLOR_OPTIONS.map((colorOption) => (
+              <button
+                key={colorOption.value}
+                onClick={() => {
+                  setColor(colorOption.value);
+                  playClickSound();
+                }}
+                onMouseEnter={() => playClickSound()}
+                className={`p-4 rounded-xl transition-all hover:scale-110 ${
+                  color === colorOption.value
+                    ? 'scale-110 ring-4 ring-offset-2'
+                    : ''
+                }`}
+                style={{
+                  backgroundColor: colorOption.value,
+                }}
+                title={colorOption.name}
+              >
+                <div className="w-full h-8"></div>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Emoji Selector */}
@@ -122,7 +157,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
                     : 'hover:bg-white/50'
                 }`}
                 style={{
-                  ringColor: avatar === emoji ? user.color : 'transparent'
+                  outlineColor: avatar === emoji ? color : 'transparent'
                 }}
               >
                 {emoji}
@@ -147,7 +182,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
               onMouseEnter={() => playClickSound()}
               className="flex-1 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
               style={{
-                backgroundColor: user.color,
+                backgroundColor: color,
                 fontFamily: 'Fredoka, cursive'
               }}
             >
@@ -156,15 +191,54 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
           </div>
 
           {/* Delete Button */}
-          {onDelete && (
+          {onDelete && !showDeleteConfirm && (
             <button
-              onClick={handleDelete}
+              onClick={() => {
+                if (isLastUser) return;
+                playClickSound();
+                setShowDeleteConfirm(true);
+              }}
               onMouseEnter={() => playClickSound()}
-              className="w-full bg-red-500 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95 hover:bg-red-600"
+              disabled={isLastUser}
+              className={`w-full font-black text-2xl py-4 px-8 rounded-full shadow-xl transform transition-all active:scale-95 ${
+                isLastUser
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-red-500 text-white hover:scale-105 hover:bg-red-600'
+              }`}
               style={{ fontFamily: 'Fredoka, cursive' }}
             >
-              🗑️ Supprimer le joueur
+              {isLastUser ? '🔒 Dernier joueur (non supprimable)' : '🗑️ Supprimer le joueur'}
             </button>
+          )}
+
+          {/* Delete Confirmation */}
+          {showDeleteConfirm && (
+            <div className="bg-red-50 border-4 border-red-300 rounded-2xl p-6 animate-pop-in">
+              <p className="text-2xl font-black text-red-600 text-center mb-4">
+                ⚠️ Supprimer {user.name} ?
+              </p>
+              <p className="text-lg text-red-500 text-center mb-6">
+                Tous ses points seront perdus !
+              </p>
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setShowDeleteConfirm(false)}
+                  onMouseEnter={() => playClickSound()}
+                  className="flex-1 bg-gray-300 text-gray-700 font-black text-xl py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
+                  style={{ fontFamily: 'Fredoka, cursive' }}
+                >
+                  Non, garder
+                </button>
+                <button
+                  onClick={handleDelete}
+                  onMouseEnter={() => playClickSound()}
+                  className="flex-1 bg-red-500 text-white font-black text-xl py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95 hover:bg-red-600"
+                  style={{ fontFamily: 'Fredoka, cursive' }}
+                >
+                  Oui, supprimer
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>
