@@ -11,7 +11,7 @@ interface GameListProps {
 }
 
 const difficultyConfig = {
-  easy: { color: '#6BFFB8', emoji: '⭐', label: 'Facile' },
+  easy: { color: '#2EAF7D', emoji: '⭐', label: 'Facile' },
   medium: { color: '#FFD93D', emoji: '⭐⭐', label: 'Moyen' },
   hard: { color: '#FF6B9D', emoji: '⭐⭐⭐', label: 'Difficile' }
 };
@@ -86,7 +86,7 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
               >
                 {user.name}
               </p>
-              <p className="text-2xl font-bold text-[#FFD93D] mt-1">⭐ {user.points} points</p>
+              <p className="text-2xl font-bold text-[#B8860B] mt-1">⭐ {user.points} points</p>
             </div>
           </button>
         </div>

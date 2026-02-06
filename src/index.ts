@@ -28,6 +28,11 @@ const server = serve({
     "/games/*": async (req) => {
       const url = new URL(req.url);
       const filePath = join(process.cwd(), url.pathname);
+      const gamesDir = join(process.cwd(), "games");
+      // Prevent path traversal
+      if (!filePath.startsWith(gamesDir)) {
+        return new Response("Forbidden", { status: 403 });
+      }
       try {
         return new Response(file(filePath));
       } catch (e) {
@@ -39,6 +44,11 @@ const server = serve({
     "/previews/*": async (req) => {
       const url = new URL(req.url);
       const filePath = join(process.cwd(), 'public', url.pathname);
+      const previewsDir = join(process.cwd(), "public", "previews");
+      // Prevent path traversal
+      if (!filePath.startsWith(previewsDir)) {
+        return new Response("Forbidden", { status: 403 });
+      }
       try {
         return new Response(file(filePath));
       } catch (e) {

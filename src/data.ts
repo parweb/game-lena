@@ -44,8 +44,8 @@ export const games: Game[] = [
   {
     id: "falling-cube",
     title: "Cube qui tombe",
-    description: "Trouve les lettres pour former des mots!",
-    thumbnail: "🐨",
+    description: "Esquive les cubes et attrape les étoiles! Teste tes réflexes!",
+    thumbnail: "📦",
     path: "/games/failling-cube.html",
     previewImage: "/api/preview/falling-cube",
     difficulty: "easy",

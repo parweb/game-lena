@@ -1,6 +1,6 @@
 import type { Game, User } from '../types';
 import { playWhooshSound, playClickSound } from '../utils/sounds';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useGameMessages } from '../hooks/useGameMessages';
 import { useUser } from '../context/UserContext';
 
@@ -17,7 +17,11 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
   // Listen to game messages
   useGameMessages();
 
+  const hasStarted = useRef(false);
+
   useEffect(() => {
+    if (hasStarted.current) return;
+    hasStarted.current = true;
     playClickSound();
 
     // Award points for starting a game
@@ -93,7 +97,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
                   <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
                     {user.name}
                   </p>
-                  <p className="text-lg font-bold text-[#FFD93D]">⭐ {user.points} points</p>
+                  <p className="text-lg font-bold text-[#B8860B]">⭐ {user.points} points</p>
                 </div>
               </button>
             </>
@@ -120,6 +124,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
           {/* The actual game */}
           <iframe
             src={game.path}
+            sandbox="allow-scripts allow-same-origin"
             className="relative w-full h-full border-0 rounded-2xl bg-white"
             title={game.title}
             allow="autoplay; fullscreen"

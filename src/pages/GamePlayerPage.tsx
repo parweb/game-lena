@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect } from 'react';
 import { GamePlayer } from '../components/GamePlayer';
 import { useUser } from '../context/UserContext';
 import { navigateWithTransition } from '../utils/navigation';
@@ -12,6 +13,18 @@ export function GamePlayerPage() {
 
   const game = games.find(g => g.id === gameId);
 
+  // Redirect to user selection if no user is selected
+  useEffect(() => {
+    if (!selectedUser && gameId) {
+      setReturnPath(`/play/${gameId}`);
+      navigateWithTransition(navigate, '/');
+    }
+  }, [selectedUser, navigate, gameId, setReturnPath]);
+
+  if (!selectedUser) {
+    return null;
+  }
+
   if (!game) {
     // If game not found, redirect to home
     navigateWithTransition(navigate, '/');
@@ -19,7 +32,7 @@ export function GamePlayerPage() {
   }
 
   const handleBack = () => {
-    navigateWithTransition(navigate, -1 as any);
+    navigate(-1);
   };
 
   const handleUserClick = () => {

@@ -164,7 +164,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                 {/* Points display */}
                 <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-[#FFD93D] shadow-lg">
                   <p
-                    className="text-2xl font-black text-[#FFD93D]"
+                    className="text-2xl font-black text-[#B8860B]"
                     style={{ fontFamily: "Fredoka, cursive" }}
                   >
                     ⭐ {user.points} points
