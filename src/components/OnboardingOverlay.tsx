@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { playClickSound, playSparkleSound, playChirpSound } from "../utils/sounds";
+import { useModalBehavior } from "../hooks/useModalBehavior";
 
 const ONBOARDING_DONE_KEY = "game-lena-onboarding-done";
 
@@ -62,6 +63,7 @@ interface OnboardingOverlayProps {
 }
 
 export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
+  const modalRef = useModalBehavior(onComplete);
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [isAnimating, setIsAnimating] = useState(false);
@@ -125,7 +127,14 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
       : "onboarding-slide-in-left";
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+    <div
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="onboarding-title"
+      tabIndex={-1}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+    >
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-[#2D1B4E]/60 backdrop-blur-md"
@@ -182,6 +191,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
           {/* Title */}
           <h2
+            id="onboarding-title"
             className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-4"
             style={{ fontFamily: "Fredoka, cursive" }}
           >

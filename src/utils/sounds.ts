@@ -200,6 +200,20 @@ export function playBubbleSound() {
   osc.stop(ctx.currentTime + 0.08);
 }
 
+// Debounced sound wrapper — prevents rapid-fire sounds on fast mouse movements
+function createDebouncedSound(soundFn: () => void, delayMs = 80): () => void {
+  let lastCall = 0;
+  return () => {
+    const now = Date.now();
+    if (now - lastCall >= delayMs) {
+      lastCall = now;
+      soundFn();
+    }
+  };
+}
+
+export const playHoverSound = createDebouncedSound(playPopSound, 80);
+
 // Playful click sound
 export function playClickSound() {
   const ctx = getAudioContext();

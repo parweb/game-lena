@@ -24,6 +24,8 @@ export function PointsNotification({ points, reason, onComplete }: PointsNotific
 
   return (
     <div
+      role="status"
+      aria-live="polite"
       className={`fixed top-24 right-8 z-50 transition-all duration-300 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
       }`}

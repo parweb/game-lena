@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { User } from '../types';
-import { playClickSound, playSparkleSound } from '../utils/sounds';
+import { playClickSound, playSparkleSound, playHoverSound } from '../utils/sounds';
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from '../constants';
 import { getUserCount } from '../store/usersStore';
+import { useModalBehavior } from '../hooks/useModalBehavior';
 
 interface ProfileEditorProps {
   user: User;
@@ -12,6 +13,7 @@ interface ProfileEditorProps {
 }
 
 export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEditorProps) {
+  const modalRef = useModalBehavior(onCancel);
   const [name, setName] = useState(user.name);
   const [avatar, setAvatar] = useState(user.avatar);
   const [color, setColor] = useState(user.color);
@@ -48,7 +50,14 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in">
+    <div
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-profile-title"
+      tabIndex={-1}
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in"
+    >
       <div
         className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in max-h-[95vh] overflow-y-auto"
         style={{
@@ -58,7 +67,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
       >
         {/* Header */}
         <div className="text-center mb-8">
-          <h2 className="text-5xl font-black text-[#2D1B4E] mb-2">
+          <h2 id="edit-profile-title" className="text-5xl font-black text-[#2D1B4E] mb-2">
             ✏️ Modifier le profil
           </h2>
           <p className="text-2xl font-bold" style={{ color }}>
@@ -120,7 +129,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
                   setColor(colorOption.value);
                   playClickSound();
                 }}
-                onMouseEnter={() => playClickSound()}
+                onMouseEnter={playHoverSound}
                 className={`p-4 rounded-xl transition-all hover:scale-110 ${
                   color === colorOption.value
                     ? 'scale-110 ring-4 ring-offset-2'
@@ -150,7 +159,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
                   setAvatar(emoji);
                   playClickSound();
                 }}
-                onMouseEnter={() => playClickSound()}
+                onMouseEnter={playHoverSound}
                 className={`text-4xl p-3 rounded-xl transition-all hover:scale-125 ${
                   avatar === emoji
                     ? 'bg-white shadow-lg scale-110 ring-4'
@@ -171,7 +180,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
           <div className="flex gap-4">
             <button
               onClick={handleCancel}
-              onMouseEnter={() => playClickSound()}
+              onMouseEnter={playHoverSound}
               className="flex-1 bg-gray-300 text-gray-700 font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
               style={{ fontFamily: 'Fredoka, cursive' }}
             >
@@ -179,7 +188,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
             </button>
             <button
               onClick={handleSave}
-              onMouseEnter={() => playClickSound()}
+              onMouseEnter={playHoverSound}
               className="flex-1 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
               style={{
                 backgroundColor: color,
@@ -198,7 +207,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
                 playClickSound();
                 setShowDeleteConfirm(true);
               }}
-              onMouseEnter={() => playClickSound()}
+              onMouseEnter={playHoverSound}
               disabled={isLastUser}
               className={`w-full font-black text-2xl py-4 px-8 rounded-full shadow-xl transform transition-all active:scale-95 ${
                 isLastUser
@@ -223,7 +232,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
               <div className="flex gap-4">
                 <button
                   onClick={() => setShowDeleteConfirm(false)}
-                  onMouseEnter={() => playClickSound()}
+                  onMouseEnter={playHoverSound}
                   className="flex-1 bg-gray-300 text-gray-700 font-black text-xl py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
                   style={{ fontFamily: 'Fredoka, cursive' }}
                 >
@@ -231,7 +240,7 @@ export function ProfileEditor({ user, onSave, onCancel, onDelete }: ProfileEdito
                 </button>
                 <button
                   onClick={handleDelete}
-                  onMouseEnter={() => playClickSound()}
+                  onMouseEnter={playHoverSound}
                   className="flex-1 bg-red-500 text-white font-black text-xl py-3 px-6 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95 hover:bg-red-600"
                   style={{ fontFamily: 'Fredoka, cursive' }}
                 >

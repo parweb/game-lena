@@ -1,5 +1,5 @@
 import type { Game, User } from '../types';
-import { playWhooshSound, playClickSound } from '../utils/sounds';
+import { playWhooshSound, playClickSound, playHoverSound } from '../utils/sounds';
 import { useEffect, useRef, useMemo } from 'react';
 import { useGameMessages } from '../hooks/useGameMessages';
 import { useUser } from '../context/UserContext';
@@ -78,7 +78,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
         {/* Back Button */}
         <button
           onClick={handleBack}
-          onMouseEnter={() => playClickSound()}
+          onMouseEnter={playHoverSound}
           className="relative bg-white text-[#2D1B4E] font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-[#FFD93D]"
         >
           <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={4}>
@@ -103,7 +103,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
                   e.stopPropagation();
                   onUserClick();
                 }}
-                onMouseEnter={() => playClickSound()}
+                onMouseEnter={playHoverSound}
                 className="relative flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer rounded-full px-4 py-2 hover:bg-white/50 z-50"
                 style={{ pointerEvents: 'auto' }}
               >

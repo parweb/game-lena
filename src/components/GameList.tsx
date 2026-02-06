@@ -1,6 +1,6 @@
 import { games } from '../data';
 import type { User, Game } from '../types';
-import { playChirpSound, playBoingSound, playWhooshSound, playClickSound } from '../utils/sounds';
+import { playChirpSound, playBoingSound, playWhooshSound, playClickSound, playHoverSound } from '../utils/sounds';
 import { useEffect, useMemo, useState } from 'react';
 import { GameStats } from './GameStats';
 import { WeeklyChallenges } from './WeeklyChallenges';
@@ -61,11 +61,12 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
   };
 
   return (
-    <div className="min-h-screen relative p-8 overflow-hidden">
+    <div className="min-h-screen relative p-4 md:p-8 overflow-hidden">
       {/* Floating decorations */}
       {decorativeEmojis.map((emoji, i) => (
         <div
           key={i}
+          aria-hidden="true"
           className="absolute text-6xl opacity-15 pointer-events-none animate-float-soft"
           style={{
             left: `${decorativePositions[i]?.left ?? 0}%`,
@@ -85,7 +86,7 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
           {/* Back Button */}
           <button
             onClick={handleBackClick}
-            onMouseEnter={() => playClickSound()}
+            onMouseEnter={playHoverSound}
             className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 transition-all active:scale-95 shadow-2xl animate-pop-in"
             style={{
               backgroundColor: user.color,
@@ -98,7 +99,7 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
           {/* User Badge - Clickable */}
           <button
             onClick={onUserClick}
-            onMouseEnter={() => playClickSound()}
+            onMouseEnter={playHoverSound}
             className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in transform hover:scale-105 transition-transform cursor-pointer"
             style={{
               borderColor: user.color,
@@ -166,7 +167,7 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
       </div>
 
       {/* Games Grid */}
-      <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 z-10">
+      <div className="relative max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 z-10">
         {filteredGames.length === 0 && (
           <div className="col-span-full text-center py-16">
             <p className="text-6xl mb-4">🎮</p>
@@ -181,8 +182,9 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
             <button
               key={game.id}
               onClick={() => handleGameClick(game)}
-              onMouseEnter={() => playClickSound()}
+              onMouseEnter={playHoverSound}
               className="group relative outline-none text-left animate-pop-in"
+              aria-label={`Jouer à ${game.title}`}
               style={{ animationDelay: `${0.3 + index * 0.15}s` }}
             >
               {/* Glow effect */}
@@ -203,14 +205,21 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
                       src={game.previewImage}
                       alt={game.title}
                       className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        target.style.display = 'none';
+                        const fallback = target.nextElementSibling as HTMLElement | null;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
                     />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 flex items-center justify-center">
-                      <div className="text-9xl group-hover:animate-jello">
-                        {game.thumbnail}
-                      </div>
+                  ) : null}
+                  <div
+                    className={`w-full h-full bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 items-center justify-center ${game.previewImage ? 'hidden' : 'flex'}`}
+                  >
+                    <div className="text-9xl group-hover:animate-jello">
+                      {game.thumbnail}
                     </div>
-                  )}
+                  </div>
 
                   {/* Difficulty Badge */}
                   <div

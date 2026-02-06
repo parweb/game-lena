@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { playClickSound, playSparkleSound } from '../utils/sounds';
+import { playClickSound, playSparkleSound, playHoverSound } from '../utils/sounds';
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from '../constants';
+import { useModalBehavior } from '../hooks/useModalBehavior';
 
 interface AddUserModalProps {
   onSave: (name: string, avatar: string, color: string) => void;
@@ -8,6 +9,7 @@ interface AddUserModalProps {
 }
 
 export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
+  const modalRef = useModalBehavior(onCancel);
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('🎮');
   const [color, setColor] = useState('#FF69B4');
@@ -34,7 +36,14 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in">
+    <div
+      ref={modalRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-user-title"
+      tabIndex={-1}
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in"
+    >
       <div
         className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in"
         style={{
@@ -44,7 +53,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
       >
         {/* Header */}
         <div className="text-center mb-8">
-          <h2 className="text-5xl font-black text-[#2D1B4E] mb-2">
+          <h2 id="add-user-title" className="text-5xl font-black text-[#2D1B4E] mb-2">
             ➕ Ajouter un joueur
           </h2>
           <p className="text-2xl font-bold" style={{ color }}>
@@ -108,7 +117,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
                   setColor(colorOption.value);
                   playClickSound();
                 }}
-                onMouseEnter={() => playClickSound()}
+                onMouseEnter={playHoverSound}
                 className={`p-4 rounded-xl transition-all hover:scale-110 ${
                   color === colorOption.value
                     ? 'scale-110 ring-4 ring-offset-2'
@@ -138,7 +147,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
                   setAvatar(emoji);
                   playClickSound();
                 }}
-                onMouseEnter={() => playClickSound()}
+                onMouseEnter={playHoverSound}
                 className={`text-4xl p-3 rounded-xl transition-all hover:scale-125 ${
                   avatar === emoji
                     ? 'bg-white shadow-lg scale-110 ring-4'
@@ -158,7 +167,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
         <div className="flex gap-4">
           <button
             onClick={handleCancel}
-            onMouseEnter={() => playClickSound()}
+            onMouseEnter={playHoverSound}
             className="flex-1 bg-gray-300 text-gray-700 font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
             style={{ fontFamily: 'Fredoka, cursive' }}
           >
@@ -166,7 +175,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
           </button>
           <button
             onClick={handleSave}
-            onMouseEnter={() => playClickSound()}
+            onMouseEnter={playHoverSound}
             className="flex-1 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
             style={{
               backgroundColor: color,

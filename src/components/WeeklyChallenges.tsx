@@ -67,9 +67,9 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
       {/* En-tete */}
       <div className="flex items-center justify-between mb-5 px-2">
         <div className="flex items-center gap-3">
-          <span className="text-4xl animate-bounce-playful">🏅</span>
+          <span className="text-4xl animate-bounce-playful" aria-hidden="true">🏅</span>
           <h2
-            className="text-3xl font-black text-[#2D1B4E]"
+            className="text-2xl md:text-3xl font-black text-[#2D1B4E]"
             style={{ fontFamily: 'Fredoka, cursive' }}
           >
             Defis de la semaine

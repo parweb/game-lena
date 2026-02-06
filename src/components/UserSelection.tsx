@@ -4,6 +4,7 @@ import {
   playSparkleSound,
   playBubbleSound,
   playClickSound,
+  playHoverSound,
 } from "../utils/sounds";
 import { useEffect, useState, useMemo } from "react";
 import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
@@ -75,11 +76,12 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   };
 
   return (
-    <div className="min-h-screen relative flex flex-col items-center justify-center p-8 overflow-hidden">
+    <div className="min-h-screen relative flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden">
       {/* Floating decorative emojis */}
       {floatingEmojis.map((emoji, i) => (
         <div
           key={i}
+          aria-hidden="true"
           className="absolute text-6xl opacity-20 pointer-events-none animate-float-soft"
           style={{
             left: `${floatingPositions[i]?.left ?? 0}%`,
@@ -99,7 +101,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       >
         <div className="absolute -inset-4 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-full blur-3xl opacity-30 animate-pulse"></div>
         <h1
-          className="relative text-8xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-6 animate-bounce-playful"
+          className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-6 animate-bounce-playful"
           style={{ fontFamily: "Fredoka, cursive" }}
         >
           🎮 BIENVENUE! 🎮
@@ -177,7 +179,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
             {/* Edit Button */}
             <button
               onClick={(e) => handleEditClick(e, user)}
-              onMouseEnter={() => playClickSound()}
+              onMouseEnter={playHoverSound}
               className="absolute -top-3 -right-3 z-20 bg-white text-3xl p-3 rounded-full shadow-xl border-4 transform hover:scale-110 transition-all active:scale-95"
               style={{ borderColor: user.color }}
               title="Modifier le profil"
@@ -188,7 +190,8 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
             {/* Card */}
             <button
               onClick={() => handleUserClick(user)}
-              onMouseEnter={() => playBubbleSound()}
+              onMouseEnter={playHoverSound}
+              aria-label={`Choisir ${user.name}`}
               className="card-candy relative overflow-hidden w-full text-left"
               style={{
                 borderColor: user.color,
@@ -298,7 +301,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
         >
           <button
             onClick={handleAddUserClick}
-            onMouseEnter={() => playBubbleSound()}
+            onMouseEnter={playHoverSound}
             className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left"
             style={{
               borderColor: "#9370DB",
