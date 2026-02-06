@@ -1,8 +1,28 @@
 // Playful sound effects using Web Audio API
 
+const SOUND_MUTED_KEY = 'game-lena-sound-muted';
+
 let audioContext: AudioContext | null = null;
 
-function getAudioContext() {
+export function isSoundMuted(): boolean {
+  try {
+    return localStorage.getItem(SOUND_MUTED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setSoundMuted(muted: boolean): void {
+  try {
+    localStorage.setItem(SOUND_MUTED_KEY, String(muted));
+    window.dispatchEvent(new Event('soundMutedChanged'));
+  } catch {
+    // ignore
+  }
+}
+
+function getAudioContext(): AudioContext | null {
+  if (isSoundMuted()) return null;
   if (!audioContext) {
     audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
   }
@@ -12,6 +32,7 @@ function getAudioContext() {
 // Bounce/Pop sound
 export function playPopSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -32,6 +53,7 @@ export function playPopSound() {
 // Magical sparkle sound
 export function playSparkleSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -52,6 +74,7 @@ export function playSparkleSound() {
 // Playful boing sound
 export function playBoingSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -72,6 +95,7 @@ export function playBoingSound() {
 // Happy chirp sound
 export function playChirpSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
 
   // Multiple oscillators for richer sound
   for (let i = 0; i < 3; i++) {
@@ -97,6 +121,7 @@ export function playChirpSound() {
 // Whoosh sound
 export function playWhooshSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   const filter = ctx.createBiquadFilter();
@@ -123,6 +148,7 @@ export function playWhooshSound() {
 // Victory fanfare sound
 export function playVictorySound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const notes = [523, 659, 784, 1047]; // C, E, G, C (major chord)
 
   notes.forEach((freq, i) => {
@@ -146,6 +172,7 @@ export function playVictorySound() {
 // Bubble pop sound
 export function playBubbleSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
@@ -166,6 +193,7 @@ export function playBubbleSound() {
 // Playful click sound
 export function playClickSound() {
   const ctx = getAudioContext();
+  if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 

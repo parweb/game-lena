@@ -5,6 +5,7 @@ import { GameListPage } from './pages/GameListPage';
 import { GamePlayerPage } from './pages/GamePlayerPage';
 import { ProfileEditorPage } from './pages/ProfileEditorPage';
 import { PointsNotificationManager } from './components/PointsNotificationManager';
+import { SoundToggle } from './components/SoundToggle';
 import "./index.css";
 
 export function App() {
@@ -12,6 +13,7 @@ export function App() {
     <BrowserRouter>
       <UserProvider>
         <PointsNotificationManager />
+        <SoundToggle />
         <Routes>
           <Route path="/" element={<UserSelectionPage />} />
           <Route path="/games" element={<GameListPage />} />

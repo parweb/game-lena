@@ -1,7 +1,16 @@
 import { games } from '../data';
 import type { User, Game } from '../types';
 import { playChirpSound, playBoingSound, playWhooshSound, playClickSound } from '../utils/sounds';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+type DifficultyFilter = 'all' | 'easy' | 'medium' | 'hard';
+
+const filterButtons: { value: DifficultyFilter; label: string; emoji: string }[] = [
+  { value: 'all', label: 'Tous', emoji: '🎯' },
+  { value: 'easy', label: 'Facile', emoji: '⭐' },
+  { value: 'medium', label: 'Moyen', emoji: '⭐⭐' },
+  { value: 'hard', label: 'Difficile', emoji: '⭐⭐⭐' },
+];
 
 interface GameListProps {
   user: User;
@@ -19,6 +28,8 @@ const difficultyConfig = {
 const decorativeEmojis = ['🎪', '🎨', '🎭', '🎸', '🎺', '🎹'];
 
 export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListProps) {
+  const [filter, setFilter] = useState<DifficultyFilter>('all');
+
   const decorativePositions = useMemo(
     () => decorativeEmojis.map(() => ({
       left: Math.random() * 100,
@@ -26,6 +37,11 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
       duration: 5 + Math.random() * 3,
     })),
     []
+  );
+
+  const filteredGames = useMemo(
+    () => filter === 'all' ? games : games.filter(g => g.difficulty === filter),
+    [filter]
   );
 
   useEffect(() => {
@@ -118,11 +134,38 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
             </h1>
           </div>
         </div>
+
+        {/* Difficulty Filter */}
+        <div className="flex justify-center gap-4 flex-wrap animate-pop-in" style={{ animationDelay: '0.25s' }}>
+          {filterButtons.map((btn) => (
+            <button
+              key={btn.value}
+              onClick={() => { playClickSound(); setFilter(btn.value); }}
+              className="text-xl font-black py-3 px-6 rounded-full shadow-lg transform hover:scale-110 transition-all active:scale-95"
+              style={{
+                fontFamily: 'Fredoka, cursive',
+                backgroundColor: filter === btn.value ? user.color : 'white',
+                color: filter === btn.value ? 'white' : '#2D1B4E',
+                border: `3px solid ${filter === btn.value ? user.color : '#e5e7eb'}`,
+              }}
+            >
+              {btn.emoji} {btn.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Games Grid */}
       <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 z-10">
-        {games.map((game, index) => {
+        {filteredGames.length === 0 && (
+          <div className="col-span-full text-center py-16">
+            <p className="text-6xl mb-4">🎮</p>
+            <p className="text-3xl font-black text-[#2D1B4E]" style={{ fontFamily: 'Fredoka, cursive' }}>
+              Pas encore de jeux dans cette catégorie!
+            </p>
+          </div>
+        )}
+        {filteredGames.map((game, index) => {
           const difficulty = difficultyConfig[game.difficulty];
           return (
             <button

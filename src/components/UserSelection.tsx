@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
 import { addUser } from "../store/usersStore";
+import { getBadge, getNextBadge, getProgressToNextBadge } from "../utils/badges";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
@@ -109,6 +110,52 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
         </p>
       </div>
 
+      {/* Leaderboard / Podium */}
+      {users.length > 1 && (() => {
+        const ranked = [...users].sort((a, b) => b.points - a.points);
+        const podiumEmojis = ['🥇', '🥈', '🥉'];
+        return (
+          <div
+            className="relative mb-16 w-full max-w-3xl animate-pop-in"
+            style={{ animationDelay: '0.3s' }}
+          >
+            <h2
+              className="text-4xl font-black text-center text-[#2D1B4E] mb-6"
+              style={{ fontFamily: 'Fredoka, cursive' }}
+            >
+              🏆 Classement Famille 🏆
+            </h2>
+            <div className="card-candy p-6" style={{ borderColor: '#FFD700' }}>
+              {ranked.slice(0, 3).map((user, i) => (
+                <div
+                  key={user.id}
+                  className="flex items-center gap-4 py-3"
+                  style={i < ranked.slice(0, 3).length - 1 ? { borderBottom: '2px solid #f0e6ff' } : {}}
+                >
+                  <span className="text-4xl w-12 text-center">{podiumEmojis[i] ?? `${i + 1}.`}</span>
+                  <span className="text-4xl">{user.avatar}</span>
+                  <span
+                    className="text-2xl font-black flex-1"
+                    style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}
+                  >
+                    {user.name}
+                  </span>
+                  <span className="text-xl font-bold" style={{ fontFamily: 'Fredoka, cursive' }}>
+                    {getBadge(user.points).emoji}
+                  </span>
+                  <span
+                    className="text-2xl font-black text-[#B8860B]"
+                    style={{ fontFamily: 'Fredoka, cursive' }}
+                  >
+                    ⭐ {user.points}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* User Cards Grid */}
       <div className="relative grid grid-cols-2 md:grid-cols-4 gap-10 max-w-7xl w-full mb-16">
         {users.map((user, index) => (
@@ -179,6 +226,33 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                     ⭐ {user.points} points
                   </p>
                 </div>
+
+                {/* Badge */}
+                {(() => {
+                  const badge = getBadge(user.points);
+                  const next = getNextBadge(user.points);
+                  const progress = getProgressToNextBadge(user.points);
+                  return (
+                    <div className="mt-3 text-center">
+                      <p className="text-xl font-bold" style={{ fontFamily: 'Fredoka, cursive', color: badge.color }}>
+                        {badge.emoji} {badge.label}
+                      </p>
+                      {next && (
+                        <div className="mt-1">
+                          <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full transition-all"
+                              style={{ width: `${progress}%`, backgroundColor: next.color }}
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1" style={{ fontFamily: 'Baloo 2, cursive' }}>
+                            {next.emoji} {next.label} dans {next.minPoints - user.points} pts
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Decorative corner sparkles */}
