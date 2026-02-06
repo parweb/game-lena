@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu de Memoire - Trouve les paires !</title>
+    <script src="game-api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap');
+
+        :root {
+            --bg-top: #a18cd1;
+            --bg-bottom: #fbc2eb;
+            --ink: #3d1f50;
+            --card-bg: #ffffff;
+            --card-back: #7c4dff;
+            --card-back-pattern: #6a3de8;
+            --panel: rgba(255, 255, 255, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.96);
+            --success: #4caf50;
+            --gold: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Baloo 2', cursive;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.3), transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.2), transparent 40%),
+                linear-gradient(135deg, var(--bg-top) 0%, #f5a7c4 50%, var(--bg-bottom) 100%);
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===================== ECRAN DE DEMARRAGE ===================== */
+        #startScreen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            background:
+                radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4), transparent 50%),
+                linear-gradient(135deg, #a18cd1 0%, #f5a7c4 50%, #fbc2eb 100%);
+            padding: 20px;
+        }
+
+        .start-panel {
+            background: var(--panel);
+            border: 4px solid var(--panel-border);
+            border-radius: 32px;
+            box-shadow: 0 16px 40px rgba(77, 26, 90, 0.25);
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            animation: floatIn 0.6s ease-out;
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .start-panel h1 {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin: 0 0 5px;
+            color: var(--ink);
+            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .start-panel .subtitle {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 15px;
+            opacity: 0.85;
+        }
+
+        .start-emojis {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .rules {
+            background: rgba(124, 77, 255, 0.08);
+            border-radius: 18px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            line-height: 1.6;
+        }
+
+        .rules p {
+            margin: 4px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Baloo 2', cursive;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #7c4dff, #b47cff);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #ff7043, #ff8a65);
+            color: white;
+        }
+
+        /* ===================== HUD (Timer + Score) ===================== */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+            font-weight: 700;
+        }
+
+        .hud-icon {
+            font-size: 1.3em;
+        }
+
+        .hud-level {
+            background: linear-gradient(135deg, #7c4dff, #b47cff);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+        }
+
+        /* ===================== GRILLE DE CARTES ===================== */
+        #gameArea {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 60px 15px 15px;
+        }
+
+        #grid {
+            display: grid;
+            gap: clamp(6px, 1.5vw, 12px);
+            justify-content: center;
+            align-content: center;
+            perspective: 1000px;
+        }
+
+        /* ===================== CARTE (CSS FLIP) ===================== */
+        .card {
+            position: relative;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+            border-radius: clamp(10px, 2vw, 16px);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            transform: rotateY(180deg);
+            cursor: default;
+        }
+
+        .card.matched .card-front {
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.5), 0 4px 15px rgba(0,0,0,0.1);
+            border-color: var(--success);
+        }
+
+        .card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: clamp(10px, 2vw, 16px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, var(--card-back), var(--card-back-pattern));
+            z-index: 2;
+        }
+
+        .card-back::after {
+            content: '?';
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+        }
+
+        .card-front {
+            background: var(--card-bg);
+            transform: rotateY(180deg);
+        }
+
+        .card-emoji {
+            font-size: clamp(1.8rem, 5vw, 3.2rem);
+            line-height: 1;
+        }
+
+        /* Animation de paire trouvee */
+        @keyframes matchPop {
+            0% { transform: rotateY(180deg) scale(1); }
+            30% { transform: rotateY(180deg) scale(1.15); }
+            60% { transform: rotateY(180deg) scale(0.95); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+
+        .card.match-anim {
+            animation: matchPop 0.5s ease;
+        }
+
+        /* Animation shake quand mauvaise paire */
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            20% { transform: rotateY(180deg) translateX(-6px); }
+            40% { transform: rotateY(180deg) translateX(6px); }
+            60% { transform: rotateY(180deg) translateX(-4px); }
+            80% { transform: rotateY(180deg) translateX(4px); }
+        }
+
+        .card.wrong-anim {
+            animation: shake 0.4s ease;
+        }
+
+        /* ===================== ECRAN DE NIVEAU TERMINE ===================== */
+        #levelCompleteOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+        }
+
+        .level-complete-panel {
+            background: var(--panel);
+            border: 4px solid var(--panel-border);
+            border-radius: 32px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 440px;
+            width: 90%;
+            animation: floatIn 0.5s ease-out;
+        }
+
+        .level-complete-panel h2 {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            margin: 0 0 10px;
+            color: var(--ink);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 15px 0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 800;
+            color: var(--card-back);
+        }
+
+        .stat-label {
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            opacity: 0.7;
+        }
+
+        .stars {
+            font-size: 2rem;
+            margin: 10px 0;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* ===================== CONFETTIS ===================== */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            pointer-events: none;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-height: 500px) {
+            .start-panel { padding: 15px 25px; }
+            .start-panel h1 { font-size: 1.6rem; }
+            .rules { padding: 8px 12px; margin: 8px 0; }
+            .btn { padding: 10px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ecran de demarrage -->
+<div id="startScreen">
+    <div class="start-panel">
+        <h1>Jeu de Memoire</h1>
+        <p class="subtitle">Trouve toutes les paires d'animaux !</p>
+        <div class="start-emojis">🐶 🐱 🐰 🐻 🦊</div>
+        <div class="rules">
+            <p>🎯 Retourne 2 cartes pour trouver les paires</p>
+            <p>🧠 Souviens-toi bien de chaque carte !</p>
+            <p>⭐ 3 niveaux de plus en plus difficiles</p>
+            <p>🏆 Trouve toutes les paires pour gagner !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+    </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+    <div class="hud-item">
+        <span class="hud-icon">⏱️</span>
+        <span id="timer">0:00</span>
+    </div>
+    <div class="hud-level" id="levelBadge">Niveau 1</div>
+    <div class="hud-item">
+        <span class="hud-icon">👆</span>
+        <span id="moves">0 coups</span>
+    </div>
+    <div class="hud-item">
+        <span class="hud-icon">✅</span>
+        <span id="pairsFound">0 / 6</span>
+    </div>
+</div>
+
+<!-- Zone de jeu -->
+<div id="gameArea">
+    <div id="grid"></div>
+</div>
+
+<!-- Overlay niveau termine -->
+<div id="levelCompleteOverlay">
+    <div class="level-complete-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <div class="stars" id="overlayStars"></div>
+        <p id="overlayMessage"></p>
+        <div class="stats-row">
+            <div class="stat">
+                <div class="stat-value" id="statTime">-</div>
+                <div class="stat-label">Temps</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statMoves">-</div>
+                <div class="stat-label">Coups</div>
+            </div>
+        </div>
+        <div class="buttons-row" id="overlayButtons"></div>
+    </div>
+</div>
+
+<!-- Canvas confettis -->
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+// ===================== SAFE GAME EVENT WRAPPER =====================
+function safeGameEvent(fn) {
+    try {
+        if (typeof GameAPI !== 'undefined') fn();
+    } catch(e) {
+        console.warn('GameAPI error:', e);
+    }
+}
+
+// ===================== CONFIGURATION DES NIVEAUX =====================
+const LEVELS = [
+    { cols: 4, rows: 3, pairs: 6,  label: 'Niveau 1' },
+    { cols: 4, rows: 4, pairs: 8,  label: 'Niveau 2' },
+    { cols: 5, rows: 4, pairs: 10, label: 'Niveau 3' }
+];
+
+const ALL_EMOJIS = ['🐶','🐱','🐰','🐻','🦊','🐸','🦋','🐢','🐠','🦄','🐝','🐞','🐧','🐨','🐼'];
+
+// ===================== ETAT DU JEU =====================
+let currentLevel = 0;
+let cards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let totalPairs = 0;
+let moveCount = 0;
+let timerSeconds = 0;
+let timerInterval = null;
+let lockBoard = false;
+
+// ===================== ELEMENTS DOM =====================
+const startScreen = document.getElementById('startScreen');
+const hud = document.getElementById('hud');
+const gameArea = document.getElementById('gameArea');
+const grid = document.getElementById('grid');
+const timerEl = document.getElementById('timer');
+const movesEl = document.getElementById('moves');
+const pairsFoundEl = document.getElementById('pairsFound');
+const levelBadge = document.getElementById('levelBadge');
+const levelOverlay = document.getElementById('levelCompleteOverlay');
+const confettiCanvas = document.getElementById('confettiCanvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+
+// ===================== DEMARRAGE DU JEU =====================
+function startGame() {
+    startScreen.style.display = 'none';
+    hud.style.display = 'flex';
+    gameArea.style.display = 'flex';
+    currentLevel = 0;
+    safeGameEvent(() => GameAPI.gameStarted());
+    loadLevel(currentLevel);
+}
+
+// ===================== CHARGEMENT D'UN NIVEAU =====================
+function loadLevel(levelIndex) {
+    const level = LEVELS[levelIndex];
+    // Reset state
+    cards = [];
+    flippedCards = [];
+    matchedPairs = 0;
+    totalPairs = level.pairs;
+    moveCount = 0;
+    timerSeconds = 0;
+    lockBoard = false;
+
+    // Update HUD
+    levelBadge.textContent = level.label;
+    updateHUD();
+
+    // Pick emojis
+    const emojis = ALL_EMOJIS.slice(0, level.pairs);
+    let deck = [...emojis, ...emojis];
+    deck = shuffle(deck);
+
+    // Build grid
+    grid.innerHTML = '';
+    const vw = window.innerWidth;
+    const vh = window.innerHeight - 70; // minus HUD height
+    const maxCardW = Math.min(120, (vw - 30 - (level.cols - 1) * 10) / level.cols);
+    const maxCardH = Math.min(120, (vh - 30 - (level.rows - 1) * 10) / level.rows);
+    const cardSize = Math.floor(Math.min(maxCardW, maxCardH));
+
+    grid.style.gridTemplateColumns = `repeat(${level.cols}, ${cardSize}px)`;
+    grid.style.gridTemplateRows = `repeat(${level.rows}, ${cardSize}px)`;
+
+    deck.forEach((emoji, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.width = cardSize + 'px';
+        card.style.height = cardSize + 'px';
+        card.dataset.emoji = emoji;
+        card.dataset.index = index;
+
+        card.innerHTML = `
+            <div class="card-face card-back"></div>
+            <div class="card-face card-front">
+                <span class="card-emoji">${emoji}</span>
+            </div>
+        `;
+
+        card.addEventListener('click', () => flipCard(card));
+        grid.appendChild(card);
+        cards.push(card);
+    });
+
+    // Brief peek: show all cards for 1.5s at the start
+    lockBoard = true;
+    cards.forEach(c => c.classList.add('flipped'));
+    setTimeout(() => {
+        cards.forEach(c => c.classList.remove('flipped'));
+        lockBoard = false;
+        startTimer();
+    }, 1800);
+}
+
+// ===================== RETOURNER UNE CARTE =====================
+function flipCard(card) {
+    if (lockBoard) return;
+    if (card.classList.contains('flipped')) return;
+    if (card.classList.contains('matched')) return;
+    if (flippedCards.length >= 2) return;
+
+    card.classList.add('flipped');
+    flippedCards.push(card);
+    safeGameEvent(() => GameAPI.itemCollected('carte'));
+
+    if (flippedCards.length === 2) {
+        moveCount++;
+        updateHUD();
+        checkMatch();
+    }
+}
+
+// ===================== VERIFIER LA PAIRE =====================
+function checkMatch() {
+    const [card1, card2] = flippedCards;
+    const isMatch = card1.dataset.emoji === card2.dataset.emoji;
+
+    if (isMatch) {
+        // Paire trouvee !
+        lockBoard = true;
+        setTimeout(() => {
+            card1.classList.add('matched', 'match-anim');
+            card2.classList.add('matched', 'match-anim');
+            matchedPairs++;
+            safeGameEvent(() => GameAPI.actionPerformed('paire trouvée'));
+            updateHUD();
+            flippedCards = [];
+            lockBoard = false;
+
+            // Tous les paires trouvees ?
+            if (matchedPairs === totalPairs) {
+                stopTimer();
+                setTimeout(() => onLevelComplete(), 600);
+            }
+        }, 300);
+    } else {
+        // Mauvaise paire
+        lockBoard = true;
+        setTimeout(() => {
+            card1.classList.add('wrong-anim');
+            card2.classList.add('wrong-anim');
+        }, 300);
+        setTimeout(() => {
+            card1.classList.remove('flipped', 'wrong-anim');
+            card2.classList.remove('flipped', 'wrong-anim');
+            flippedCards = [];
+            lockBoard = false;
+        }, 900);
+    }
+}
+
+// ===================== NIVEAU TERMINE =====================
+function onLevelComplete() {
+    const level = LEVELS[currentLevel];
+    const isLastLevel = currentLevel >= LEVELS.length - 1;
+
+    safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+
+    // Compute stars (based on moves efficiency)
+    const perfectMoves = totalPairs;
+    const ratio = perfectMoves / moveCount;
+    let stars = 1;
+    if (ratio >= 0.8) stars = 3;
+    else if (ratio >= 0.5) stars = 2;
+
+    // Show overlay
+    document.getElementById('overlayTitle').textContent =
+        isLastLevel ? '🏆 Champion ! 🏆' : '🎉 Bravo ! 🎉';
+    document.getElementById('overlayStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('overlayMessage').textContent =
+        isLastLevel
+            ? 'Tu as terminé tous les niveaux !'
+            : `${level.label} terminé ! Prêt pour la suite ?`;
+    document.getElementById('statTime').textContent = formatTime(timerSeconds);
+    document.getElementById('statMoves').textContent = moveCount;
+
+    const buttonsEl = document.getElementById('overlayButtons');
+    buttonsEl.innerHTML = '';
+
+    if (!isLastLevel) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn btn-next';
+        nextBtn.textContent = 'Niveau suivant';
+        nextBtn.onclick = () => {
+            levelOverlay.style.display = 'none';
+            currentLevel++;
+            loadLevel(currentLevel);
+        };
+        buttonsEl.appendChild(nextBtn);
+    } else {
+        safeGameEvent(() => GameAPI.gameCompleted());
+    }
+
+    const restartBtn = document.createElement('button');
+    restartBtn.className = 'btn btn-restart';
+    restartBtn.textContent = isLastLevel ? 'Rejouer' : 'Recommencer';
+    restartBtn.onclick = () => {
+        levelOverlay.style.display = 'none';
+        if (isLastLevel) {
+            currentLevel = 0;
+        }
+        loadLevel(currentLevel);
+    };
+    buttonsEl.appendChild(restartBtn);
+
+    levelOverlay.style.display = 'flex';
+    launchConfetti();
+}
+
+// ===================== TIMER =====================
+function startTimer() {
+    stopTimer();
+    timerSeconds = 0;
+    timerInterval = setInterval(() => {
+        timerSeconds++;
+        timerEl.textContent = formatTime(timerSeconds);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function formatTime(s) {
+    const min = Math.floor(s / 60);
+    const sec = s % 60;
+    return min + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+// ===================== MISE A JOUR DU HUD =====================
+function updateHUD() {
+    timerEl.textContent = formatTime(timerSeconds);
+    movesEl.textContent = moveCount + ' coup' + (moveCount > 1 ? 's' : '');
+    pairsFoundEl.textContent = matchedPairs + ' / ' + totalPairs;
+}
+
+// ===================== MELANGE (Fisher-Yates) =====================
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ===================== CONFETTIS =====================
+let confettiPieces = [];
+let confettiAnimId = null;
+
+function launchConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    confettiPieces = [];
+
+    const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6bd6','#b47cff','#ff914d'];
+
+    for (let i = 0; i < 150; i++) {
+        confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1
+        });
+    }
+
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    animateConfetti();
+}
+
+function animateConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    let alive = false;
+
+    confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rotation += p.rotSpeed;
+
+        if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+        }
+
+        if (p.opacity <= 0) return;
+        alive = true;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rotation * Math.PI / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.opacity);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+    });
+
+    if (alive) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+    }
+}
+
+// ===================== RESIZE =====================
+window.addEventListener('resize', () => {
+    if (gameArea.style.display !== 'none' && cards.length > 0) {
+        // Recalculate card sizes on resize
+        const level = LEVELS[currentLevel];
+        const vw = window.innerWidth;
+        const vh = window.innerHeight - 70;
+        const maxCardW = Math.min(120, (vw - 30 - (level.cols - 1) * 10) / level.cols);
+        const maxCardH = Math.min(120, (vh - 30 - (level.rows - 1) * 10) / level.rows);
+        const cardSize = Math.floor(Math.min(maxCardW, maxCardH));
+
+        grid.style.gridTemplateColumns = `repeat(${level.cols}, ${cardSize}px)`;
+        grid.style.gridTemplateRows = `repeat(${level.rows}, ${cardSize}px)`;
+
+        cards.forEach(card => {
+            card.style.width = cardSize + 'px';
+            card.style.height = cardSize + 'px';
+        });
+    }
+
+    // Resize confetti canvas
+    if (confettiCanvas) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+    }
+});
+</script>
+</body>
+</html>

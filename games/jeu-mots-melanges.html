@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mots Melanges - Jeu de Lettres</title>
+    <script src="game-api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&family=Rubik+Bubbles&display=swap');
+
+        :root {
+            --vert: #56c46c;
+            --jaune: #ffe156;
+            --orange: #ff9a3c;
+            --rose: #ff6b9d;
+            --violet: #a855f7;
+            --bleu: #38bdf8;
+            --ink: #2d1540;
+            --panel: rgba(255, 255, 255, 0.85);
+            --panel-border: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Baloo 2', 'Chewy', cursive, sans-serif;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.4), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.3), transparent 35%),
+                radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.2), transparent 45%),
+                linear-gradient(135deg, var(--vert) 0%, var(--jaune) 40%, var(--orange) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* --- Ecran titre --- */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            padding: 20px;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        #titleScreen h1 {
+            font-family: 'Rubik Bubbles', 'Chewy', cursive;
+            font-size: clamp(2.2rem, 7vw, 4.5rem);
+            color: #fff;
+            text-shadow:
+                3px 3px 0 var(--orange),
+                6px 6px 0 rgba(0,0,0,0.15);
+            margin-bottom: 10px;
+            text-align: center;
+            animation: titleBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(-12px) rotate(1deg); }
+        }
+
+        #titleScreen .subtitle {
+            font-size: clamp(1rem, 3vw, 1.6rem);
+            color: var(--ink);
+            margin-bottom: 30px;
+            text-align: center;
+            opacity: 0.85;
+        }
+
+        .btn {
+            font-family: 'Baloo 2', cursive;
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(145deg, var(--rose), var(--violet));
+            border: 4px solid rgba(255,255,255,0.5);
+            border-radius: 50px;
+            padding: 14px 48px;
+            cursor: pointer;
+            box-shadow:
+                0 8px 24px rgba(168, 85, 247, 0.4),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover {
+            transform: scale(1.06) translateY(-2px);
+            box-shadow:
+                0 12px 32px rgba(168, 85, 247, 0.5),
+                inset 0 2px 0 rgba(255,255,255,0.3);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        /* --- Ecran de jeu --- */
+        #gameScreen {
+            padding: 16px;
+            gap: 8px;
+        }
+
+        .topBar {
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--panel);
+            border: 3px solid var(--panel-border);
+            border-radius: 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+
+        .levelBadge {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+            background: linear-gradient(135deg, var(--violet), var(--rose));
+            color: #fff;
+            padding: 4px 16px;
+            border-radius: 30px;
+            box-shadow: 0 3px 8px rgba(168, 85, 247, 0.3);
+        }
+
+        .progressDots {
+            display: flex;
+            gap: 6px;
+        }
+        .dot {
+            width: clamp(12px, 2.5vw, 18px);
+            height: clamp(12px, 2.5vw, 18px);
+            border-radius: 50%;
+            background: rgba(0,0,0,0.12);
+            transition: all 0.4s;
+        }
+        .dot.done {
+            background: var(--vert);
+            box-shadow: 0 0 8px rgba(86, 196, 108, 0.6);
+            animation: dotPop 0.4s ease;
+        }
+        .dot.current {
+            background: var(--jaune);
+            box-shadow: 0 0 10px rgba(255, 225, 86, 0.7);
+            animation: dotPulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes dotPop {
+            0% { transform: scale(0.5); }
+            60% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .scoreDisplay {
+            font-weight: 700;
+            font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+        }
+
+        /* Zone indice */
+        .hintZone {
+            text-align: center;
+            margin: 8px 0;
+        }
+        .hintEmoji {
+            font-size: clamp(3rem, 10vw, 6rem);
+            display: block;
+            animation: emojiFloat 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+        }
+        @keyframes emojiFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-8px) scale(1.05); }
+        }
+        .hintText {
+            font-size: clamp(0.85rem, 2.2vw, 1.1rem);
+            color: rgba(45, 21, 64, 0.6);
+            margin-top: 4px;
+        }
+
+        /* Zone reponse */
+        .answerZone {
+            display: flex;
+            gap: clamp(6px, 1.5vw, 12px);
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: clamp(50px, 10vw, 80px);
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 20px;
+            border: 3px dashed rgba(168, 85, 247, 0.3);
+            width: 100%;
+            max-width: 550px;
+        }
+
+        .answerSlot {
+            width: clamp(36px, 8vw, 58px);
+            height: clamp(36px, 8vw, 58px);
+            border-radius: 50%;
+            background: rgba(168, 85, 247, 0.1);
+            border: 3px dashed rgba(168, 85, 247, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            color: var(--ink);
+            transition: all 0.3s;
+        }
+        .answerSlot.filled {
+            background: linear-gradient(145deg, var(--violet), #c084fc);
+            border: 3px solid rgba(255,255,255,0.6);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
+            animation: slotPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slotPop {
+            0% { transform: scale(0.4) rotate(-15deg); }
+            60% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        /* Zone lettres melangees */
+        .scrambleZone {
+            display: flex;
+            gap: clamp(8px, 2vw, 14px);
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 10px;
+            max-width: 550px;
+        }
+
+        .letterBubble {
+            width: clamp(42px, 9vw, 66px);
+            height: clamp(42px, 9vw, 66px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.4rem, 4vw, 2.2rem);
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            border: 4px solid rgba(255,255,255,0.6);
+            box-shadow:
+                0 6px 16px rgba(0,0,0,0.15),
+                inset 0 3px 0 rgba(255,255,255,0.3);
+            transition: transform 0.2s, opacity 0.3s, box-shadow 0.2s;
+            position: relative;
+        }
+        .letterBubble:hover {
+            transform: scale(1.12) translateY(-3px);
+            box-shadow:
+                0 10px 24px rgba(0,0,0,0.2),
+                inset 0 3px 0 rgba(255,255,255,0.3);
+        }
+        .letterBubble:active {
+            transform: scale(0.92);
+        }
+        .letterBubble.used {
+            opacity: 0.25;
+            transform: scale(0.8);
+            pointer-events: none;
+            box-shadow: none;
+        }
+        .letterBubble.wrong {
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px) rotate(-3deg); }
+            40% { transform: translateX(8px) rotate(3deg); }
+            60% { transform: translateX(-5px) rotate(-2deg); }
+            80% { transform: translateX(5px) rotate(2deg); }
+        }
+
+        /* Couleurs des bulles */
+        .bubble-0 { background: linear-gradient(145deg, #ff6b6b, #ee5a24); }
+        .bubble-1 { background: linear-gradient(145deg, #ffd166, #f39c12); }
+        .bubble-2 { background: linear-gradient(145deg, #56c46c, #27ae60); }
+        .bubble-3 { background: linear-gradient(145deg, #38bdf8, #2980b9); }
+        .bubble-4 { background: linear-gradient(145deg, #a855f7, #8e44ad); }
+        .bubble-5 { background: linear-gradient(145deg, #ff6b9d, #e84393); }
+        .bubble-6 { background: linear-gradient(145deg, #f97316, #d35400); }
+        .bubble-7 { background: linear-gradient(145deg, #14b8a6, #1abc9c); }
+        .bubble-8 { background: linear-gradient(145deg, #ec4899, #c0392b); }
+
+        /* Message feedback */
+        .feedback {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.3rem, 4vw, 2rem);
+            color: var(--vert);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.08);
+            min-height: 2.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .feedback.error {
+            color: var(--orange);
+        }
+
+        /* Celebration overlay */
+        .celebration {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.3);
+            z-index: 100;
+            backdrop-filter: blur(4px);
+        }
+        .celebration.active {
+            display: flex;
+        }
+        .celebrationBox {
+            background: var(--panel);
+            border: 4px solid var(--panel-border);
+            border-radius: 32px;
+            padding: 32px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            animation: celebPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90vw;
+        }
+        @keyframes celebPop {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        .celebrationBox h2 {
+            font-family: 'Rubik Bubbles', cursive;
+            font-size: clamp(1.6rem, 5vw, 2.8rem);
+            color: var(--violet);
+            margin-bottom: 8px;
+        }
+        .celebrationBox p {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: var(--ink);
+            margin-bottom: 20px;
+        }
+        .celebrationBox .stars {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            margin-bottom: 16px;
+        }
+
+        /* Ecran victoire finale */
+        #winScreen h1 {
+            font-family: 'Rubik Bubbles', cursive;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            color: #fff;
+            text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+            animation: titleBounce 2s ease-in-out infinite;
+        }
+        #winScreen .winEmojis {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            margin-bottom: 16px;
+        }
+        #winScreen .winScore {
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            background: var(--panel);
+            padding: 12px 28px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+
+        /* Confettis */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            z-index: 200;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* Decorations fond */
+        .bgDeco {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            font-size: clamp(2rem, 6vw, 5rem);
+        }
+
+        /* Responsive ajustements */
+        @media (max-height: 600px) {
+            .hintEmoji { font-size: clamp(2rem, 7vw, 3.5rem); }
+            .topBar { padding: 4px 12px; }
+            #gameScreen { gap: 4px; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorations de fond -->
+    <div class="bgDeco" style="top:5%;left:3%;transform:rotate(-15deg);">🎪</div>
+    <div class="bgDeco" style="top:12%;right:5%;transform:rotate(10deg);">🎠</div>
+    <div class="bgDeco" style="bottom:8%;left:8%;transform:rotate(5deg);">🎡</div>
+    <div class="bgDeco" style="bottom:15%;right:3%;transform:rotate(-8deg);">🎈</div>
+    <div class="bgDeco" style="top:45%;left:2%;transform:rotate(12deg);">🌟</div>
+    <div class="bgDeco" style="top:40%;right:2%;transform:rotate(-12deg);">🎀</div>
+
+    <!-- ECRAN TITRE -->
+    <div id="titleScreen" class="screen active">
+        <h1>Mots Melanges</h1>
+        <p class="subtitle">Remets les lettres dans le bon ordre !</p>
+        <button class="btn" onclick="startGame()">Jouer !</button>
+    </div>
+
+    <!-- ECRAN DE JEU -->
+    <div id="gameScreen" class="screen">
+        <div class="topBar">
+            <div class="levelBadge" id="levelBadge">Niveau 1</div>
+            <div class="progressDots" id="progressDots"></div>
+            <div class="scoreDisplay" id="scoreDisplay">0 pts</div>
+        </div>
+
+        <div class="hintZone">
+            <span class="hintEmoji" id="hintEmoji"></span>
+            <div class="hintText" id="hintText">Quel est ce mot ?</div>
+        </div>
+
+        <div class="answerZone" id="answerZone"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="scrambleZone" id="scrambleZone"></div>
+    </div>
+
+    <!-- CELEBRATION OVERLAY (entre mots / niveaux) -->
+    <div class="celebration" id="celebration">
+        <div class="celebrationBox">
+            <div class="stars" id="celebStars"></div>
+            <h2 id="celebTitle"></h2>
+            <p id="celebText"></p>
+            <button class="btn" id="celebBtn" onclick="nextStep()">Suivant</button>
+        </div>
+    </div>
+
+    <!-- ECRAN VICTOIRE -->
+    <div id="winScreen" class="screen">
+        <h1>Bravo Champion !</h1>
+        <div class="winEmojis">🏆🎉🌟</div>
+        <div class="winScore" id="winScore"></div>
+        <button class="btn" onclick="restartGame()">Rejouer</button>
+    </div>
+
+    <script>
+        // === SAFE GAME EVENT WRAPPER ===
+        function safeGameEvent(fn) {
+            try {
+                if (typeof GameAPI !== 'undefined') fn();
+            } catch(e) {
+                console.warn('GameAPI error:', e);
+            }
+        }
+
+        // === DONNEES DES NIVEAUX ===
+        const LEVELS = [
+            {
+                name: "Niveau 1",
+                words: [
+                    { word: "CHAT", emoji: "🐱", hint: "Petit animal qui ronronne" },
+                    { word: "LUNE", emoji: "🌙", hint: "Elle brille la nuit" },
+                    { word: "FLEUR", emoji: "🌸", hint: "Jolie plante coloree" },
+                    { word: "ARBRE", emoji: "🌳", hint: "Grand et vert dans la foret" },
+                    { word: "OURS", emoji: "🐻", hint: "Gros animal poilu" },
+                    { word: "NEIGE", emoji: "❄️", hint: "Blanche et froide en hiver" }
+                ]
+            },
+            {
+                name: "Niveau 2",
+                words: [
+                    { word: "MAISON", emoji: "🏠", hint: "On y habite" },
+                    { word: "BALLON", emoji: "⚽", hint: "On joue avec au foot" },
+                    { word: "NUAGES", emoji: "☁️", hint: "Blancs dans le ciel" },
+                    { word: "ETOILE", emoji: "⭐", hint: "Brille dans le ciel la nuit" },
+                    { word: "JARDIN", emoji: "🌻", hint: "Dehors avec des fleurs" },
+                    { word: "ORANGE", emoji: "🍊", hint: "Fruit rond et vitamine" }
+                ]
+            },
+            {
+                name: "Niveau 3",
+                words: [
+                    { word: "PAPILLON", emoji: "🦋", hint: "Insecte aux ailes colorees" },
+                    { word: "DAUPHIN", emoji: "🐬", hint: "Animal marin tres intelligent" },
+                    { word: "GIRAFFE", emoji: "🦒", hint: "Animal au tres long cou" },
+                    { word: "CHOCOLAT", emoji: "🍫", hint: "Gourmandise marron et sucree" },
+                    { word: "PRINCESSE", emoji: "👸", hint: "Elle vit dans un chateau" },
+                    { word: "DINOSAURE", emoji: "🦕", hint: "Animal geant disparu" }
+                ]
+            }
+        ];
+
+        // === ETAT DU JEU ===
+        let currentLevel = 0;
+        let currentWordIndex = 0;
+        let currentWord = "";
+        let currentLetters = [];
+        let answerLetters = [];
+        let answerPosition = 0;
+        let score = 0;
+        let wordsCompleted = 0;
+
+        // === FONCTIONS D'AFFICHAGE ===
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function shuffleArray(arr) {
+            const a = [...arr];
+            // Fisher-Yates shuffle, on s'assure que le melange est different de l'original
+            let attempts = 0;
+            do {
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                attempts++;
+            } while (a.join('') === arr.join('') && attempts < 10);
+            return a;
+        }
+
+        function updateProgressDots() {
+            const dots = document.getElementById('progressDots');
+            dots.innerHTML = '';
+            const level = LEVELS[currentLevel];
+            for (let i = 0; i < level.words.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i < currentWordIndex) dot.classList.add('done');
+                else if (i === currentWordIndex) dot.classList.add('current');
+                dots.appendChild(dot);
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = score + ' pts';
+        }
+
+        function updateLevelBadge() {
+            document.getElementById('levelBadge').textContent = LEVELS[currentLevel].name;
+        }
+
+        // === LOGIQUE DU JEU ===
+        function startGame() {
+            currentLevel = 0;
+            currentWordIndex = 0;
+            score = 0;
+            wordsCompleted = 0;
+            showScreen('gameScreen');
+            safeGameEvent(() => GameAPI.gameStarted());
+            loadWord();
+        }
+
+        function restartGame() {
+            showScreen('titleScreen');
+        }
+
+        function loadWord() {
+            const level = LEVELS[currentLevel];
+            const wordData = level.words[currentWordIndex];
+            currentWord = wordData.word;
+            currentLetters = shuffleArray(currentWord.split(''));
+            answerLetters = [];
+            answerPosition = 0;
+
+            // MAJ UI
+            updateLevelBadge();
+            updateProgressDots();
+            updateScore();
+
+            // Indice
+            document.getElementById('hintEmoji').textContent = wordData.emoji;
+            document.getElementById('hintText').textContent = wordData.hint;
+
+            // Zone reponse (slots vides)
+            const answerZone = document.getElementById('answerZone');
+            answerZone.innerHTML = '';
+            for (let i = 0; i < currentWord.length; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'answerSlot';
+                slot.id = 'slot-' + i;
+                answerZone.appendChild(slot);
+            }
+
+            // Lettres melangees
+            const scrambleZone = document.getElementById('scrambleZone');
+            scrambleZone.innerHTML = '';
+            currentLetters.forEach((letter, idx) => {
+                const bubble = document.createElement('div');
+                bubble.className = 'letterBubble bubble-' + (idx % 9);
+                bubble.textContent = letter;
+                bubble.id = 'letter-' + idx;
+                bubble.dataset.index = idx;
+                bubble.dataset.letter = letter;
+                bubble.addEventListener('click', () => handleLetterClick(idx, letter, bubble));
+                // Entree en scene decalee
+                bubble.style.opacity = '0';
+                bubble.style.transform = 'scale(0) rotate(-20deg)';
+                setTimeout(() => {
+                    bubble.style.transition = 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    bubble.style.opacity = '1';
+                    bubble.style.transform = 'scale(1) rotate(0)';
+                }, 80 * idx);
+                scrambleZone.appendChild(bubble);
+            });
+
+            // Reset feedback
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'feedback';
+        }
+
+        function handleLetterClick(idx, letter, bubble) {
+            if (bubble.classList.contains('used')) return;
+
+            const expectedLetter = currentWord[answerPosition];
+
+            if (letter === expectedLetter) {
+                // Bonne lettre !
+                bubble.classList.add('used');
+                answerLetters.push({ idx, letter });
+
+                const slot = document.getElementById('slot-' + answerPosition);
+                slot.textContent = letter;
+                slot.classList.add('filled');
+
+                answerPosition++;
+
+                // Feedback encourageant
+                const encouragements = ["Super !", "Genial !", "Bravo !", "Oui !", "Top !", "Parfait !"];
+                const fb = document.getElementById('feedback');
+                fb.textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+                fb.className = 'feedback';
+
+                score += 5;
+                updateScore();
+
+                safeGameEvent(() => GameAPI.actionPerformed("lettre placee"));
+
+                // Verifier si mot complet
+                if (answerPosition === currentWord.length) {
+                    wordCompleted();
+                }
+            } else {
+                // Mauvaise lettre - animation de secousse, pas punitif
+                bubble.classList.add('wrong');
+                setTimeout(() => bubble.classList.remove('wrong'), 500);
+
+                const fb = document.getElementById('feedback');
+                const retries = ["Essaie une autre !", "Pas celle-la...", "Presque !", "Cherche encore !"];
+                fb.textContent = retries[Math.floor(Math.random() * retries.length)];
+                fb.className = 'feedback error';
+            }
+        }
+
+        function wordCompleted() {
+            wordsCompleted++;
+            score += 20;
+            updateScore();
+
+            const wordData = LEVELS[currentLevel].words[currentWordIndex];
+            safeGameEvent(() => GameAPI.itemCollected("mot reconstitue"));
+
+            // Petite animation de celebration
+            const fb = document.getElementById('feedback');
+            fb.textContent = "Mot trouve : " + currentWord + " " + wordData.emoji;
+            fb.className = 'feedback';
+
+            // Delai avant passage au suivant
+            setTimeout(() => {
+                currentWordIndex++;
+
+                if (currentWordIndex >= LEVELS[currentLevel].words.length) {
+                    // Niveau termine !
+                    levelCompleted();
+                } else {
+                    // Mot suivant
+                    showWordCelebration();
+                }
+            }, 800);
+        }
+
+        function showWordCelebration() {
+            const celeb = document.getElementById('celebration');
+            document.getElementById('celebStars').textContent = "⭐✨⭐";
+            document.getElementById('celebTitle').textContent = "Bien joue !";
+            document.getElementById('celebText').textContent = "Tu as trouve le mot ! Continue...";
+            document.getElementById('celebBtn').textContent = "Mot suivant";
+            celeb.classList.add('active');
+        }
+
+        function levelCompleted() {
+            const levelNum = currentLevel + 1;
+            safeGameEvent(() => GameAPI.levelCompleted(levelNum));
+            score += 30;
+            updateScore();
+
+            const celeb = document.getElementById('celebration');
+            document.getElementById('celebStars').textContent = "🌟🏆🌟";
+
+            if (currentLevel < LEVELS.length - 1) {
+                document.getElementById('celebTitle').textContent = "Niveau " + levelNum + " termine !";
+                document.getElementById('celebText').textContent = "Bravo ! Tu passes au niveau suivant !";
+                document.getElementById('celebBtn').textContent = "Niveau suivant";
+            } else {
+                document.getElementById('celebTitle').textContent = "Incroyable !";
+                document.getElementById('celebText').textContent = "Tu as fini tous les niveaux !";
+                document.getElementById('celebBtn').textContent = "Voir ton score";
+            }
+            celeb.classList.add('active');
+        }
+
+        function nextStep() {
+            const celeb = document.getElementById('celebration');
+            celeb.classList.remove('active');
+
+            if (currentWordIndex >= LEVELS[currentLevel].words.length) {
+                // Fin du niveau
+                if (currentLevel < LEVELS.length - 1) {
+                    currentLevel++;
+                    currentWordIndex = 0;
+                    loadWord();
+                } else {
+                    // Victoire totale !
+                    gameWon();
+                }
+            } else {
+                loadWord();
+            }
+        }
+
+        function gameWon() {
+            safeGameEvent(() => GameAPI.gameCompleted());
+            spawnConfetti(50);
+            document.getElementById('winScore').textContent =
+                "Score final : " + score + " points !  " + wordsCompleted + " mots trouves !";
+            showScreen('winScreen');
+        }
+
+        // === CONFETTIS ===
+        function spawnConfetti(count) {
+            const colors = ['#ff6b6b', '#ffd166', '#56c46c', '#38bdf8', '#a855f7', '#ff6b9d', '#f97316', '#14b8a6'];
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.className = 'confetti';
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.top = '-10px';
+                    c.style.width = (6 + Math.random() * 8) + 'px';
+                    c.style.height = (6 + Math.random() * 8) + 'px';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 4500);
+                }, i * 60);
+            }
+        }
+
+        // === INTERACTION CLAVIER (optionnel) ===
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('gameScreen').classList.contains('active')) return;
+
+            const key = e.key.toUpperCase();
+            // Trouver la premiere bulle non-utilisee avec cette lettre
+            const bubbles = document.querySelectorAll('.letterBubble:not(.used)');
+            for (const bubble of bubbles) {
+                if (bubble.dataset.letter === key) {
+                    bubble.click();
+                    break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

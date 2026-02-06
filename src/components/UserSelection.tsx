@@ -250,6 +250,17 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                           </p>
                         </div>
                       )}
+                      {/* Streak */}
+                      {(user.streakDays ?? 0) > 0 && (
+                        <div
+                          className="mt-2 inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-1 px-3 shadow-md"
+                        >
+                          <span className="text-base">🔥</span>
+                          <span className="text-sm font-black" style={{ fontFamily: 'Fredoka, cursive' }}>
+                            {user.streakDays} jour{(user.streakDays ?? 0) > 1 ? 's' : ''}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}
@@ -348,6 +359,18 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
           onCancel={() => setShowAddUserModal(false)}
         />
       )}
+
+      {/* Bouton discret Espace Parents */}
+      <button
+        onClick={() => {
+          playClickSound();
+          setTimeout(() => navigateWithTransition(navigate, '/parents'), 100);
+        }}
+        className="mt-4 text-sm text-gray-400 hover:text-gray-600 transition-colors opacity-60 hover:opacity-100"
+        style={{ fontFamily: 'Baloo 2, cursive' }}
+      >
+        👨‍👩‍👧‍👦 Espace Parents
+      </button>
     </div>
   );
 }

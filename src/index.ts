@@ -7,6 +7,36 @@ import { generatePreview } from "./preview-generator";
 const server = serve({
   port: 10111,
   routes: {
+    // Serve PWA manifest
+    "/manifest.json": async () => {
+      return new Response(file(join(process.cwd(), "public", "manifest.json")), {
+        headers: {
+          "Content-Type": "application/manifest+json",
+          "Cache-Control": "public, max-age=86400",
+        },
+      });
+    },
+
+    // Serve Service Worker (must be at root scope)
+    "/sw.js": async () => {
+      return new Response(file(join(process.cwd(), "public", "sw.js")), {
+        headers: {
+          "Content-Type": "application/javascript",
+          "Cache-Control": "no-cache",
+          "Service-Worker-Allowed": "/",
+        },
+      });
+    },
+
+    // Serve offline fallback page
+    "/offline.html": async () => {
+      return new Response(file(join(process.cwd(), "public", "offline.html")), {
+        headers: {
+          "Content-Type": "text/html",
+        },
+      });
+    },
+
     // Generate game previews on-demand with caching
     "/api/preview/:gameId": async (req) => {
       const gameId = req.params.gameId;

@@ -76,6 +76,42 @@ export function updateUserActivity(userId: string): User | null {
   return user;
 }
 
+// Mettre à jour le streak (série de jours consécutifs) d'un utilisateur
+export function updateStreak(userId: string): User | null {
+  const users = loadAllUsers();
+  const user = users[userId];
+
+  if (!user) {
+    console.error(`User ${userId} not found`);
+    return null;
+  }
+
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0]!; // YYYY-MM-DD
+
+  if (user.lastPlayDate === todayStr) {
+    // Déjà joué aujourd'hui, pas de changement
+    return user;
+  }
+
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().split('T')[0]!;
+
+  if (user.lastPlayDate === yesterdayStr) {
+    // Joué hier → streak + 1
+    user.streakDays = (user.streakDays || 1) + 1;
+  } else {
+    // Pas joué hier → reset à 1
+    user.streakDays = 1;
+  }
+
+  user.lastPlayDate = todayStr;
+  saveAllUsers(users);
+
+  return user;
+}
+
 // Ajouter des points à un utilisateur
 export function addPointsToUser(userId: string, points: number): User | null {
   const users = loadAllUsers();
@@ -88,6 +124,24 @@ export function addPointsToUser(userId: string, points: number): User | null {
 
   user.points = (user.points || 0) + points;
   user.lastActivity = Date.now();
+
+  // Mettre à jour le streak
+  const today = new Date();
+  const todayStr = today.toISOString().split('T')[0]!;
+
+  if (user.lastPlayDate !== todayStr) {
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayStr = yesterday.toISOString().split('T')[0]!;
+
+    if (user.lastPlayDate === yesterdayStr) {
+      user.streakDays = (user.streakDays || 1) + 1;
+    } else {
+      user.streakDays = 1;
+    }
+    user.lastPlayDate = todayStr;
+  }
+
   saveAllUsers(users);
 
   return user;
