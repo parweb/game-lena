@@ -2303,6 +2303,11 @@
 
         // ========== FIN EVENT LISTENERS ==========
 
+        // Signaler le démarrage du jeu
+        if (window.GameAPI) {
+            GameAPI.gameStarted();
+        }
+
         // Démarrer le jeu
         gameLoop();
     </script>

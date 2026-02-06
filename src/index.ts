@@ -42,7 +42,7 @@ const server = serve({
       const gameId = req.params.gameId;
       try {
         const imageBuffer = await generatePreview(gameId);
-        return new Response(imageBuffer, {
+        return new Response(new Uint8Array(imageBuffer), {
           headers: {
             "Content-Type": "image/png",
             "Cache-Control": "public, max-age=31536000", // Cache for 1 year
