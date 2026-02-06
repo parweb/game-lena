@@ -50,4 +50,13 @@ export const games: Game[] = [
     previewImage: "/api/preview/falling-cube",
     difficulty: "easy",
   },
+  {
+    id: "trackpad-carnival",
+    title: "Carnaval Trackpad",
+    description: "Suis les portes rigolotes pour apprendre le trackpad!",
+    thumbnail: "🤪",
+    path: "/games/jeu-trackpad-carnaval.html",
+    previewImage: "/api/preview/trackpad-carnival",
+    difficulty: "easy",
+  },
 ];
