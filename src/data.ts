@@ -65,6 +65,7 @@ export const games: Game[] = [
     description: "Retourne les cartes et trouve toutes les paires d'animaux!",
     thumbnail: "🧠",
     path: "/games/jeu-memoire.html",
+    previewImage: "/api/preview/memoire",
     difficulty: "medium",
   },
   {
@@ -73,6 +74,7 @@ export const games: Game[] = [
     description: "Deviens un champion des maths avec additions, soustractions et multiplications!",
     thumbnail: "🔢",
     path: "/games/jeu-calcul-mental.html",
+    previewImage: "/api/preview/calcul-mental",
     difficulty: "medium",
   },
   {
@@ -81,6 +83,7 @@ export const games: Game[] = [
     description: "Remets les lettres dans le bon ordre pour reconstituer les mots!",
     thumbnail: "🔤",
     path: "/games/jeu-mots-melanges.html",
+    previewImage: "/api/preview/mots-melanges",
     difficulty: "hard",
   },
   {
@@ -89,6 +92,7 @@ export const games: Game[] = [
     description: "Trouve l'élément manquant dans les suites de formes et couleurs!",
     thumbnail: "🧩",
     path: "/games/jeu-suite-logique.html",
+    previewImage: "/api/preview/suite-logique",
     difficulty: "hard",
   },
   {
@@ -97,6 +101,7 @@ export const games: Game[] = [
     description: "Attrape les bonnes bulles de couleur avant qu'elles ne disparaissent!",
     thumbnail: "🎨",
     path: "/games/jeu-attrape-couleurs.html",
+    previewImage: "/api/preview/attrape-couleurs",
     difficulty: "easy",
   },
   {
@@ -105,6 +110,7 @@ export const games: Game[] = [
     description: "Écoute et reproduis les mélodies jouées par les animaux!",
     thumbnail: "🎹",
     path: "/games/jeu-piano-animaux.html",
+    previewImage: "/api/preview/piano-animaux",
     difficulty: "medium",
   },
 ];
