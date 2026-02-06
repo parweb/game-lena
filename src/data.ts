@@ -113,4 +113,28 @@ export const games: Game[] = [
     previewImage: "/api/preview/piano-animaux",
     difficulty: "medium",
   },
+  {
+    id: "labyrinthe",
+    title: "Labyrinthe Magique",
+    description: "Guide le magicien à travers le labyrinthe pour atteindre le château!",
+    thumbnail: "🏰",
+    path: "/games/jeu-labyrinthe.html",
+    difficulty: "easy",
+  },
+  {
+    id: "simon",
+    title: "Simon des Couleurs",
+    description: "Reproduis la séquence de couleurs! Regarde, écoute et répète.",
+    thumbnail: "🔴",
+    path: "/games/jeu-simon.html",
+    difficulty: "medium",
+  },
+  {
+    id: "pendu",
+    title: "Le Pendu",
+    description: "Devine les mots cachés lettre par lettre avant que le bonhomme ne soit complet!",
+    thumbnail: "✏️",
+    path: "/games/jeu-pendu.html",
+    difficulty: "hard",
+  },
 ];
