@@ -2,6 +2,8 @@ import { games } from '../data';
 import type { User, Game } from '../types';
 import { playChirpSound, playBoingSound, playWhooshSound, playClickSound } from '../utils/sounds';
 import { useEffect, useMemo, useState } from 'react';
+import { GameStats } from './GameStats';
+import { WeeklyChallenges } from './WeeklyChallenges';
 
 type DifficultyFilter = 'all' | 'easy' | 'medium' | 'hard';
 
@@ -135,6 +137,9 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
           </div>
         </div>
 
+        {/* Defis hebdomadaires */}
+        <WeeklyChallenges userId={user.id} userColor={user.color} />
+
         {/* Difficulty Filter */}
         <div className="flex justify-center gap-4 flex-wrap animate-pop-in" style={{ animationDelay: '0.25s' }}>
           {filterButtons.map((btn) => (
@@ -152,6 +157,11 @@ export function GameList({ user, onSelectGame, onBack, onUserClick }: GameListPr
               {btn.emoji} {btn.label}
             </button>
           ))}
+        </div>
+
+        {/* Statistiques de jeu */}
+        <div className="mt-6 animate-pop-in" style={{ animationDelay: '0.28s' }}>
+          <GameStats userId={user.id} userColor={user.color} />
         </div>
       </div>
 

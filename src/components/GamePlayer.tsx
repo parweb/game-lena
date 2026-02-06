@@ -3,6 +3,8 @@ import { playWhooshSound, playClickSound } from '../utils/sounds';
 import { useEffect, useRef, useMemo } from 'react';
 import { useGameMessages } from '../hooks/useGameMessages';
 import { useUser } from '../context/UserContext';
+import { recordGamePlay } from '../store/gameHistoryStore';
+import { recordGamePlayed, recordPointsEarned } from '../store/challengeStore';
 
 interface GamePlayerProps {
   game: Game;
@@ -31,6 +33,14 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
 
     // Award points for starting a game
     addPoints(5, 'Lancement du jeu');
+
+    // Enregistrer la partie dans l'historique
+    if (user) {
+      recordGamePlay(user.id, game.id, 5);
+      // Enregistrer pour les defis hebdomadaires
+      recordGamePlayed(user.id, game.id);
+      recordPointsEarned(user.id, 5);
+    }
   }, []);
 
   const handleBack = () => {

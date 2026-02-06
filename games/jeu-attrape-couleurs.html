@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attrape les Couleurs !</title>
+    <script src="game-api.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap');
+
+        :root {
+            --bg-top: #87CEEB;
+            --bg-bottom: #FFB6C1;
+            --ink: #2c1654;
+            --panel: rgba(255, 255, 255, 0.88);
+            --panel-border: rgba(255, 255, 255, 0.96);
+            --success: #4caf50;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Baloo 2', cursive;
+            background: linear-gradient(180deg, var(--bg-top) 0%, #c8e6f5 40%, #f5d5e0 70%, var(--bg-bottom) 100%);
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        /* ===================== ECRAN DE DEMARRAGE ===================== */
+        #startScreen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            background: linear-gradient(180deg, var(--bg-top) 0%, #c8e6f5 40%, #f5d5e0 70%, var(--bg-bottom) 100%);
+            padding: 20px;
+        }
+
+        .start-panel {
+            background: var(--panel);
+            border: 4px solid var(--panel-border);
+            border-radius: 32px;
+            box-shadow: 0 16px 40px rgba(44, 22, 84, 0.2);
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            animation: floatIn 0.6s ease-out;
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .start-panel h1 {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(2rem, 6vw, 3rem);
+            margin: 0 0 5px;
+            color: var(--ink);
+            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .start-panel .subtitle {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 15px;
+            opacity: 0.85;
+        }
+
+        .start-emojis {
+            font-size: 2.5rem;
+            margin: 10px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .rules {
+            background: rgba(135, 206, 235, 0.15);
+            border-radius: 18px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            text-align: left;
+            font-size: clamp(0.85rem, 2.5vw, 1rem);
+            line-height: 1.6;
+        }
+
+        .rules p { margin: 4px 0; }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Baloo 2', cursive;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-play {
+            background: linear-gradient(135deg, #FF6B9D, #FF8EC7);
+            color: white;
+            margin-top: 10px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #ff7043, #ff8a65);
+            color: white;
+        }
+
+        /* ===================== HUD ===================== */
+        #hud {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 50;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+            font-weight: 700;
+        }
+
+        .hud-icon { font-size: 1.3em; }
+
+        .hud-level {
+            background: linear-gradient(135deg, #FF6B9D, #FF8EC7);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+        }
+
+        /* ===================== ZONE DE JEU ===================== */
+        #gameArea {
+            display: none;
+            position: fixed;
+            inset: 0;
+            padding-top: 55px;
+            overflow: hidden;
+        }
+
+        /* ===================== MOT COULEUR ===================== */
+        #colorWord {
+            position: fixed;
+            top: 55px;
+            left: 0; right: 0;
+            z-index: 40;
+            text-align: center;
+            padding: 12px;
+            font-family: 'Chewy', cursive;
+            font-size: clamp(2rem, 7vw, 3.5rem);
+            text-shadow: 3px 3px 0 rgba(255,255,255,0.6), -1px -1px 0 rgba(0,0,0,0.1);
+            letter-spacing: 4px;
+            pointer-events: none;
+            transition: transform 0.3s ease;
+        }
+
+        #colorWord.pulse {
+            animation: wordPulse 0.4s ease;
+        }
+
+        @keyframes wordPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        /* ===================== BULLES ===================== */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .bubble::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 30%;
+            height: 25%;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.7) 0%, transparent 70%);
+            border-radius: 50%;
+            transform: rotate(-30deg);
+        }
+
+        .bubble:active {
+            transform: scale(0.9);
+        }
+
+        /* ===================== POOF ===================== */
+        @keyframes poof {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.5; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .bubble.poof {
+            animation: poof 0.35s ease-out forwards;
+            pointer-events: none;
+        }
+
+        /* ===================== BONNE BULLE ===================== */
+        @keyframes goodCatch {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.5); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .bubble.good-catch {
+            animation: goodCatch 0.4s ease-out forwards;
+            pointer-events: none;
+            box-shadow: 0 0 30px rgba(255,255,255,0.8);
+        }
+
+        /* ===================== SCORE POPUP ===================== */
+        @keyframes scoreFloat {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-60px); opacity: 0; }
+        }
+
+        .score-popup {
+            position: absolute;
+            font-family: 'Chewy', cursive;
+            font-size: 1.8rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            pointer-events: none;
+            animation: scoreFloat 0.8s ease-out forwards;
+            z-index: 60;
+        }
+
+        /* ===================== OVERLAY ===================== */
+        #levelOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+        }
+
+        .level-panel {
+            background: var(--panel);
+            border: 4px solid var(--panel-border);
+            border-radius: 32px;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 440px;
+            width: 90%;
+            animation: floatIn 0.5s ease-out;
+        }
+
+        .level-panel h2 {
+            font-family: 'Chewy', cursive;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            margin: 0 0 10px;
+            color: var(--ink);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 15px 0;
+        }
+
+        .stat { text-align: center; }
+
+        .stat-value {
+            font-size: clamp(1.4rem, 4vw, 2rem);
+            font-weight: 800;
+            color: #FF6B9D;
+        }
+
+        .stat-label {
+            font-size: clamp(0.75rem, 2vw, 0.9rem);
+            opacity: 0.7;
+        }
+
+        .stars {
+            font-size: 2rem;
+            margin: 10px 0;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* ===================== CONFETTIS ===================== */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            pointer-events: none;
+        }
+
+        /* ===================== RESPONSIVE ===================== */
+        @media (max-height: 500px) {
+            .start-panel { padding: 15px 25px; }
+            .start-panel h1 { font-size: 1.6rem; }
+            .rules { padding: 8px 12px; margin: 8px 0; }
+            .btn { padding: 10px 30px; }
+            #colorWord { font-size: 1.8rem; padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ecran de demarrage -->
+<div id="startScreen">
+    <div class="start-panel">
+        <h1>Attrape les Couleurs</h1>
+        <p class="subtitle">Attrape les bonnes bulles de couleur !</p>
+        <div class="start-emojis">🔴 🔵 🟢 🟡 🟠 🟣</div>
+        <div class="rules">
+            <p>🎯 Un mot de couleur s'affiche en haut</p>
+            <p>👆 Touche les bulles de la bonne couleur !</p>
+            <p>💨 Les mauvaises bulles font "poof" sans souci</p>
+            <p>⭐ 3 niveaux de plus en plus rapides</p>
+            <p>⏱️ 45 secondes par niveau</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+    </div>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+    <div class="hud-item">
+        <span class="hud-icon">⏱️</span>
+        <span id="timer">0:45</span>
+    </div>
+    <div class="hud-level" id="levelBadge">Niveau 1</div>
+    <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span id="score">0 / 10</span>
+    </div>
+</div>
+
+<!-- Mot couleur -->
+<div id="colorWord">ROUGE</div>
+
+<!-- Zone de jeu -->
+<div id="gameArea"></div>
+
+<!-- Overlay niveau -->
+<div id="levelOverlay">
+    <div class="level-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <div class="stars" id="overlayStars"></div>
+        <p id="overlayMessage"></p>
+        <div class="stats-row">
+            <div class="stat">
+                <div class="stat-value" id="statScore">-</div>
+                <div class="stat-label">Bulles attrapees</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="statTime">-</div>
+                <div class="stat-label">Temps restant</div>
+            </div>
+        </div>
+        <div class="buttons-row" id="overlayButtons"></div>
+    </div>
+</div>
+
+<!-- Canvas confettis -->
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+// ===================== SAFE GAME EVENT WRAPPER =====================
+function safeGameEvent(fn) {
+    try {
+        if (typeof GameAPI !== 'undefined') fn();
+    } catch(e) {
+        console.warn('GameAPI error:', e);
+    }
+}
+
+// ===================== COULEURS =====================
+const COLORS = [
+    { name: 'ROUGE',  css: '#FF4444', dark: '#CC0000' },
+    { name: 'BLEU',   css: '#4488FF', dark: '#0044CC' },
+    { name: 'VERT',   css: '#44CC44', dark: '#009900' },
+    { name: 'JAUNE',  css: '#FFD700', dark: '#CC9900' },
+    { name: 'ORANGE', css: '#FF8C00', dark: '#CC6600' },
+    { name: 'VIOLET', css: '#AA44FF', dark: '#7700CC' }
+];
+
+// ===================== NIVEAUX =====================
+const LEVELS = [
+    { colorCount: 2, speed: 1.2, goal: 10, label: 'Niveau 1', spawnRate: 1200 },
+    { colorCount: 4, speed: 2.0, goal: 15, label: 'Niveau 2', spawnRate: 900 },
+    { colorCount: 6, speed: 2.8, goal: 20, label: 'Niveau 3', spawnRate: 700 }
+];
+
+const LEVEL_TIME = 45;
+
+// ===================== ETAT DU JEU =====================
+let currentLevel = 0;
+let score = 0;
+let timeLeft = LEVEL_TIME;
+let timerInterval = null;
+let animationId = null;
+let bubbles = [];
+let targetColor = null;
+let availableColors = [];
+let gameRunning = false;
+let audioCtx = null;
+
+// ===================== ELEMENTS DOM =====================
+const startScreen = document.getElementById('startScreen');
+const hud = document.getElementById('hud');
+const gameArea = document.getElementById('gameArea');
+const colorWord = document.getElementById('colorWord');
+const timerEl = document.getElementById('timer');
+const scoreEl = document.getElementById('score');
+const levelBadge = document.getElementById('levelBadge');
+const levelOverlay = document.getElementById('levelOverlay');
+const confettiCanvas = document.getElementById('confettiCanvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+
+// ===================== AUDIO =====================
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+}
+
+function playSound(type) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'good') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(784, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.3);
+    } else if (type === 'poof') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.15);
+    } else if (type === 'levelup') {
+        const notes = [523, 659, 784, 1047];
+        notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.12);
+            g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.12 + 0.3);
+            o.start(audioCtx.currentTime + i * 0.12);
+            o.stop(audioCtx.currentTime + i * 0.12 + 0.3);
+        });
+    } else if (type === 'win') {
+        const notes = [523, 659, 784, 659, 784, 1047];
+        notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
+            g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.15);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.15 + 0.4);
+            o.start(audioCtx.currentTime + i * 0.15);
+            o.stop(audioCtx.currentTime + i * 0.15 + 0.4);
+        });
+    }
+}
+
+// ===================== DEMARRAGE =====================
+function startGame() {
+    initAudio();
+    startScreen.style.display = 'none';
+    hud.style.display = 'flex';
+    gameArea.style.display = 'block';
+    colorWord.style.display = 'block';
+    currentLevel = 0;
+    safeGameEvent(() => GameAPI.gameStarted());
+    loadLevel(currentLevel);
+}
+
+// ===================== CHARGEMENT NIVEAU =====================
+function loadLevel(levelIndex) {
+    const level = LEVELS[levelIndex];
+    score = 0;
+    timeLeft = LEVEL_TIME;
+    bubbles = [];
+    gameRunning = true;
+
+    // Couleurs disponibles pour ce niveau
+    availableColors = COLORS.slice(0, level.colorCount);
+
+    // Choisir la couleur cible
+    pickNewTarget();
+
+    // HUD
+    levelBadge.textContent = level.label;
+    updateHUD();
+
+    // Nettoyer les bulles precedentes
+    gameArea.innerHTML = '';
+
+    // Demarrer le timer
+    startTimer();
+
+    // Demarrer le spawn de bulles
+    startSpawning(level.spawnRate);
+
+    // Demarrer l'animation
+    if (animationId) cancelAnimationFrame(animationId);
+    gameLoop();
+}
+
+// ===================== COULEUR CIBLE =====================
+function pickNewTarget() {
+    const oldTarget = targetColor;
+    do {
+        targetColor = availableColors[Math.floor(Math.random() * availableColors.length)];
+    } while (availableColors.length > 1 && targetColor === oldTarget);
+
+    colorWord.textContent = targetColor.name;
+    colorWord.style.color = targetColor.css;
+    colorWord.classList.remove('pulse');
+    void colorWord.offsetWidth;
+    colorWord.classList.add('pulse');
+}
+
+// ===================== SPAWN DES BULLES =====================
+let spawnInterval = null;
+
+function startSpawning(rate) {
+    if (spawnInterval) clearInterval(spawnInterval);
+    spawnInterval = setInterval(() => {
+        if (!gameRunning) return;
+        spawnBubble();
+    }, rate);
+    // Spawn quelques bulles au debut
+    for (let i = 0; i < 3; i++) {
+        setTimeout(() => spawnBubble(), i * 200);
+    }
+}
+
+function spawnBubble() {
+    if (!gameRunning) return;
+
+    const level = LEVELS[currentLevel];
+    const color = availableColors[Math.floor(Math.random() * availableColors.length)];
+    const size = 50 + Math.random() * 30;
+    const areaWidth = window.innerWidth;
+    const x = size / 2 + Math.random() * (areaWidth - size);
+    const y = -size;
+    const baseSpeed = level.speed;
+    const speed = baseSpeed * (0.7 + Math.random() * 0.6);
+    const wobbleAmp = 20 + Math.random() * 30;
+    const wobbleFreq = 0.01 + Math.random() * 0.02;
+    const wobblePhase = Math.random() * Math.PI * 2;
+
+    const el = document.createElement('div');
+    el.className = 'bubble';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.background = `radial-gradient(circle at 35% 35%, ${lightenColor(color.css, 40)}, ${color.css} 60%, ${color.dark})`;
+
+    const bubble = {
+        el: el,
+        x: x,
+        y: y,
+        size: size,
+        speed: speed,
+        color: color,
+        wobbleAmp: wobbleAmp,
+        wobbleFreq: wobbleFreq,
+        wobblePhase: wobblePhase,
+        startX: x,
+        time: 0,
+        alive: true
+    };
+
+    el.addEventListener('click', (e) => onBubbleClick(e, bubble));
+    el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        onBubbleClick(e, bubble);
+    }, { passive: false });
+
+    gameArea.appendChild(el);
+    bubbles.push(bubble);
+}
+
+function lightenColor(hex, amount) {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const r = Math.min(255, ((num >> 16) & 0xFF) + amount);
+    const g = Math.min(255, ((num >> 8) & 0xFF) + amount);
+    const b = Math.min(255, (num & 0xFF) + amount);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+// ===================== CLIC SUR BULLE =====================
+function onBubbleClick(e, bubble) {
+    if (!bubble.alive || !gameRunning) return;
+    bubble.alive = false;
+
+    const rect = bubble.el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    if (bubble.color === targetColor) {
+        // Bonne bulle !
+        score++;
+        bubble.el.classList.add('good-catch');
+        playSound('good');
+        safeGameEvent(() => GameAPI.itemCollected('bonne bulle'));
+
+        // Score popup
+        showScorePopup(cx, cy, '+1');
+
+        updateHUD();
+
+        // Verifier objectif
+        const level = LEVELS[currentLevel];
+        if (score >= level.goal) {
+            onLevelComplete(true);
+        } else if (score % 5 === 0) {
+            // Changer de couleur cible regulierement
+            pickNewTarget();
+        }
+    } else {
+        // Mauvaise bulle - juste un petit poof
+        bubble.el.classList.add('poof');
+        playSound('poof');
+        safeGameEvent(() => GameAPI.actionPerformed('mauvaise bulle'));
+    }
+
+    setTimeout(() => {
+        if (bubble.el.parentNode) {
+            bubble.el.parentNode.removeChild(bubble.el);
+        }
+    }, 400);
+}
+
+function showScorePopup(x, y, text) {
+    const popup = document.createElement('div');
+    popup.className = 'score-popup';
+    popup.textContent = text;
+    popup.style.left = x + 'px';
+    popup.style.top = y + 'px';
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 800);
+}
+
+// ===================== BOUCLE DE JEU =====================
+function gameLoop() {
+    if (!gameRunning) return;
+
+    const areaHeight = window.innerHeight;
+
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        if (!b.alive) continue;
+
+        b.time++;
+        b.y += b.speed;
+        b.x = b.startX + Math.sin(b.time * b.wobbleFreq + b.wobblePhase) * b.wobbleAmp;
+
+        b.el.style.top = b.y + 'px';
+        b.el.style.left = b.x + 'px';
+
+        // Sortie de l'ecran
+        if (b.y > areaHeight + b.size) {
+            b.alive = false;
+            if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
+            bubbles.splice(i, 1);
+        }
+    }
+
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+// ===================== TIMER =====================
+function startTimer() {
+    stopTimer();
+    timeLeft = LEVEL_TIME;
+    timerEl.textContent = formatTime(timeLeft);
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = formatTime(timeLeft);
+
+        if (timeLeft <= 10) {
+            timerEl.style.color = '#FF4444';
+        } else {
+            timerEl.style.color = '';
+        }
+
+        if (timeLeft <= 0) {
+            // Temps ecoule
+            const level = LEVELS[currentLevel];
+            if (score >= level.goal) {
+                onLevelComplete(true);
+            } else {
+                onLevelComplete(false);
+            }
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function stopGame() {
+    gameRunning = false;
+    stopTimer();
+    if (spawnInterval) {
+        clearInterval(spawnInterval);
+        spawnInterval = null;
+    }
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+}
+
+function formatTime(s) {
+    const min = Math.floor(s / 60);
+    const sec = Math.max(0, s % 60);
+    return min + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+// ===================== HUD =====================
+function updateHUD() {
+    const level = LEVELS[currentLevel];
+    scoreEl.textContent = score + ' / ' + level.goal;
+    timerEl.textContent = formatTime(timeLeft);
+}
+
+// ===================== NIVEAU TERMINE =====================
+function onLevelComplete(success) {
+    stopGame();
+
+    const level = LEVELS[currentLevel];
+    const isLastLevel = currentLevel >= LEVELS.length - 1;
+
+    if (success) {
+        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+
+        if (isLastLevel) {
+            playSound('win');
+        } else {
+            playSound('levelup');
+        }
+    }
+
+    // Etoiles
+    let stars = 0;
+    if (success) {
+        stars = 1;
+        if (timeLeft >= 20) stars = 3;
+        else if (timeLeft >= 10) stars = 2;
+    }
+
+    const titleEl = document.getElementById('overlayTitle');
+    const starsEl = document.getElementById('overlayStars');
+    const msgEl = document.getElementById('overlayMessage');
+    const statScoreEl = document.getElementById('statScore');
+    const statTimeEl = document.getElementById('statTime');
+    const buttonsEl = document.getElementById('overlayButtons');
+
+    if (success) {
+        titleEl.textContent = isLastLevel ? 'Champion !' : 'Bravo !';
+    } else {
+        titleEl.textContent = 'Temps ecoul\u00e9 !';
+    }
+
+    starsEl.textContent = stars > 0
+        ? '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars)
+        : '';
+
+    if (success) {
+        msgEl.textContent = isLastLevel
+            ? 'Tu as termin\u00e9 tous les niveaux ! Super !'
+            : level.label + ' termin\u00e9 ! Pr\u00eat pour la suite ?';
+    } else {
+        msgEl.textContent = 'Tu as attrap\u00e9 ' + score + ' bulles sur ' + level.goal + '. Essaie encore !';
+    }
+
+    statScoreEl.textContent = score + ' / ' + level.goal;
+    statTimeEl.textContent = formatTime(timeLeft);
+
+    buttonsEl.innerHTML = '';
+
+    if (success && !isLastLevel) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn btn-next';
+        nextBtn.textContent = 'Niveau suivant';
+        nextBtn.onclick = () => {
+            levelOverlay.style.display = 'none';
+            currentLevel++;
+            loadLevel(currentLevel);
+        };
+        buttonsEl.appendChild(nextBtn);
+    }
+
+    if (success && isLastLevel) {
+        safeGameEvent(() => GameAPI.gameCompleted());
+    }
+
+    const restartBtn = document.createElement('button');
+    restartBtn.className = 'btn btn-restart';
+    restartBtn.textContent = (success && isLastLevel) ? 'Rejouer' : 'Recommencer';
+    restartBtn.onclick = () => {
+        levelOverlay.style.display = 'none';
+        if (success && isLastLevel) {
+            currentLevel = 0;
+        }
+        loadLevel(currentLevel);
+    };
+    buttonsEl.appendChild(restartBtn);
+
+    levelOverlay.style.display = 'flex';
+
+    if (success) {
+        launchConfetti();
+    }
+}
+
+// ===================== CONFETTIS =====================
+let confettiPieces = [];
+let confettiAnimId = null;
+
+function launchConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    confettiPieces = [];
+
+    const colors = ['#FF4444','#4488FF','#44CC44','#FFD700','#FF8C00','#AA44FF','#FF6BD6'];
+
+    for (let i = 0; i < 150; i++) {
+        confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1
+        });
+    }
+
+    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+    animateConfetti();
+}
+
+function animateConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    let alive = false;
+
+    confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rotation += p.rotSpeed;
+
+        if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+        }
+
+        if (p.opacity <= 0) return;
+        alive = true;
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rotation * Math.PI / 180);
+        confettiCtx.globalAlpha = Math.max(0, p.opacity);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+    });
+
+    if (alive) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+    } else {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiAnimId = null;
+    }
+}
+
+// ===================== RESIZE =====================
+window.addEventListener('resize', () => {
+    if (confettiCanvas) {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+    }
+});
+</script>
+</body>
+</html>

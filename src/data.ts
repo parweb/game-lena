@@ -91,4 +91,20 @@ export const games: Game[] = [
     path: "/games/jeu-suite-logique.html",
     difficulty: "hard",
   },
+  {
+    id: "attrape-couleurs",
+    title: "Attrape les Couleurs",
+    description: "Attrape les bonnes bulles de couleur avant qu'elles ne disparaissent!",
+    thumbnail: "🎨",
+    path: "/games/jeu-attrape-couleurs.html",
+    difficulty: "easy",
+  },
+  {
+    id: "piano-animaux",
+    title: "Piano des Animaux",
+    description: "Écoute et reproduis les mélodies jouées par les animaux!",
+    thumbnail: "🎹",
+    path: "/games/jeu-piano-animaux.html",
+    difficulty: "medium",
+  },
 ];

@@ -10,6 +10,7 @@ import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
 import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
+import { OnboardingOverlay, isOnboardingDone } from "./OnboardingOverlay";
 import { addUser } from "../store/usersStore";
 import { getBadge, getNextBadge, getProgressToNextBadge } from "../utils/badges";
 
@@ -34,6 +35,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const users = useUsersWithPoints();
   const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(() => !isOnboardingDone());
 
   const floatingPositions = useMemo(
     () => floatingEmojis.map(() => ({
@@ -358,6 +360,11 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
           onSave={handleAddUser}
           onCancel={() => setShowAddUserModal(false)}
         />
+      )}
+
+      {/* Onboarding overlay for first-time visitors */}
+      {showOnboarding && (
+        <OnboardingOverlay onComplete={() => setShowOnboarding(false)} />
       )}
 
       {/* Bouton discret Espace Parents */}

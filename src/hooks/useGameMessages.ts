@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useUser } from '../context/UserContext';
 import { playVictorySound, playSparkleSound, playBoingSound } from '../utils/sounds';
+import { recordPointsEarned } from '../store/challengeStore';
 
 // Standardized message protocol for games
 export interface GameMessage {
@@ -42,7 +43,7 @@ const RATE_LIMIT_MS = 500;
 const VALID_EVENTS = new Set(Object.keys(POINTS_CONFIG));
 
 export function useGameMessages() {
-  const { addPoints } = useUser();
+  const { addPoints, selectedUser } = useUser();
   const lastEventTimes = useRef(new Map<string, number>());
 
   useEffect(() => {
@@ -81,6 +82,11 @@ export function useGameMessages() {
         const reason = message.data?.achievement || message.data?.action || message.event;
         addPoints(points, reason);
 
+        // Enregistrer les points pour les defis hebdomadaires
+        if (selectedUser?.id) {
+          recordPointsEarned(selectedUser.id, points);
+        }
+
         // Play sound based on event type
         switch (message.event) {
           case 'GAME_COMPLETED':
@@ -108,5 +114,5 @@ export function useGameMessages() {
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [addPoints]);
+  }, [addPoints, selectedUser]);
 }
