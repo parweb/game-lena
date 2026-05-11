@@ -1,82 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Game Léna - Hors ligne</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    body {
-      font-family: 'Fredoka', 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #FFE5EC 0%, #E8D5F5 50%, #D5E8F5 100%);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .offline-container {
-      text-align: center;
-      max-width: 480px;
-      background: rgba(255, 255, 255, 0.85);
-      border-radius: 24px;
-      padding: 48px 32px;
-      box-shadow: 0 8px 32px rgba(192, 111, 240, 0.15);
-    }
-    .offline-emoji {
-      font-size: 80px;
-      margin-bottom: 16px;
-      display: block;
-    }
-    h1 {
-      color: #C06FF0;
-      font-size: 28px;
-      margin-bottom: 12px;
-    }
-    p {
-      color: #666;
-      font-size: 18px;
-      line-height: 1.6;
-      margin-bottom: 24px;
-    }
-    .retry-btn {
-      display: inline-block;
-      padding: 14px 32px;
-      background: linear-gradient(135deg, #C06FF0, #7B68EE);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      font-size: 18px;
-      font-family: inherit;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow: 0 4px 16px rgba(192, 111, 240, 0.3);
-    }
-    .retry-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px rgba(192, 111, 240, 0.4);
-    }
-    .retry-btn:active {
-      transform: translateY(0);
-    }
-  </style>
-</head>
-<body>
-  <div class="offline-container">
-    <span class="offline-emoji">📡</span>
-    <h1>Oups, pas de connexion !</h1>
-    <p>
-      On dirait que tu n'es pas connecté à Internet.
-      Vérifie ta connexion et réessaie !
-    </p>
-    <button class="retry-btn" onclick="window.location.reload()">
-      Réessayer
-    </button>
-  </div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Léna - Hors ligne</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Fredoka", "Segoe UI", sans-serif;
+        background: linear-gradient(
+          135deg,
+          #ffe5ec 0%,
+          #e8d5f5 50%,
+          #d5e8f5 100%
+        );
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .offline-container {
+        text-align: center;
+        max-width: 480px;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 24px;
+        padding: 48px 32px;
+        box-shadow: 0 8px 32px rgba(192, 111, 240, 0.15);
+      }
+      .offline-emoji {
+        font-size: 80px;
+        margin-bottom: 16px;
+        display: block;
+      }
+      h1 {
+        color: #c06ff0;
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+      p {
+        color: #666;
+        font-size: 18px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+      .retry-btn {
+        display: inline-block;
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #c06ff0, #7b68ee);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-size: 18px;
+        font-family: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 4px 16px rgba(192, 111, 240, 0.3);
+      }
+      .retry-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 24px rgba(192, 111, 240, 0.4);
+      }
+      .retry-btn:active {
+        transform: translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="offline-container">
+      <span class="offline-emoji">📡</span>
+      <h1>Oups, pas de connexion !</h1>
+      <p>
+        On dirait que tu n'es pas connecté à Internet. Vérifie ta connexion et
+        réessaie !
+      </p>
+      <button class="retry-btn" onclick="window.location.reload()">
+        Réessayer
+      </button>
+    </div>
+  </body>
 </html>

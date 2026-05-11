@@ -1,10 +1,14 @@
-import type { Game, User } from '../types';
-import { playWhooshSound, playClickSound, playHoverSound } from '../utils/sounds';
-import { useEffect, useRef, useMemo } from 'react';
-import { useGameMessages } from '../hooks/useGameMessages';
-import { useUser } from '../context/UserContext';
-import { recordGamePlay } from '../store/gameHistoryStore';
-import { recordGamePlayed, recordPointsEarned } from '../store/challengeStore';
+import type { Game, User } from "../types";
+import {
+  playWhooshSound,
+  playClickSound,
+  playHoverSound,
+} from "../utils/sounds";
+import { useEffect, useRef, useMemo } from "react";
+import { useGameMessages } from "../hooks/useGameMessages";
+import { useUser } from "../context/UserContext";
+import { recordGamePlay } from "../store/gameHistoryStore";
+import { recordGamePlayed, recordPointsEarned } from "../store/challengeStore";
 
 interface GamePlayerProps {
   game: Game;
@@ -13,7 +17,12 @@ interface GamePlayerProps {
   onUserClick?: () => void;
 }
 
-export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps) {
+export function GamePlayer({
+  game,
+  user,
+  onBack,
+  onUserClick,
+}: GamePlayerProps) {
   const { addPoints } = useUser();
 
   // Listen to game messages
@@ -21,7 +30,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
 
   const sparklePositions = useMemo(
     () => [...Array(10)].map((_, i) => ({ top: Math.random() * 100 })),
-    []
+    [],
   );
 
   const hasStarted = useRef(false);
@@ -32,7 +41,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
     playClickSound();
 
     // Award points for starting a game
-    addPoints(5, 'Lancement du jeu');
+    addPoints(5, "Lancement du jeu");
 
     // Enregistrer la partie dans l'historique
     if (user) {
@@ -49,13 +58,18 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
   };
 
   return (
-    <div className="fixed inset-0 flex flex-col" style={{ background: 'linear-gradient(135deg, #FFE5EC 0%, #E5F5FF 100%)' }}>
+    <div
+      className="fixed inset-0 flex flex-col"
+      style={{
+        background: "linear-gradient(135deg, #FFE5EC 0%, #E5F5FF 100%)",
+      }}
+    >
       {/* Magical Top Bar */}
       <div
         className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden"
         style={{
-          background: 'linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)',
-          fontFamily: 'Fredoka, cursive'
+          background: "linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)",
+          fontFamily: "Fredoka, cursive",
         }}
       >
         {/* Animated sparkles background */}
@@ -67,7 +81,7 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
               style={{
                 left: `${i * 10}%`,
                 top: `${pos.top}%`,
-                animationDelay: `${i * 0.3}s`
+                animationDelay: `${i * 0.3}s`,
               }}
             >
               ✨
@@ -81,17 +95,31 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
           onMouseEnter={playHoverSound}
           className="relative bg-white text-[#2D1B4E] font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-[#FFD93D]"
         >
-          <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={4}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          <svg
+            className="w-7 h-7"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            strokeWidth={4}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 19l-7-7 7-7"
+            />
           </svg>
           <span>Retour</span>
         </button>
 
         {/* Game & User Info */}
         <div className="relative flex items-center gap-5 bg-white/95 backdrop-blur-sm px-8 py-4 rounded-full shadow-2xl border-4 border-white z-10">
-          <span className="text-6xl animate-bounce-playful">{game.thumbnail}</span>
+          <span className="text-6xl animate-bounce-playful">
+            {game.thumbnail}
+          </span>
           <div className="text-left">
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">En cours</p>
+            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+              En cours
+            </p>
             <p className="text-3xl font-black text-[#2D1B4E]">{game.title}</p>
           </div>
           {user && onUserClick && (
@@ -105,14 +133,22 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
                 }}
                 onMouseEnter={playHoverSound}
                 className="relative flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer rounded-full px-4 py-2 hover:bg-white/50 z-50"
-                style={{ pointerEvents: 'auto' }}
+                style={{ pointerEvents: "auto" }}
               >
                 <span className="text-5xl">{user.avatar}</span>
                 <div className="text-left">
-                  <p className="text-2xl font-black" style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}>
+                  <p
+                    className="text-2xl font-black"
+                    style={{
+                      color: user.color,
+                      fontFamily: "Fredoka, cursive",
+                    }}
+                  >
                     {user.name}
                   </p>
-                  <p className="text-lg font-bold text-[#B8860B]">⭐ {user.points} points</p>
+                  <p className="text-lg font-bold text-[#B8860B]">
+                    ⭐ {user.points} points
+                  </p>
                 </div>
               </button>
             </>
@@ -126,10 +162,27 @@ export function GamePlayer({ game, user, onBack, onUserClick }: GamePlayerProps)
       {/* Game Container with fancy border */}
       <div className="flex-1 relative p-4 overflow-hidden">
         {/* Decorative corner elements */}
-        <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10">🎮</div>
-        <div className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '1s' }}>🎯</div>
-        <div className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '2s' }}>⭐</div>
-        <div className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10" style={{ animationDelay: '3s' }}>✨</div>
+        <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10">
+          🎮
+        </div>
+        <div
+          className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          style={{ animationDelay: "1s" }}
+        >
+          🎯
+        </div>
+        <div
+          className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          style={{ animationDelay: "2s" }}
+        >
+          ⭐
+        </div>
+        <div
+          className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          style={{ animationDelay: "3s" }}
+        >
+          ✨
+        </div>
 
         {/* Game iframe with fancy frame */}
         <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border-8 border-white">

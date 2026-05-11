@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Morpion - Joue contre l'ordinateur !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #4fc3f7;
+        --bg-bottom: #e1bee7;
+        --ink: #1a237e;
+        --panel: rgba(255, 255, 255, 0.85);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --red: #e53935;
+        --blue: #1e88e5;
+        --grid-line: #5c6bc0;
+        --win-line: #ffd600;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 255, 255, 0.3),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.2),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #81d4fa 30%,
+            #ce93d8 70%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #81d4fa 30%,
+            #ce93d8 70%,
+            var(--bg-bottom) 100%
+          );
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(26, 35, 126, 0.25);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(92, 107, 192, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #5c6bc0, #7986cb);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-replay {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .score-player {
+        color: var(--red);
+      }
+
+      .score-computer {
+        color: var(--blue);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 65px 15px 15px;
+        gap: 15px;
+      }
+
+      /* ===================== MESSAGE D'ENCOURAGEMENT ===================== */
+      #message {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vw, 1.8rem);
+        min-height: 2.2em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+        text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+        transition: opacity 0.3s;
+      }
+
+      /* ===================== GRILLE 3x3 ===================== */
+      #gridContainer {
+        position: relative;
+      }
+
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        gap: 0;
+        background: transparent;
+      }
+
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        transition: background 0.15s;
+        border: 3px solid var(--grid-line);
+      }
+
+      /* Remove outer borders for a classic tic-tac-toe look */
+      .cell:nth-child(-n + 3) {
+        border-top: none;
+      }
+      .cell:nth-child(3n + 1) {
+        border-left: none;
+      }
+      .cell:nth-child(3n) {
+        border-right: none;
+      }
+      .cell:nth-child(n + 7) {
+        border-bottom: none;
+      }
+
+      .cell:hover:not(.taken) {
+        background: rgba(92, 107, 192, 0.1);
+      }
+
+      .cell .symbol {
+        font-size: clamp(2.5rem, 12vw, 5rem);
+        line-height: 1;
+        opacity: 0;
+        transform: scale(0.3);
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+      }
+
+      .cell .symbol.show {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .cell .symbol.x {
+        color: var(--red);
+        text-shadow: 2px 2px 4px rgba(229, 57, 53, 0.3);
+      }
+
+      .cell .symbol.o {
+        color: var(--blue);
+        text-shadow: 2px 2px 4px rgba(30, 136, 229, 0.3);
+      }
+
+      /* ===================== WIN LINE (SVG overlay) ===================== */
+      #winLineOverlay {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      #winLineOverlay line {
+        stroke: var(--win-line);
+        stroke-width: 8;
+        stroke-linecap: round;
+        filter: drop-shadow(0 0 8px rgba(255, 214, 0, 0.7));
+        stroke-dasharray: 500;
+        stroke-dashoffset: 500;
+      }
+
+      #winLineOverlay line.animate {
+        animation: drawLine 0.5s ease forwards;
+      }
+
+      @keyframes drawLine {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      /* ===================== OVERLAY RESULTAT ===================== */
+      #resultOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .result-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .result-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .result-panel p {
+        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+        margin: 5px 0 15px;
+        opacity: 0.85;
+      }
+
+      .result-scores {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin: 15px 0;
+      }
+
+      .result-score {
+        text-align: center;
+      }
+
+      .result-score .value {
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+        font-weight: 800;
+      }
+
+      .result-score .label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== GAME COMPLETED BANNER ===================== */
+      #completedBanner {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        background: linear-gradient(135deg, #ffd600, #ffab00);
+        color: #1a237e;
+        padding: 10px 25px;
+        border-radius: 50px;
+        font-family: "Chewy", cursive;
+        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        animation: floatIn 0.5s ease-out;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+        #message {
+          font-size: 1rem;
+          min-height: 1.5em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Le Morpion</h1>
+        <p class="subtitle">Joue contre l'ordinateur !</p>
+        <div class="start-emojis">❌ ⭕ ❌ ⭕</div>
+        <div class="rules">
+          <p>🎯 Aligne 3 symboles pour gagner</p>
+          <p>❌ Tu joues avec les croix rouges</p>
+          <p>⭕ L'ordinateur joue les ronds bleus</p>
+          <p>🏆 Gagne 5 parties pour devenir champion !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">❌</span>
+        <span>Toi : </span>
+        <span class="score-player" id="scorePlayer">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">🤝</span>
+        <span id="draws">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">⭕</span>
+        <span>Ordi : </span>
+        <span class="score-computer" id="scoreComputer">0</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="message">C'est ton tour !</div>
+      <div id="gridContainer">
+        <div id="grid"></div>
+        <svg id="winLineOverlay"></svg>
+      </div>
+      <div class="buttons-row">
+        <button
+          class="btn btn-replay"
+          id="btnReplay"
+          style="display: none"
+          onclick="newRound()"
+        >
+          Rejouer
+        </button>
+      </div>
+    </div>
+
+    <!-- Overlay resultat -->
+    <div id="resultOverlay">
+      <div class="result-panel">
+        <h2 id="resultTitle"></h2>
+        <p id="resultMessage"></p>
+        <div class="result-scores">
+          <div class="result-score">
+            <div class="value score-player" id="resultPlayerScore">0</div>
+            <div class="label">Toi ❌</div>
+          </div>
+          <div class="result-score">
+            <div class="value score-computer" id="resultComputerScore">0</div>
+            <div class="label">Ordi ⭕</div>
+          </div>
+        </div>
+        <div class="buttons-row">
+          <button class="btn btn-replay" onclick="closeOverlayAndContinue()">
+            Continuer
+          </button>
+          <button class="btn btn-restart" onclick="resetAll()">
+            Recommencer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed banner -->
+    <div id="completedBanner">🏆 Champion ! 5 victoires !</div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== WINNING COMBINATIONS =====================
+      const WIN_COMBOS = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8], // rows
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8], // cols
+        [0, 4, 8],
+        [2, 4, 6], // diagonals
+      ];
+
+      // ===================== ETAT DU JEU =====================
+      const PLAYER = "X";
+      const COMPUTER = "O";
+
+      let board = Array(9).fill(null);
+      let gameActive = false;
+      let playerScore = 0;
+      let computerScore = 0;
+      let drawCount = 0;
+      let gameCompleted = false;
+
+      // Encouraging messages
+      const PLAYER_WIN_MESSAGES = [
+        "Bien joue !",
+        "Super !",
+        "Bravo !",
+        "Tu es trop fort !",
+        "Genial !",
+        "Excellent !",
+        "Incroyable !",
+      ];
+      const PLAYER_LOSE_MESSAGES = [
+        "Essaie encore !",
+        "Presque !",
+        "La prochaine sera la bonne !",
+        "Tu vas y arriver !",
+        "Pas de chance !",
+      ];
+      const DRAW_MESSAGES = [
+        "Match nul !",
+        "Egalite !",
+        "Personne ne gagne !",
+        "Bien defendre !",
+      ];
+
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const gridEl = document.getElementById("grid");
+      const gridContainer = document.getElementById("gridContainer");
+      const messageEl = document.getElementById("message");
+      const scorePlayerEl = document.getElementById("scorePlayer");
+      const scoreComputerEl = document.getElementById("scoreComputer");
+      const drawsEl = document.getElementById("draws");
+      const btnReplay = document.getElementById("btnReplay");
+      const resultOverlay = document.getElementById("resultOverlay");
+      const winLineOverlay = document.getElementById("winLineOverlay");
+      const completedBanner = document.getElementById("completedBanner");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== DEMARRAGE =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
+        playerScore = 0;
+        computerScore = 0;
+        drawCount = 0;
+        gameCompleted = false;
+        completedBanner.style.display = "none";
+        updateScores();
+        safeGameEvent(() => GameAPI.gameStarted());
+        buildGrid();
+        newRound();
+      }
+
+      // ===================== CONSTRUIRE LA GRILLE =====================
+      function buildGrid() {
+        gridEl.innerHTML = "";
+        const vw = window.innerWidth;
+        const vh = window.innerHeight - 120;
+        const maxSize = Math.min(vw - 40, vh - 60, 400);
+        const cellSize = Math.floor(maxSize / 3);
+
+        gridEl.style.gridTemplateColumns = `repeat(3, ${cellSize}px)`;
+        gridEl.style.gridTemplateRows = `repeat(3, ${cellSize}px)`;
+
+        const totalSize = cellSize * 3;
+        gridContainer.style.width = totalSize + "px";
+        gridContainer.style.height = totalSize + "px";
+        winLineOverlay.setAttribute("viewBox", `0 0 ${totalSize} ${totalSize}`);
+        winLineOverlay.style.width = totalSize + "px";
+        winLineOverlay.style.height = totalSize + "px";
+
+        for (let i = 0; i < 9; i++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.style.width = cellSize + "px";
+          cell.style.height = cellSize + "px";
+          cell.dataset.index = i;
+          cell.innerHTML = '<span class="symbol"></span>';
+          cell.addEventListener("click", () => onCellClick(i));
+          gridEl.appendChild(cell);
+        }
+      }
+
+      // ===================== NOUVELLE MANCHE =====================
+      function newRound() {
+        board = Array(9).fill(null);
+        gameActive = true;
+        btnReplay.style.display = "none";
+        winLineOverlay.innerHTML = "";
+        messageEl.textContent = "C'est ton tour !";
+
+        // Clear all cells
+        const cells = gridEl.querySelectorAll(".cell");
+        cells.forEach((cell) => {
+          cell.classList.remove("taken");
+          const sym = cell.querySelector(".symbol");
+          sym.className = "symbol";
+          sym.textContent = "";
+        });
+      }
+
+      // ===================== CLIC SUR UNE CASE =====================
+      function onCellClick(index) {
+        if (!gameActive) return;
+        if (board[index] !== null) return;
+
+        placeSymbol(index, PLAYER);
+
+        // Check for player win or draw
+        const winCombo = checkWin(PLAYER);
+        if (winCombo) {
+          onPlayerWin(winCombo);
+          return;
+        }
+        if (isBoardFull()) {
+          onDraw();
+          return;
+        }
+
+        // Computer's turn
+        gameActive = false;
+        messageEl.textContent = "L'ordinateur reflechit...";
+        setTimeout(
+          () => {
+            const move = computerMove();
+            placeSymbol(move, COMPUTER);
+
+            const compWin = checkWin(COMPUTER);
+            if (compWin) {
+              onComputerWin(compWin);
+              return;
+            }
+            if (isBoardFull()) {
+              onDraw();
+              return;
+            }
+
+            gameActive = true;
+            messageEl.textContent = "C'est ton tour !";
+          },
+          500 + Math.random() * 400,
+        );
+      }
+
+      // ===================== PLACER UN SYMBOLE =====================
+      function placeSymbol(index, player) {
+        board[index] = player;
+        const cell = gridEl.children[index];
+        cell.classList.add("taken");
+        const sym = cell.querySelector(".symbol");
+        sym.textContent = player === PLAYER ? "❌" : "⭕";
+        sym.className = "symbol " + (player === PLAYER ? "x" : "o");
+
+        // Trigger animation
+        requestAnimationFrame(() => {
+          sym.classList.add("show");
+        });
+      }
+
+      // ===================== IA DE L'ORDINATEUR =====================
+      function computerMove() {
+        // Strategy: sometimes smart, sometimes random (kid-friendly)
+        // 70% chance to play smart, 30% chance to play random
+        if (Math.random() < 0.7) {
+          return smartMove();
+        } else {
+          return randomMove();
+        }
+      }
+
+      function smartMove() {
+        // 1. Try to win
+        const winMove = findWinningMove(COMPUTER);
+        if (winMove !== -1) return winMove;
+
+        // 2. Block player from winning
+        const blockMove = findWinningMove(PLAYER);
+        if (blockMove !== -1) return blockMove;
+
+        // 3. Take center if available
+        if (board[4] === null) return 4;
+
+        // 4. Take a corner
+        const corners = [0, 2, 6, 8].filter((i) => board[i] === null);
+        if (corners.length > 0) {
+          return corners[Math.floor(Math.random() * corners.length)];
+        }
+
+        // 5. Take any available
+        return randomMove();
+      }
+
+      function randomMove() {
+        const available = board
+          .map((v, i) => (v === null ? i : -1))
+          .filter((i) => i !== -1);
+        return available[Math.floor(Math.random() * available.length)];
+      }
+
+      function findWinningMove(player) {
+        for (const combo of WIN_COMBOS) {
+          const values = combo.map((i) => board[i]);
+          const playerCount = values.filter((v) => v === player).length;
+          const emptyCount = values.filter((v) => v === null).length;
+          if (playerCount === 2 && emptyCount === 1) {
+            return combo[values.indexOf(null)];
+          }
+        }
+        return -1;
+      }
+
+      // ===================== VERIFICATION VICTOIRE =====================
+      function checkWin(player) {
+        for (const combo of WIN_COMBOS) {
+          if (combo.every((i) => board[i] === player)) {
+            return combo;
+          }
+        }
+        return null;
+      }
+
+      function isBoardFull() {
+        return board.every((cell) => cell !== null);
+      }
+
+      // ===================== FIN DE MANCHE =====================
+      function onPlayerWin(combo) {
+        gameActive = false;
+        playerScore++;
+        updateScores();
+        drawWinLine(combo);
+
+        const msg =
+          PLAYER_WIN_MESSAGES[
+            Math.floor(Math.random() * PLAYER_WIN_MESSAGES.length)
+          ];
+        messageEl.textContent = msg;
+
+        safeGameEvent(() => GameAPI.actionPerformed("victoire"));
+
+        // Check level milestones
+        if (playerScore === 3) {
+          safeGameEvent(() => GameAPI.levelCompleted(1));
+        }
+
+        // Check game completed
+        if (playerScore === 5 && !gameCompleted) {
+          gameCompleted = true;
+          safeGameEvent(() => GameAPI.gameCompleted());
+          completedBanner.style.display = "block";
+        }
+
+        launchConfetti();
+
+        setTimeout(() => {
+          btnReplay.style.display = "inline-block";
+        }, 800);
+      }
+
+      function onComputerWin(combo) {
+        gameActive = false;
+        computerScore++;
+        updateScores();
+        drawWinLine(combo);
+
+        const msg =
+          PLAYER_LOSE_MESSAGES[
+            Math.floor(Math.random() * PLAYER_LOSE_MESSAGES.length)
+          ];
+        messageEl.textContent = msg;
+
+        setTimeout(() => {
+          btnReplay.style.display = "inline-block";
+        }, 800);
+      }
+
+      function onDraw() {
+        gameActive = false;
+        drawCount++;
+        updateScores();
+
+        const msg =
+          DRAW_MESSAGES[Math.floor(Math.random() * DRAW_MESSAGES.length)];
+        messageEl.textContent = msg;
+
+        setTimeout(() => {
+          btnReplay.style.display = "inline-block";
+        }, 500);
+      }
+
+      // ===================== DESSINER LA LIGNE DE VICTOIRE =====================
+      function drawWinLine(combo) {
+        const cells = gridEl.querySelectorAll(".cell");
+        const first = cells[combo[0]];
+        const last = cells[combo[2]];
+
+        const containerRect = gridContainer.getBoundingClientRect();
+        const firstRect = first.getBoundingClientRect();
+        const lastRect = last.getBoundingClientRect();
+
+        const x1 = firstRect.left - containerRect.left + firstRect.width / 2;
+        const y1 = firstRect.top - containerRect.top + firstRect.height / 2;
+        const x2 = lastRect.left - containerRect.left + lastRect.width / 2;
+        const y2 = lastRect.top - containerRect.top + lastRect.height / 2;
+
+        winLineOverlay.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+
+        requestAnimationFrame(() => {
+          const line = winLineOverlay.querySelector("line");
+          if (line) line.classList.add("animate");
+        });
+      }
+
+      // ===================== MISE A JOUR SCORES =====================
+      function updateScores() {
+        scorePlayerEl.textContent = playerScore;
+        scoreComputerEl.textContent = computerScore;
+        drawsEl.textContent = drawCount;
+      }
+
+      // ===================== OVERLAY RESULTAT (pour 5 victoires) =====================
+      function showResultOverlay(title, message) {
+        document.getElementById("resultTitle").textContent = title;
+        document.getElementById("resultMessage").textContent = message;
+        document.getElementById("resultPlayerScore").textContent = playerScore;
+        document.getElementById("resultComputerScore").textContent =
+          computerScore;
+        resultOverlay.style.display = "flex";
+      }
+
+      function closeOverlayAndContinue() {
+        resultOverlay.style.display = "none";
+        newRound();
+      }
+
+      function resetAll() {
+        resultOverlay.style.display = "none";
+        playerScore = 0;
+        computerScore = 0;
+        drawCount = 0;
+        gameCompleted = false;
+        completedBanner.style.display = "none";
+        updateScores();
+        newRound();
+      }
+
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        const colors = [
+          "#e53935",
+          "#ffd600",
+          "#4caf50",
+          "#1e88e5",
+          "#e040fb",
+          "#7c4dff",
+          "#ff6d00",
+        ];
+
+        for (let i = 0; i < 120; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
+
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (gameArea.style.display !== "none") {
+          // Save state
+          const savedBoard = [...board];
+          const savedActive = gameActive;
+
+          buildGrid();
+
+          // Restore state
+          board = savedBoard;
+          gameActive = savedActive;
+
+          board.forEach((val, i) => {
+            if (val !== null) {
+              const cell = gridEl.children[i];
+              cell.classList.add("taken");
+              const sym = cell.querySelector(".symbol");
+              sym.textContent = val === PLAYER ? "❌" : "⭕";
+              sym.className = "symbol show " + (val === PLAYER ? "x" : "o");
+            }
+          });
+        }
+
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>

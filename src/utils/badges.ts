@@ -7,10 +7,28 @@ export interface Badge {
 }
 
 export const BADGES: Badge[] = [
-  { id: 'bronze', label: 'Bronze', emoji: '🥉', color: '#CD7F32', minPoints: 0 },
-  { id: 'argent', label: 'Argent', emoji: '🥈', color: '#C0C0C0', minPoints: 100 },
-  { id: 'or', label: 'Or', emoji: '🥇', color: '#FFD700', minPoints: 500 },
-  { id: 'diamant', label: 'Diamant', emoji: '💎', color: '#B9F2FF', minPoints: 1000 },
+  {
+    id: "bronze",
+    label: "Bronze",
+    emoji: "🥉",
+    color: "#CD7F32",
+    minPoints: 0,
+  },
+  {
+    id: "argent",
+    label: "Argent",
+    emoji: "🥈",
+    color: "#C0C0C0",
+    minPoints: 100,
+  },
+  { id: "or", label: "Or", emoji: "🥇", color: "#FFD700", minPoints: 500 },
+  {
+    id: "diamant",
+    label: "Diamant",
+    emoji: "💎",
+    color: "#B9F2FF",
+    minPoints: 1000,
+  },
 ];
 
 export function getBadge(points: number): Badge {

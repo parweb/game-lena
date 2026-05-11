@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le Taquin - Remets les pieces en ordre !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #43cea2;
+        --bg-bottom: #185a9d;
+        --ink: #1a3a2f;
+        --panel: rgba(255, 255, 255, 0.85);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --success: #4caf50;
+        --gold: #ffd700;
+        --tile-radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 255, 255, 0.3),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.2),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #56ccf2 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #43cea2 0%, #56ccf2 50%, #185a9d 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(24, 90, 157, 0.25);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(67, 206, 162, 0.12);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #43cea2, #56ccf2);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #43cea2, #56ccf2);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== GRILLE DU TAQUIN ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 60px 15px 15px;
+      }
+
+      #gridContainer {
+        position: relative;
+        background: rgba(0, 0, 0, 0.12);
+        border-radius: 16px;
+        box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+
+      .tile {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--tile-radius);
+        cursor: pointer;
+        transition:
+          left 0.2s ease,
+          top 0.2s ease;
+        font-family: "Chewy", cursive;
+        color: white;
+        text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.25);
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        border: 3px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .tile:hover {
+        filter: brightness(1.1);
+        box-shadow:
+          0 6px 16px rgba(0, 0, 0, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .tile:active {
+        filter: brightness(0.95);
+      }
+
+      .tile.correct {
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          0 0 0 3px rgba(76, 175, 80, 0.6);
+        border-color: rgba(76, 175, 80, 0.8);
+      }
+
+      /* ===================== ECRAN DE NIVEAU TERMINE ===================== */
+      #levelCompleteOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .level-complete-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .level-complete-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 15px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+        color: #43cea2;
+      }
+
+      .stat-label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Le Taquin</h1>
+        <p class="subtitle">Remets les pieces en ordre !</p>
+        <div class="start-emojis">1 2 3 4 5</div>
+        <div class="rules">
+          <p>🧩 Deplace les pieces pour reformer le puzzle</p>
+          <p>👆 Clique sur une piece a cote du trou vide</p>
+          <p>🔢 Les numeros doivent aller de 1 jusqu'au dernier</p>
+          <p>⭐ 3 niveaux de plus en plus grands !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⏱️</span>
+        <span id="timer">0:00</span>
+      </div>
+      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-item">
+        <span class="hud-icon">👆</span>
+        <span id="moves">0 coups</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="gridContainer"></div>
+    </div>
+
+    <!-- Overlay niveau termine -->
+    <div id="levelCompleteOverlay">
+      <div class="level-complete-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <div class="stars" id="overlayStars"></div>
+        <p id="overlayMessage"></p>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-value" id="statTime">-</div>
+            <div class="stat-label">Temps</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="statMoves">-</div>
+            <div class="stat-label">Coups</div>
+          </div>
+        </div>
+        <div class="buttons-row" id="overlayButtons"></div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== COULEURS DES PIECES =====================
+      const TILE_COLORS = [
+        "#e74c3c",
+        "#e67e22",
+        "#f1c40f",
+        "#2ecc71",
+        "#1abc9c",
+        "#3498db",
+        "#9b59b6",
+        "#e84393",
+        "#00b894",
+        "#fd79a8",
+        "#6c5ce7",
+        "#d63031",
+        "#0984e3",
+        "#fdcb6e",
+        "#55efc4",
+        "#a29bfe",
+      ];
+
+      // ===================== CONFIGURATION DES NIVEAUX =====================
+      const LEVELS = [
+        { size: 3, label: "Niveau 1", shuffleMoves: 40 },
+        { size: 4, label: "Niveau 2", shuffleMoves: 80 },
+        { size: 4, label: "Niveau 3", shuffleMoves: 120 },
+      ];
+
+      // ===================== ETAT DU JEU =====================
+      let currentLevel = 0;
+      let gridSize = 3;
+      let board = []; // board[row][col] = tile number (0 = empty)
+      let emptyRow = 0;
+      let emptyCol = 0;
+      let moveCount = 0;
+      let timerSeconds = 0;
+      let timerInterval = null;
+      let tiles = {}; // DOM elements indexed by tile number
+      let tileSize = 0;
+      let gap = 4;
+      let isAnimating = false;
+
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const gridContainer = document.getElementById("gridContainer");
+      const timerEl = document.getElementById("timer");
+      const movesEl = document.getElementById("moves");
+      const levelBadge = document.getElementById("levelBadge");
+      const levelOverlay = document.getElementById("levelCompleteOverlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== DEMARRAGE DU JEU =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
+        currentLevel = 0;
+        safeGameEvent(() => GameAPI.gameStarted());
+        loadLevel(currentLevel);
+      }
+
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function loadLevel(levelIndex) {
+        const level = LEVELS[levelIndex];
+        gridSize = level.size;
+        moveCount = 0;
+        timerSeconds = 0;
+        isAnimating = false;
+        tiles = {};
+
+        levelBadge.textContent = level.label;
+        updateHUD();
+
+        // Initialize solved board
+        board = [];
+        let num = 1;
+        for (let r = 0; r < gridSize; r++) {
+          board[r] = [];
+          for (let c = 0; c < gridSize; c++) {
+            if (r === gridSize - 1 && c === gridSize - 1) {
+              board[r][c] = 0;
+              emptyRow = r;
+              emptyCol = c;
+            } else {
+              board[r][c] = num++;
+            }
+          }
+        }
+
+        // Shuffle by performing random valid moves (guarantees solvability)
+        shuffleBoard(level.shuffleMoves);
+
+        // Calculate tile size
+        computeTileSize();
+
+        // Build DOM
+        buildGrid();
+
+        // Start timer
+        startTimer();
+      }
+
+      // ===================== CALCUL TAILLE DES PIECES =====================
+      function computeTileSize() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight - 70; // minus HUD
+        const availW = Math.min(vw - 30, 500);
+        const availH = Math.min(vh - 30, 500);
+        const avail = Math.min(availW, availH);
+        tileSize = Math.floor((avail - gap * (gridSize + 1)) / gridSize);
+      }
+
+      // ===================== CONSTRUCTION DE LA GRILLE =====================
+      function buildGrid() {
+        gridContainer.innerHTML = "";
+        const containerSize = tileSize * gridSize + gap * (gridSize + 1);
+        gridContainer.style.width = containerSize + "px";
+        gridContainer.style.height = containerSize + "px";
+
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const num = board[r][c];
+            if (num === 0) continue;
+
+            const tile = document.createElement("div");
+            tile.className = "tile";
+            tile.style.width = tileSize + "px";
+            tile.style.height = tileSize + "px";
+            tile.style.left = gap + c * (tileSize + gap) + "px";
+            tile.style.top = gap + r * (tileSize + gap) + "px";
+            tile.style.fontSize =
+              (gridSize === 3 ? tileSize * 0.45 : tileSize * 0.4) + "px";
+            tile.style.background =
+              "linear-gradient(135deg, " +
+              TILE_COLORS[(num - 1) % TILE_COLORS.length] +
+              ", " +
+              adjustColor(TILE_COLORS[(num - 1) % TILE_COLORS.length], -25) +
+              ")";
+            tile.textContent = num;
+            tile.dataset.num = num;
+
+            tile.addEventListener("click", () => onTileClick(num));
+
+            gridContainer.appendChild(tile);
+            tiles[num] = tile;
+
+            // Check if tile is in correct position
+            updateTileCorrectState(num, r, c);
+          }
+        }
+      }
+
+      // ===================== AJUSTER UNE COULEUR =====================
+      function adjustColor(hex, amount) {
+        let r = parseInt(hex.slice(1, 3), 16);
+        let g = parseInt(hex.slice(3, 5), 16);
+        let b = parseInt(hex.slice(5, 7), 16);
+        r = Math.max(0, Math.min(255, r + amount));
+        g = Math.max(0, Math.min(255, g + amount));
+        b = Math.max(0, Math.min(255, b + amount));
+        return (
+          "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")
+        );
+      }
+
+      // ===================== POSITION CORRECTE D'UNE PIECE =====================
+      function getCorrectPos(num) {
+        const r = Math.floor((num - 1) / gridSize);
+        const c = (num - 1) % gridSize;
+        return { r, c };
+      }
+
+      function updateTileCorrectState(num, row, col) {
+        const correct = getCorrectPos(num);
+        const tile = tiles[num];
+        if (tile) {
+          if (row === correct.r && col === correct.c) {
+            tile.classList.add("correct");
+          } else {
+            tile.classList.remove("correct");
+          }
+        }
+      }
+
+      // ===================== CLIC SUR UNE PIECE =====================
+      function onTileClick(num) {
+        if (isAnimating) return;
+
+        // Find position of this tile
+        let tileRow = -1,
+          tileCol = -1;
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (board[r][c] === num) {
+              tileRow = r;
+              tileCol = c;
+            }
+          }
+        }
+
+        // Check if adjacent to empty
+        const dr = Math.abs(tileRow - emptyRow);
+        const dc = Math.abs(tileCol - emptyCol);
+        if (!((dr === 1 && dc === 0) || (dr === 0 && dc === 1))) return;
+
+        // Swap
+        isAnimating = true;
+        board[emptyRow][emptyCol] = num;
+        board[tileRow][tileCol] = 0;
+
+        const newRow = emptyRow;
+        const newCol = emptyCol;
+        emptyRow = tileRow;
+        emptyCol = tileCol;
+
+        // Animate tile
+        const tile = tiles[num];
+        tile.style.left = gap + newCol * (tileSize + gap) + "px";
+        tile.style.top = gap + newRow * (tileSize + gap) + "px";
+
+        updateTileCorrectState(num, newRow, newCol);
+
+        moveCount++;
+        updateHUD();
+        safeGameEvent(() => GameAPI.actionPerformed("move"));
+
+        setTimeout(() => {
+          isAnimating = false;
+
+          // Check if solved
+          if (isSolved()) {
+            stopTimer();
+            setTimeout(() => onLevelComplete(), 400);
+          }
+        }, 200);
+      }
+
+      // ===================== VERIFIER SI RESOLU =====================
+      function isSolved() {
+        let num = 1;
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (r === gridSize - 1 && c === gridSize - 1) {
+              if (board[r][c] !== 0) return false;
+            } else {
+              if (board[r][c] !== num) return false;
+              num++;
+            }
+          }
+        }
+        return true;
+      }
+
+      // ===================== MELANGE (coups aleatoires valides) =====================
+      function shuffleBoard(numMoves) {
+        let lastDir = -1;
+        const opposite = [1, 0, 3, 2]; // up<->down, left<->right
+
+        for (let i = 0; i < numMoves; i++) {
+          // Get valid neighbors of empty cell
+          const neighbors = [];
+          // 0=up, 1=down, 2=left, 3=right (direction the tile moves TO the empty cell)
+          if (emptyRow > 0) neighbors.push(0);
+          if (emptyRow < gridSize - 1) neighbors.push(1);
+          if (emptyCol > 0) neighbors.push(2);
+          if (emptyCol < gridSize - 1) neighbors.push(3);
+
+          // Avoid undoing the last move
+          const filtered = neighbors.filter((d) => d !== opposite[lastDir]);
+          const dirs = filtered.length > 0 ? filtered : neighbors;
+
+          const dir = dirs[Math.floor(Math.random() * dirs.length)];
+          let sr, sc;
+          if (dir === 0) {
+            sr = emptyRow - 1;
+            sc = emptyCol;
+          } else if (dir === 1) {
+            sr = emptyRow + 1;
+            sc = emptyCol;
+          } else if (dir === 2) {
+            sr = emptyRow;
+            sc = emptyCol - 1;
+          } else {
+            sr = emptyRow;
+            sc = emptyCol + 1;
+          }
+
+          // Swap
+          board[emptyRow][emptyCol] = board[sr][sc];
+          board[sr][sc] = 0;
+          emptyRow = sr;
+          emptyCol = sc;
+          lastDir = dir;
+        }
+
+        // Ensure not already solved
+        if (isSolved()) {
+          shuffleBoard(numMoves);
+        }
+      }
+
+      // ===================== NIVEAU TERMINE =====================
+      function onLevelComplete() {
+        const isLastLevel = currentLevel >= LEVELS.length - 1;
+
+        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+
+        // Stars based on move efficiency
+        const totalTiles = gridSize * gridSize - 1;
+        const minMoves = LEVELS[currentLevel].shuffleMoves * 0.3;
+        const ratio = minMoves / moveCount;
+        let stars = 1;
+        if (ratio >= 0.6) stars = 3;
+        else if (ratio >= 0.35) stars = 2;
+
+        // Show overlay
+        document.getElementById("overlayTitle").textContent = isLastLevel
+          ? "🏆 Champion ! 🏆"
+          : "🎉 Bravo ! 🎉";
+        document.getElementById("overlayStars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        document.getElementById("overlayMessage").textContent = isLastLevel
+          ? "Tu as termine tous les niveaux !"
+          : LEVELS[currentLevel].label + " termine ! Pret pour la suite ?";
+        document.getElementById("statTime").textContent =
+          formatTime(timerSeconds);
+        document.getElementById("statMoves").textContent = moveCount;
+
+        const buttonsEl = document.getElementById("overlayButtons");
+        buttonsEl.innerHTML = "";
+
+        if (!isLastLevel) {
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "btn btn-next";
+          nextBtn.textContent = "Niveau suivant";
+          nextBtn.onclick = () => {
+            levelOverlay.style.display = "none";
+            currentLevel++;
+            loadLevel(currentLevel);
+          };
+          buttonsEl.appendChild(nextBtn);
+        } else {
+          safeGameEvent(() => GameAPI.gameCompleted());
+        }
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = isLastLevel ? "Rejouer" : "Recommencer";
+        restartBtn.onclick = () => {
+          levelOverlay.style.display = "none";
+          if (isLastLevel) {
+            currentLevel = 0;
+          }
+          loadLevel(currentLevel);
+        };
+        buttonsEl.appendChild(restartBtn);
+
+        levelOverlay.style.display = "flex";
+        launchConfetti();
+      }
+
+      // ===================== TIMER =====================
+      function startTimer() {
+        stopTimer();
+        timerSeconds = 0;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          timerEl.textContent = formatTime(timerSeconds);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function formatTime(s) {
+        const min = Math.floor(s / 60);
+        const sec = s % 60;
+        return min + ":" + (sec < 10 ? "0" : "") + sec;
+      }
+
+      // ===================== MISE A JOUR DU HUD =====================
+      function updateHUD() {
+        timerEl.textContent = formatTime(timerSeconds);
+        movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
+      }
+
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        const colors = [
+          "#e74c3c",
+          "#f1c40f",
+          "#2ecc71",
+          "#3498db",
+          "#9b59b6",
+          "#e84393",
+          "#1abc9c",
+        ];
+
+        for (let i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
+
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (
+          gameArea.style.display !== "none" &&
+          Object.keys(tiles).length > 0
+        ) {
+          computeTileSize();
+          const containerSize = tileSize * gridSize + gap * (gridSize + 1);
+          gridContainer.style.width = containerSize + "px";
+          gridContainer.style.height = containerSize + "px";
+
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+              const num = board[r][c];
+              if (num === 0) continue;
+              const tile = tiles[num];
+              tile.style.width = tileSize + "px";
+              tile.style.height = tileSize + "px";
+              tile.style.left = gap + c * (tileSize + gap) + "px";
+              tile.style.top = gap + r * (tileSize + gap) + "px";
+              tile.style.fontSize =
+                (gridSize === 3 ? tileSize * 0.45 : tileSize * 0.4) + "px";
+            }
+          }
+        }
+
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,540 +1,590 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ZARMA - Esquive les Cubes!</title>
     <script src="game-api.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
 
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Arial', sans-serif;
-            overflow: hidden;
-        }
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: "Arial", sans-serif;
+        overflow: hidden;
+      }
 
-        #gameContainer {
-            position: relative;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-            border-radius: 10px;
-            overflow: hidden;
-        }
+      #gameContainer {
+        position: relative;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        border-radius: 10px;
+        overflow: hidden;
+      }
 
-        canvas {
-            display: block;
-            background: #1a1a2e;
-        }
+      canvas {
+        display: block;
+        background: #1a1a2e;
+      }
 
-        #ui {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            color: white;
-            font-weight: bold;
-        }
+      #ui {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        color: white;
+        font-weight: bold;
+      }
 
-        #score {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            font-size: 32px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-            font-family: 'Courier New', monospace;
-        }
+      #score {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 32px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        font-family: "Courier New", monospace;
+      }
 
-        #highScore {
-            position: absolute;
-            top: 60px;
-            left: 20px;
-            font-size: 16px;
-            opacity: 0.7;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-        }
+      #highScore {
+        position: absolute;
+        top: 60px;
+        left: 20px;
+        font-size: 16px;
+        opacity: 0.7;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      }
 
-        #gameOver {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            display: none;
-            pointer-events: all;
-        }
+      #gameOver {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        display: none;
+        pointer-events: all;
+      }
 
-        #gameOver.show {
-            display: block;
-            animation: fadeIn 0.3s ease-out;
-        }
+      #gameOver.show {
+        display: block;
+        animation: fadeIn 0.3s ease-out;
+      }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
-            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.8);
         }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
 
-        #gameOver h1 {
-            font-size: 64px;
-            margin-bottom: 10px;
-            color: #ff6b6b;
-            text-shadow: 0 4px 20px rgba(255, 107, 107, 0.6);
-        }
+      #gameOver h1 {
+        font-size: 64px;
+        margin-bottom: 10px;
+        color: #ff6b6b;
+        text-shadow: 0 4px 20px rgba(255, 107, 107, 0.6);
+      }
 
-        #gameOver p {
-            font-size: 24px;
-            margin-bottom: 30px;
-            opacity: 0.9;
-        }
+      #gameOver p {
+        font-size: 24px;
+        margin-bottom: 30px;
+        opacity: 0.9;
+      }
 
-        #restartBtn {
-            padding: 15px 40px;
-            font-size: 20px;
-            font-weight: bold;
-            color: white;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
+      #restartBtn {
+        padding: 15px 40px;
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
 
-        #restartBtn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-        }
+      #restartBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
 
-        #restartBtn:active {
-            transform: translateY(0);
-        }
+      #restartBtn:active {
+        transform: translateY(0);
+      }
 
-        #instructions {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
-            font-size: 14px;
-            opacity: 0.6;
-        }
+      #instructions {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        font-size: 14px;
+        opacity: 0.6;
+      }
 
-        #streak {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            font-size: 24px;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-            color: #ffd93d;
-        }
+      #streak {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 24px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        color: #ffd93d;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
-        <div id="ui">
-            <div id="score">0</div>
-            <div id="highScore">Record: 0</div>
-            <div id="streak"></div>
-            <div id="gameOver">
-                <h1>PERDU!</h1>
-                <p id="finalScore">Score: 0</p>
-                <button id="restartBtn">REJOUER</button>
-            </div>
-            <div id="instructions">
-                🖱️ Souris / Trackpad ou ← → Flèches pour bouger | Esquive les cubes rouges | Attrape les étoiles jaunes
-            </div>
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+      <div id="ui">
+        <div id="score">0</div>
+        <div id="highScore">Record: 0</div>
+        <div id="streak"></div>
+        <div id="gameOver">
+          <h1>PERDU!</h1>
+          <p id="finalScore">Score: 0</p>
+          <button id="restartBtn">REJOUER</button>
         </div>
+        <div id="instructions">
+          🖱️ Souris / Trackpad ou ← → Flèches pour bouger | Esquive les cubes
+          rouges | Attrape les étoiles jaunes
+        </div>
+      </div>
     </div>
 
     <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const scoreEl = document.getElementById('score');
-        const highScoreEl = document.getElementById('highScore');
-        const gameOverEl = document.getElementById('gameOver');
-        const finalScoreEl = document.getElementById('finalScore');
-        const restartBtn = document.getElementById('restartBtn');
-        const streakEl = document.getElementById('streak');
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("score");
+      const highScoreEl = document.getElementById("highScore");
+      const gameOverEl = document.getElementById("gameOver");
+      const finalScoreEl = document.getElementById("finalScore");
+      const restartBtn = document.getElementById("restartBtn");
+      const streakEl = document.getElementById("streak");
 
-        // Game state
-        let gameState = 'playing';
-        let score = 0;
-        let highScore = localStorage.getItem('zarmaHighScore') || 0;
-        let streak = 0;
-        let frameCount = 0;
-        let animFrameId = null;
+      // Game state
+      let gameState = "playing";
+      let score = 0;
+      let highScore = localStorage.getItem("zarmaHighScore") || 0;
+      let streak = 0;
+      let frameCount = 0;
+      let animFrameId = null;
 
-        // Player
-        const player = {
-            x: canvas.width / 2,
-            y: canvas.height - 80,
-            width: 36,
-            height: 36,
-            speed: 8,
-            color: '#00ff88'
-        };
+      // Player
+      const player = {
+        x: canvas.width / 2,
+        y: canvas.height - 80,
+        width: 36,
+        height: 36,
+        speed: 8,
+        color: "#00ff88",
+      };
 
-        // Input
-        const keys = {};
+      // Input
+      const keys = {};
 
-        // Obstacles
-        const obstacles = [];
-        const obstacleSpeed = 1.5;
-        let obstacleSpawnRate = 130; // frames between spawns
+      // Obstacles
+      const obstacles = [];
+      const obstacleSpeed = 1.5;
+      let obstacleSpawnRate = 130; // frames between spawns
 
-        // Collectibles (stars)
-        const stars = [];
-        const starSpawnRate = 120;
+      // Collectibles (stars)
+      const stars = [];
+      const starSpawnRate = 120;
 
-        // Particles
-        const particles = [];
+      // Particles
+      const particles = [];
 
-        // Event listeners
-        document.addEventListener('keydown', (e) => {
-            keys[e.key] = true;
+      // Event listeners
+      document.addEventListener("keydown", (e) => {
+        keys[e.key] = true;
+      });
+
+      document.addEventListener("keyup", (e) => {
+        keys[e.key] = false;
+      });
+
+      // Pointer/touch control: player follows mouse/finger X position
+      canvas.addEventListener("pointermove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const x = (e.clientX - rect.left) * scaleX;
+        player.x = Math.max(
+          0,
+          Math.min(canvas.width - player.width, x - player.width / 2),
+        );
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (gameState === "gameOver") {
+          restart();
+        }
+      });
+
+      restartBtn.addEventListener("click", restart);
+
+      // Particle creation
+      function createParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 6,
+            vy: (Math.random() - 0.5) * 6,
+            life: 1,
+            color,
+            size: Math.random() * 4 + 2,
+          });
+        }
+      }
+
+      // Update particles
+      function updateParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.02;
+          p.vy += 0.2; // gravity
+
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+          }
+        }
+      }
+
+      // Draw particles
+      function drawParticles() {
+        particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         });
+      }
 
-        document.addEventListener('keyup', (e) => {
-            keys[e.key] = false;
+      // Spawn obstacle
+      function spawnObstacle() {
+        const size = Math.random() * 20 + 15;
+        obstacles.push({
+          x: Math.random() * (canvas.width - size),
+          y: -size,
+          width: size,
+          height: size,
+          speed: obstacleSpeed + score / 2000,
+          rotation: Math.random() * Math.PI * 2,
+          rotationSpeed: (Math.random() - 0.5) * 0.1,
         });
+      }
 
-        // Pointer/touch control: player follows mouse/finger X position
-        canvas.addEventListener('pointermove', (e) => {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const x = (e.clientX - rect.left) * scaleX;
-            player.x = Math.max(0, Math.min(canvas.width - player.width, x - player.width / 2));
+      // Spawn star
+      function spawnStar() {
+        const size = 26;
+        stars.push({
+          x: Math.random() * (canvas.width - size),
+          y: -size,
+          size,
+          speed: 1.3,
+          rotation: 0,
         });
+      }
 
-        canvas.addEventListener('pointerdown', (e) => {
-            if (gameState === 'gameOver') {
-                restart();
-            }
-        });
+      // Check collision
+      function checkCollision(rect1, rect2) {
+        return (
+          rect1.x < rect2.x + rect2.width &&
+          rect1.x + rect1.width > rect2.x &&
+          rect1.y < rect2.y + rect2.height &&
+          rect1.y + rect1.height > rect2.y
+        );
+      }
 
-        restartBtn.addEventListener('click', restart);
-
-        // Particle creation
-        function createParticles(x, y, color, count = 10) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x,
-                    y,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: (Math.random() - 0.5) * 6,
-                    life: 1,
-                    color,
-                    size: Math.random() * 4 + 2
-                });
-            }
+      // Update player
+      function updatePlayer() {
+        if (keys["ArrowLeft"] && player.x > 0) {
+          player.x -= player.speed;
+        }
+        if (keys["ArrowRight"] && player.x < canvas.width - player.width) {
+          player.x += player.speed;
         }
 
-        // Update particles
-        function updateParticles() {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.02;
-                p.vy += 0.2; // gravity
+        // Wrap around screen
+        if (player.x < 0) player.x = 0;
+        if (player.x > canvas.width - player.width)
+          player.x = canvas.width - player.width;
+      }
 
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                }
-            }
-        }
+      // Update obstacles
+      function updateObstacles() {
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.y += obs.speed;
+          obs.rotation += obs.rotationSpeed;
 
-        // Draw particles
-        function drawParticles() {
-            particles.forEach(p => {
-                ctx.save();
-                ctx.globalAlpha = p.life;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
-        }
+          // Check collision with player (20% smaller hitbox for tolerance)
+          const shrink = obs.width * 0.2;
+          if (
+            checkCollision(player, {
+              x: obs.x + shrink / 2,
+              y: obs.y + shrink / 2,
+              width: obs.width - shrink,
+              height: obs.height - shrink,
+            })
+          ) {
+            gameOver();
+            createParticles(
+              player.x + player.width / 2,
+              player.y + player.height / 2,
+              "#ff6b6b",
+              30,
+            );
+          }
 
-        // Spawn obstacle
-        function spawnObstacle() {
-            const size = Math.random() * 20 + 15;
-            obstacles.push({
-                x: Math.random() * (canvas.width - size),
-                y: -size,
-                width: size,
-                height: size,
-                speed: obstacleSpeed + (score / 2000),
-                rotation: Math.random() * Math.PI * 2,
-                rotationSpeed: (Math.random() - 0.5) * 0.1
-            });
-        }
-
-        // Spawn star
-        function spawnStar() {
-            const size = 26;
-            stars.push({
-                x: Math.random() * (canvas.width - size),
-                y: -size,
-                size,
-                speed: 1.3,
-                rotation: 0
-            });
-        }
-
-        // Check collision
-        function checkCollision(rect1, rect2) {
-            return rect1.x < rect2.x + rect2.width &&
-                   rect1.x + rect1.width > rect2.x &&
-                   rect1.y < rect2.y + rect2.height &&
-                   rect1.y + rect1.height > rect2.y;
-        }
-
-        // Update player
-        function updatePlayer() {
-            if (keys['ArrowLeft'] && player.x > 0) {
-                player.x -= player.speed;
-            }
-            if (keys['ArrowRight'] && player.x < canvas.width - player.width) {
-                player.x += player.speed;
-            }
-
-            // Wrap around screen
-            if (player.x < 0) player.x = 0;
-            if (player.x > canvas.width - player.width) player.x = canvas.width - player.width;
-        }
-
-        // Update obstacles
-        function updateObstacles() {
-            for (let i = obstacles.length - 1; i >= 0; i--) {
-                const obs = obstacles[i];
-                obs.y += obs.speed;
-                obs.rotation += obs.rotationSpeed;
-
-                // Check collision with player (20% smaller hitbox for tolerance)
-                const shrink = obs.width * 0.2;
-                if (checkCollision(player, {
-                    x: obs.x + shrink / 2,
-                    y: obs.y + shrink / 2,
-                    width: obs.width - shrink,
-                    height: obs.height - shrink
-                })) {
-                    gameOver();
-                    createParticles(player.x + player.width / 2, player.y + player.height / 2, '#ff6b6b', 30);
-                }
-
-                // Remove if off screen
-                if (obs.y > canvas.height) {
-                    obstacles.splice(i, 1);
-                    score += 10;
-                    streak++;
-                    updateScore();
-                }
-            }
-        }
-
-        // Update stars
-        function updateStars() {
-            for (let i = stars.length - 1; i >= 0; i--) {
-                const star = stars[i];
-                star.y += star.speed;
-                star.rotation += 0.05;
-
-                // Check collision with player (30% bigger hitbox for easy collection)
-                const expand = star.size * 0.3;
-                if (checkCollision(player, { x: star.x - expand / 2, y: star.y - expand / 2, width: star.size + expand, height: star.size + expand })) {
-                    stars.splice(i, 1);
-                    score += 50;
-                    streak += 5;
-                    createParticles(star.x + star.size / 2, star.y + star.size / 2, '#ffd93d', 20);
-                    updateScore();
-                }
-
-                // Remove if off screen
-                if (star.y > canvas.height) {
-                    stars.splice(i, 1);
-                }
-            }
-        }
-
-        // Draw player with glow
-        function drawPlayer() {
-            ctx.save();
-
-            // Glow effect
-            ctx.shadowColor = player.color;
-            ctx.shadowBlur = 20;
-
-            ctx.fillStyle = player.color;
-            ctx.beginPath();
-            ctx.arc(player.x + player.width / 2, player.y + player.height / 2, player.width / 2, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Inner circle
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(player.x + player.width / 2, player.y + player.height / 2, player.width / 4, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        // Draw obstacles
-        function drawObstacles() {
-            obstacles.forEach(obs => {
-                ctx.save();
-                ctx.translate(obs.x + obs.width / 2, obs.y + obs.height / 2);
-                ctx.rotate(obs.rotation);
-
-                // Glow
-                ctx.shadowColor = '#ff6b6b';
-                ctx.shadowBlur = 15;
-
-                ctx.fillStyle = '#ff6b6b';
-                ctx.fillRect(-obs.width / 2, -obs.height / 2, obs.width, obs.height);
-
-                ctx.restore();
-            });
-        }
-
-        // Draw stars
-        function drawStars() {
-            stars.forEach(star => {
-                ctx.save();
-                ctx.translate(star.x + star.size / 2, star.y + star.size / 2);
-                ctx.rotate(star.rotation);
-
-                // Glow
-                ctx.shadowColor = '#ffd93d';
-                ctx.shadowBlur = 15;
-
-                ctx.fillStyle = '#ffd93d';
-                ctx.beginPath();
-                for (let i = 0; i < 5; i++) {
-                    const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-                    const radius = i % 2 === 0 ? star.size : star.size / 2;
-                    const x = Math.cos(angle) * radius;
-                    const y = Math.sin(angle) * radius;
-                    if (i === 0) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                }
-                ctx.closePath();
-                ctx.fill();
-
-                ctx.restore();
-            });
-        }
-
-        // Update score display
-        function updateScore() {
-            scoreEl.textContent = score;
-            if (streak > 5) {
-                streakEl.textContent = `🔥 ${streak}x`;
-            } else {
-                streakEl.textContent = '';
-            }
-        }
-
-        // Game over
-        function gameOver() {
-            gameState = 'gameOver';
-            // Arrêter la boucle rAF
-            if (animFrameId) {
-                cancelAnimationFrame(animFrameId);
-                animFrameId = null;
-            }
-            gameOverEl.classList.add('show');
-            finalScoreEl.textContent = `Score: ${score}`;
-
-            if (score > highScore) {
-                highScore = score;
-                localStorage.setItem('zarmaHighScore', highScore);
-                highScoreEl.textContent = `Record: ${highScore}`;
-            }
-
-            if (typeof GameAPI !== 'undefined') {
-                GameAPI.gameCompleted();
-            }
-        }
-
-        // Restart
-        function restart() {
-            gameState = 'playing';
-            score = 0;
-            streak = 0;
-            frameCount = 0;
-            obstacles.length = 0;
-            stars.length = 0;
-            particles.length = 0;
-            player.x = canvas.width / 2;
-            gameOverEl.classList.remove('show');
+          // Remove if off screen
+          if (obs.y > canvas.height) {
+            obstacles.splice(i, 1);
+            score += 10;
+            streak++;
             updateScore();
+          }
+        }
+      }
 
-            if (typeof GameAPI !== 'undefined') {
-                GameAPI.gameStarted();
-            }
+      // Update stars
+      function updateStars() {
+        for (let i = stars.length - 1; i >= 0; i--) {
+          const star = stars[i];
+          star.y += star.speed;
+          star.rotation += 0.05;
 
-            // Relancer la boucle
-            if (!animFrameId) {
-                gameLoop();
+          // Check collision with player (30% bigger hitbox for easy collection)
+          const expand = star.size * 0.3;
+          if (
+            checkCollision(player, {
+              x: star.x - expand / 2,
+              y: star.y - expand / 2,
+              width: star.size + expand,
+              height: star.size + expand,
+            })
+          ) {
+            stars.splice(i, 1);
+            score += 50;
+            streak += 5;
+            createParticles(
+              star.x + star.size / 2,
+              star.y + star.size / 2,
+              "#ffd93d",
+              20,
+            );
+            updateScore();
+          }
+
+          // Remove if off screen
+          if (star.y > canvas.height) {
+            stars.splice(i, 1);
+          }
+        }
+      }
+
+      // Draw player with glow
+      function drawPlayer() {
+        ctx.save();
+
+        // Glow effect
+        ctx.shadowColor = player.color;
+        ctx.shadowBlur = 20;
+
+        ctx.fillStyle = player.color;
+        ctx.beginPath();
+        ctx.arc(
+          player.x + player.width / 2,
+          player.y + player.height / 2,
+          player.width / 2,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+
+        // Inner circle
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(
+          player.x + player.width / 2,
+          player.y + player.height / 2,
+          player.width / 4,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw obstacles
+      function drawObstacles() {
+        obstacles.forEach((obs) => {
+          ctx.save();
+          ctx.translate(obs.x + obs.width / 2, obs.y + obs.height / 2);
+          ctx.rotate(obs.rotation);
+
+          // Glow
+          ctx.shadowColor = "#ff6b6b";
+          ctx.shadowBlur = 15;
+
+          ctx.fillStyle = "#ff6b6b";
+          ctx.fillRect(-obs.width / 2, -obs.height / 2, obs.width, obs.height);
+
+          ctx.restore();
+        });
+      }
+
+      // Draw stars
+      function drawStars() {
+        stars.forEach((star) => {
+          ctx.save();
+          ctx.translate(star.x + star.size / 2, star.y + star.size / 2);
+          ctx.rotate(star.rotation);
+
+          // Glow
+          ctx.shadowColor = "#ffd93d";
+          ctx.shadowBlur = 15;
+
+          ctx.fillStyle = "#ffd93d";
+          ctx.beginPath();
+          for (let i = 0; i < 5; i++) {
+            const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+            const radius = i % 2 === 0 ? star.size : star.size / 2;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            if (i === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
             }
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+
+      // Update score display
+      function updateScore() {
+        scoreEl.textContent = score;
+        if (streak > 5) {
+          streakEl.textContent = `🔥 ${streak}x`;
+        } else {
+          streakEl.textContent = "";
+        }
+      }
+
+      // Game over
+      function gameOver() {
+        gameState = "gameOver";
+        // Arrêter la boucle rAF
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        gameOverEl.classList.add("show");
+        finalScoreEl.textContent = `Score: ${score}`;
+
+        if (score > highScore) {
+          highScore = score;
+          localStorage.setItem("zarmaHighScore", highScore);
+          highScoreEl.textContent = `Record: ${highScore}`;
         }
 
-        // Game loop
-        function gameLoop() {
-            // Clear canvas
-            ctx.fillStyle = '#1a1a2e';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (typeof GameAPI !== "undefined") {
+          GameAPI.gameCompleted();
+        }
+      }
 
-            if (gameState === 'playing') {
-                frameCount++;
+      // Restart
+      function restart() {
+        gameState = "playing";
+        score = 0;
+        streak = 0;
+        frameCount = 0;
+        obstacles.length = 0;
+        stars.length = 0;
+        particles.length = 0;
+        player.x = canvas.width / 2;
+        gameOverEl.classList.remove("show");
+        updateScore();
 
-                // Spawn obstacles
-                if (frameCount % Math.max(70, obstacleSpawnRate - Math.floor(score / 500)) === 0) {
-                    spawnObstacle();
-                }
-
-                // Spawn stars
-                if (frameCount % starSpawnRate === 0) {
-                    spawnStar();
-                }
-
-                updatePlayer();
-                updateObstacles();
-                updateStars();
-                updateParticles();
-            }
-
-            // Draw everything
-            drawParticles();
-            drawObstacles();
-            drawStars();
-            drawPlayer();
-
-            animFrameId = requestAnimationFrame(gameLoop);
+        if (typeof GameAPI !== "undefined") {
+          GameAPI.gameStarted();
         }
 
-        // Initialize
-        highScoreEl.textContent = `Record: ${highScore}`;
-        if (typeof GameAPI !== 'undefined') {
-            GameAPI.gameStarted();
+        // Relancer la boucle
+        if (!animFrameId) {
+          gameLoop();
         }
-        gameLoop();
+      }
+
+      // Game loop
+      function gameLoop() {
+        // Clear canvas
+        ctx.fillStyle = "#1a1a2e";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (gameState === "playing") {
+          frameCount++;
+
+          // Spawn obstacles
+          if (
+            frameCount %
+              Math.max(70, obstacleSpawnRate - Math.floor(score / 500)) ===
+            0
+          ) {
+            spawnObstacle();
+          }
+
+          // Spawn stars
+          if (frameCount % starSpawnRate === 0) {
+            spawnStar();
+          }
+
+          updatePlayer();
+          updateObstacles();
+          updateStars();
+          updateParticles();
+        }
+
+        // Draw everything
+        drawParticles();
+        drawObstacles();
+        drawStars();
+        drawPlayer();
+
+        animFrameId = requestAnimationFrame(gameLoop);
+      }
+
+      // Initialize
+      highScoreEl.textContent = `Record: ${highScore}`;
+      if (typeof GameAPI !== "undefined") {
+        GameAPI.gameStarted();
+      }
+      gameLoop();
     </script>
-</body>
+  </body>
 </html>

@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trouve l'Intrus !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #a18cd1;
+        --bg-bottom: #fbc2eb;
+        --ink: #3d1f50;
+        --panel: rgba(255, 255, 255, 0.85);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --success: #4caf50;
+        --error: #e53935;
+        --gold: #ffd700;
+        --purple: #7c4dff;
+        --purple-light: #b47cff;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 255, 255, 0.3),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.2),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #f5a7c4 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #a18cd1 0%, #f5a7c4 50%, #fbc2eb 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(77, 26, 90, 0.25);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(124, 77, 255, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #7c4dff, #b47cff);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #7c4dff, #b47cff);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 70px 15px 15px;
+        gap: 15px;
+      }
+
+      #categoryLabel {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vw, 1.8rem);
+        color: var(--ink);
+        text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      #categoryLabel.visible {
+        opacity: 1;
+      }
+
+      #emojiGrid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: clamp(12px, 3vw, 24px);
+        justify-items: center;
+        align-items: center;
+      }
+
+      .emoji-card {
+        width: clamp(100px, 25vw, 160px);
+        height: clamp(100px, 25vw, 160px);
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(3rem, 10vw, 5rem);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        animation: cardAppear 0.4s ease-out backwards;
+      }
+
+      .emoji-card:nth-child(1) {
+        animation-delay: 0s;
+      }
+      .emoji-card:nth-child(2) {
+        animation-delay: 0.08s;
+      }
+      .emoji-card:nth-child(3) {
+        animation-delay: 0.16s;
+      }
+      .emoji-card:nth-child(4) {
+        animation-delay: 0.24s;
+      }
+
+      @keyframes cardAppear {
+        from {
+          opacity: 0;
+          transform: scale(0.5) rotate(-10deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      .emoji-card:hover {
+        transform: scale(1.08);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .emoji-card:active {
+        transform: scale(0.95);
+      }
+
+      .emoji-card.correct {
+        border-color: var(--success);
+        background: rgba(76, 175, 80, 0.15);
+        box-shadow: 0 0 25px rgba(76, 175, 80, 0.4);
+        animation: correctPop 0.5s ease;
+      }
+
+      .emoji-card.wrong {
+        border-color: var(--error);
+        background: rgba(229, 57, 53, 0.12);
+        animation: shake 0.4s ease;
+      }
+
+      .emoji-card.dimmed {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      @keyframes correctPop {
+        0% {
+          transform: scale(1);
+        }
+        30% {
+          transform: scale(1.2);
+        }
+        60% {
+          transform: scale(0.95);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-8px);
+        }
+        40% {
+          transform: translateX(8px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      /* ===================== FEEDBACK ===================== */
+      #feedback {
+        min-height: 50px;
+        text-align: center;
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        font-weight: 700;
+        padding: 8px 20px;
+        border-radius: 20px;
+        opacity: 0;
+        transition: opacity 0.3s;
+        max-width: 90%;
+      }
+
+      #feedback.visible {
+        opacity: 1;
+      }
+
+      #feedback.success {
+        background: rgba(76, 175, 80, 0.15);
+        color: #2e7d32;
+      }
+
+      #feedback.error {
+        background: rgba(229, 57, 53, 0.12);
+        color: #c62828;
+      }
+
+      /* ===================== ECRAN DE FIN ===================== */
+      #endScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .end-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .end-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .end-panel .end-emoji {
+        font-size: 3rem;
+        margin: 10px 0;
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 15px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+        color: var(--purple);
+      }
+
+      .stat-label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+        .emoji-card {
+          width: 80px;
+          height: 80px;
+          font-size: 2.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Trouve l'Intrus !</h1>
+        <p class="subtitle">Quel emoji n'appartient pas au groupe ?</p>
+        <div class="start-emojis">🍎 🍊 🍇 ... 🚗 ?</div>
+        <div class="rules">
+          <p>🔍 4 emojis sont affiches, 1 est l'intrus</p>
+          <p>👆 Clique sur celui qui n'est pas comme les autres</p>
+          <p>📈 10 questions de plus en plus difficiles</p>
+          <p>🏆 Trouve tous les intrus pour gagner !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">🔍</span>
+        <span id="questionNum">1 / 10</span>
+      </div>
+      <div class="hud-level" id="levelBadge">Facile</div>
+      <div class="hud-item">
+        <span class="hud-icon">✅</span>
+        <span id="scoreDisplay">0</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="categoryLabel">Quelle est l'intrus ?</div>
+      <div id="emojiGrid"></div>
+      <div id="feedback"></div>
+    </div>
+
+    <!-- Ecran de fin -->
+    <div id="endScreen">
+      <div class="end-panel">
+        <h2 id="endTitle">Bravo !</h2>
+        <div class="end-emoji" id="endEmoji">🏆</div>
+        <div class="stars" id="endStars"></div>
+        <p id="endMessage"></p>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-value" id="statCorrect">-</div>
+            <div class="stat-label">Bonnes reponses</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="statErrors">-</div>
+            <div class="stat-label">Erreurs</div>
+          </div>
+        </div>
+        <div class="buttons-row">
+          <button class="btn btn-restart" onclick="restartGame()">
+            Rejouer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== QUESTIONS =====================
+      // Each question: { category, categoryName, items (3 correct), intrus, explanation }
+      // Ordered by increasing difficulty
+      const ALL_QUESTIONS = [
+        // --- Facile (questions 1-3): Very obvious intruders ---
+        {
+          category: "fruits",
+          categoryName: "Fruits",
+          items: ["🍎", "🍊", "🍇"],
+          intrus: "🚗",
+          explanation: "La voiture n'est pas un fruit !",
+        },
+        {
+          category: "animaux_ferme",
+          categoryName: "Animaux de la ferme",
+          items: ["🐄", "🐷", "🐔"],
+          intrus: "🐙",
+          explanation: "La pieuvre ne vit pas a la ferme !",
+        },
+        {
+          category: "vehicules",
+          categoryName: "Vehicules",
+          items: ["🚗", "🚌", "🚲"],
+          intrus: "🌸",
+          explanation: "La fleur n'est pas un vehicule !",
+        },
+        {
+          category: "animaux_mer",
+          categoryName: "Animaux de la mer",
+          items: ["🐟", "🐠", "🦀"],
+          intrus: "🐘",
+          explanation: "L'elephant ne vit pas dans la mer !",
+        },
+        {
+          category: "vetements",
+          categoryName: "Vetements",
+          items: ["👕", "👗", "🧢"],
+          intrus: "🍕",
+          explanation: "La pizza n'est pas un vetement !",
+        },
+        // --- Moyen (questions 4-7): Same broad domain, different sub-category ---
+        {
+          category: "legumes",
+          categoryName: "Legumes",
+          items: ["🥕", "🥦", "🌽"],
+          intrus: "🍓",
+          explanation: "La fraise est un fruit, pas un legume !",
+        },
+        {
+          category: "instruments",
+          categoryName: "Instruments de musique",
+          items: ["🎸", "🎹", "🎺"],
+          intrus: "🎨",
+          explanation: "La palette est pour peindre, pas pour la musique !",
+        },
+        {
+          category: "insectes",
+          categoryName: "Insectes",
+          items: ["🐛", "🦋", "🐝"],
+          intrus: "🐌",
+          explanation: "L'escargot est un mollusque, pas un insecte !",
+        },
+        {
+          category: "meteo",
+          categoryName: "Meteo",
+          items: ["☀️", "🌧️", "❄️"],
+          intrus: "🌍",
+          explanation: "La Terre est une planete, pas un phenomene meteo !",
+        },
+        {
+          category: "sports_ballon",
+          categoryName: "Sports avec un ballon",
+          items: ["⚽", "🏀", "🏐"],
+          intrus: "🏊",
+          explanation: "La natation ne se joue pas avec un ballon !",
+        },
+        // --- Difficile (questions 8-10): Subtle differences ---
+        {
+          category: "felins",
+          categoryName: "Felins",
+          items: ["🐱", "🦁", "🐯"],
+          intrus: "🐺",
+          explanation: "Le loup n'est pas un felin, c'est un canide !",
+        },
+        {
+          category: "oiseaux",
+          categoryName: "Oiseaux",
+          items: ["🦅", "🐦", "🦜"],
+          intrus: "🦇",
+          explanation:
+            "La chauve-souris n'est pas un oiseau, c'est un mammifere !",
+        },
+        {
+          category: "fruits_rouges",
+          categoryName: "Fruits rouges",
+          items: ["🍓", "🍒", "🫐"],
+          intrus: "🍑",
+          explanation: "La peche n'est pas un fruit rouge !",
+        },
+        {
+          category: "boissons_chaudes",
+          categoryName: "Boissons chaudes",
+          items: ["☕", "🍵", "🧉"],
+          intrus: "🧃",
+          explanation: "Le jus de fruits est une boisson froide !",
+        },
+        {
+          category: "astres",
+          categoryName: "Astres dans le ciel",
+          items: ["🌟", "🌙", "☀️"],
+          intrus: "🌈",
+          explanation: "L'arc-en-ciel n'est pas un astre !",
+        },
+        {
+          category: "fleurs",
+          categoryName: "Fleurs",
+          items: ["🌸", "🌻", "🌹"],
+          intrus: "🌵",
+          explanation: "Le cactus n'est pas une fleur !",
+        },
+        {
+          category: "arbres",
+          categoryName: "Arbres",
+          items: ["🌳", "🌴", "🎄"],
+          intrus: "🌿",
+          explanation: "La fougere n'est pas un arbre !",
+        },
+        {
+          category: "desserts",
+          categoryName: "Desserts",
+          items: ["🍰", "🍩", "🧁"],
+          intrus: "🥖",
+          explanation: "La baguette n'est pas un dessert !",
+        },
+        {
+          category: "emoji_ronds",
+          categoryName: "Formes rondes",
+          items: ["⚽", "🏀", "🎱"],
+          intrus: "🏈",
+          explanation: "Le ballon de rugby est ovale, pas rond !",
+        },
+        {
+          category: "animaux_nocturnes",
+          categoryName: "Animaux nocturnes",
+          items: ["🦉", "🦇", "🐺"],
+          intrus: "🐓",
+          explanation: "Le coq est un animal qui vit le jour !",
+        },
+        {
+          category: "couleurs_chaudes",
+          categoryName: "Couleurs chaudes",
+          items: ["❤️", "🧡", "💛"],
+          intrus: "💙",
+          explanation: "Le bleu est une couleur froide !",
+        },
+        {
+          category: "aliments_petit_dejeuner",
+          categoryName: "Petit dejeuner",
+          items: ["🥐", "🥣", "🍳"],
+          intrus: "🍣",
+          explanation: "Les sushis ne se mangent pas au petit dejeuner !",
+        },
+        {
+          category: "animaux_domestiques",
+          categoryName: "Animaux domestiques",
+          items: ["🐶", "🐱", "🐹"],
+          intrus: "🦈",
+          explanation: "Le requin n'est pas un animal domestique !",
+        },
+        {
+          category: "moyens_transport_terre",
+          categoryName: "Transport terrestre",
+          items: ["🚗", "🚂", "🚌"],
+          intrus: "✈️",
+          explanation: "L'avion ne roule pas sur terre, il vole !",
+        },
+      ];
+
+      // ===================== GAME STATE =====================
+      const TOTAL_QUESTIONS = 10;
+      let questions = [];
+      let currentQuestion = 0;
+      let score = 0;
+      let errors = 0;
+      let lockBoard = false;
+
+      // ===================== DOM ELEMENTS =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const emojiGrid = document.getElementById("emojiGrid");
+      const feedbackEl = document.getElementById("feedback");
+      const categoryLabel = document.getElementById("categoryLabel");
+      const questionNumEl = document.getElementById("questionNum");
+      const scoreDisplayEl = document.getElementById("scoreDisplay");
+      const levelBadgeEl = document.getElementById("levelBadge");
+      const endScreen = document.getElementById("endScreen");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== START GAME =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
+        currentQuestion = 0;
+        score = 0;
+        errors = 0;
+
+        // Pick 10 questions with increasing difficulty
+        questions = pickQuestions();
+
+        safeGameEvent(() => GameAPI.gameStarted());
+        showQuestion();
+      }
+
+      function restartGame() {
+        endScreen.style.display = "none";
+        currentQuestion = 0;
+        score = 0;
+        errors = 0;
+        questions = pickQuestions();
+        showQuestion();
+      }
+
+      // ===================== PICK QUESTIONS =====================
+      function pickQuestions() {
+        // Separate by difficulty tiers
+        var easy = ALL_QUESTIONS.slice(0, 5);
+        var medium = ALL_QUESTIONS.slice(5, 10);
+        var hard = ALL_QUESTIONS.slice(10);
+
+        easy = shuffle(easy);
+        medium = shuffle(medium);
+        hard = shuffle(hard);
+
+        // 3 easy, 4 medium, 3 hard = 10
+        var picked = [];
+        picked = picked.concat(easy.slice(0, 3));
+        picked = picked.concat(medium.slice(0, 4));
+        picked = picked.concat(hard.slice(0, 3));
+
+        return picked;
+      }
+
+      // ===================== SHOW QUESTION =====================
+      function showQuestion() {
+        if (currentQuestion >= TOTAL_QUESTIONS) {
+          endGame();
+          return;
+        }
+
+        lockBoard = false;
+        var q = questions[currentQuestion];
+
+        // Update HUD
+        questionNumEl.textContent =
+          currentQuestion + 1 + " / " + TOTAL_QUESTIONS;
+        scoreDisplayEl.textContent = score;
+
+        // Difficulty label
+        if (currentQuestion < 3) {
+          levelBadgeEl.textContent = "Facile";
+        } else if (currentQuestion < 7) {
+          levelBadgeEl.textContent = "Moyen";
+        } else {
+          levelBadgeEl.textContent = "Difficile";
+        }
+
+        // Hide feedback and category
+        feedbackEl.className = "";
+        feedbackEl.textContent = "";
+        categoryLabel.textContent = "Quel est l'intrus ?";
+        categoryLabel.classList.add("visible");
+
+        // Build 4 emoji cards (3 items + 1 intrus, shuffled)
+        var choices = shuffle([...q.items, q.intrus]);
+
+        emojiGrid.innerHTML = "";
+        choices.forEach(function (emoji) {
+          var card = document.createElement("div");
+          card.className = "emoji-card";
+          card.textContent = emoji;
+          card.dataset.emoji = emoji;
+          card.addEventListener("click", function () {
+            handleChoice(card, emoji, q);
+          });
+          emojiGrid.appendChild(card);
+        });
+      }
+
+      // ===================== HANDLE CHOICE =====================
+      function handleChoice(card, emoji, question) {
+        if (lockBoard) return;
+        lockBoard = true;
+
+        var allCards = emojiGrid.querySelectorAll(".emoji-card");
+
+        if (emoji === question.intrus) {
+          // Correct!
+          score++;
+          card.classList.add("correct");
+
+          // Dim the other cards
+          allCards.forEach(function (c) {
+            if (c !== card) c.classList.add("dimmed");
+          });
+
+          // Show feedback
+          feedbackEl.textContent = "Bravo ! " + question.explanation;
+          feedbackEl.className = "visible success";
+
+          // Show category
+          categoryLabel.textContent = "Categorie : " + question.categoryName;
+
+          safeGameEvent(function () {
+            GameAPI.actionPerformed("intrus_trouve");
+          });
+
+          // Check level milestones (every 5)
+          if (score > 0 && score % 5 === 0) {
+            safeGameEvent(function () {
+              GameAPI.levelCompleted(Math.floor(score / 5));
+            });
+          }
+
+          // Next question after delay
+          setTimeout(function () {
+            currentQuestion++;
+            showQuestion();
+          }, 2000);
+        } else {
+          // Wrong
+          errors++;
+          card.classList.add("wrong");
+
+          feedbackEl.textContent = "Oups, essaie encore !";
+          feedbackEl.className = "visible error";
+
+          // Remove wrong state after animation
+          setTimeout(function () {
+            card.classList.remove("wrong");
+            feedbackEl.className = "";
+            feedbackEl.textContent = "";
+            lockBoard = false;
+          }, 800);
+        }
+      }
+
+      // ===================== END GAME =====================
+      function endGame() {
+        gameArea.style.display = "none";
+
+        // Calculate stars
+        var stars = 1;
+        if (score >= 10) stars = 3;
+        else if (score >= 7) stars = 2;
+
+        document.getElementById("endTitle").textContent =
+          score >= 8
+            ? "🏆 Champion ! 🏆"
+            : score >= 5
+              ? "🎉 Bravo ! 🎉"
+              : "💪 Bien joue ! 💪";
+        document.getElementById("endEmoji").textContent =
+          score >= 8 ? "🎖️" : score >= 5 ? "😄" : "👍";
+        document.getElementById("endStars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        document.getElementById("endMessage").textContent =
+          score === 10
+            ? "Parfait ! Tu as trouve tous les intrus !"
+            : score >= 7
+              ? "Super, tu as l'oeil !"
+              : "Continue a t'entrainer, tu vas y arriver !";
+        document.getElementById("statCorrect").textContent =
+          score + " / " + TOTAL_QUESTIONS;
+        document.getElementById("statErrors").textContent = errors;
+
+        endScreen.style.display = "flex";
+
+        if (score >= 10) {
+          safeGameEvent(function () {
+            GameAPI.gameCompleted();
+          });
+        }
+
+        if (score >= 5) {
+          launchConfetti();
+        }
+      }
+
+      // ===================== SHUFFLE (Fisher-Yates) =====================
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = a[i];
+          a[i] = a[j];
+          a[j] = temp;
+        }
+        return a;
+      }
+
+      // ===================== CONFETTIS =====================
+      var confettiPieces = [];
+      var confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        var colors = [
+          "#ff6b6b",
+          "#ffd93d",
+          "#6bcb77",
+          "#4d96ff",
+          "#ff6bd6",
+          "#b47cff",
+          "#ff914d",
+        ];
+
+        for (var i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        var alive = false;
+
+        confettiPieces.forEach(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", function () {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>

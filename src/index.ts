@@ -9,12 +9,15 @@ const server = serve({
   routes: {
     // Serve PWA manifest
     "/manifest.json": async () => {
-      return new Response(file(join(process.cwd(), "public", "manifest.json")), {
-        headers: {
-          "Content-Type": "application/manifest+json",
-          "Cache-Control": "public, max-age=86400",
+      return new Response(
+        file(join(process.cwd(), "public", "manifest.json")),
+        {
+          headers: {
+            "Content-Type": "application/manifest+json",
+            "Cache-Control": "public, max-age=86400",
+          },
         },
-      });
+      );
     },
 
     // Serve Service Worker (must be at root scope)
@@ -73,7 +76,7 @@ const server = serve({
     // Serve preview images from public directory
     "/previews/*": async (req) => {
       const url = new URL(req.url);
-      const filePath = join(process.cwd(), 'public', url.pathname);
+      const filePath = join(process.cwd(), "public", url.pathname);
       const previewsDir = join(process.cwd(), "public", "previews");
       // Prevent path traversal
       if (!filePath.startsWith(previewsDir)) {

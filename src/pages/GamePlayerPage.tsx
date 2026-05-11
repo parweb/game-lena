@@ -1,30 +1,30 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect } from 'react';
-import { GamePlayer } from '../components/GamePlayer';
-import { useUser } from '../context/UserContext';
-import { navigateWithTransition } from '../utils/navigation';
-import { playWhooshSound } from '../utils/sounds';
-import { games } from '../data';
+import { useNavigate, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { GamePlayer } from "../components/GamePlayer";
+import { useUser } from "../context/UserContext";
+import { navigateWithTransition } from "../utils/navigation";
+import { playWhooshSound } from "../utils/sounds";
+import { games } from "../data";
 
 export function GamePlayerPage() {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
   const { selectedUser, setReturnPath } = useUser();
 
-  const game = games.find(g => g.id === gameId);
+  const game = games.find((g) => g.id === gameId);
 
   // Redirect to user selection if no user is selected
   useEffect(() => {
     if (!selectedUser && gameId) {
       setReturnPath(`/play/${gameId}`);
-      navigateWithTransition(navigate, '/');
+      navigateWithTransition(navigate, "/");
     }
   }, [selectedUser, navigate, gameId, setReturnPath]);
 
   // Redirect to home if game not found
   useEffect(() => {
     if (selectedUser && !game) {
-      navigateWithTransition(navigate, '/');
+      navigateWithTransition(navigate, "/");
     }
   }, [selectedUser, game, navigate]);
 
@@ -40,7 +40,7 @@ export function GamePlayerPage() {
     // Save current path to return here after user selection
     setReturnPath(`/play/${gameId}`);
     playWhooshSound();
-    setTimeout(() => navigateWithTransition(navigate, '/'), 100);
+    setTimeout(() => navigateWithTransition(navigate, "/"), 100);
   };
 
   return (

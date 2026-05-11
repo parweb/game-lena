@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from "react";
 
 /**
  * Reusable modal behavior hook:
@@ -30,18 +30,18 @@ export function useModalBehavior(onClose: () => void) {
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.preventDefault();
         onClose();
         return;
       }
 
-      if (e.key === 'Tab') {
+      if (e.key === "Tab") {
         const modal = modalRef.current;
         if (!modal) return;
 
         const focusable = modal.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
         );
         if (focusable.length === 0) return;
 
@@ -49,24 +49,30 @@ export function useModalBehavior(onClose: () => void) {
         const last = focusable[focusable.length - 1]!;
 
         if (e.shiftKey) {
-          if (document.activeElement === first || !modal.contains(document.activeElement)) {
+          if (
+            document.activeElement === first ||
+            !modal.contains(document.activeElement)
+          ) {
             e.preventDefault();
             last.focus();
           }
         } else {
-          if (document.activeElement === last || !modal.contains(document.activeElement)) {
+          if (
+            document.activeElement === last ||
+            !modal.contains(document.activeElement)
+          ) {
             e.preventDefault();
             first.focus();
           }
         }
       }
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
   return modalRef;

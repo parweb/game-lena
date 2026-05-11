@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attrape-Mots - Attrape les bonnes lettres !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #1a1a4e;
+        --bg-bottom: #2d1b69;
+        --ink: #ffffff;
+        --ink-dark: #2d1b69;
+        --panel: rgba(255, 255, 255, 0.9);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --success: #4caf50;
+        --danger: #ff5252;
+        --gold: #ffd700;
+        --purple: #7c4dff;
+        --purple-light: #b47cff;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            ellipse at 20% 0%,
+            rgba(124, 77, 255, 0.4),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 80% 100%,
+            rgba(180, 124, 255, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ETOILES DE FOND ===================== */
+      .star {
+        position: fixed;
+        width: 3px;
+        height: 3px;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle var(--dur) ease-in-out infinite;
+        animation-delay: var(--delay);
+        pointer-events: none;
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 0.8;
+        }
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            ellipse at 20% 0%,
+            rgba(124, 77, 255, 0.4),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 80% 100%,
+            rgba(180, 124, 255, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+        color: var(--ink-dark);
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink-dark);
+        text-shadow: 2px 2px 0 rgba(124, 77, 255, 0.15);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(124, 77, 255, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #7c4dff, #b47cff);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(26, 26, 78, 0.85);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(124, 77, 255, 0.5);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #7c4dff, #b47cff);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== MOT CIBLE ===================== */
+      #targetWordArea {
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 15px 20px;
+      }
+
+      .target-word {
+        display: flex;
+        gap: clamp(6px, 2vw, 12px);
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .letter-slot {
+        width: clamp(36px, 8vw, 52px);
+        height: clamp(42px, 9vw, 58px);
+        background: rgba(255, 255, 255, 0.1);
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        color: white;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+      }
+
+      .letter-slot.filled {
+        background: rgba(76, 175, 80, 0.3);
+        border-color: var(--success);
+        animation: slotPop 0.3s ease;
+      }
+
+      .letter-slot.hint {
+        border-color: rgba(255, 215, 0, 0.6);
+        background: rgba(255, 215, 0, 0.1);
+      }
+
+      @keyframes slotPop {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      /* ===================== ZONE DE JEU (LETTRES QUI TOMBENT) ===================== */
+      #gameCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+      }
+
+      .falling-letter {
+        position: fixed;
+        z-index: 35;
+        width: clamp(40px, 10vw, 56px);
+        height: clamp(40px, 10vw, 56px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+        color: white;
+        text-transform: uppercase;
+        cursor: pointer;
+        pointer-events: auto;
+        transition: transform 0.1s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .falling-letter:hover {
+        transform: scale(1.15);
+      }
+
+      .falling-letter.correct-pop {
+        animation: correctPop 0.4s ease forwards;
+        pointer-events: none;
+      }
+
+      .falling-letter.wrong-shake {
+        animation: wrongShake 0.5s ease;
+      }
+
+      @keyframes correctPop {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.5);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes wrongShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-8px);
+        }
+        40% {
+          transform: translateX(8px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      /* ===================== FEEDBACK FLASH ===================== */
+      .feedback-flash {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 60;
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        pointer-events: none;
+        animation: flashUp 0.8s ease forwards;
+      }
+
+      @keyframes flashUp {
+        0% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(0.5);
+        }
+        30% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -80%) scale(1);
+        }
+      }
+
+      /* ===================== VIES ===================== */
+      #livesArea {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 45;
+        display: none;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .heart {
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        transition: all 0.3s ease;
+      }
+
+      .heart.lost {
+        opacity: 0.2;
+        transform: scale(0.8);
+      }
+
+      /* ===================== OVERLAY VICTOIRE / DEFAITE ===================== */
+      #overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .overlay-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+        color: var(--ink-dark);
+      }
+
+      .overlay-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+      }
+
+      .overlay-panel p {
+        font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+        margin: 8px 0;
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 15px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+        color: var(--purple);
+      }
+
+      .stat-label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Etoiles de fond -->
+    <div id="starsContainer"></div>
+
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Attrape-Mots</h1>
+        <p class="subtitle">Attrape les lettres pour former le mot !</p>
+        <div class="start-emojis">A B C D E</div>
+        <div class="rules">
+          <p>📖 Un mot secret s'affiche en haut</p>
+          <p>🌟 Des lettres tombent du ciel</p>
+          <p>👆 Clique sur les bonnes lettres dans l'ordre !</p>
+          <p>⚠️ Attention aux lettres pièges !</p>
+          <p>🏆 Forme 5 mots pour gagner !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">📖</span>
+        <span id="wordCount">Mot 1 / 5</span>
+      </div>
+      <div class="hud-level" id="levelBadge">Attrape-Mots</div>
+      <div class="hud-item">
+        <span class="hud-icon">✅</span>
+        <span id="score">0 lettres</span>
+      </div>
+    </div>
+
+    <!-- Zone du mot cible -->
+    <div id="targetWordArea">
+      <div class="target-word" id="targetWord"></div>
+    </div>
+
+    <!-- Zone des vies -->
+    <div id="livesArea"></div>
+
+    <!-- Overlay victoire/defaite -->
+    <div id="overlay">
+      <div class="overlay-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <div class="stars" id="overlayStars"></div>
+        <p id="overlayMessage"></p>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-value" id="statWords">-</div>
+            <div class="stat-label">Mots</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="statLetters">-</div>
+            <div class="stat-label">Lettres</div>
+          </div>
+        </div>
+        <div class="buttons-row" id="overlayButtons"></div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== BANQUE DE MOTS =====================
+      const WORD_BANK = [
+        "chat",
+        "chien",
+        "lapin",
+        "poule",
+        "vache",
+        "pomme",
+        "poire",
+        "fraise",
+        "banane",
+        "cerise",
+        "lune",
+        "soleil",
+        "nuage",
+        "arbre",
+        "fleur",
+        "maison",
+        "livre",
+        "table",
+        "chaise",
+        "porte",
+        "rouge",
+        "bleu",
+        "vert",
+        "jaune",
+        "blanc",
+        "oiseau",
+        "souris",
+        "tigre",
+        "ours",
+        "renard",
+        "terre",
+        "herbe",
+        "avion",
+        "train",
+        "bateau",
+      ];
+
+      const BUBBLE_COLORS = [
+        "linear-gradient(135deg, #ff6b6b, #ee5a5a)",
+        "linear-gradient(135deg, #ffd93d, #f0c929)",
+        "linear-gradient(135deg, #6bcb77, #5ab868)",
+        "linear-gradient(135deg, #4d96ff, #3d86ef)",
+        "linear-gradient(135deg, #ff6bd6, #ee5ac6)",
+        "linear-gradient(135deg, #b47cff, #a36cef)",
+        "linear-gradient(135deg, #ff914d, #ee813d)",
+        "linear-gradient(135deg, #00d2d3, #00c2c3)",
+      ];
+
+      const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+      const TOTAL_WORDS = 5;
+      const MAX_LIVES = 5;
+
+      // ===================== ETAT DU JEU =====================
+      let currentWordIndex = 0;
+      let currentWord = "";
+      let nextLetterIndex = 0;
+      let lives = MAX_LIVES;
+      let totalLettersCaught = 0;
+      let wordsCompleted = 0;
+      let fallingLetters = [];
+      let animationId = null;
+      let spawnInterval = null;
+      let gameRunning = false;
+      let usedWords = [];
+
+      // Speed increases with each word
+      function getBaseSpeed() {
+        return 0.8 + currentWordIndex * 0.3;
+      }
+
+      function getSpawnDelay() {
+        return Math.max(500, 1200 - currentWordIndex * 120);
+      }
+
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const targetWordArea = document.getElementById("targetWordArea");
+      const targetWordEl = document.getElementById("targetWord");
+      const livesArea = document.getElementById("livesArea");
+      const wordCountEl = document.getElementById("wordCount");
+      const scoreEl = document.getElementById("score");
+      const overlay = document.getElementById("overlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== ETOILES DE FOND =====================
+      function createStars() {
+        const container = document.getElementById("starsContainer");
+        for (let i = 0; i < 60; i++) {
+          const star = document.createElement("div");
+          star.className = "star";
+          star.style.left = Math.random() * 100 + "%";
+          star.style.top = Math.random() * 100 + "%";
+          star.style.setProperty("--dur", 2 + Math.random() * 3 + "s");
+          star.style.setProperty("--delay", Math.random() * 3 + "s");
+          if (Math.random() > 0.7) {
+            star.style.width = "4px";
+            star.style.height = "4px";
+          }
+          container.appendChild(star);
+        }
+      }
+
+      // ===================== DEMARRAGE DU JEU =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        targetWordArea.style.display = "flex";
+        livesArea.style.display = "flex";
+
+        currentWordIndex = 0;
+        totalLettersCaught = 0;
+        wordsCompleted = 0;
+        lives = MAX_LIVES;
+        usedWords = [];
+
+        safeGameEvent(() => GameAPI.gameStarted());
+        updateHUD();
+        renderLives();
+        loadNextWord();
+      }
+
+      // ===================== CHARGER UN NOUVEAU MOT =====================
+      function loadNextWord() {
+        // Pick a word not yet used
+        let available = WORD_BANK.filter((w) => !usedWords.includes(w));
+        if (available.length === 0) {
+          available = [...WORD_BANK];
+          usedWords = [];
+        }
+        currentWord = available[Math.floor(Math.random() * available.length)];
+        usedWords.push(currentWord);
+        nextLetterIndex = 0;
+
+        // Build target word slots
+        targetWordEl.innerHTML = "";
+        for (let i = 0; i < currentWord.length; i++) {
+          const slot = document.createElement("div");
+          slot.className = "letter-slot";
+          slot.id = "slot-" + i;
+          // Show hint for first letter
+          if (i === 0) {
+            slot.classList.add("hint");
+          }
+          targetWordEl.appendChild(slot);
+        }
+
+        updateHUD();
+        clearFallingLetters();
+        gameRunning = true;
+        startSpawning();
+        startAnimation();
+      }
+
+      // ===================== METTRE A JOUR LE HUD =====================
+      function updateHUD() {
+        wordCountEl.textContent =
+          "Mot " + (currentWordIndex + 1) + " / " + TOTAL_WORDS;
+        scoreEl.textContent =
+          totalLettersCaught + " lettre" + (totalLettersCaught > 1 ? "s" : "");
+      }
+
+      // ===================== VIES =====================
+      function renderLives() {
+        livesArea.innerHTML = "";
+        for (let i = 0; i < MAX_LIVES; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart" + (i >= lives ? " lost" : "");
+          heart.textContent = "❤️";
+          livesArea.appendChild(heart);
+        }
+      }
+
+      function loseLife() {
+        lives--;
+        renderLives();
+        if (lives <= 0) {
+          gameOver();
+        }
+      }
+
+      // ===================== SPAWN DES LETTRES =====================
+      function startSpawning() {
+        if (spawnInterval) clearInterval(spawnInterval);
+        spawnLetter(); // Spawn one immediately
+        spawnInterval = setInterval(() => {
+          if (gameRunning) spawnLetter();
+        }, getSpawnDelay());
+      }
+
+      function stopSpawning() {
+        if (spawnInterval) {
+          clearInterval(spawnInterval);
+          spawnInterval = null;
+        }
+      }
+
+      function spawnLetter() {
+        // Higher chance of spawning the needed letter
+        let letter;
+        const neededLetter = currentWord[nextLetterIndex];
+        const rand = Math.random();
+
+        if (rand < 0.35) {
+          // Spawn the exact letter needed
+          letter = neededLetter;
+        } else if (rand < 0.55) {
+          // Spawn a letter from the current word (could be future letters)
+          letter = currentWord[Math.floor(Math.random() * currentWord.length)];
+        } else {
+          // Spawn a random trap letter
+          letter = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+        }
+
+        const size = window.innerWidth < 500 ? 40 : 56;
+        const margin = 10;
+        const x =
+          margin + Math.random() * (window.innerWidth - size - margin * 2);
+        const speed = getBaseSpeed() + Math.random() * 0.6;
+        const colorIndex = Math.floor(Math.random() * BUBBLE_COLORS.length);
+
+        const el = document.createElement("div");
+        el.className = "falling-letter";
+        el.textContent = letter.toUpperCase();
+        el.style.background = BUBBLE_COLORS[colorIndex];
+        el.style.left = x + "px";
+        el.style.top = "-60px";
+
+        const letterObj = {
+          el: el,
+          x: x,
+          y: -60,
+          speed: speed,
+          letter: letter,
+          alive: true,
+        };
+
+        el.addEventListener("click", () => onLetterClick(letterObj));
+        el.addEventListener(
+          "touchstart",
+          (e) => {
+            e.preventDefault();
+            onLetterClick(letterObj);
+          },
+          { passive: false },
+        );
+
+        document.body.appendChild(el);
+        fallingLetters.push(letterObj);
+      }
+
+      // ===================== CLIC SUR UNE LETTRE =====================
+      function onLetterClick(letterObj) {
+        if (!letterObj.alive || !gameRunning) return;
+
+        const neededLetter = currentWord[nextLetterIndex];
+
+        if (letterObj.letter === neededLetter) {
+          // Bonne lettre !
+          letterObj.alive = false;
+          letterObj.el.classList.add("correct-pop");
+          setTimeout(() => removeLetter(letterObj), 400);
+
+          // Fill slot
+          const slot = document.getElementById("slot-" + nextLetterIndex);
+          if (slot) {
+            slot.textContent = neededLetter.toUpperCase();
+            slot.classList.add("filled");
+            slot.classList.remove("hint");
+          }
+
+          nextLetterIndex++;
+          totalLettersCaught++;
+          updateHUD();
+
+          safeGameEvent(() => GameAPI.actionPerformed("lettre_attrapee"));
+          showFeedback("+1", "#4caf50");
+
+          // Highlight next needed slot
+          if (nextLetterIndex < currentWord.length) {
+            const nextSlot = document.getElementById("slot-" + nextLetterIndex);
+            if (nextSlot) nextSlot.classList.add("hint");
+          }
+
+          // Word completed?
+          if (nextLetterIndex >= currentWord.length) {
+            onWordComplete();
+          }
+        } else {
+          // Mauvaise lettre !
+          letterObj.el.classList.add("wrong-shake");
+          setTimeout(() => letterObj.el.classList.remove("wrong-shake"), 500);
+          loseLife();
+          showFeedback("✗", "#ff5252");
+        }
+      }
+
+      // ===================== MOT TERMINE =====================
+      function onWordComplete() {
+        gameRunning = false;
+        stopSpawning();
+        wordsCompleted++;
+        currentWordIndex++;
+
+        safeGameEvent(() => GameAPI.levelCompleted(currentWordIndex));
+        showFeedback("Bravo !", "#ffd700");
+
+        if (currentWordIndex >= TOTAL_WORDS) {
+          // Jeu termine !
+          setTimeout(() => onGameWin(), 800);
+        } else {
+          // Mot suivant
+          setTimeout(() => {
+            clearFallingLetters();
+            loadNextWord();
+          }, 1200);
+        }
+      }
+
+      // ===================== VICTOIRE =====================
+      function onGameWin() {
+        gameRunning = false;
+        stopSpawning();
+        clearFallingLetters();
+
+        safeGameEvent(() => GameAPI.gameCompleted());
+
+        // Calculate stars based on remaining lives
+        let stars = 1;
+        if (lives >= 4) stars = 3;
+        else if (lives >= 2) stars = 2;
+
+        showOverlay(
+          "🏆 Champion ! 🏆",
+          "Tu as formé les 5 mots, félicitations !",
+          stars,
+          true,
+        );
+        launchConfetti();
+      }
+
+      // ===================== GAME OVER =====================
+      function gameOver() {
+        gameRunning = false;
+        stopSpawning();
+        clearFallingLetters();
+
+        showOverlay(
+          "💪 Bien essayé !",
+          "Tu as formé " +
+            wordsCompleted +
+            " mot" +
+            (wordsCompleted > 1 ? "s" : "") +
+            ". Réessaye !",
+          0,
+          false,
+        );
+      }
+
+      // ===================== OVERLAY =====================
+      function showOverlay(title, message, stars, isWin) {
+        document.getElementById("overlayTitle").textContent = title;
+        document.getElementById("overlayMessage").textContent = message;
+        document.getElementById("overlayStars").textContent =
+          stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "";
+        document.getElementById("statWords").textContent = wordsCompleted;
+        document.getElementById("statLetters").textContent = totalLettersCaught;
+
+        const buttonsEl = document.getElementById("overlayButtons");
+        buttonsEl.innerHTML = "";
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = "Rejouer";
+        restartBtn.onclick = () => {
+          overlay.style.display = "none";
+          startGame();
+        };
+        buttonsEl.appendChild(restartBtn);
+
+        overlay.style.display = "flex";
+      }
+
+      // ===================== FEEDBACK VISUEL =====================
+      function showFeedback(text, color) {
+        const fb = document.createElement("div");
+        fb.className = "feedback-flash";
+        fb.textContent = text;
+        fb.style.color = color;
+        fb.style.textShadow = "2px 2px 4px rgba(0,0,0,0.3)";
+        document.body.appendChild(fb);
+        setTimeout(() => fb.remove(), 800);
+      }
+
+      // ===================== ANIMATION PRINCIPALE =====================
+      function startAnimation() {
+        if (animationId) cancelAnimationFrame(animationId);
+        animate();
+      }
+
+      function animate() {
+        for (let i = fallingLetters.length - 1; i >= 0; i--) {
+          const obj = fallingLetters[i];
+          if (!obj.alive) continue;
+
+          obj.y += obj.speed;
+          obj.el.style.top = obj.y + "px";
+
+          // Remove if fallen off screen
+          if (obj.y > window.innerHeight + 20) {
+            removeLetter(obj);
+          }
+        }
+
+        animationId = requestAnimationFrame(animate);
+      }
+
+      // ===================== NETTOYAGE DES LETTRES =====================
+      function removeLetter(letterObj) {
+        letterObj.alive = false;
+        if (letterObj.el.parentNode) {
+          letterObj.el.parentNode.removeChild(letterObj.el);
+        }
+      }
+
+      function clearFallingLetters() {
+        fallingLetters.forEach((obj) => {
+          obj.alive = false;
+          if (obj.el.parentNode) {
+            obj.el.parentNode.removeChild(obj.el);
+          }
+        });
+        fallingLetters = [];
+      }
+
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        const colors = [
+          "#ff6b6b",
+          "#ffd93d",
+          "#6bcb77",
+          "#4d96ff",
+          "#ff6bd6",
+          "#b47cff",
+          "#ff914d",
+        ];
+
+        for (let i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
+
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+
+      // ===================== INIT =====================
+      createStars();
+    </script>
+  </body>
+</html>

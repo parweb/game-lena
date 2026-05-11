@@ -25,23 +25,23 @@ localStorage['game-lena-return-path'] = "/games"
 
 ### Fonctions principales
 
-| Fonction | Description |
-|----------|-------------|
-| `loadAllUsers()` | Charge tous les utilisateurs depuis localStorage |
-| `saveAllUsers(users)` | Sauvegarde tous les utilisateurs (source unique) |
-| `loadUser(userId)` | Charge un utilisateur spécifique |
-| `saveUser(user)` | Sauvegarde un utilisateur (met à jour le store complet) |
-| `addPointsToUser(userId, points)` | Ajoute des points et sauvegarde automatiquement |
-| `getAllUsersArray()` | Retourne tous les utilisateurs sous forme de tableau |
-| `getSelectedUser()` | Charge l'utilisateur sélectionné |
-| `setSelectedUserId(userId)` | Définit l'ID de l'utilisateur sélectionné |
+| Fonction                          | Description                                             |
+| --------------------------------- | ------------------------------------------------------- |
+| `loadAllUsers()`                  | Charge tous les utilisateurs depuis localStorage        |
+| `saveAllUsers(users)`             | Sauvegarde tous les utilisateurs (source unique)        |
+| `loadUser(userId)`                | Charge un utilisateur spécifique                        |
+| `saveUser(user)`                  | Sauvegarde un utilisateur (met à jour le store complet) |
+| `addPointsToUser(userId, points)` | Ajoute des points et sauvegarde automatiquement         |
+| `getAllUsersArray()`              | Retourne tous les utilisateurs sous forme de tableau    |
+| `getSelectedUser()`               | Charge l'utilisateur sélectionné                        |
+| `setSelectedUserId(userId)`       | Définit l'ID de l'utilisateur sélectionné               |
 
 ### Event de synchronisation
 
 Quand le store est modifié, un event `usersStoreUpdated` est dispatché pour notifier tous les composants.
 
 ```typescript
-window.dispatchEvent(new Event('usersStoreUpdated'));
+window.dispatchEvent(new Event("usersStoreUpdated"));
 ```
 
 ## 🎯 Context API (`src/context/UserContext.tsx`)
@@ -52,12 +52,12 @@ Le UserContext est une **interface légère** au-dessus du store centralisé.
 
 ```typescript
 interface UserContextType {
-  selectedUser: User | null;        // Utilisateur actuellement sélectionné
-  setSelectedUser: (user) => void;  // Sélectionner un utilisateur
-  returnPath: string | null;         // Chemin de retour pour navigation
-  setReturnPath: (path) => void;    // Définir le chemin de retour
+  selectedUser: User | null; // Utilisateur actuellement sélectionné
+  setSelectedUser: (user) => void; // Sélectionner un utilisateur
+  returnPath: string | null; // Chemin de retour pour navigation
+  setReturnPath: (path) => void; // Définir le chemin de retour
   addPoints: (points, reason) => void; // Ajouter des points
-  refreshUser: () => void;          // Recharger l'utilisateur depuis le store
+  refreshUser: () => void; // Recharger l'utilisateur depuis le store
 }
 ```
 
@@ -74,7 +74,7 @@ interface UserContextType {
 ```typescript
 // Exemple d'utilisation
 const { selectedUser, addPoints } = useUser();
-addPoints(10, 'Lettre trouvée'); // Met à jour le store et le UI
+addPoints(10, "Lettre trouvée"); // Met à jour le store et le UI
 ```
 
 ## 🎣 Hook `useUsersWithPoints`
@@ -127,26 +127,31 @@ localStorage['game-lena-selected-user-id']
 ## ✅ Avantages de cette architecture
 
 ### 1. Source unique de vérité
+
 - Tous les utilisateurs stockés au même endroit
 - Plus de risque d'incohérence entre différents stores
 - Facile à déboguer (un seul endroit à regarder)
 
 ### 2. Synchronisation automatique
+
 - Les composants écoutent le store
 - Mise à jour automatique quand les données changent
 - Fonctionne même avec plusieurs onglets ouverts
 
 ### 3. Code simple et maintenable
+
 - Logique centralisée dans `usersStore.ts`
 - Composants légers qui utilisent le store
 - Pas de logique complexe de synchronisation
 
 ### 4. Performance
+
 - Les composants ne se re-rendent que quand le store change
 - Pas de polling ou de vérifications répétées
 - Event-driven architecture
 
 ### 5. Testabilité
+
 - Store séparé du contexte React
 - Fonctions pures faciles à tester
 - Pas de dépendances circulaires
@@ -157,21 +162,21 @@ localStorage['game-lena-selected-user-id']
 
 ```javascript
 // Dans la console du navigateur
-JSON.parse(localStorage.getItem('game-lena-users'))
-localStorage.getItem('game-lena-selected-user-id')
+JSON.parse(localStorage.getItem("game-lena-users"));
+localStorage.getItem("game-lena-selected-user-id");
 ```
 
 ### Réinitialiser les points
 
 ```javascript
-import { resetAllPoints } from './store/usersStore';
+import { resetAllPoints } from "./store/usersStore";
 resetAllPoints(); // Remet tous les points à 0
 ```
 
 ### Forcer un rafraîchissement
 
 ```javascript
-window.dispatchEvent(new Event('usersStoreUpdated'));
+window.dispatchEvent(new Event("usersStoreUpdated"));
 ```
 
 ## 📝 Règles à suivre

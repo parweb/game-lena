@@ -1,13 +1,21 @@
-import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import type { ReactNode } from 'react';
-import type { User } from '../types';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
+import type { ReactNode } from "react";
+import type { User } from "../types";
 import {
   getSelectedUserId,
   setSelectedUserId,
   getSelectedUser,
   addPointsToUser,
-  updateUserActivity
-} from '../store/usersStore';
+  updateUserActivity,
+} from "../store/usersStore";
 
 interface UserContextType {
   selectedUser: User | null;
@@ -20,7 +28,7 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const RETURN_PATH_KEY = 'game-lena-return-path';
+const RETURN_PATH_KEY = "game-lena-return-path";
 
 export function UserProvider({ children }: { children: ReactNode }) {
   const [selectedUser, setSelectedUserState] = useState<User | null>(() => {
@@ -72,9 +80,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setSelectedUserState(updatedUser);
 
       // Dispatch event pour les notifications
-      window.dispatchEvent(new CustomEvent('pointsEarned', {
-        detail: { points, reason, totalPoints: updatedUser.points }
-      }));
+      window.dispatchEvent(
+        new CustomEvent("pointsEarned", {
+          detail: { points, reason, totalPoints: updatedUser.points },
+        }),
+      );
     }
   }, []);
 
@@ -84,12 +94,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
       refreshUser();
     };
 
-    window.addEventListener('usersStoreUpdated', handleStoreUpdate);
-    window.addEventListener('storage', handleStoreUpdate);
+    window.addEventListener("usersStoreUpdated", handleStoreUpdate);
+    window.addEventListener("storage", handleStoreUpdate);
 
     return () => {
-      window.removeEventListener('usersStoreUpdated', handleStoreUpdate);
-      window.removeEventListener('storage', handleStoreUpdate);
+      window.removeEventListener("usersStoreUpdated", handleStoreUpdate);
+      window.removeEventListener("storage", handleStoreUpdate);
     };
   }, [refreshUser]);
 
@@ -102,31 +112,37 @@ export function UserProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(RETURN_PATH_KEY);
       }
     } catch (error) {
-      console.error('Failed to save return path:', error);
+      console.error("Failed to save return path:", error);
     }
   }, [returnPath]);
 
   // Mémoiser la valeur du contexte pour éviter les re-renders des consumers
-  const value = useMemo(() => ({
-    selectedUser,
-    setSelectedUser,
-    returnPath,
-    setReturnPath,
-    addPoints,
-    refreshUser
-  }), [selectedUser, setSelectedUser, returnPath, setReturnPath, addPoints, refreshUser]);
-
-  return (
-    <UserContext.Provider value={value}>
-      {children}
-    </UserContext.Provider>
+  const value = useMemo(
+    () => ({
+      selectedUser,
+      setSelectedUser,
+      returnPath,
+      setReturnPath,
+      addPoints,
+      refreshUser,
+    }),
+    [
+      selectedUser,
+      setSelectedUser,
+      returnPath,
+      setReturnPath,
+      addPoints,
+      refreshUser,
+    ],
   );
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 }
 
 export function useUser() {
   const context = useContext(UserContext);
   if (context === undefined) {
-    throw new Error('useUser must be used within a UserProvider');
+    throw new Error("useUser must be used within a UserProvider");
   }
   return context;
 }

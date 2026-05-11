@@ -3,11 +3,7 @@ const CACHE_NAME = "game-lena-v1";
 const OFFLINE_URL = "/offline.html";
 
 // Essential files to pre-cache at install time
-const PRECACHE_URLS = [
-  "/",
-  "/offline.html",
-  "/manifest.json",
-];
+const PRECACHE_URLS = ["/", "/offline.html", "/manifest.json"];
 
 // ---- INSTALL ----
 // Pre-cache essential resources
@@ -16,7 +12,7 @@ self.addEventListener("install", (event) => {
     caches
       .open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+      .then(() => self.skipWaiting()),
   );
 });
 
@@ -30,10 +26,10 @@ self.addEventListener("activate", (event) => {
         Promise.all(
           cacheNames
             .filter((name) => name !== CACHE_NAME)
-            .map((name) => caches.delete(name))
-        )
+            .map((name) => caches.delete(name)),
+        ),
       )
-      .then(() => self.clients.claim())
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -151,6 +147,6 @@ async function networkFirstWithOfflineFallback(request) {
 
 function isStaticAsset(pathname) {
   return /\.(css|js|jsx|tsx|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot|webp|avif|mp3|wav|ogg)$/i.test(
-    pathname
+    pathname,
   );
 }

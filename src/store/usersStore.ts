@@ -1,5 +1,5 @@
-import type { User } from '../types';
-import { users as defaultUsers } from '../data';
+import type { User } from "../types";
+import { users as defaultUsers } from "../data";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
@@ -7,13 +7,13 @@ import { users as defaultUsers } from '../data';
 // Source unique de vérité pour tous les utilisateurs et leurs points
 // Format: { userId: User }
 
-const USERS_STORE_KEY = 'game-lena-users';
-const SELECTED_USER_ID_KEY = 'game-lena-selected-user-id';
+const USERS_STORE_KEY = "game-lena-users";
+const SELECTED_USER_ID_KEY = "game-lena-selected-user-id";
 
 // Initialiser le store avec les utilisateurs par défaut
 function initializeStore(): Record<string, User> {
   const store: Record<string, User> = {};
-  defaultUsers.forEach(user => {
+  defaultUsers.forEach((user) => {
     store[user.id] = { ...user };
   });
   return store;
@@ -31,7 +31,7 @@ export function loadAllUsers(): Record<string, User> {
     }
     return JSON.parse(stored);
   } catch (error) {
-    console.error('Failed to load users from store:', error);
+    console.error("Failed to load users from store:", error);
     return initializeStore();
   }
 }
@@ -41,9 +41,9 @@ export function saveAllUsers(users: Record<string, User>): void {
   try {
     localStorage.setItem(USERS_STORE_KEY, JSON.stringify(users));
     // Notifier les composants du changement
-    window.dispatchEvent(new Event('usersStoreUpdated'));
+    window.dispatchEvent(new Event("usersStoreUpdated"));
   } catch (error) {
-    console.error('Failed to save users to store:', error);
+    console.error("Failed to save users to store:", error);
   }
 }
 
@@ -87,7 +87,7 @@ export function updateStreak(userId: string): User | null {
   }
 
   const today = new Date();
-  const todayStr = today.toISOString().split('T')[0]!; // YYYY-MM-DD
+  const todayStr = today.toISOString().split("T")[0]!; // YYYY-MM-DD
 
   if (user.lastPlayDate === todayStr) {
     // Déjà joué aujourd'hui, pas de changement
@@ -96,7 +96,7 @@ export function updateStreak(userId: string): User | null {
 
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split('T')[0]!;
+  const yesterdayStr = yesterday.toISOString().split("T")[0]!;
 
   if (user.lastPlayDate === yesterdayStr) {
     // Joué hier → streak + 1
@@ -127,12 +127,12 @@ export function addPointsToUser(userId: string, points: number): User | null {
 
   // Mettre à jour le streak
   const today = new Date();
-  const todayStr = today.toISOString().split('T')[0]!;
+  const todayStr = today.toISOString().split("T")[0]!;
 
   if (user.lastPlayDate !== todayStr) {
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0]!;
+    const yesterdayStr = yesterday.toISOString().split("T")[0]!;
 
     if (user.lastPlayDate === yesterdayStr) {
       user.streakDays = (user.streakDays || 1) + 1;
@@ -177,7 +177,7 @@ export function setSelectedUserId(userId: string | null): void {
       localStorage.removeItem(SELECTED_USER_ID_KEY);
     }
   } catch (error) {
-    console.error('Failed to save selected user ID:', error);
+    console.error("Failed to save selected user ID:", error);
   }
 }
 
@@ -195,7 +195,7 @@ export function addUser(name: string, avatar: string, color: string): User {
   const upperName = name.toUpperCase();
 
   // Générer un ID unique basé sur le nom et un timestamp
-  const id = `${upperName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
+  const id = `${upperName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
 
   const newUser: User = {
     id,
@@ -203,7 +203,7 @@ export function addUser(name: string, avatar: string, color: string): User {
     avatar,
     color,
     points: 0,
-    lastActivity: Date.now()
+    lastActivity: Date.now(),
   };
 
   users[id] = newUser;
@@ -213,7 +213,12 @@ export function addUser(name: string, avatar: string, color: string): User {
 }
 
 // Mettre à jour le profil d'un utilisateur (nom, avatar et couleur)
-export function updateUserProfile(userId: string, name: string, avatar: string, color?: string): User | null {
+export function updateUserProfile(
+  userId: string,
+  name: string,
+  avatar: string,
+  color?: string,
+): User | null {
   const users = loadAllUsers();
   const user = users[userId];
 
@@ -267,7 +272,7 @@ export function deleteUser(userId: string): boolean {
 // Réinitialiser tous les points (utile pour debug/testing)
 export function resetAllPoints(): void {
   const users = loadAllUsers();
-  Object.values(users).forEach(user => {
+  Object.values(users).forEach((user) => {
     user.points = 0;
   });
   saveAllUsers(users);

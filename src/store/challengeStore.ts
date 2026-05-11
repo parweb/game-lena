@@ -3,18 +3,18 @@
 // ============================================
 // Stocke la progression des defis par utilisateur dans localStorage
 
-import { getISOWeekNumber } from '../utils/challenges';
+import { getISOWeekNumber } from "../utils/challenges";
 
 export interface ChallengeData {
   weekNumber: number;
   year: number;
   gamesPlayed: string[]; // IDs uniques des jeux joues cette semaine
-  pointsEarned: number;  // Points gagnes cette semaine
-  playDays: string[];     // Dates (YYYY-MM-DD) ou le joueur a joue cette semaine
+  pointsEarned: number; // Points gagnes cette semaine
+  playDays: string[]; // Dates (YYYY-MM-DD) ou le joueur a joue cette semaine
   claimedRewards: string[]; // IDs des defis dont la recompense a ete reclamee
 }
 
-const STORE_KEY_PREFIX = 'game-lena-challenge-progress-';
+const STORE_KEY_PREFIX = "game-lena-challenge-progress-";
 
 function getStoreKey(userId: string): string {
   return `${STORE_KEY_PREFIX}${userId}`;
@@ -63,7 +63,7 @@ export function getChallengeData(userId: string): ChallengeData {
 
     return data;
   } catch (error) {
-    console.error('Erreur lecture challenge data:', error);
+    console.error("Erreur lecture challenge data:", error);
     return createEmptyData(weekNumber, year);
   }
 }
@@ -75,9 +75,9 @@ function saveChallengeData(userId: string, data: ChallengeData): void {
   try {
     localStorage.setItem(getStoreKey(userId), JSON.stringify(data));
     // Notifier les composants du changement
-    window.dispatchEvent(new Event('challengeDataUpdated'));
+    window.dispatchEvent(new Event("challengeDataUpdated"));
   } catch (error) {
-    console.error('Erreur sauvegarde challenge data:', error);
+    console.error("Erreur sauvegarde challenge data:", error);
   }
 }
 
@@ -94,7 +94,7 @@ export function recordGamePlayed(userId: string, gameId: string): void {
   }
 
   // Ajouter la date du jour si pas deja presente
-  const todayStr = new Date().toISOString().split('T')[0]!;
+  const todayStr = new Date().toISOString().split("T")[0]!;
   if (!data.playDays.includes(todayStr)) {
     data.playDays.push(todayStr);
   }
@@ -110,7 +110,7 @@ export function recordPointsEarned(userId: string, points: number): void {
   data.pointsEarned += points;
 
   // Ajouter la date du jour si pas deja presente
-  const todayStr = new Date().toISOString().split('T')[0]!;
+  const todayStr = new Date().toISOString().split("T")[0]!;
   if (!data.playDays.includes(todayStr)) {
     data.playDays.push(todayStr);
   }
@@ -121,7 +121,10 @@ export function recordPointsEarned(userId: string, points: number): void {
 /**
  * Marque la recompense d'un defi comme reclamee et retourne les points.
  */
-export function claimChallengeReward(userId: string, challengeId: string): boolean {
+export function claimChallengeReward(
+  userId: string,
+  challengeId: string,
+): boolean {
   const data = getChallengeData(userId);
 
   if (data.claimedRewards.includes(challengeId)) {

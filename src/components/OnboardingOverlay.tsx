@@ -1,5 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { playClickSound, playSparkleSound, playChirpSound } from "../utils/sounds";
+import {
+  playClickSound,
+  playSparkleSound,
+  playChirpSound,
+} from "../utils/sounds";
 import { useModalBehavior } from "../hooks/useModalBehavior";
 
 const ONBOARDING_DONE_KEY = "game-lena-onboarding-done";
@@ -33,7 +37,12 @@ const steps: OnboardingStep[] = [
     title: "Bienvenue sur Game L\u00e9na!",
     description:
       "Plein de mini-jeux rigolos pour apprendre en s'amusant! Maths, m\u00e9moire, rapidit\u00e9... il y en a pour tous les go\u00fbts!",
-    decorations: ["\uD83C\uDF88", "\uD83C\uDF1F", "\uD83C\uDFA8", "\uD83C\uDF89"],
+    decorations: [
+      "\uD83C\uDF88",
+      "\uD83C\uDF1F",
+      "\uD83C\uDFA8",
+      "\uD83C\uDF89",
+    ],
   },
   {
     emoji: "\uD83D\uDC64",
@@ -47,14 +56,24 @@ const steps: OnboardingStep[] = [
     title: "Gagne des points!",
     description:
       "Chaque jeu te rapporte des points et des badges. Plus tu joues, plus tu montes en niveau!",
-    decorations: ["\uD83C\uDFC6", "\uD83E\uDD47", "\uD83D\uDCAA", "\uD83C\uDF1F"],
+    decorations: [
+      "\uD83C\uDFC6",
+      "\uD83E\uDD47",
+      "\uD83D\uDCAA",
+      "\uD83C\uDF1F",
+    ],
   },
   {
     emoji: "\uD83C\uDF89",
     title: "Amuse-toi bien!",
     description:
       "C'est parti pour l'aventure! Choisis un jeu et montre ce que tu sais faire!",
-    decorations: ["\uD83C\uDF88", "\uD83C\uDFAA", "\uD83C\uDF08", "\uD83C\uDF80"],
+    decorations: [
+      "\uD83C\uDF88",
+      "\uD83C\uDFAA",
+      "\uD83C\uDF08",
+      "\uD83C\uDF80",
+    ],
   },
 ];
 
@@ -95,7 +114,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
         setIsAnimating(false);
       }, 250);
     },
-    [isAnimating]
+    [isAnimating],
   );
 
   const handleNext = () => {

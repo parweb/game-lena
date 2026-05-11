@@ -22,16 +22,16 @@ const GameAPI = {
    */
   _sendMessage(event, points, data = {}) {
     const message = {
-      type: 'GAME_EVENT',
+      type: "GAME_EVENT",
       event: event,
       points: points,
-      data: data
+      data: data,
     };
 
     // Envoyer le message au parent (l'application principale)
     window.parent.postMessage(message, window.location.origin);
 
-    console.log('🎮 Game Event envoyé:', event, `+${points} points`, data);
+    console.log("🎮 Game Event envoyé:", event, `+${points} points`, data);
   },
 
   /**
@@ -39,7 +39,7 @@ const GameAPI = {
    * Points: 5 (déjà attribués automatiquement au chargement)
    */
   gameStarted() {
-    this._sendMessage('GAME_STARTED', 5);
+    this._sendMessage("GAME_STARTED", 5);
   },
 
   /**
@@ -47,7 +47,7 @@ const GameAPI = {
    * Points: 50
    */
   gameCompleted() {
-    this._sendMessage('GAME_COMPLETED', 50);
+    this._sendMessage("GAME_COMPLETED", 50);
   },
 
   /**
@@ -56,7 +56,7 @@ const GameAPI = {
    * @param {number} level - Le numéro du niveau
    */
   levelCompleted(level) {
-    this._sendMessage('LEVEL_COMPLETED', 20, { level });
+    this._sendMessage("LEVEL_COMPLETED", 20, { level });
   },
 
   /**
@@ -65,7 +65,7 @@ const GameAPI = {
    * @param {string} achievement - Le nom du succès
    */
   achievementUnlocked(achievement) {
-    this._sendMessage('ACHIEVEMENT_UNLOCKED', 30, { achievement });
+    this._sendMessage("ACHIEVEMENT_UNLOCKED", 30, { achievement });
   },
 
   /**
@@ -74,7 +74,7 @@ const GameAPI = {
    * @param {string} action - Le nom de l'action
    */
   actionPerformed(action) {
-    this._sendMessage('ACTION_PERFORMED', 2, { action });
+    this._sendMessage("ACTION_PERFORMED", 2, { action });
   },
 
   /**
@@ -83,7 +83,7 @@ const GameAPI = {
    * @param {string} item - Le nom de l'objet
    */
   itemCollected(item) {
-    this._sendMessage('ITEM_COLLECTED', 10, { item });
+    this._sendMessage("ITEM_COLLECTED", 10, { item });
   },
 
   /**
@@ -94,10 +94,10 @@ const GameAPI = {
    */
   customEvent(eventType, points, data = {}) {
     this._sendMessage(eventType, points, data);
-  }
+  },
 };
 
 // Exposer l'API globalement
 window.GameAPI = GameAPI;
 
-console.log('🎮 Game API chargée et prête à l\'emploi!');
+console.log("🎮 Game API chargée et prête à l'emploi!");

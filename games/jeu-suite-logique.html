@@ -1,932 +1,1234 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Suites Logiques - Trouve le suivant !</title>
     <script src="game-api.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Rubik+Bubbles&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Rubik+Bubbles&display=swap");
 
-        :root {
-            --bg-deep: #0b0033;
-            --bg-mid: #1a0a4e;
-            --bg-accent: #2d1b69;
-            --star-color: #ffffff;
-            --panel: rgba(255, 255, 255, 0.12);
-            --panel-solid: rgba(255, 255, 255, 0.92);
-            --ink: #f0e6ff;
-            --ink-dark: #2d1b69;
-            --gold: #ffd700;
-            --correct-green: #44d62c;
-            --wrong-red: #ff4757;
-            --pulse-glow: #a78bfa;
-            --btn1: #ff6b9d;
-            --btn2: #51cf66;
-            --btn3: #ffa94d;
-            --btn4: #74c0fc;
+      :root {
+        --bg-deep: #0b0033;
+        --bg-mid: #1a0a4e;
+        --bg-accent: #2d1b69;
+        --star-color: #ffffff;
+        --panel: rgba(255, 255, 255, 0.12);
+        --panel-solid: rgba(255, 255, 255, 0.92);
+        --ink: #f0e6ff;
+        --ink-dark: #2d1b69;
+        --gold: #ffd700;
+        --correct-green: #44d62c;
+        --wrong-red: #ff4757;
+        --pulse-glow: #a78bfa;
+        --btn1: #ff6b9d;
+        --btn2: #51cf66;
+        --btn3: #ffa94d;
+        --btn4: #74c0fc;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background: linear-gradient(
+          160deg,
+          var(--bg-deep) 0%,
+          var(--bg-mid) 50%,
+          var(--bg-accent) 100%
+        );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      /* ---- Etoiles en fond ---- */
+      #stars-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ---- Layout principal ---- */
+      #game-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 800px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      /* ---- Header ---- */
+      #header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      h1 {
+        font-family: "Rubik Bubbles", cursive;
+        font-size: clamp(20px, 4.5vw, 38px);
+        margin: 0;
+        text-shadow:
+          0 0 20px rgba(167, 139, 250, 0.6),
+          0 2px 4px rgba(0, 0, 0, 0.5);
+        letter-spacing: 1px;
+      }
+
+      .stats-bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .stat-badge {
+        background: var(--panel);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: clamp(13px, 2vw, 18px);
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+        white-space: nowrap;
+      }
+
+      .stat-badge.level {
+        background: rgba(167, 139, 250, 0.3);
+        border-color: rgba(167, 139, 250, 0.5);
+      }
+
+      .stat-badge.score {
+        background: rgba(255, 215, 0, 0.2);
+        border-color: rgba(255, 215, 0, 0.4);
+        color: var(--gold);
+      }
+
+      .stat-badge.streak {
+        background: rgba(255, 107, 157, 0.2);
+        border-color: rgba(255, 107, 157, 0.4);
+      }
+
+      /* ---- Progression ---- */
+      #progress-bar-container {
+        width: 100%;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+
+      #progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #a78bfa, #ffd700);
+        border-radius: 10px;
+        transition: width 0.5s ease;
+        width: 0%;
+      }
+
+      #question-counter {
+        font-size: clamp(12px, 1.8vw, 16px);
+        opacity: 0.7;
+        text-align: center;
+      }
+
+      /* ---- Zone de la suite ---- */
+      #sequence-area {
+        background: var(--panel);
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 20px 16px;
+        backdrop-filter: blur(12px);
+        width: 100%;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .seq-item {
+        font-size: clamp(32px, 7vw, 56px);
+        width: clamp(50px, 10vw, 80px);
+        height: clamp(50px, 10vw, 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        transition:
+          transform 0.3s ease,
+          background 0.3s ease;
+        flex-shrink: 0;
+      }
+
+      .seq-item.mystery {
+        background: rgba(167, 139, 250, 0.25);
+        border: 3px solid var(--pulse-glow);
+        animation: pulse-mystery 1.5s ease-in-out infinite;
+        font-size: clamp(28px, 6vw, 48px);
+        font-weight: 800;
+        color: var(--gold);
+        text-shadow: 0 0 16px rgba(255, 215, 0, 0.7);
+      }
+
+      @keyframes pulse-mystery {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 10px rgba(167, 139, 250, 0.4);
         }
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
+        50% {
+          transform: scale(1.1);
+          box-shadow:
+            0 0 25px rgba(167, 139, 250, 0.8),
+            0 0 50px rgba(255, 215, 0, 0.3);
         }
+      }
 
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+      /* ---- Instruction ---- */
+      #instruction {
+        font-size: clamp(16px, 2.8vw, 24px);
+        font-weight: 700;
+        text-align: center;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+
+      /* ---- Boutons de reponse ---- */
+      #choices-area {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        width: 100%;
+        max-width: 500px;
+      }
+
+      .choice-btn {
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(28px, 6vw, 48px);
+        font-weight: 700;
+        border: none;
+        border-radius: 20px;
+        padding: 14px 8px;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+        color: var(--ink-dark);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: clamp(60px, 12vw, 90px);
+        position: relative;
+        overflow: hidden;
+        box-shadow:
+          0 6px 20px rgba(0, 0, 0, 0.3),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+      }
+
+      .choice-btn:nth-child(1) {
+        background: linear-gradient(135deg, var(--btn1), #ff85a8);
+      }
+      .choice-btn:nth-child(2) {
+        background: linear-gradient(135deg, var(--btn2), #69db7c);
+      }
+      .choice-btn:nth-child(3) {
+        background: linear-gradient(135deg, var(--btn3), #ffbd6b);
+      }
+      .choice-btn:nth-child(4) {
+        background: linear-gradient(135deg, var(--btn4), #91d5ff);
+      }
+
+      .choice-btn:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow:
+          0 10px 30px rgba(0, 0, 0, 0.4),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.15);
+      }
+
+      .choice-btn:active {
+        transform: translateY(1px) scale(0.97);
+        box-shadow:
+          0 3px 10px rgba(0, 0, 0, 0.3),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+      }
+
+      .choice-btn.correct {
+        background: linear-gradient(
+          135deg,
+          var(--correct-green),
+          #5fd944
+        ) !important;
+        animation: bounce-correct 0.5s ease;
+      }
+
+      .choice-btn.wrong {
+        background: linear-gradient(
+          135deg,
+          var(--wrong-red),
+          #ff6b6b
+        ) !important;
+        animation: shake-wrong 0.5s ease;
+      }
+
+      .choice-btn:disabled {
+        cursor: default;
+        opacity: 0.7;
+      }
+
+      @keyframes bounce-correct {
+        0% {
+          transform: scale(1);
         }
-
-        body {
-            font-family: 'Baloo 2', cursive;
-            background: linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 50%, var(--bg-accent) 100%);
-            color: var(--ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            position: relative;
+        30% {
+          transform: scale(1.15);
         }
-
-        /* ---- Etoiles en fond ---- */
-        #stars-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
+        60% {
+          transform: scale(0.95);
         }
+        100% {
+          transform: scale(1.05);
+        }
+      }
 
-        /* ---- Layout principal ---- */
+      @keyframes shake-wrong {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-10px);
+        }
+        40% {
+          transform: translateX(10px);
+        }
+        60% {
+          transform: translateX(-6px);
+        }
+        80% {
+          transform: translateX(6px);
+        }
+      }
+
+      /* ---- Feedback overlay ---- */
+      #feedback-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      #feedback-overlay.show {
+        display: flex;
+      }
+
+      #feedback-text {
+        font-family: "Rubik Bubbles", cursive;
+        font-size: clamp(36px, 8vw, 72px);
+        text-align: center;
+        animation: feedback-pop 0.8s ease forwards;
+        text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      }
+
+      #feedback-text.correct {
+        color: var(--correct-green);
+      }
+
+      #feedback-text.wrong {
+        color: var(--wrong-red);
+      }
+
+      @keyframes feedback-pop {
+        0% {
+          transform: scale(0.3);
+          opacity: 0;
+        }
+        40% {
+          transform: scale(1.2);
+          opacity: 1;
+        }
+        70% {
+          transform: scale(0.95);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 0;
+        }
+      }
+
+      /* ---- Confetti ---- */
+      .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        z-index: 101;
+        pointer-events: none;
+        animation: confetti-fall linear forwards;
+      }
+
+      @keyframes confetti-fall {
+        0% {
+          opacity: 1;
+          transform: translateY(0) rotate(0deg);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(100vh) rotate(720deg);
+        }
+      }
+
+      /* ---- Ecrans titre/fin ---- */
+      .screen-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(43, 18, 99, 0.95) 0%,
+          rgba(11, 0, 51, 0.98) 100%
+        );
+        backdrop-filter: blur(8px);
+        gap: 20px;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .screen-overlay.hidden {
+        display: none;
+      }
+
+      .screen-overlay h2 {
+        font-family: "Rubik Bubbles", cursive;
+        font-size: clamp(28px, 6vw, 52px);
+        margin: 0;
+        text-shadow:
+          0 0 30px rgba(167, 139, 250, 0.7),
+          0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+
+      .screen-overlay p {
+        font-size: clamp(16px, 3vw, 26px);
+        margin: 0;
+        opacity: 0.85;
+        max-width: 500px;
+      }
+
+      .big-btn {
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(18px, 3vw, 28px);
+        font-weight: 800;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        background: linear-gradient(135deg, #a78bfa, #7c3aed);
+        color: white;
+        box-shadow:
+          0 8px 25px rgba(124, 58, 237, 0.5),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+        margin-top: 10px;
+      }
+
+      .big-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow:
+          0 12px 35px rgba(124, 58, 237, 0.6),
+          inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      .big-btn:active {
+        transform: translateY(1px) scale(0.97);
+      }
+
+      .emoji-big {
+        font-size: clamp(50px, 12vw, 100px);
+      }
+
+      /* ---- Level transition ---- */
+      #level-transition {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(43, 18, 99, 0.97) 0%,
+          rgba(11, 0, 51, 0.99) 100%
+        );
+        gap: 16px;
+        padding: 20px;
+        text-align: center;
+        animation: fade-in 0.5s ease;
+      }
+
+      #level-transition.show {
+        display: flex;
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* ---- Fin de jeu - etoiles recap ---- */
+      .stars-result {
+        font-size: clamp(40px, 8vw, 70px);
+        letter-spacing: 6px;
+      }
+
+      .final-score {
+        font-size: clamp(20px, 4vw, 36px);
+        font-weight: 800;
+        color: var(--gold);
+        text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+      }
+
+      /* ---- Animations d'entree seq items ---- */
+      .seq-item.pop-in {
+        animation: pop-in 0.3s ease forwards;
+      }
+
+      @keyframes pop-in {
+        0% {
+          transform: scale(0);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.15);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* ---- Responsive ---- */
+      @media (max-width: 480px) {
         #game-container {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            max-width: 800px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
+          padding: 10px;
+          gap: 10px;
         }
-
-        /* ---- Header ---- */
-        #header {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        h1 {
-            font-family: 'Rubik Bubbles', cursive;
-            font-size: clamp(20px, 4.5vw, 38px);
-            margin: 0;
-            text-shadow: 0 0 20px rgba(167, 139, 250, 0.6), 0 2px 4px rgba(0,0,0,0.5);
-            letter-spacing: 1px;
-        }
-
-        .stats-bar {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .stat-badge {
-            background: var(--panel);
-            border: 2px solid rgba(255,255,255,0.2);
-            border-radius: 20px;
-            padding: 6px 14px;
-            font-size: clamp(13px, 2vw, 18px);
-            font-weight: 700;
-            backdrop-filter: blur(8px);
-            white-space: nowrap;
-        }
-
-        .stat-badge.level {
-            background: rgba(167, 139, 250, 0.3);
-            border-color: rgba(167, 139, 250, 0.5);
-        }
-
-        .stat-badge.score {
-            background: rgba(255, 215, 0, 0.2);
-            border-color: rgba(255, 215, 0, 0.4);
-            color: var(--gold);
-        }
-
-        .stat-badge.streak {
-            background: rgba(255, 107, 157, 0.2);
-            border-color: rgba(255, 107, 157, 0.4);
-        }
-
-        /* ---- Progression ---- */
-        #progress-bar-container {
-            width: 100%;
-            height: 14px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.15);
-        }
-
-        #progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #a78bfa, #ffd700);
-            border-radius: 10px;
-            transition: width 0.5s ease;
-            width: 0%;
-        }
-
-        #question-counter {
-            font-size: clamp(12px, 1.8vw, 16px);
-            opacity: 0.7;
-            text-align: center;
-        }
-
-        /* ---- Zone de la suite ---- */
         #sequence-area {
-            background: var(--panel);
-            border: 2px solid rgba(255,255,255,0.15);
-            border-radius: 24px;
-            padding: 20px 16px;
-            backdrop-filter: blur(12px);
-            width: 100%;
-            min-height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
+          padding: 14px 10px;
+          gap: 6px;
         }
-
         .seq-item {
-            font-size: clamp(32px, 7vw, 56px);
-            width: clamp(50px, 10vw, 80px);
-            height: clamp(50px, 10vw, 80px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255,255,255,0.08);
-            border-radius: 16px;
-            border: 2px solid rgba(255,255,255,0.1);
-            transition: transform 0.3s ease, background 0.3s ease;
-            flex-shrink: 0;
+          border-radius: 12px;
         }
-
-        .seq-item.mystery {
-            background: rgba(167, 139, 250, 0.25);
-            border: 3px solid var(--pulse-glow);
-            animation: pulse-mystery 1.5s ease-in-out infinite;
-            font-size: clamp(28px, 6vw, 48px);
-            font-weight: 800;
-            color: var(--gold);
-            text-shadow: 0 0 16px rgba(255, 215, 0, 0.7);
-        }
-
-        @keyframes pulse-mystery {
-            0%, 100% {
-                transform: scale(1);
-                box-shadow: 0 0 10px rgba(167, 139, 250, 0.4);
-            }
-            50% {
-                transform: scale(1.1);
-                box-shadow: 0 0 25px rgba(167, 139, 250, 0.8), 0 0 50px rgba(255, 215, 0, 0.3);
-            }
-        }
-
-        /* ---- Instruction ---- */
-        #instruction {
-            font-size: clamp(16px, 2.8vw, 24px);
-            font-weight: 700;
-            text-align: center;
-            text-shadow: 0 1px 4px rgba(0,0,0,0.4);
-        }
-
-        /* ---- Boutons de reponse ---- */
         #choices-area {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            width: 100%;
-            max-width: 500px;
+          gap: 8px;
         }
-
         .choice-btn {
-            font-family: 'Baloo 2', cursive;
-            font-size: clamp(28px, 6vw, 48px);
-            font-weight: 700;
-            border: none;
-            border-radius: 20px;
-            padding: 14px 8px;
-            cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-            color: var(--ink-dark);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: clamp(60px, 12vw, 90px);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3), inset 0 -3px 0 rgba(0,0,0,0.15);
+          border-radius: 16px;
+          padding: 10px 6px;
         }
+      }
 
-        .choice-btn:nth-child(1) { background: linear-gradient(135deg, var(--btn1), #ff85a8); }
-        .choice-btn:nth-child(2) { background: linear-gradient(135deg, var(--btn2), #69db7c); }
-        .choice-btn:nth-child(3) { background: linear-gradient(135deg, var(--btn3), #ffbd6b); }
-        .choice-btn:nth-child(4) { background: linear-gradient(135deg, var(--btn4), #91d5ff); }
-
-        .choice-btn:hover {
-            transform: translateY(-3px) scale(1.04);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.15);
+      @media (max-height: 600px) {
+        #game-container {
+          gap: 6px;
         }
-
-        .choice-btn:active {
-            transform: translateY(1px) scale(0.97);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.3), inset 0 -1px 0 rgba(0,0,0,0.15);
+        #sequence-area {
+          padding: 10px 8px;
+          min-height: auto;
         }
-
-        .choice-btn.correct {
-            background: linear-gradient(135deg, var(--correct-green), #5fd944) !important;
-            animation: bounce-correct 0.5s ease;
+        .seq-item {
+          font-size: clamp(24px, 5vw, 40px);
+          width: clamp(38px, 8vw, 60px);
+          height: clamp(38px, 8vw, 60px);
         }
-
-        .choice-btn.wrong {
-            background: linear-gradient(135deg, var(--wrong-red), #ff6b6b) !important;
-            animation: shake-wrong 0.5s ease;
+        .choice-btn {
+          font-size: clamp(22px, 5vw, 38px);
+          min-height: clamp(44px, 10vw, 65px);
+          padding: 8px 6px;
         }
-
-        .choice-btn:disabled {
-            cursor: default;
-            opacity: 0.7;
-        }
-
-        @keyframes bounce-correct {
-            0% { transform: scale(1); }
-            30% { transform: scale(1.15); }
-            60% { transform: scale(0.95); }
-            100% { transform: scale(1.05); }
-        }
-
-        @keyframes shake-wrong {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-10px); }
-            40% { transform: translateX(10px); }
-            60% { transform: translateX(-6px); }
-            80% { transform: translateX(6px); }
-        }
-
-        /* ---- Feedback overlay ---- */
-        #feedback-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        #feedback-overlay.show {
-            display: flex;
-        }
-
-        #feedback-text {
-            font-family: 'Rubik Bubbles', cursive;
-            font-size: clamp(36px, 8vw, 72px);
-            text-align: center;
-            animation: feedback-pop 0.8s ease forwards;
-            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        }
-
-        #feedback-text.correct {
-            color: var(--correct-green);
-        }
-
-        #feedback-text.wrong {
-            color: var(--wrong-red);
-        }
-
-        @keyframes feedback-pop {
-            0% { transform: scale(0.3); opacity: 0; }
-            40% { transform: scale(1.2); opacity: 1; }
-            70% { transform: scale(0.95); }
-            100% { transform: scale(1); opacity: 0; }
-        }
-
-        /* ---- Confetti ---- */
-        .confetti {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            z-index: 101;
-            pointer-events: none;
-            animation: confetti-fall linear forwards;
-        }
-
-        @keyframes confetti-fall {
-            0% { opacity: 1; transform: translateY(0) rotate(0deg); }
-            100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
-        }
-
-        /* ---- Ecrans titre/fin ---- */
-        .screen-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 50;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(ellipse at center, rgba(43, 18, 99, 0.95) 0%, rgba(11, 0, 51, 0.98) 100%);
-            backdrop-filter: blur(8px);
-            gap: 20px;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .screen-overlay.hidden {
-            display: none;
-        }
-
-        .screen-overlay h2 {
-            font-family: 'Rubik Bubbles', cursive;
-            font-size: clamp(28px, 6vw, 52px);
-            margin: 0;
-            text-shadow: 0 0 30px rgba(167, 139, 250, 0.7), 0 2px 8px rgba(0,0,0,0.5);
-        }
-
-        .screen-overlay p {
-            font-size: clamp(16px, 3vw, 26px);
-            margin: 0;
-            opacity: 0.85;
-            max-width: 500px;
-        }
-
-        .big-btn {
-            font-family: 'Baloo 2', cursive;
-            font-size: clamp(18px, 3vw, 28px);
-            font-weight: 800;
-            padding: 14px 40px;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            background: linear-gradient(135deg, #a78bfa, #7c3aed);
-            color: white;
-            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.5), inset 0 -3px 0 rgba(0,0,0,0.2);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-            margin-top: 10px;
-        }
-
-        .big-btn:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 12px 35px rgba(124, 58, 237, 0.6), inset 0 -3px 0 rgba(0,0,0,0.2);
-        }
-
-        .big-btn:active {
-            transform: translateY(1px) scale(0.97);
-        }
-
-        .emoji-big {
-            font-size: clamp(50px, 12vw, 100px);
-        }
-
-        /* ---- Level transition ---- */
-        #level-transition {
-            position: fixed;
-            inset: 0;
-            z-index: 60;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: radial-gradient(ellipse at center, rgba(43, 18, 99, 0.97) 0%, rgba(11, 0, 51, 0.99) 100%);
-            gap: 16px;
-            padding: 20px;
-            text-align: center;
-            animation: fade-in 0.5s ease;
-        }
-
-        #level-transition.show {
-            display: flex;
-        }
-
-        @keyframes fade-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        /* ---- Fin de jeu - etoiles recap ---- */
-        .stars-result {
-            font-size: clamp(40px, 8vw, 70px);
-            letter-spacing: 6px;
-        }
-
-        .final-score {
-            font-size: clamp(20px, 4vw, 36px);
-            font-weight: 800;
-            color: var(--gold);
-            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
-        }
-
-        /* ---- Animations d'entree seq items ---- */
-        .seq-item.pop-in {
-            animation: pop-in 0.3s ease forwards;
-        }
-
-        @keyframes pop-in {
-            0% { transform: scale(0); opacity: 0; }
-            70% { transform: scale(1.15); }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        /* ---- Responsive ---- */
-        @media (max-width: 480px) {
-            #game-container {
-                padding: 10px;
-                gap: 10px;
-            }
-            #sequence-area {
-                padding: 14px 10px;
-                gap: 6px;
-            }
-            .seq-item {
-                border-radius: 12px;
-            }
-            #choices-area {
-                gap: 8px;
-            }
-            .choice-btn {
-                border-radius: 16px;
-                padding: 10px 6px;
-            }
-        }
-
-        @media (max-height: 600px) {
-            #game-container {
-                gap: 6px;
-            }
-            #sequence-area {
-                padding: 10px 8px;
-                min-height: auto;
-            }
-            .seq-item {
-                font-size: clamp(24px, 5vw, 40px);
-                width: clamp(38px, 8vw, 60px);
-                height: clamp(38px, 8vw, 60px);
-            }
-            .choice-btn {
-                font-size: clamp(22px, 5vw, 38px);
-                min-height: clamp(44px, 10vw, 65px);
-                padding: 8px 6px;
-            }
-        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
+    <canvas id="stars-canvas"></canvas>
 
-<canvas id="stars-canvas"></canvas>
+    <!-- Ecran titre -->
+    <div id="start-screen" class="screen-overlay">
+      <div class="emoji-big">🧩</div>
+      <h2>Suites Logiques</h2>
+      <p>
+        Trouve l'element manquant dans chaque suite ! Observe bien le motif et
+        choisis la bonne reponse.
+      </p>
+      <p style="font-size: clamp(13px, 2vw, 18px); opacity: 0.65">
+        3 niveaux - 8 questions par niveau
+      </p>
+      <button class="big-btn" onclick="startGame()">Jouer !</button>
+    </div>
 
-<!-- Ecran titre -->
-<div id="start-screen" class="screen-overlay">
-    <div class="emoji-big">🧩</div>
-    <h2>Suites Logiques</h2>
-    <p>Trouve l'element manquant dans chaque suite ! Observe bien le motif et choisis la bonne reponse.</p>
-    <p style="font-size: clamp(13px, 2vw, 18px); opacity:0.65;">3 niveaux - 8 questions par niveau</p>
-    <button class="big-btn" onclick="startGame()">Jouer !</button>
-</div>
-
-<!-- Ecran de jeu -->
-<div id="game-container" style="display:none;">
-    <div id="header">
+    <!-- Ecran de jeu -->
+    <div id="game-container" style="display: none">
+      <div id="header">
         <h1>Suites Logiques</h1>
         <div class="stats-bar">
-            <div class="stat-badge level" id="level-badge">Niveau 1</div>
-            <div class="stat-badge score" id="score-badge">0</div>
-            <div class="stat-badge streak" id="streak-badge">0x</div>
+          <div class="stat-badge level" id="level-badge">Niveau 1</div>
+          <div class="stat-badge score" id="score-badge">0</div>
+          <div class="stat-badge streak" id="streak-badge">0x</div>
         </div>
-    </div>
+      </div>
 
-    <div id="progress-bar-container">
+      <div id="progress-bar-container">
         <div id="progress-bar"></div>
-    </div>
-    <div id="question-counter">Question 1 / 8</div>
+      </div>
+      <div id="question-counter">Question 1 / 8</div>
 
-    <div id="sequence-area"></div>
+      <div id="sequence-area"></div>
 
-    <div id="instruction">Quel element remplace le <span style="color: var(--gold);">?</span></div>
+      <div id="instruction">
+        Quel element remplace le <span style="color: var(--gold)">?</span>
+      </div>
 
-    <div id="choices-area">
+      <div id="choices-area">
         <button class="choice-btn" onclick="checkAnswer(0)"></button>
         <button class="choice-btn" onclick="checkAnswer(1)"></button>
         <button class="choice-btn" onclick="checkAnswer(2)"></button>
         <button class="choice-btn" onclick="checkAnswer(3)"></button>
+      </div>
     </div>
-</div>
 
-<!-- Feedback overlay -->
-<div id="feedback-overlay">
-    <div id="feedback-text"></div>
-</div>
+    <!-- Feedback overlay -->
+    <div id="feedback-overlay">
+      <div id="feedback-text"></div>
+    </div>
 
-<!-- Transition niveau -->
-<div id="level-transition">
-    <div class="emoji-big" id="level-emoji">🌟</div>
-    <h2 id="level-title">Niveau 2 !</h2>
-    <p id="level-desc"></p>
-    <button class="big-btn" onclick="nextLevel()">Continuer !</button>
-</div>
+    <!-- Transition niveau -->
+    <div id="level-transition">
+      <div class="emoji-big" id="level-emoji">🌟</div>
+      <h2 id="level-title">Niveau 2 !</h2>
+      <p id="level-desc"></p>
+      <button class="big-btn" onclick="nextLevel()">Continuer !</button>
+    </div>
 
-<!-- Ecran fin -->
-<div id="end-screen" class="screen-overlay hidden">
-    <div class="emoji-big">🏆</div>
-    <h2>Bravo !</h2>
-    <div class="stars-result" id="stars-result"></div>
-    <div class="final-score" id="final-score"></div>
-    <p id="end-message"></p>
-    <button class="big-btn" onclick="restartGame()">Rejouer</button>
-</div>
+    <!-- Ecran fin -->
+    <div id="end-screen" class="screen-overlay hidden">
+      <div class="emoji-big">🏆</div>
+      <h2>Bravo !</h2>
+      <div class="stars-result" id="stars-result"></div>
+      <div class="final-score" id="final-score"></div>
+      <p id="end-message"></p>
+      <button class="big-btn" onclick="restartGame()">Rejouer</button>
+    </div>
 
-<script>
-// ---- SafeGameEvent ----
-function safeGameEvent(fn) {
-    try { if (typeof GameAPI !== 'undefined') fn(); } catch(e) { console.warn('GameAPI error:', e); }
-}
-
-// ---- Etoiles de fond ----
-(function initStars() {
-    const canvas = document.getElementById('stars-canvas');
-    const ctx = canvas.getContext('2d');
-    let stars = [];
-    let starAnimId = null;
-
-    function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        generateStars();
-    }
-
-    function generateStars() {
-        stars = [];
-        const count = Math.floor((canvas.width * canvas.height) / 4000);
-        for (let i = 0; i < count; i++) {
-            stars.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                r: Math.random() * 1.8 + 0.3,
-                alpha: Math.random(),
-                speed: Math.random() * 0.008 + 0.002,
-                phase: Math.random() * Math.PI * 2
-            });
+    <script>
+      // ---- SafeGameEvent ----
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
         }
-    }
+      }
 
-    function draw(time) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const s of stars) {
+      // ---- Etoiles de fond ----
+      (function initStars() {
+        const canvas = document.getElementById("stars-canvas");
+        const ctx = canvas.getContext("2d");
+        let stars = [];
+        let starAnimId = null;
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          generateStars();
+        }
+
+        function generateStars() {
+          stars = [];
+          const count = Math.floor((canvas.width * canvas.height) / 4000);
+          for (let i = 0; i < count; i++) {
+            stars.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              r: Math.random() * 1.8 + 0.3,
+              alpha: Math.random(),
+              speed: Math.random() * 0.008 + 0.002,
+              phase: Math.random() * Math.PI * 2,
+            });
+          }
+        }
+
+        function draw(time) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const s of stars) {
             const a = 0.3 + 0.7 * Math.abs(Math.sin(time * s.speed + s.phase));
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(255,255,255,${a})`;
             ctx.fill();
+          }
+          starAnimId = requestAnimationFrame(draw);
         }
+
+        window.addEventListener("resize", resize);
+        resize();
         starAnimId = requestAnimationFrame(draw);
-    }
+      })();
 
-    window.addEventListener('resize', resize);
-    resize();
-    starAnimId = requestAnimationFrame(draw);
-})();
-
-// ---- Confetti ----
-function spawnConfetti(count) {
-    const colors = ['#ff6b9d', '#ffd700', '#51cf66', '#74c0fc', '#a78bfa', '#ffa94d', '#ff4757'];
-    for (let i = 0; i < count; i++) {
-        const el = document.createElement('div');
-        el.className = 'confetti';
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.top = '-10px';
-        el.style.background = colors[Math.floor(Math.random() * colors.length)];
-        el.style.width = (Math.random() * 8 + 6) + 'px';
-        el.style.height = (Math.random() * 8 + 6) + 'px';
-        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-        const dur = Math.random() * 1.5 + 1.5;
-        el.style.animationDuration = dur + 's';
-        el.style.animationDelay = Math.random() * 0.5 + 's';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), (dur + 0.5) * 1000);
-    }
-}
-
-// ---- Feedback ----
-function showFeedback(isCorrect) {
-    const overlay = document.getElementById('feedback-overlay');
-    const text = document.getElementById('feedback-text');
-    const correctMessages = ['Super !', 'Bravo !', 'Genial !', 'Excellent !', 'Parfait !', 'Top !'];
-    const wrongMessages = ['Pas tout a fait...', 'Essaie encore !', 'Presque !', 'Courage !'];
-
-    text.className = 'feedback-text ' + (isCorrect ? 'correct' : 'wrong');
-    if (isCorrect) {
-        text.textContent = correctMessages[Math.floor(Math.random() * correctMessages.length)];
-    } else {
-        text.textContent = wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
-    }
-    overlay.classList.add('show');
-    setTimeout(() => overlay.classList.remove('show'), 900);
-}
-
-// ---- Generateur de questions ----
-
-// NIVEAU 1: suites simples d'alternance
-function generateLevel1Questions() {
-    const patterns = [
-        { seq: ['🔴','🔵','🔴','🔵','🔴','🔵'], answer: '🔵', distractors: ['🔴','🟢','🟡'] },
-        { seq: ['⬛','⬜','⬛','⬜','⬛'], answer: '⬜', distractors: ['⬛','🟫','🔲'] },
-        { seq: ['🌞','🌙','🌞','🌙','🌞'], answer: '🌙', distractors: ['🌞','⭐','☀️'] },
-        { seq: ['🐱','🐶','🐱','🐶','🐱','🐶'], answer: '🐱', distractors: ['🐶','🐰','🐸'] },
-        { seq: ['🍎','🍌','🍎','🍌','🍎'], answer: '🍌', distractors: ['🍎','🍊','🍇'] },
-        { seq: ['💙','💛','💙','💛','💙','💛'], answer: '💙', distractors: ['💛','💚','💜'] },
-        { seq: ['⭐','🌙','⭐','🌙','⭐'], answer: '🌙', distractors: ['⭐','☀️','🌟'] },
-        { seq: ['🟢','🟡','🟢','🟡','🟢','🟡'], answer: '🟢', distractors: ['🟡','🔴','🔵'] },
-        { seq: ['🦁','🐻','🦁','🐻','🦁'], answer: '🐻', distractors: ['🦁','🐯','🐼'] },
-        { seq: ['🔵','🔴','🟢','🔵','🔴'], answer: '🟢', distractors: ['🔵','🔴','🟡'] },
-        { seq: ['🌸','🌼','🌸','🌼','🌸','🌼'], answer: '🌸', distractors: ['🌼','🌺','🌻'] },
-        { seq: ['🎈','🎁','🎈','🎁','🎈'], answer: '🎁', distractors: ['🎈','🎊','🎉'] },
-    ];
-    return shuffleArray(patterns).slice(0, 8);
-}
-
-// NIVEAU 2: motifs plus complexes (croissants, alternance double, triple)
-function generateLevel2Questions() {
-    const patterns = [
-        { seq: ['🌑','🌓','🌕','🌑','🌓'], answer: '🌕', distractors: ['🌑','🌓','🌘'] },
-        { seq: ['🐶','🐶','🐱','🐱','🐶','🐶'], answer: '🐱', distractors: ['🐶','🐰','🐸'] },
-        { seq: ['🔴','🔴','🔵','🔴','🔴'], answer: '🔵', distractors: ['🔴','🟢','🟡'] },
-        { seq: ['⬆️','➡️','⬇️','⬅️','⬆️'], answer: '➡️', distractors: ['⬇️','⬅️','⬆️'] },
-        { seq: ['🐣','🐥','🐔','🐣','🐥'], answer: '🐔', distractors: ['🐣','🐥','🐧'] },
-        { seq: ['❤️','❤️','💛','💛','❤️','❤️'], answer: '💛', distractors: ['❤️','💙','💚'] },
-        { seq: ['🍇','🍊','🍋','🍇','🍊'], answer: '🍋', distractors: ['🍇','🍊','🍎'] },
-        { seq: ['🟥','🟧','🟨','🟩','🟥','🟧','🟨'], answer: '🟩', distractors: ['🟥','🟧','🟦'] },
-        { seq: ['⭐','⭐','⭐','🌙','⭐','⭐','⭐'], answer: '🌙', distractors: ['⭐','☀️','🌟'] },
-        { seq: ['🎵','🎵','🎶','🎵','🎵'], answer: '🎶', distractors: ['🎵','🎼','🎤'] },
-        { seq: ['🐟','🐟','🐙','🐟','🐟'], answer: '🐙', distractors: ['🐟','🐳','🦈'] },
-        { seq: ['🌈','☁️','☁️','🌈','☁️'], answer: '☁️', distractors: ['🌈','🌤️','⛅'] },
-    ];
-    return shuffleArray(patterns).slice(0, 8);
-}
-
-// NIVEAU 3: suites combinees complexes (logique num+emoji, croissante, etc.)
-function generateLevel3Questions() {
-    const patterns = [
-        { seq: ['1️⃣','🔴','2️⃣','🔵','3️⃣'], answer: '🟢', distractors: ['🔴','🔵','3️⃣'] },
-        { seq: ['⭐','⭐⭐','⭐⭐⭐'], answer: '⭐⭐⭐⭐', distractors: ['⭐⭐','⭐⭐⭐','⭐'] },
-        { seq: ['🅰️','1️⃣','🅱️','2️⃣','🅰️','3️⃣'], answer: '🅱️', distractors: ['🅰️','1️⃣','4️⃣'] },
-        { seq: ['🟢','🟢','🔵','🟢','🟢','🟢','🔵','🔵'], answer: '🟢', distractors: ['🔵','🟡','🔴'] },
-        { seq: ['🌍','🌙','🌙','🌍','🌙','🌙','🌙','🌍'], answer: '🌙', distractors: ['🌍','⭐','☀️'] },
-        { seq: ['🎲','🎲','🎯','🎲','🎲','🎲','🎯','🎯'], answer: '🎲', distractors: ['🎯','🎮','🎪'] },
-        { seq: ['💎','🔶','💎','💎','🔶','🔶','💎','💎','💎'], answer: '🔶', distractors: ['💎','🔷','🔸'] },
-        { seq: ['1️⃣','🍎','2️⃣','🍎','🍎','3️⃣'], answer: '🍎', distractors: ['4️⃣','🍌','🍊'] },
-        { seq: ['🔴','🔵','🔵','🔴','🔵','🔵','🔵','🔴'], answer: '🔵', distractors: ['🔴','🟢','🟡'] },
-        { seq: ['🌸','🌺','🌻','🌷','🌸','🌺','🌻'], answer: '🌷', distractors: ['🌸','🌺','🌻'] },
-        { seq: ['⬛','⬜','⬛','⬜','⬜','⬛','⬜','⬜','⬜'], answer: '⬛', distractors: ['⬜','🔲','🔳'] },
-        { seq: ['🦊','🐻','🐰','🦊','🐻','🐰','🦊'], answer: '🐻', distractors: ['🦊','🐰','🐶'] },
-    ];
-
-    return shuffleArray(patterns).slice(0, 8);
-}
-
-function shuffleArray(arr) {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-}
-
-// ---- Etat du jeu ----
-let currentLevel = 1;
-let currentQuestionIndex = 0;
-let questions = [];
-let score = 0;
-let streak = 0;
-let maxStreak = 0;
-let totalCorrect = 0;
-let totalQuestions = 0;
-let isAnswering = false;
-
-// ---- Demarrage ----
-function startGame() {
-    document.getElementById('start-screen').classList.add('hidden');
-    document.getElementById('game-container').style.display = 'flex';
-    currentLevel = 1;
-    score = 0;
-    streak = 0;
-    maxStreak = 0;
-    totalCorrect = 0;
-    totalQuestions = 0;
-    safeGameEvent(() => GameAPI.gameStarted());
-    startLevel();
-}
-
-function startLevel() {
-    currentQuestionIndex = 0;
-    switch (currentLevel) {
-        case 1: questions = generateLevel1Questions(); break;
-        case 2: questions = generateLevel2Questions(); break;
-        case 3: questions = generateLevel3Questions(); break;
-    }
-    updateUI();
-    showQuestion();
-}
-
-function updateUI() {
-    document.getElementById('level-badge').textContent = 'Niveau ' + currentLevel;
-    document.getElementById('score-badge').textContent = score + ' pts';
-    document.getElementById('streak-badge').textContent = streak + 'x';
-    const totalInLevel = questions.length;
-    const progress = (currentQuestionIndex / totalInLevel) * 100;
-    document.getElementById('progress-bar').style.width = progress + '%';
-    document.getElementById('question-counter').textContent =
-        'Question ' + (currentQuestionIndex + 1) + ' / ' + totalInLevel;
-}
-
-function showQuestion() {
-    if (currentQuestionIndex >= questions.length) {
-        endLevel();
-        return;
-    }
-
-    isAnswering = false;
-    const q = questions[currentQuestionIndex];
-    const seqArea = document.getElementById('sequence-area');
-    seqArea.innerHTML = '';
-
-    // Place le "?" a un endroit logique (la fin de la suite)
-    const displaySeq = [...q.seq];
-    // Le dernier element est la reponse, on le remplace par "?"
-    displaySeq.push('?');
-
-    // Afficher les elements avec animation progressive
-    displaySeq.forEach((item, i) => {
-        const div = document.createElement('div');
-        div.className = 'seq-item pop-in' + (item === '?' ? ' mystery' : '');
-        div.textContent = item;
-        div.style.animationDelay = (i * 0.08) + 's';
-        div.style.opacity = '0';
-        seqArea.appendChild(div);
-    });
-
-    // Preparer les choix
-    const choices = shuffleArray([q.answer, ...q.distractors]);
-    const buttons = document.querySelectorAll('.choice-btn');
-    buttons.forEach((btn, i) => {
-        btn.textContent = choices[i];
-        btn.className = 'choice-btn';
-        btn.disabled = false;
-        btn.dataset.value = choices[i];
-    });
-
-    updateUI();
-}
-
-function checkAnswer(index) {
-    if (isAnswering) return;
-    isAnswering = true;
-
-    const q = questions[currentQuestionIndex];
-    const buttons = document.querySelectorAll('.choice-btn');
-    const selectedBtn = buttons[index];
-    const selectedValue = selectedBtn.dataset.value;
-    const isCorrect = selectedValue === q.answer;
-
-    // Desactiver tous les boutons
-    buttons.forEach(btn => btn.disabled = true);
-
-    if (isCorrect) {
-        selectedBtn.classList.add('correct');
-        score += 10 + (currentLevel * 5) + (streak * 2);
-        streak++;
-        if (streak > maxStreak) maxStreak = streak;
-        totalCorrect++;
-        showFeedback(true);
-        spawnConfetti(25);
-        safeGameEvent(() => GameAPI.actionPerformed('bonne reponse'));
-
-        if (streak > 0 && streak % 3 === 0) {
-            safeGameEvent(() => GameAPI.itemCollected('suite trouvee'));
+      // ---- Confetti ----
+      function spawnConfetti(count) {
+        const colors = [
+          "#ff6b9d",
+          "#ffd700",
+          "#51cf66",
+          "#74c0fc",
+          "#a78bfa",
+          "#ffa94d",
+          "#ff4757",
+        ];
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.className = "confetti";
+          el.style.left = Math.random() * 100 + "vw";
+          el.style.top = "-10px";
+          el.style.background =
+            colors[Math.floor(Math.random() * colors.length)];
+          el.style.width = Math.random() * 8 + 6 + "px";
+          el.style.height = Math.random() * 8 + 6 + "px";
+          el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+          const dur = Math.random() * 1.5 + 1.5;
+          el.style.animationDuration = dur + "s";
+          el.style.animationDelay = Math.random() * 0.5 + "s";
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), (dur + 0.5) * 1000);
         }
+      }
 
-        // Reveler la bonne reponse dans la suite
-        const mysteryEl = document.querySelector('.seq-item.mystery');
-        if (mysteryEl) {
-            mysteryEl.classList.remove('mystery');
-            mysteryEl.textContent = q.answer;
-            mysteryEl.style.background = 'rgba(68, 214, 44, 0.3)';
-            mysteryEl.style.borderColor = 'var(--correct-green)';
+      // ---- Feedback ----
+      function showFeedback(isCorrect) {
+        const overlay = document.getElementById("feedback-overlay");
+        const text = document.getElementById("feedback-text");
+        const correctMessages = [
+          "Super !",
+          "Bravo !",
+          "Genial !",
+          "Excellent !",
+          "Parfait !",
+          "Top !",
+        ];
+        const wrongMessages = [
+          "Pas tout a fait...",
+          "Essaie encore !",
+          "Presque !",
+          "Courage !",
+        ];
+
+        text.className = "feedback-text " + (isCorrect ? "correct" : "wrong");
+        if (isCorrect) {
+          text.textContent =
+            correctMessages[Math.floor(Math.random() * correctMessages.length)];
+        } else {
+          text.textContent =
+            wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
         }
-    } else {
-        selectedBtn.classList.add('wrong');
+        overlay.classList.add("show");
+        setTimeout(() => overlay.classList.remove("show"), 900);
+      }
+
+      // ---- Generateur de questions ----
+
+      // NIVEAU 1: suites simples d'alternance
+      function generateLevel1Questions() {
+        const patterns = [
+          {
+            seq: ["🔴", "🔵", "🔴", "🔵", "🔴", "🔵"],
+            answer: "🔵",
+            distractors: ["🔴", "🟢", "🟡"],
+          },
+          {
+            seq: ["⬛", "⬜", "⬛", "⬜", "⬛"],
+            answer: "⬜",
+            distractors: ["⬛", "🟫", "🔲"],
+          },
+          {
+            seq: ["🌞", "🌙", "🌞", "🌙", "🌞"],
+            answer: "🌙",
+            distractors: ["🌞", "⭐", "☀️"],
+          },
+          {
+            seq: ["🐱", "🐶", "🐱", "🐶", "🐱", "🐶"],
+            answer: "🐱",
+            distractors: ["🐶", "🐰", "🐸"],
+          },
+          {
+            seq: ["🍎", "🍌", "🍎", "🍌", "🍎"],
+            answer: "🍌",
+            distractors: ["🍎", "🍊", "🍇"],
+          },
+          {
+            seq: ["💙", "💛", "💙", "💛", "💙", "💛"],
+            answer: "💙",
+            distractors: ["💛", "💚", "💜"],
+          },
+          {
+            seq: ["⭐", "🌙", "⭐", "🌙", "⭐"],
+            answer: "🌙",
+            distractors: ["⭐", "☀️", "🌟"],
+          },
+          {
+            seq: ["🟢", "🟡", "🟢", "🟡", "🟢", "🟡"],
+            answer: "🟢",
+            distractors: ["🟡", "🔴", "🔵"],
+          },
+          {
+            seq: ["🦁", "🐻", "🦁", "🐻", "🦁"],
+            answer: "🐻",
+            distractors: ["🦁", "🐯", "🐼"],
+          },
+          {
+            seq: ["🔵", "🔴", "🟢", "🔵", "🔴"],
+            answer: "🟢",
+            distractors: ["🔵", "🔴", "🟡"],
+          },
+          {
+            seq: ["🌸", "🌼", "🌸", "🌼", "🌸", "🌼"],
+            answer: "🌸",
+            distractors: ["🌼", "🌺", "🌻"],
+          },
+          {
+            seq: ["🎈", "🎁", "🎈", "🎁", "🎈"],
+            answer: "🎁",
+            distractors: ["🎈", "🎊", "🎉"],
+          },
+        ];
+        return shuffleArray(patterns).slice(0, 8);
+      }
+
+      // NIVEAU 2: motifs plus complexes (croissants, alternance double, triple)
+      function generateLevel2Questions() {
+        const patterns = [
+          {
+            seq: ["🌑", "🌓", "🌕", "🌑", "🌓"],
+            answer: "🌕",
+            distractors: ["🌑", "🌓", "🌘"],
+          },
+          {
+            seq: ["🐶", "🐶", "🐱", "🐱", "🐶", "🐶"],
+            answer: "🐱",
+            distractors: ["🐶", "🐰", "🐸"],
+          },
+          {
+            seq: ["🔴", "🔴", "🔵", "🔴", "🔴"],
+            answer: "🔵",
+            distractors: ["🔴", "🟢", "🟡"],
+          },
+          {
+            seq: ["⬆️", "➡️", "⬇️", "⬅️", "⬆️"],
+            answer: "➡️",
+            distractors: ["⬇️", "⬅️", "⬆️"],
+          },
+          {
+            seq: ["🐣", "🐥", "🐔", "🐣", "🐥"],
+            answer: "🐔",
+            distractors: ["🐣", "🐥", "🐧"],
+          },
+          {
+            seq: ["❤️", "❤️", "💛", "💛", "❤️", "❤️"],
+            answer: "💛",
+            distractors: ["❤️", "💙", "💚"],
+          },
+          {
+            seq: ["🍇", "🍊", "🍋", "🍇", "🍊"],
+            answer: "🍋",
+            distractors: ["🍇", "🍊", "🍎"],
+          },
+          {
+            seq: ["🟥", "🟧", "🟨", "🟩", "🟥", "🟧", "🟨"],
+            answer: "🟩",
+            distractors: ["🟥", "🟧", "🟦"],
+          },
+          {
+            seq: ["⭐", "⭐", "⭐", "🌙", "⭐", "⭐", "⭐"],
+            answer: "🌙",
+            distractors: ["⭐", "☀️", "🌟"],
+          },
+          {
+            seq: ["🎵", "🎵", "🎶", "🎵", "🎵"],
+            answer: "🎶",
+            distractors: ["🎵", "🎼", "🎤"],
+          },
+          {
+            seq: ["🐟", "🐟", "🐙", "🐟", "🐟"],
+            answer: "🐙",
+            distractors: ["🐟", "🐳", "🦈"],
+          },
+          {
+            seq: ["🌈", "☁️", "☁️", "🌈", "☁️"],
+            answer: "☁️",
+            distractors: ["🌈", "🌤️", "⛅"],
+          },
+        ];
+        return shuffleArray(patterns).slice(0, 8);
+      }
+
+      // NIVEAU 3: suites combinees complexes (logique num+emoji, croissante, etc.)
+      function generateLevel3Questions() {
+        const patterns = [
+          {
+            seq: ["1️⃣", "🔴", "2️⃣", "🔵", "3️⃣"],
+            answer: "🟢",
+            distractors: ["🔴", "🔵", "3️⃣"],
+          },
+          {
+            seq: ["⭐", "⭐⭐", "⭐⭐⭐"],
+            answer: "⭐⭐⭐⭐",
+            distractors: ["⭐⭐", "⭐⭐⭐", "⭐"],
+          },
+          {
+            seq: ["🅰️", "1️⃣", "🅱️", "2️⃣", "🅰️", "3️⃣"],
+            answer: "🅱️",
+            distractors: ["🅰️", "1️⃣", "4️⃣"],
+          },
+          {
+            seq: ["🟢", "🟢", "🔵", "🟢", "🟢", "🟢", "🔵", "🔵"],
+            answer: "🟢",
+            distractors: ["🔵", "🟡", "🔴"],
+          },
+          {
+            seq: ["🌍", "🌙", "🌙", "🌍", "🌙", "🌙", "🌙", "🌍"],
+            answer: "🌙",
+            distractors: ["🌍", "⭐", "☀️"],
+          },
+          {
+            seq: ["🎲", "🎲", "🎯", "🎲", "🎲", "🎲", "🎯", "🎯"],
+            answer: "🎲",
+            distractors: ["🎯", "🎮", "🎪"],
+          },
+          {
+            seq: ["💎", "🔶", "💎", "💎", "🔶", "🔶", "💎", "💎", "💎"],
+            answer: "🔶",
+            distractors: ["💎", "🔷", "🔸"],
+          },
+          {
+            seq: ["1️⃣", "🍎", "2️⃣", "🍎", "🍎", "3️⃣"],
+            answer: "🍎",
+            distractors: ["4️⃣", "🍌", "🍊"],
+          },
+          {
+            seq: ["🔴", "🔵", "🔵", "🔴", "🔵", "🔵", "🔵", "🔴"],
+            answer: "🔵",
+            distractors: ["🔴", "🟢", "🟡"],
+          },
+          {
+            seq: ["🌸", "🌺", "🌻", "🌷", "🌸", "🌺", "🌻"],
+            answer: "🌷",
+            distractors: ["🌸", "🌺", "🌻"],
+          },
+          {
+            seq: ["⬛", "⬜", "⬛", "⬜", "⬜", "⬛", "⬜", "⬜", "⬜"],
+            answer: "⬛",
+            distractors: ["⬜", "🔲", "🔳"],
+          },
+          {
+            seq: ["🦊", "🐻", "🐰", "🦊", "🐻", "🐰", "🦊"],
+            answer: "🐻",
+            distractors: ["🦊", "🐰", "🐶"],
+          },
+        ];
+
+        return shuffleArray(patterns).slice(0, 8);
+      }
+
+      function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      // ---- Etat du jeu ----
+      let currentLevel = 1;
+      let currentQuestionIndex = 0;
+      let questions = [];
+      let score = 0;
+      let streak = 0;
+      let maxStreak = 0;
+      let totalCorrect = 0;
+      let totalQuestions = 0;
+      let isAnswering = false;
+
+      // ---- Demarrage ----
+      function startGame() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("game-container").style.display = "flex";
+        currentLevel = 1;
+        score = 0;
         streak = 0;
-        showFeedback(false);
+        maxStreak = 0;
+        totalCorrect = 0;
+        totalQuestions = 0;
+        safeGameEvent(() => GameAPI.gameStarted());
+        startLevel();
+      }
 
-        // Montrer la bonne reponse
-        buttons.forEach(btn => {
-            if (btn.dataset.value === q.answer) {
-                btn.classList.add('correct');
-            }
+      function startLevel() {
+        currentQuestionIndex = 0;
+        switch (currentLevel) {
+          case 1:
+            questions = generateLevel1Questions();
+            break;
+          case 2:
+            questions = generateLevel2Questions();
+            break;
+          case 3:
+            questions = generateLevel3Questions();
+            break;
+        }
+        updateUI();
+        showQuestion();
+      }
+
+      function updateUI() {
+        document.getElementById("level-badge").textContent =
+          "Niveau " + currentLevel;
+        document.getElementById("score-badge").textContent = score + " pts";
+        document.getElementById("streak-badge").textContent = streak + "x";
+        const totalInLevel = questions.length;
+        const progress = (currentQuestionIndex / totalInLevel) * 100;
+        document.getElementById("progress-bar").style.width = progress + "%";
+        document.getElementById("question-counter").textContent =
+          "Question " + (currentQuestionIndex + 1) + " / " + totalInLevel;
+      }
+
+      function showQuestion() {
+        if (currentQuestionIndex >= questions.length) {
+          endLevel();
+          return;
+        }
+
+        isAnswering = false;
+        const q = questions[currentQuestionIndex];
+        const seqArea = document.getElementById("sequence-area");
+        seqArea.innerHTML = "";
+
+        // Place le "?" a un endroit logique (la fin de la suite)
+        const displaySeq = [...q.seq];
+        // Le dernier element est la reponse, on le remplace par "?"
+        displaySeq.push("?");
+
+        // Afficher les elements avec animation progressive
+        displaySeq.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.className = "seq-item pop-in" + (item === "?" ? " mystery" : "");
+          div.textContent = item;
+          div.style.animationDelay = i * 0.08 + "s";
+          div.style.opacity = "0";
+          seqArea.appendChild(div);
         });
 
-        const mysteryEl = document.querySelector('.seq-item.mystery');
-        if (mysteryEl) {
-            mysteryEl.classList.remove('mystery');
+        // Preparer les choix
+        const choices = shuffleArray([q.answer, ...q.distractors]);
+        const buttons = document.querySelectorAll(".choice-btn");
+        buttons.forEach((btn, i) => {
+          btn.textContent = choices[i];
+          btn.className = "choice-btn";
+          btn.disabled = false;
+          btn.dataset.value = choices[i];
+        });
+
+        updateUI();
+      }
+
+      function checkAnswer(index) {
+        if (isAnswering) return;
+        isAnswering = true;
+
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll(".choice-btn");
+        const selectedBtn = buttons[index];
+        const selectedValue = selectedBtn.dataset.value;
+        const isCorrect = selectedValue === q.answer;
+
+        // Desactiver tous les boutons
+        buttons.forEach((btn) => (btn.disabled = true));
+
+        if (isCorrect) {
+          selectedBtn.classList.add("correct");
+          score += 10 + currentLevel * 5 + streak * 2;
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+          totalCorrect++;
+          showFeedback(true);
+          spawnConfetti(25);
+          safeGameEvent(() => GameAPI.actionPerformed("bonne reponse"));
+
+          if (streak > 0 && streak % 3 === 0) {
+            safeGameEvent(() => GameAPI.itemCollected("suite trouvee"));
+          }
+
+          // Reveler la bonne reponse dans la suite
+          const mysteryEl = document.querySelector(".seq-item.mystery");
+          if (mysteryEl) {
+            mysteryEl.classList.remove("mystery");
             mysteryEl.textContent = q.answer;
-            mysteryEl.style.background = 'rgba(68, 214, 44, 0.2)';
-            mysteryEl.style.borderColor = 'var(--correct-green)';
+            mysteryEl.style.background = "rgba(68, 214, 44, 0.3)";
+            mysteryEl.style.borderColor = "var(--correct-green)";
+          }
+        } else {
+          selectedBtn.classList.add("wrong");
+          streak = 0;
+          showFeedback(false);
+
+          // Montrer la bonne reponse
+          buttons.forEach((btn) => {
+            if (btn.dataset.value === q.answer) {
+              btn.classList.add("correct");
+            }
+          });
+
+          const mysteryEl = document.querySelector(".seq-item.mystery");
+          if (mysteryEl) {
+            mysteryEl.classList.remove("mystery");
+            mysteryEl.textContent = q.answer;
+            mysteryEl.style.background = "rgba(68, 214, 44, 0.2)";
+            mysteryEl.style.borderColor = "var(--correct-green)";
+          }
         }
-    }
 
-    totalQuestions++;
-    updateUI();
+        totalQuestions++;
+        updateUI();
 
-    // Question suivante apres delai
-    setTimeout(() => {
-        currentQuestionIndex++;
-        showQuestion();
-    }, 1400);
-}
+        // Question suivante apres delai
+        setTimeout(() => {
+          currentQuestionIndex++;
+          showQuestion();
+        }, 1400);
+      }
 
-function endLevel() {
-    safeGameEvent(() => GameAPI.levelCompleted(currentLevel));
+      function endLevel() {
+        safeGameEvent(() => GameAPI.levelCompleted(currentLevel));
 
-    if (currentLevel >= 3) {
-        endGame();
-        return;
-    }
+        if (currentLevel >= 3) {
+          endGame();
+          return;
+        }
 
-    // Afficher transition
-    const trans = document.getElementById('level-transition');
-    const emojis = ['🌟', '🚀', '👑'];
-    const descs = [
-        'Les suites deviennent plus longues avec des motifs differents !',
-        'Attention, les suites sont maintenant combinees et complexes !'
-    ];
+        // Afficher transition
+        const trans = document.getElementById("level-transition");
+        const emojis = ["🌟", "🚀", "👑"];
+        const descs = [
+          "Les suites deviennent plus longues avec des motifs differents !",
+          "Attention, les suites sont maintenant combinees et complexes !",
+        ];
 
-    document.getElementById('level-emoji').textContent = emojis[currentLevel];
-    document.getElementById('level-title').textContent = 'Niveau ' + (currentLevel + 1) + ' !';
-    document.getElementById('level-desc').textContent = descs[currentLevel - 1];
-    trans.classList.add('show');
-    spawnConfetti(40);
-}
+        document.getElementById("level-emoji").textContent =
+          emojis[currentLevel];
+        document.getElementById("level-title").textContent =
+          "Niveau " + (currentLevel + 1) + " !";
+        document.getElementById("level-desc").textContent =
+          descs[currentLevel - 1];
+        trans.classList.add("show");
+        spawnConfetti(40);
+      }
 
-function nextLevel() {
-    document.getElementById('level-transition').classList.remove('show');
-    currentLevel++;
-    startLevel();
-}
+      function nextLevel() {
+        document.getElementById("level-transition").classList.remove("show");
+        currentLevel++;
+        startLevel();
+      }
 
-function endGame() {
-    safeGameEvent(() => GameAPI.gameCompleted());
-    document.getElementById('game-container').style.display = 'none';
+      function endGame() {
+        safeGameEvent(() => GameAPI.gameCompleted());
+        document.getElementById("game-container").style.display = "none";
 
-    const pct = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
-    let starsCount = 1;
-    if (pct >= 50) starsCount = 2;
-    if (pct >= 75) starsCount = 3;
-    if (pct >= 90) starsCount = 4;
-    if (pct === 100) starsCount = 5;
+        const pct =
+          totalQuestions > 0
+            ? Math.round((totalCorrect / totalQuestions) * 100)
+            : 0;
+        let starsCount = 1;
+        if (pct >= 50) starsCount = 2;
+        if (pct >= 75) starsCount = 3;
+        if (pct >= 90) starsCount = 4;
+        if (pct === 100) starsCount = 5;
 
-    const starsStr = '⭐'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
-    document.getElementById('stars-result').textContent = starsStr;
-    document.getElementById('final-score').textContent = score + ' points';
+        const starsStr = "⭐".repeat(starsCount) + "☆".repeat(5 - starsCount);
+        document.getElementById("stars-result").textContent = starsStr;
+        document.getElementById("final-score").textContent = score + " points";
 
-    let msg = '';
-    if (pct === 100) msg = 'Incroyable ! Tu es un genie des suites logiques !';
-    else if (pct >= 90) msg = 'Impressionnant ! Tu es presque parfait !';
-    else if (pct >= 75) msg = 'Tres bien ! Tu as un super sens logique !';
-    else if (pct >= 50) msg = 'Bien joue ! Continue a t\'entrainer !';
-    else msg = 'Bon debut ! Les suites n\'ont pas fini de livrer leurs secrets !';
+        let msg = "";
+        if (pct === 100)
+          msg = "Incroyable ! Tu es un genie des suites logiques !";
+        else if (pct >= 90) msg = "Impressionnant ! Tu es presque parfait !";
+        else if (pct >= 75) msg = "Tres bien ! Tu as un super sens logique !";
+        else if (pct >= 50) msg = "Bien joue ! Continue a t'entrainer !";
+        else
+          msg =
+            "Bon debut ! Les suites n'ont pas fini de livrer leurs secrets !";
 
-    document.getElementById('end-message').textContent = msg + ' (' + totalCorrect + '/' + totalQuestions + ' bonnes reponses, meilleure serie : ' + maxStreak + ')';
+        document.getElementById("end-message").textContent =
+          msg +
+          " (" +
+          totalCorrect +
+          "/" +
+          totalQuestions +
+          " bonnes reponses, meilleure serie : " +
+          maxStreak +
+          ")";
 
-    document.getElementById('end-screen').classList.remove('hidden');
-    spawnConfetti(60);
-}
+        document.getElementById("end-screen").classList.remove("hidden");
+        spawnConfetti(60);
+      }
 
-function restartGame() {
-    document.getElementById('end-screen').classList.add('hidden');
-    document.getElementById('start-screen').classList.remove('hidden');
-}
-</script>
-
-</body>
+      function restartGame() {
+        document.getElementById("end-screen").classList.add("hidden");
+        document.getElementById("start-screen").classList.remove("hidden");
+      }
+    </script>
+  </body>
 </html>

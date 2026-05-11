@@ -4,7 +4,7 @@
 // Enregistre chaque partie jouée par utilisateur
 // Stocké dans localStorage, limité à 200 entrées max
 
-const GAME_HISTORY_KEY = 'game-lena-game-history';
+const GAME_HISTORY_KEY = "game-lena-game-history";
 const MAX_HISTORY_ENTRIES = 200;
 
 export interface GamePlayRecord {
@@ -21,7 +21,7 @@ function loadHistory(): GamePlayRecord[] {
     if (!stored) return [];
     return JSON.parse(stored);
   } catch (error) {
-    console.error('Erreur lors du chargement de l\'historique:', error);
+    console.error("Erreur lors du chargement de l'historique:", error);
     return [];
   }
 }
@@ -31,12 +31,16 @@ function saveHistory(records: GamePlayRecord[]): void {
   try {
     localStorage.setItem(GAME_HISTORY_KEY, JSON.stringify(records));
   } catch (error) {
-    console.error('Erreur lors de la sauvegarde de l\'historique:', error);
+    console.error("Erreur lors de la sauvegarde de l'historique:", error);
   }
 }
 
 // Enregistrer une partie jouée
-export function recordGamePlay(userId: string, gameId: string, points: number): void {
+export function recordGamePlay(
+  userId: string,
+  gameId: string,
+  points: number,
+): void {
   const history = loadHistory();
 
   const record: GamePlayRecord = {
@@ -56,14 +60,14 @@ export function recordGamePlay(userId: string, gameId: string, points: number): 
   saveHistory(history);
 
   // Notifier les composants qui écoutent les mises à jour
-  window.dispatchEvent(new Event('gameHistoryUpdated'));
+  window.dispatchEvent(new Event("gameHistoryUpdated"));
 }
 
 // Retourner l'historique d'un utilisateur, trié par date desc
 export function getGameHistory(userId: string): GamePlayRecord[] {
   const history = loadHistory();
   return history
-    .filter(record => record.userId === userId)
+    .filter((record) => record.userId === userId)
     .sort((a, b) => b.timestamp - a.timestamp);
 }
 
@@ -105,7 +109,7 @@ export function getGameStats(userId: string): {
 // Retourner les derniers jeux joués (dédupliqués), limités par `limit`
 export function getLastPlayedGames(
   userId: string,
-  limit: number
+  limit: number,
 ): { gameId: string; lastPlayed: number }[] {
   const userHistory = getGameHistory(userId); // déjà trié par date desc
 

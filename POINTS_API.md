@@ -24,7 +24,7 @@ Le système de points permet aux jeux HTML embarqués dans l'application de comm
 
 ```javascript
 // Le joueur collecte un objet
-GameAPI.itemCollected('pièce d\'or');
+GameAPI.itemCollected("pièce d'or");
 
 // Le joueur termine un niveau
 GameAPI.levelCompleted(1);
@@ -40,7 +40,9 @@ C'est tout! 🎉
 ### Méthodes disponibles
 
 #### `GameAPI.gameStarted()`
+
 Notifie que le jeu a démarré.
+
 - **Points**: 5 (déjà attribués automatiquement)
 - **Quand l'utiliser**: Optionnel, car les points sont déjà donnés au chargement
 
@@ -49,7 +51,9 @@ GameAPI.gameStarted();
 ```
 
 #### `GameAPI.gameCompleted()`
+
 Notifie que le jeu est terminé (victoire).
+
 - **Points**: 50
 - **Quand l'utiliser**: Quand le joueur gagne/termine le jeu
 
@@ -58,7 +62,9 @@ GameAPI.gameCompleted();
 ```
 
 #### `GameAPI.levelCompleted(level)`
+
 Notifie qu'un niveau a été complété.
+
 - **Points**: 20
 - **Paramètre**: `level` (number) - Le numéro du niveau
 - **Quand l'utiliser**: À la fin de chaque niveau
@@ -69,60 +75,68 @@ GameAPI.levelCompleted(2); // Niveau 2 terminé
 ```
 
 #### `GameAPI.achievementUnlocked(achievement)`
+
 Notifie qu'un succès a été débloqué.
+
 - **Points**: 30
 - **Paramètre**: `achievement` (string) - Le nom du succès
 - **Quand l'utiliser**: Quand le joueur débloque un succès
 
 ```javascript
-GameAPI.achievementUnlocked('Première victoire');
-GameAPI.achievementUnlocked('10 collectes parfaites');
+GameAPI.achievementUnlocked("Première victoire");
+GameAPI.achievementUnlocked("10 collectes parfaites");
 ```
 
 #### `GameAPI.actionPerformed(action)`
+
 Notifie qu'une action a été effectuée.
+
 - **Points**: 2
 - **Paramètre**: `action` (string) - Le nom de l'action
 - **Quand l'utiliser**: Pour les petites actions répétitives
 
 ```javascript
-GameAPI.actionPerformed('Saut');
-GameAPI.actionPerformed('Clic correct');
+GameAPI.actionPerformed("Saut");
+GameAPI.actionPerformed("Clic correct");
 ```
 
 #### `GameAPI.itemCollected(item)`
+
 Notifie qu'un objet a été collecté.
+
 - **Points**: 10
 - **Paramètre**: `item` (string) - Le nom de l'objet
 - **Quand l'utiliser**: Quand le joueur collecte un objet
 
 ```javascript
-GameAPI.itemCollected('étoile');
-GameAPI.itemCollected('pièce');
-GameAPI.itemCollected('gemme');
+GameAPI.itemCollected("étoile");
+GameAPI.itemCollected("pièce");
+GameAPI.itemCollected("gemme");
 ```
 
 #### `GameAPI.customEvent(eventType, points, data)`
+
 Envoie un événement personnalisé avec des points personnalisés.
+
 - **Paramètres**:
   - `eventType` (string) - Type d'événement (voir les types ci-dessous)
   - `points` (number) - Nombre de points à attribuer
   - `data` (object) - Données supplémentaires (optionnel)
 
 ```javascript
-GameAPI.customEvent('LEVEL_COMPLETED', 50, { level: 10, time: 120 });
+GameAPI.customEvent("LEVEL_COMPLETED", 50, { level: 10, time: 120 });
 ```
 
 ## 🎯 Configuration des points par défaut
 
-| Événement | Points | Usage recommandé |
-|-----------|--------|------------------|
-| `GAME_STARTED` | 5 | Démarrage du jeu (automatique) |
-| `GAME_COMPLETED` | 50 | Victoire finale |
-| `LEVEL_COMPLETED` | 20 | Fin de niveau |
-| `ACHIEVEMENT_UNLOCKED` | 30 | Succès débloqué |
-| `ACTION_PERFORMED` | 2 | Petites actions répétitives |
-| `ITEM_COLLECTED` | 10 | Collecte d'objets |
+| Événement              | Points | Usage recommandé               |
+| ---------------------- | ------ | ------------------------------ |
+| `GAME_STARTED`         | 5      | Démarrage du jeu (automatique) |
+| `GAME_COMPLETED`       | 50     | Victoire finale                |
+| `LEVEL_COMPLETED`      | 20     | Fin de niveau                  |
+| `ACHIEVEMENT_UNLOCKED` | 30     | Succès débloqué                |
+| `ACTION_PERFORMED`     | 2      | Petites actions répétitives    |
+| `ITEM_COLLECTED`       | 10     | Collecte d'objets              |
 
 ## 💡 Exemples pratiques
 
@@ -135,7 +149,7 @@ let score = 0;
 // Collecter des pièces
 function collectCoin() {
   score += 10;
-  GameAPI.itemCollected('pièce');
+  GameAPI.itemCollected("pièce");
   updateScoreDisplay();
 }
 
@@ -143,7 +157,7 @@ function collectCoin() {
 function finishLevel(levelNumber) {
   GameAPI.levelCompleted(levelNumber);
   if (levelNumber === 10) {
-    GameAPI.achievementUnlocked('Maître de la collecte');
+    GameAPI.achievementUnlocked("Maître de la collecte");
   }
 }
 
@@ -159,11 +173,11 @@ function winGame() {
 ```javascript
 // Bonne réponse
 function correctAnswer() {
-  GameAPI.actionPerformed('Réponse correcte');
+  GameAPI.actionPerformed("Réponse correcte");
   questionsCorrect++;
 
   if (questionsCorrect === 5) {
-    GameAPI.achievementUnlocked('5 bonnes réponses d\'affilée');
+    GameAPI.achievementUnlocked("5 bonnes réponses d'affilée");
   }
 }
 
@@ -183,11 +197,11 @@ function wordCompleted(word) {
 ```javascript
 // Détruire un ennemi
 function enemyDestroyed() {
-  GameAPI.actionPerformed('Ennemi vaincu');
+  GameAPI.actionPerformed("Ennemi vaincu");
   enemiesDefeated++;
 
   if (enemiesDefeated >= 50) {
-    GameAPI.achievementUnlocked('Guerrier invincible');
+    GameAPI.achievementUnlocked("Guerrier invincible");
   }
 }
 
@@ -212,13 +226,13 @@ function bossDefeated() {
 // Bon ✅
 function collectStar() {
   showSparkles();
-  playSound('collect');
-  GameAPI.itemCollected('étoile');
+  playSound("collect");
+  GameAPI.itemCollected("étoile");
 }
 
 // À éviter ❌
 function collectStar() {
-  GameAPI.itemCollected('étoile'); // Sans feedback visuel
+  GameAPI.itemCollected("étoile"); // Sans feedback visuel
 }
 ```
 
@@ -226,12 +240,12 @@ function collectStar() {
 
 ```javascript
 // Bon ✅
-GameAPI.achievementUnlocked('Première victoire sans erreur');
-GameAPI.itemCollected('clé dorée du château');
+GameAPI.achievementUnlocked("Première victoire sans erreur");
+GameAPI.itemCollected("clé dorée du château");
 
 // À éviter ❌
-GameAPI.achievementUnlocked('Achievement 1');
-GameAPI.itemCollected('item');
+GameAPI.achievementUnlocked("Achievement 1");
+GameAPI.itemCollected("item");
 ```
 
 ### 4. Ne pas abuser des points
@@ -245,7 +259,7 @@ function mouseMove() {
 
 // À éviter ❌
 function mouseMove() {
-  GameAPI.actionPerformed('Mouvement'); // Trop fréquent!
+  GameAPI.actionPerformed("Mouvement"); // Trop fréquent!
 }
 ```
 
@@ -271,6 +285,7 @@ L'API affiche automatiquement des logs dans la console:
 ## 🎵 Sons et animations
 
 Le système gère automatiquement:
+
 - **Sons**: Différents sons selon le type d'événement
 - **Notifications**: Popup animée avec le nombre de points
 - **Affichage**: Mise à jour en temps réel du compteur
@@ -280,6 +295,7 @@ Vous n'avez rien à faire, tout est géré automatiquement! 🎉
 ## 🔒 Sécurité
 
 L'API vérifie automatiquement:
+
 - Que les messages viennent du même domaine
 - Que la structure des messages est valide
 - Que les événements sont reconnus
@@ -288,12 +304,12 @@ L'API vérifie automatiquement:
 
 ```typescript
 type GameEvent =
-  | 'GAME_STARTED'
-  | 'GAME_COMPLETED'
-  | 'LEVEL_COMPLETED'
-  | 'ACHIEVEMENT_UNLOCKED'
-  | 'ACTION_PERFORMED'
-  | 'ITEM_COLLECTED';
+  | "GAME_STARTED"
+  | "GAME_COMPLETED"
+  | "LEVEL_COMPLETED"
+  | "ACHIEVEMENT_UNLOCKED"
+  | "ACTION_PERFORMED"
+  | "ITEM_COLLECTED";
 ```
 
 ## ❓ FAQ

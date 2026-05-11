@@ -1,9 +1,9 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect } from 'react';
-import { ProfileEditor } from '../components/ProfileEditor';
-import { updateUserProfile, loadUser, deleteUser } from '../store/usersStore';
-import { navigateWithTransition } from '../utils/navigation';
-import { playWhooshSound } from '../utils/sounds';
+import { useNavigate, useParams } from "react-router-dom";
+import { useEffect } from "react";
+import { ProfileEditor } from "../components/ProfileEditor";
+import { updateUserProfile, loadUser, deleteUser } from "../store/usersStore";
+import { navigateWithTransition } from "../utils/navigation";
+import { playWhooshSound } from "../utils/sounds";
 
 export function ProfileEditorPage() {
   const navigate = useNavigate();
@@ -15,7 +15,7 @@ export function ProfileEditorPage() {
   // Si pas d'utilisateur trouvé, retour à la sélection
   useEffect(() => {
     if (!user) {
-      navigateWithTransition(navigate, '/');
+      navigateWithTransition(navigate, "/");
     }
   }, [user, navigate]);
 
@@ -29,7 +29,7 @@ export function ProfileEditorPage() {
 
     // Retour à la sélection
     playWhooshSound();
-    setTimeout(() => navigateWithTransition(navigate, '/'), 100);
+    setTimeout(() => navigateWithTransition(navigate, "/"), 100);
   };
 
   const handleDelete = () => {
@@ -38,12 +38,12 @@ export function ProfileEditorPage() {
 
     // Retour à la sélection
     playWhooshSound();
-    setTimeout(() => navigateWithTransition(navigate, '/'), 100);
+    setTimeout(() => navigateWithTransition(navigate, "/"), 100);
   };
 
   const handleCancel = () => {
     playWhooshSound();
-    setTimeout(() => navigateWithTransition(navigate, '/'), 100);
+    setTimeout(() => navigateWithTransition(navigate, "/"), 100);
   };
 
   return (

@@ -1,18 +1,22 @@
-import { useEffect, useRef } from 'react';
-import { useUser } from '../context/UserContext';
-import { playVictorySound, playSparkleSound, playBoingSound } from '../utils/sounds';
-import { recordPointsEarned } from '../store/challengeStore';
+import { useEffect, useRef } from "react";
+import { useUser } from "../context/UserContext";
+import {
+  playVictorySound,
+  playSparkleSound,
+  playBoingSound,
+} from "../utils/sounds";
+import { recordPointsEarned } from "../store/challengeStore";
 
 // Standardized message protocol for games
 export interface GameMessage {
-  type: 'GAME_EVENT';
+  type: "GAME_EVENT";
   event:
-    | 'GAME_STARTED'
-    | 'GAME_COMPLETED'
-    | 'LEVEL_COMPLETED'
-    | 'ACHIEVEMENT_UNLOCKED'
-    | 'ACTION_PERFORMED'
-    | 'ITEM_COLLECTED';
+    | "GAME_STARTED"
+    | "GAME_COMPLETED"
+    | "LEVEL_COMPLETED"
+    | "ACHIEVEMENT_UNLOCKED"
+    | "ACTION_PERFORMED"
+    | "ITEM_COLLECTED";
   points?: number;
   data?: {
     level?: number;
@@ -58,7 +62,7 @@ export function useGameMessages() {
       const message = event.data;
 
       // Validate message structure
-      if (!message || message.type !== 'GAME_EVENT' || !message.event) {
+      if (!message || message.type !== "GAME_EVENT" || !message.event) {
         return;
       }
 
@@ -81,7 +85,8 @@ export function useGameMessages() {
 
       if (points > 0) {
         // Add points with reason
-        const reason = message.data?.achievement || message.data?.action || message.event;
+        const reason =
+          message.data?.achievement || message.data?.action || message.event;
         addPoints(points, reason);
 
         // Enregistrer les points pour les defis hebdomadaires
@@ -92,15 +97,15 @@ export function useGameMessages() {
 
         // Play sound based on event type
         switch (message.event) {
-          case 'GAME_COMPLETED':
-          case 'ACHIEVEMENT_UNLOCKED':
+          case "GAME_COMPLETED":
+          case "ACHIEVEMENT_UNLOCKED":
             playVictorySound();
             break;
-          case 'LEVEL_COMPLETED':
+          case "LEVEL_COMPLETED":
             playBoingSound();
             break;
-          case 'ITEM_COLLECTED':
-          case 'ACTION_PERFORMED':
+          case "ITEM_COLLECTED":
+          case "ACTION_PERFORMED":
             playSparkleSound();
             break;
           default:
@@ -109,13 +114,18 @@ export function useGameMessages() {
       }
 
       // Log for debugging
-      console.log('🎮 Game Event:', message.event, `+${points} points`, message.data);
+      console.log(
+        "🎮 Game Event:",
+        message.event,
+        `+${points} points`,
+        message.data,
+      );
     };
 
-    window.addEventListener('message', handleMessage);
+    window.addEventListener("message", handleMessage);
 
     return () => {
-      window.removeEventListener('message', handleMessage);
+      window.removeEventListener("message", handleMessage);
     };
   }, [addPoints]);
 }

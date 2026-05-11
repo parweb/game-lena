@@ -14,7 +14,7 @@ const gameFiles: Record<string, string> = {
   "koala-advanced": "games/jeu-koala-biquette-advanced.html",
   "falling-cube": "games/failling-cube.html",
   "trackpad-carnival": "games/jeu-trackpad-carnaval.html",
-  "memoire": "games/jeu-memoire.html",
+  memoire: "games/jeu-memoire.html",
   "calcul-mental": "games/jeu-calcul-mental.html",
   "mots-melanges": "games/jeu-mots-melanges.html",
   "suite-logique": "games/jeu-suite-logique.html",

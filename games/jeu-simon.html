@@ -1,828 +1,936 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simon des Couleurs - Reproduis la sequence !</title>
     <script src="game-api.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
-        :root {
-            --bg-top: #1a1a2e;
-            --bg-bottom: #16213e;
-            --ink: #ffffff;
-            --panel: rgba(255, 255, 255, 0.9);
-            --panel-border: rgba(255, 255, 255, 0.96);
-            --simon-red: #ff4757;
-            --simon-red-lit: #ff6b81;
-            --simon-blue: #3742fa;
-            --simon-blue-lit: #5352ed;
-            --simon-green: #2ed573;
-            --simon-green-lit: #7bed9f;
-            --simon-yellow: #ffa502;
-            --simon-yellow-lit: #ffcc5c;
-            --success: #2ed573;
-            --error: #ff4757;
+      :root {
+        --bg-top: #1a1a2e;
+        --bg-bottom: #16213e;
+        --ink: #ffffff;
+        --panel: rgba(255, 255, 255, 0.9);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --simon-red: #ff4757;
+        --simon-red-lit: #ff6b81;
+        --simon-blue: #3742fa;
+        --simon-blue-lit: #5352ed;
+        --simon-green: #2ed573;
+        --simon-green-lit: #7bed9f;
+        --simon-yellow: #ffa502;
+        --simon-yellow-lit: #ffcc5c;
+        --success: #2ed573;
+        --error: #ff4757;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 30% 20%,
+            rgba(55, 66, 250, 0.15),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 70% 80%,
+            rgba(46, 213, 115, 0.1),
+            transparent 50%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #0f3460 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(55, 66, 250, 0.2),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #16213e 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+        color: #2d1b4e;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
         }
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
         }
+      }
 
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: #2d1b4e;
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
         }
-
-        body {
-            font-family: 'Baloo 2', cursive;
-            background:
-                radial-gradient(circle at 30% 20%, rgba(55, 66, 250, 0.15), transparent 50%),
-                radial-gradient(circle at 70% 80%, rgba(46, 213, 115, 0.1), transparent 50%),
-                linear-gradient(135deg, var(--bg-top) 0%, #0f3460 50%, var(--bg-bottom) 100%);
-            color: var(--ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+        50% {
+          transform: translateY(-10px);
         }
+      }
 
-        /* ===================== ECRAN DE DEMARRAGE ===================== */
-        #startScreen {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            background:
-                radial-gradient(circle at 30% 30%, rgba(55, 66, 250, 0.2), transparent 50%),
-                linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #16213e 100%);
-            padding: 20px;
-        }
+      .rules {
+        background: rgba(55, 66, 250, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
 
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        color: white;
+      }
+
+      .btn-replay {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(26, 26, 46, 0.8);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.15);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #3742fa, #5352ed);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 70px 15px 15px;
+        gap: 20px;
+      }
+
+      /* Message central */
+      #gameMessage {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vw, 1.8rem);
+        text-align: center;
+        min-height: 2.5em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      /* ===================== SIMON BOARD ===================== */
+      .simon-board {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: clamp(8px, 2vw, 16px);
+        width: clamp(220px, 55vmin, 380px);
+        height: clamp(220px, 55vmin, 380px);
+      }
+
+      .simon-btn {
+        border: none;
+        border-radius: 24px;
+        cursor: pointer;
+        transition:
+          filter 0.1s ease,
+          transform 0.1s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .simon-btn::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+      }
+
+      .simon-btn:active:not(.disabled) {
+        transform: scale(0.96);
+      }
+
+      .simon-btn.disabled {
+        cursor: default;
+      }
+
+      .simon-btn.lit {
+        transform: scale(1.04);
+      }
+
+      /* Individual button colors */
+      #btn-red {
+        background: var(--simon-red);
+        box-shadow:
+          0 6px 20px rgba(255, 71, 87, 0.3),
+          inset 0 -4px 10px rgba(0, 0, 0, 0.15);
+        border-radius: 24px 24px 24px 60px;
+      }
+      #btn-red.lit {
+        background: var(--simon-red-lit);
+        box-shadow:
+          0 0 40px rgba(255, 71, 87, 0.7),
+          0 0 80px rgba(255, 71, 87, 0.3),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      #btn-blue {
+        background: var(--simon-blue);
+        box-shadow:
+          0 6px 20px rgba(55, 66, 250, 0.3),
+          inset 0 -4px 10px rgba(0, 0, 0, 0.15);
+        border-radius: 24px 24px 60px 24px;
+      }
+      #btn-blue.lit {
+        background: var(--simon-blue-lit);
+        box-shadow:
+          0 0 40px rgba(55, 66, 250, 0.7),
+          0 0 80px rgba(55, 66, 250, 0.3),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      #btn-green {
+        background: var(--simon-green);
+        box-shadow:
+          0 6px 20px rgba(46, 213, 115, 0.3),
+          inset 0 -4px 10px rgba(0, 0, 0, 0.15);
+        border-radius: 24px 60px 24px 24px;
+      }
+      #btn-green.lit {
+        background: var(--simon-green-lit);
+        box-shadow:
+          0 0 40px rgba(46, 213, 115, 0.7),
+          0 0 80px rgba(46, 213, 115, 0.3),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      #btn-yellow {
+        background: var(--simon-yellow);
+        box-shadow:
+          0 6px 20px rgba(255, 165, 2, 0.3),
+          inset 0 -4px 10px rgba(0, 0, 0, 0.15);
+        border-radius: 60px 24px 24px 24px;
+      }
+      #btn-yellow.lit {
+        background: var(--simon-yellow-lit);
+        box-shadow:
+          0 0 40px rgba(255, 165, 2, 0.7),
+          0 0 80px rgba(255, 165, 2, 0.3),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Center circle */
+      .simon-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: clamp(60px, 16vmin, 100px);
+        height: clamp(60px, 16vmin, 100px);
+        background: var(--bg-top);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vmin, 2rem);
+        color: white;
+        box-shadow:
+          0 4px 20px rgba(0, 0, 0, 0.4),
+          inset 0 2px 8px rgba(255, 255, 255, 0.1);
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      /* ===================== OVERLAYS ===================== */
+      #resultOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .result-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+        color: #2d1b4e;
+      }
+
+      .result-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+      }
+
+      .result-panel p {
+        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+        line-height: 1.5;
+        margin: 8px 0;
+      }
+
+      .result-score {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        color: #3742fa;
+        margin: 10px 0;
+      }
+
+      .result-stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== FEEDBACK FLASH ===================== */
+      #feedbackFlash {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      #feedbackFlash.success {
+        background: radial-gradient(
+          circle,
+          rgba(46, 213, 115, 0.25) 0%,
+          transparent 70%
+        );
+        opacity: 1;
+      }
+
+      #feedbackFlash.error {
+        background: radial-gradient(
+          circle,
+          rgba(255, 71, 87, 0.25) 0%,
+          transparent 70%
+        );
+        opacity: 1;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
         .start-panel {
-            background: var(--panel);
-            border: 4px solid var(--panel-border);
-            border-radius: 32px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-            padding: 30px 40px;
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-            backdrop-filter: blur(10px);
-            animation: floatIn 0.6s ease-out;
-            color: #2d1b4e;
+          padding: 15px 25px;
         }
-
-        @keyframes floatIn {
-            from { opacity: 0; transform: translateY(40px) scale(0.9); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
         .start-panel h1 {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(2rem, 6vw, 3rem);
-            margin: 0 0 5px;
-            color: #2d1b4e;
-            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+          font-size: 1.6rem;
         }
-
-        .start-panel .subtitle {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            margin-bottom: 15px;
-            opacity: 0.85;
-        }
-
-        .start-emojis {
-            font-size: 2.5rem;
-            margin: 10px 0;
-            animation: bounce 2s ease-in-out infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
         .rules {
-            background: rgba(55, 66, 250, 0.08);
-            border-radius: 18px;
-            padding: 15px 20px;
-            margin: 15px 0;
-            text-align: left;
-            font-size: clamp(0.85rem, 2.5vw, 1rem);
-            line-height: 1.6;
+          padding: 8px 12px;
+          margin: 8px 0;
         }
-
-        .rules p {
-            margin: 4px 0;
-        }
-
         .btn {
-            display: inline-block;
-            padding: 14px 40px;
-            border: none;
-            border-radius: 50px;
-            font-family: 'Baloo 2', cursive;
-            font-size: clamp(1.1rem, 3vw, 1.4rem);
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+          padding: 10px 30px;
         }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-        }
-
-        .btn:active {
-            transform: translateY(1px);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-        }
-
-        .btn-play {
-            background: linear-gradient(135deg, #3742fa, #5352ed);
-            color: white;
-            margin-top: 10px;
-        }
-
-        .btn-restart {
-            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
-            color: white;
-        }
-
-        .btn-replay {
-            background: linear-gradient(135deg, #3742fa, #5352ed);
-            color: white;
-        }
-
-        /* ===================== HUD ===================== */
-        #hud {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 50;
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 20px;
-            background: rgba(26, 26, 46, 0.8);
-            backdrop-filter: blur(8px);
-            border-bottom: 3px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .hud-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
-            font-weight: 700;
-        }
-
-        .hud-icon {
-            font-size: 1.3em;
-        }
-
-        .hud-level {
-            background: linear-gradient(135deg, #3742fa, #5352ed);
-            color: white;
-            padding: 4px 16px;
-            border-radius: 20px;
-            font-size: clamp(0.85rem, 2.2vw, 1.05rem);
-        }
-
-        /* ===================== ZONE DE JEU ===================== */
-        #gameArea {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-            padding: 70px 15px 15px;
-            gap: 20px;
-        }
-
-        /* Message central */
-        #gameMessage {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            text-align: center;
-            min-height: 2.5em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        }
-
-        /* ===================== SIMON BOARD ===================== */
         .simon-board {
-            position: relative;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: clamp(8px, 2vw, 16px);
-            width: clamp(220px, 55vmin, 380px);
-            height: clamp(220px, 55vmin, 380px);
+          width: clamp(180px, 45vmin, 280px);
+          height: clamp(180px, 45vmin, 280px);
         }
-
-        .simon-btn {
-            border: none;
-            border-radius: 24px;
-            cursor: pointer;
-            transition: filter 0.1s ease, transform 0.1s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .simon-btn::after {
-            content: '';
-            position: absolute;
-            inset: 6px;
-            border-radius: 18px;
-            background: rgba(255,255,255,0.08);
-            pointer-events: none;
-        }
-
-        .simon-btn:active:not(.disabled) {
-            transform: scale(0.96);
-        }
-
-        .simon-btn.disabled {
-            cursor: default;
-        }
-
-        .simon-btn.lit {
-            transform: scale(1.04);
-        }
-
-        /* Individual button colors */
-        #btn-red {
-            background: var(--simon-red);
-            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.3), inset 0 -4px 10px rgba(0,0,0,0.15);
-            border-radius: 24px 24px 24px 60px;
-        }
-        #btn-red.lit {
-            background: var(--simon-red-lit);
-            box-shadow: 0 0 40px rgba(255, 71, 87, 0.7), 0 0 80px rgba(255, 71, 87, 0.3), inset 0 -2px 6px rgba(0,0,0,0.1);
-        }
-
-        #btn-blue {
-            background: var(--simon-blue);
-            box-shadow: 0 6px 20px rgba(55, 66, 250, 0.3), inset 0 -4px 10px rgba(0,0,0,0.15);
-            border-radius: 24px 24px 60px 24px;
-        }
-        #btn-blue.lit {
-            background: var(--simon-blue-lit);
-            box-shadow: 0 0 40px rgba(55, 66, 250, 0.7), 0 0 80px rgba(55, 66, 250, 0.3), inset 0 -2px 6px rgba(0,0,0,0.1);
-        }
-
-        #btn-green {
-            background: var(--simon-green);
-            box-shadow: 0 6px 20px rgba(46, 213, 115, 0.3), inset 0 -4px 10px rgba(0,0,0,0.15);
-            border-radius: 24px 60px 24px 24px;
-        }
-        #btn-green.lit {
-            background: var(--simon-green-lit);
-            box-shadow: 0 0 40px rgba(46, 213, 115, 0.7), 0 0 80px rgba(46, 213, 115, 0.3), inset 0 -2px 6px rgba(0,0,0,0.1);
-        }
-
-        #btn-yellow {
-            background: var(--simon-yellow);
-            box-shadow: 0 6px 20px rgba(255, 165, 2, 0.3), inset 0 -4px 10px rgba(0,0,0,0.15);
-            border-radius: 60px 24px 24px 24px;
-        }
-        #btn-yellow.lit {
-            background: var(--simon-yellow-lit);
-            box-shadow: 0 0 40px rgba(255, 165, 2, 0.7), 0 0 80px rgba(255, 165, 2, 0.3), inset 0 -2px 6px rgba(0,0,0,0.1);
-        }
-
-        /* Center circle */
-        .simon-center {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: clamp(60px, 16vmin, 100px);
-            height: clamp(60px, 16vmin, 100px);
-            background: var(--bg-top);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Chewy', cursive;
-            font-size: clamp(1.2rem, 4vmin, 2rem);
-            color: white;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4), inset 0 2px 8px rgba(255,255,255,0.1);
-            z-index: 10;
-            pointer-events: none;
-        }
-
-        /* ===================== OVERLAYS ===================== */
-        #resultOverlay {
-            position: fixed;
-            inset: 0;
-            z-index: 200;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(6px);
-            padding: 20px;
-        }
-
-        .result-panel {
-            background: var(--panel);
-            border: 4px solid var(--panel-border);
-            border-radius: 32px;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.4);
-            padding: 30px 40px;
-            text-align: center;
-            max-width: 440px;
-            width: 90%;
-            animation: floatIn 0.5s ease-out;
-            color: #2d1b4e;
-        }
-
-        .result-panel h2 {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(1.6rem, 5vw, 2.4rem);
-            margin: 0 0 10px;
-        }
-
-        .result-panel p {
-            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-            line-height: 1.5;
-            margin: 8px 0;
-        }
-
-        .result-score {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(2rem, 6vw, 3rem);
-            color: #3742fa;
-            margin: 10px 0;
-        }
-
-        .result-stars {
-            font-size: 2rem;
-            margin: 10px 0;
-        }
-
-        .buttons-row {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        /* ===================== FEEDBACK FLASH ===================== */
-        #feedbackFlash {
-            position: fixed;
-            inset: 0;
-            z-index: 90;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.15s ease;
-        }
-
-        #feedbackFlash.success {
-            background: radial-gradient(circle, rgba(46,213,115,0.25) 0%, transparent 70%);
-            opacity: 1;
-        }
-
-        #feedbackFlash.error {
-            background: radial-gradient(circle, rgba(255,71,87,0.25) 0%, transparent 70%);
-            opacity: 1;
-        }
-
-        /* ===================== CONFETTIS ===================== */
-        #confettiCanvas {
-            position: fixed;
-            inset: 0;
-            z-index: 300;
-            pointer-events: none;
-        }
-
-        /* ===================== RESPONSIVE ===================== */
-        @media (max-height: 500px) {
-            .start-panel { padding: 15px 25px; }
-            .start-panel h1 { font-size: 1.6rem; }
-            .rules { padding: 8px 12px; margin: 8px 0; }
-            .btn { padding: 10px 30px; }
-            .simon-board {
-                width: clamp(180px, 45vmin, 280px);
-                height: clamp(180px, 45vmin, 280px);
-            }
-        }
+      }
     </style>
-</head>
-<body>
-
-<!-- Ecran de demarrage -->
-<div id="startScreen">
-    <div class="start-panel">
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
         <h1>Simon des Couleurs</h1>
         <p class="subtitle">Reproduis la sequence de couleurs !</p>
         <div class="start-emojis">🔴 🔵 🟢 🟡</div>
         <div class="rules">
-            <p>👀 Regarde bien la sequence de couleurs</p>
-            <p>👆 Appuie sur les boutons dans le meme ordre</p>
-            <p>🧠 La sequence grandit a chaque tour !</p>
-            <p>🏆 Arrive jusqu'a 10 pour gagner !</p>
+          <p>👀 Regarde bien la sequence de couleurs</p>
+          <p>👆 Appuie sur les boutons dans le meme ordre</p>
+          <p>🧠 La sequence grandit a chaque tour !</p>
+          <p>🏆 Arrive jusqu'a 10 pour gagner !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
     </div>
-</div>
 
-<!-- HUD -->
-<div id="hud">
-    <div class="hud-item">
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
         <span class="hud-icon">🎵</span>
         <span id="sequenceLabel">Sequence : 0</span>
-    </div>
-    <div class="hud-level" id="levelBadge">Tour 1</div>
-    <div class="hud-item">
+      </div>
+      <div class="hud-level" id="levelBadge">Tour 1</div>
+      <div class="hud-item">
         <span class="hud-icon">🏆</span>
         <span id="scoreLabel">Score : 0</span>
+      </div>
     </div>
-</div>
 
-<!-- Zone de jeu -->
-<div id="gameArea">
-    <div id="gameMessage">Regarde bien...</div>
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="gameMessage">Regarde bien...</div>
 
-    <div class="simon-board">
-        <button class="simon-btn disabled" id="btn-red" onclick="playerPress('red')"></button>
-        <button class="simon-btn disabled" id="btn-blue" onclick="playerPress('blue')"></button>
-        <button class="simon-btn disabled" id="btn-green" onclick="playerPress('green')"></button>
-        <button class="simon-btn disabled" id="btn-yellow" onclick="playerPress('yellow')"></button>
+      <div class="simon-board">
+        <button
+          class="simon-btn disabled"
+          id="btn-red"
+          onclick="playerPress('red')"
+        ></button>
+        <button
+          class="simon-btn disabled"
+          id="btn-blue"
+          onclick="playerPress('blue')"
+        ></button>
+        <button
+          class="simon-btn disabled"
+          id="btn-green"
+          onclick="playerPress('green')"
+        ></button>
+        <button
+          class="simon-btn disabled"
+          id="btn-yellow"
+          onclick="playerPress('yellow')"
+        ></button>
         <div class="simon-center" id="centerScore">0</div>
+      </div>
     </div>
-</div>
 
-<!-- Feedback flash -->
-<div id="feedbackFlash"></div>
+    <!-- Feedback flash -->
+    <div id="feedbackFlash"></div>
 
-<!-- Overlay resultat -->
-<div id="resultOverlay">
-    <div class="result-panel">
+    <!-- Overlay resultat -->
+    <div id="resultOverlay">
+      <div class="result-panel">
         <h2 id="resultTitle">Bravo !</h2>
         <div class="result-stars" id="resultStars"></div>
         <div class="result-score" id="resultScore">0</div>
         <p id="resultMessage"></p>
         <div class="buttons-row" id="resultButtons"></div>
+      </div>
     </div>
-</div>
 
-<!-- Canvas confettis -->
-<canvas id="confettiCanvas"></canvas>
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
 
-<script>
-// ===================== SAFE GAME EVENT WRAPPER =====================
-function safeGameEvent(fn) {
-    try {
-        if (typeof GameAPI !== 'undefined') fn();
-    } catch(e) {
-        console.warn('GameAPI error:', e);
-    }
-}
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
 
-// ===================== AUDIO (Web Audio API) =====================
-let audioCtx = null;
+      // ===================== AUDIO (Web Audio API) =====================
+      let audioCtx = null;
 
-function getAudioCtx() {
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    return audioCtx;
-}
+      function getAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioCtx;
+      }
 
-const TONES = {
-    red:    329.63, // E4
-    blue:   261.63, // C4
-    green:  392.00, // G4
-    yellow: 523.25  // C5
-};
+      const TONES = {
+        red: 329.63, // E4
+        blue: 261.63, // C4
+        green: 392.0, // G4
+        yellow: 523.25, // C5
+      };
 
-function playTone(color, duration) {
-    const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.value = TONES[color];
-    gain.gain.value = 0.3;
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (duration || 0.35));
-    osc.stop(ctx.currentTime + (duration || 0.35));
-}
-
-function playErrorSound() {
-    const ctx = getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.value = 100;
-    gain.gain.value = 0.2;
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    osc.stop(ctx.currentTime + 0.5);
-}
-
-function playVictoryMelody() {
-    const ctx = getAudioCtx();
-    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-    notes.forEach((freq, i) => {
+      function playTone(color, duration) {
+        const ctx = getAudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.value = 0.25;
+
+        osc.type = "sine";
+        osc.frequency.value = TONES[color];
+        gain.gain.value = 0.3;
+
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.15);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.3);
-        osc.stop(ctx.currentTime + i * 0.15 + 0.3);
-    });
-}
 
-// ===================== CONFIGURATION =====================
-const COLORS = ['red', 'blue', 'green', 'yellow'];
-const MAX_SEQUENCE = 10; // Gagner en atteignant 10
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          ctx.currentTime + (duration || 0.35),
+        );
+        osc.stop(ctx.currentTime + (duration || 0.35));
+      }
 
-// ===================== ETAT DU JEU =====================
-let sequence = [];
-let playerIndex = 0;
-let score = 0;
-let isShowingSequence = false;
-let isPlayerTurn = false;
-let showTimeouts = [];
+      function playErrorSound() {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
 
-// ===================== ELEMENTS DOM =====================
-const startScreen = document.getElementById('startScreen');
-const hud = document.getElementById('hud');
-const gameArea = document.getElementById('gameArea');
-const gameMessage = document.getElementById('gameMessage');
-const sequenceLabel = document.getElementById('sequenceLabel');
-const levelBadge = document.getElementById('levelBadge');
-const scoreLabel = document.getElementById('scoreLabel');
-const centerScore = document.getElementById('centerScore');
-const feedbackFlash = document.getElementById('feedbackFlash');
-const resultOverlay = document.getElementById('resultOverlay');
-const confettiCanvas = document.getElementById('confettiCanvas');
-const confettiCtx = confettiCanvas.getContext('2d');
+        osc.type = "sawtooth";
+        osc.frequency.value = 100;
+        gain.gain.value = 0.2;
 
-const buttons = {};
-COLORS.forEach(c => { buttons[c] = document.getElementById('btn-' + c); });
+        osc.connect(gain);
+        gain.connect(ctx.destination);
 
-// ===================== DEMARRAGE =====================
-function startGame() {
-    startScreen.style.display = 'none';
-    hud.style.display = 'flex';
-    gameArea.style.display = 'flex';
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.stop(ctx.currentTime + 0.5);
+      }
 
-    sequence = [];
-    score = 0;
-    updateHUD();
+      function playVictoryMelody() {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.25;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            ctx.currentTime + i * 0.15 + 0.3,
+          );
+          osc.stop(ctx.currentTime + i * 0.15 + 0.3);
+        });
+      }
 
-    safeGameEvent(() => GameAPI.gameStarted());
+      // ===================== CONFIGURATION =====================
+      const COLORS = ["red", "blue", "green", "yellow"];
+      const MAX_SEQUENCE = 10; // Gagner en atteignant 10
 
-    nextRound();
-}
+      // ===================== ETAT DU JEU =====================
+      let sequence = [];
+      let playerIndex = 0;
+      let score = 0;
+      let isShowingSequence = false;
+      let isPlayerTurn = false;
+      let showTimeouts = [];
 
-// ===================== TOUR SUIVANT =====================
-function nextRound() {
-    // Add a new random color
-    sequence.push(COLORS[Math.floor(Math.random() * COLORS.length)]);
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const gameMessage = document.getElementById("gameMessage");
+      const sequenceLabel = document.getElementById("sequenceLabel");
+      const levelBadge = document.getElementById("levelBadge");
+      const scoreLabel = document.getElementById("scoreLabel");
+      const centerScore = document.getElementById("centerScore");
+      const feedbackFlash = document.getElementById("feedbackFlash");
+      const resultOverlay = document.getElementById("resultOverlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
 
-    updateHUD();
-    disableButtons();
+      const buttons = {};
+      COLORS.forEach((c) => {
+        buttons[c] = document.getElementById("btn-" + c);
+      });
 
-    gameMessage.textContent = 'Regarde bien...';
+      // ===================== DEMARRAGE =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
 
-    // Show sequence after a short delay
-    setTimeout(() => showSequence(), 600);
-}
+        sequence = [];
+        score = 0;
+        updateHUD();
 
-// ===================== MONTRER LA SEQUENCE =====================
-function showSequence() {
-    isShowingSequence = true;
-    disableButtons();
+        safeGameEvent(() => GameAPI.gameStarted());
 
-    // Clear any previous timeouts
-    showTimeouts.forEach(t => clearTimeout(t));
-    showTimeouts = [];
+        nextRound();
+      }
 
-    const speed = Math.max(300, 600 - sequence.length * 25);
+      // ===================== TOUR SUIVANT =====================
+      function nextRound() {
+        // Add a new random color
+        sequence.push(COLORS[Math.floor(Math.random() * COLORS.length)]);
 
-    sequence.forEach((color, i) => {
-        const onTimeout = setTimeout(() => {
+        updateHUD();
+        disableButtons();
+
+        gameMessage.textContent = "Regarde bien...";
+
+        // Show sequence after a short delay
+        setTimeout(() => showSequence(), 600);
+      }
+
+      // ===================== MONTRER LA SEQUENCE =====================
+      function showSequence() {
+        isShowingSequence = true;
+        disableButtons();
+
+        // Clear any previous timeouts
+        showTimeouts.forEach((t) => clearTimeout(t));
+        showTimeouts = [];
+
+        const speed = Math.max(300, 600 - sequence.length * 25);
+
+        sequence.forEach((color, i) => {
+          const onTimeout = setTimeout(() => {
             lightUp(color, speed * 0.7);
-        }, i * speed);
-        showTimeouts.push(onTimeout);
-    });
+          }, i * speed);
+          showTimeouts.push(onTimeout);
+        });
 
-    // After sequence is done, enable player input
-    const doneTimeout = setTimeout(() => {
-        isShowingSequence = false;
-        isPlayerTurn = true;
-        playerIndex = 0;
-        enableButtons();
-        gameMessage.textContent = 'A toi !';
-    }, sequence.length * speed + 300);
-    showTimeouts.push(doneTimeout);
-}
+        // After sequence is done, enable player input
+        const doneTimeout = setTimeout(
+          () => {
+            isShowingSequence = false;
+            isPlayerTurn = true;
+            playerIndex = 0;
+            enableButtons();
+            gameMessage.textContent = "A toi !";
+          },
+          sequence.length * speed + 300,
+        );
+        showTimeouts.push(doneTimeout);
+      }
 
-// ===================== ILLUMINER UN BOUTON =====================
-function lightUp(color, duration) {
-    const btn = buttons[color];
-    btn.classList.add('lit');
-    playTone(color, (duration || 350) / 1000);
+      // ===================== ILLUMINER UN BOUTON =====================
+      function lightUp(color, duration) {
+        const btn = buttons[color];
+        btn.classList.add("lit");
+        playTone(color, (duration || 350) / 1000);
 
-    setTimeout(() => {
-        btn.classList.remove('lit');
-    }, duration || 350);
-}
+        setTimeout(() => {
+          btn.classList.remove("lit");
+        }, duration || 350);
+      }
 
-// ===================== APPUI JOUEUR =====================
-function playerPress(color) {
-    if (!isPlayerTurn) return;
+      // ===================== APPUI JOUEUR =====================
+      function playerPress(color) {
+        if (!isPlayerTurn) return;
 
-    // Light up briefly
-    lightUp(color, 250);
+        // Light up briefly
+        lightUp(color, 250);
 
-    const expected = sequence[playerIndex];
+        const expected = sequence[playerIndex];
 
-    if (color === expected) {
-        // Correct
-        playerIndex++;
+        if (color === expected) {
+          // Correct
+          playerIndex++;
 
-        if (playerIndex === sequence.length) {
+          if (playerIndex === sequence.length) {
             // Completed the whole sequence
             isPlayerTurn = false;
             disableButtons();
             score++;
 
-            safeGameEvent(() => GameAPI.actionPerformed('sequence'));
+            safeGameEvent(() => GameAPI.actionPerformed("sequence"));
             safeGameEvent(() => GameAPI.levelCompleted(score));
 
             updateHUD();
-            showFeedback('success');
-            gameMessage.textContent = 'Bravo !';
+            showFeedback("success");
+            gameMessage.textContent = "Bravo !";
 
             if (score >= MAX_SEQUENCE) {
-                // Game won
-                setTimeout(() => onGameWon(), 1000);
+              // Game won
+              setTimeout(() => onGameWon(), 1000);
             } else {
-                // Next round
-                setTimeout(() => nextRound(), 1200);
+              // Next round
+              setTimeout(() => nextRound(), 1200);
             }
+          }
+        } else {
+          // Wrong
+          isPlayerTurn = false;
+          disableButtons();
+          playErrorSound();
+          showFeedback("error");
+          gameMessage.textContent = "Oups ! C'est pas grave !";
+
+          setTimeout(() => onGameOver(), 1500);
         }
-    } else {
-        // Wrong
-        isPlayerTurn = false;
-        disableButtons();
-        playErrorSound();
-        showFeedback('error');
-        gameMessage.textContent = 'Oups ! C\'est pas grave !';
+      }
 
-        setTimeout(() => onGameOver(), 1500);
-    }
-}
+      // ===================== FEEDBACK VISUEL =====================
+      function showFeedback(type) {
+        feedbackFlash.className = type;
+        setTimeout(() => {
+          feedbackFlash.className = "";
+        }, 400);
+      }
 
-// ===================== FEEDBACK VISUEL =====================
-function showFeedback(type) {
-    feedbackFlash.className = type;
-    setTimeout(() => {
-        feedbackFlash.className = '';
-    }, 400);
-}
+      // ===================== VICTOIRE =====================
+      function onGameWon() {
+        playVictoryMelody();
+        safeGameEvent(() => GameAPI.gameCompleted());
 
-// ===================== VICTOIRE =====================
-function onGameWon() {
-    playVictoryMelody();
-    safeGameEvent(() => GameAPI.gameCompleted());
+        document.getElementById("resultTitle").textContent = "Champion !";
+        document.getElementById("resultStars").textContent = "⭐⭐⭐";
+        document.getElementById("resultScore").textContent =
+          score + " / " + MAX_SEQUENCE;
+        document.getElementById("resultMessage").textContent =
+          "Tu as reproduit toutes les sequences ! Quelle memoire !";
 
-    document.getElementById('resultTitle').textContent = 'Champion !';
-    document.getElementById('resultStars').textContent = '⭐⭐⭐';
-    document.getElementById('resultScore').textContent = score + ' / ' + MAX_SEQUENCE;
-    document.getElementById('resultMessage').textContent =
-        'Tu as reproduit toutes les sequences ! Quelle memoire !';
+        const buttonsEl = document.getElementById("resultButtons");
+        buttonsEl.innerHTML = "";
 
-    const buttonsEl = document.getElementById('resultButtons');
-    buttonsEl.innerHTML = '';
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-replay";
+        restartBtn.textContent = "Rejouer";
+        restartBtn.onclick = () => {
+          resultOverlay.style.display = "none";
+          sequence = [];
+          score = 0;
+          updateHUD();
+          nextRound();
+        };
+        buttonsEl.appendChild(restartBtn);
 
-    const restartBtn = document.createElement('button');
-    restartBtn.className = 'btn btn-replay';
-    restartBtn.textContent = 'Rejouer';
-    restartBtn.onclick = () => {
-        resultOverlay.style.display = 'none';
-        sequence = [];
-        score = 0;
-        updateHUD();
-        nextRound();
-    };
-    buttonsEl.appendChild(restartBtn);
-
-    resultOverlay.style.display = 'flex';
-    launchConfetti();
-}
-
-// ===================== GAME OVER =====================
-function onGameOver() {
-    let stars = 1;
-    if (score >= 7) stars = 3;
-    else if (score >= 4) stars = 2;
-
-    let encouragement;
-    if (score === 0) {
-        encouragement = 'C\'est pas grave, essaie encore !';
-    } else if (score < 4) {
-        encouragement = 'Bon debut ! Tu peux faire encore mieux !';
-    } else if (score < 7) {
-        encouragement = 'Tres bien ! Continue comme ca !';
-    } else {
-        encouragement = 'Presque parfait ! Encore un effort !';
-    }
-
-    document.getElementById('resultTitle').textContent = score === 0 ? 'Oh non !' : 'Bien joue !';
-    document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-    document.getElementById('resultScore').textContent = score + ' / ' + MAX_SEQUENCE;
-    document.getElementById('resultMessage').textContent = encouragement;
-
-    const buttonsEl = document.getElementById('resultButtons');
-    buttonsEl.innerHTML = '';
-
-    const restartBtn = document.createElement('button');
-    restartBtn.className = 'btn btn-restart';
-    restartBtn.textContent = 'Recommencer';
-    restartBtn.onclick = () => {
-        resultOverlay.style.display = 'none';
-        sequence = [];
-        score = 0;
-        updateHUD();
-        nextRound();
-    };
-    buttonsEl.appendChild(restartBtn);
-
-    resultOverlay.style.display = 'flex';
-
-    if (score >= 4) {
+        resultOverlay.style.display = "flex";
         launchConfetti();
-    }
-}
+      }
 
-// ===================== ENABLE / DISABLE =====================
-function enableButtons() {
-    COLORS.forEach(c => buttons[c].classList.remove('disabled'));
-}
+      // ===================== GAME OVER =====================
+      function onGameOver() {
+        let stars = 1;
+        if (score >= 7) stars = 3;
+        else if (score >= 4) stars = 2;
 
-function disableButtons() {
-    COLORS.forEach(c => buttons[c].classList.add('disabled'));
-}
+        let encouragement;
+        if (score === 0) {
+          encouragement = "C'est pas grave, essaie encore !";
+        } else if (score < 4) {
+          encouragement = "Bon debut ! Tu peux faire encore mieux !";
+        } else if (score < 7) {
+          encouragement = "Tres bien ! Continue comme ca !";
+        } else {
+          encouragement = "Presque parfait ! Encore un effort !";
+        }
 
-// ===================== MISE A JOUR HUD =====================
-function updateHUD() {
-    sequenceLabel.textContent = 'Sequence : ' + sequence.length;
-    levelBadge.textContent = 'Tour ' + (score + 1);
-    scoreLabel.textContent = 'Score : ' + score;
-    centerScore.textContent = score;
-}
+        document.getElementById("resultTitle").textContent =
+          score === 0 ? "Oh non !" : "Bien joue !";
+        document.getElementById("resultStars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        document.getElementById("resultScore").textContent =
+          score + " / " + MAX_SEQUENCE;
+        document.getElementById("resultMessage").textContent = encouragement;
 
-// ===================== CONFETTIS =====================
-let confettiPieces = [];
-let confettiAnimId = null;
+        const buttonsEl = document.getElementById("resultButtons");
+        buttonsEl.innerHTML = "";
 
-function launchConfetti() {
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
-    confettiPieces = [];
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = "Recommencer";
+        restartBtn.onclick = () => {
+          resultOverlay.style.display = "none";
+          sequence = [];
+          score = 0;
+          updateHUD();
+          nextRound();
+        };
+        buttonsEl.appendChild(restartBtn);
 
-    const colors = ['#ff4757','#ffa502','#2ed573','#3742fa','#ff6bd6','#5352ed','#ffcc5c'];
+        resultOverlay.style.display = "flex";
 
-    for (let i = 0; i < 150; i++) {
-        confettiPieces.push({
+        if (score >= 4) {
+          launchConfetti();
+        }
+      }
+
+      // ===================== ENABLE / DISABLE =====================
+      function enableButtons() {
+        COLORS.forEach((c) => buttons[c].classList.remove("disabled"));
+      }
+
+      function disableButtons() {
+        COLORS.forEach((c) => buttons[c].classList.add("disabled"));
+      }
+
+      // ===================== MISE A JOUR HUD =====================
+      function updateHUD() {
+        sequenceLabel.textContent = "Sequence : " + sequence.length;
+        levelBadge.textContent = "Tour " + (score + 1);
+        scoreLabel.textContent = "Score : " + score;
+        centerScore.textContent = score;
+      }
+
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        const colors = [
+          "#ff4757",
+          "#ffa502",
+          "#2ed573",
+          "#3742fa",
+          "#ff6bd6",
+          "#5352ed",
+          "#ffcc5c",
+        ];
+
+        for (let i = 0; i < 150; i++) {
+          confettiPieces.push({
             x: Math.random() * confettiCanvas.width,
             y: Math.random() * confettiCanvas.height - confettiCanvas.height,
             w: Math.random() * 10 + 5,
@@ -832,55 +940,65 @@ function launchConfetti() {
             vy: Math.random() * 3 + 2,
             rotation: Math.random() * 360,
             rotSpeed: (Math.random() - 0.5) * 10,
-            opacity: 1
-        });
-    }
-
-    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-    animateConfetti();
-}
-
-function animateConfetti() {
-    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-    let alive = false;
-
-    confettiPieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.rotation += p.rotSpeed;
-
-        if (p.y > confettiCanvas.height) {
-            p.opacity -= 0.02;
+            opacity: 1,
+          });
         }
 
-        if (p.opacity <= 0) return;
-        alive = true;
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
 
-        confettiCtx.save();
-        confettiCtx.translate(p.x, p.y);
-        confettiCtx.rotate(p.rotation * Math.PI / 180);
-        confettiCtx.globalAlpha = Math.max(0, p.opacity);
-        confettiCtx.fillStyle = p.color;
-        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        confettiCtx.restore();
-    });
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
 
-    if (alive) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-    } else {
-        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        confettiAnimId = null;
-    }
-}
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
 
-// ===================== RESIZE =====================
-window.addEventListener('resize', () => {
-    if (confettiCanvas) {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-    }
-});
-</script>
-</body>
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
 </html>

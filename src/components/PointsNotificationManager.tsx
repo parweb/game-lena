@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { PointsNotification } from './PointsNotification';
+import { useEffect, useState } from "react";
+import { PointsNotification } from "./PointsNotification";
 
 interface Notification {
   id: string;
@@ -32,10 +32,16 @@ export function PointsNotificationManager() {
       }
     };
 
-    window.addEventListener('pointsEarned', handlePointsEarned as EventListener);
+    window.addEventListener(
+      "pointsEarned",
+      handlePointsEarned as EventListener,
+    );
 
     return () => {
-      window.removeEventListener('pointsEarned', handlePointsEarned as EventListener);
+      window.removeEventListener(
+        "pointsEarned",
+        handlePointsEarned as EventListener,
+      );
     };
   }, []);
 
@@ -49,9 +55,9 @@ export function PointsNotificationManager() {
         <div
           key={notification.id}
           style={{
-            position: 'fixed',
+            position: "fixed",
             top: `${6 + index * 7}rem`,
-            right: '2rem',
+            right: "2rem",
             zIndex: 50,
           }}
         >

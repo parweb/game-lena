@@ -13,7 +13,11 @@ import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
 import { OnboardingOverlay, isOnboardingDone } from "./OnboardingOverlay";
 import { addUser } from "../store/usersStore";
-import { getBadge, getNextBadge, getProgressToNextBadge } from "../utils/badges";
+import {
+  getBadge,
+  getNextBadge,
+  getProgressToNextBadge,
+} from "../utils/badges";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
@@ -36,15 +40,18 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const users = useUsersWithPoints();
   const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(() => !isOnboardingDone());
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !isOnboardingDone(),
+  );
 
   const floatingPositions = useMemo(
-    () => floatingEmojis.map(() => ({
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      duration: 4 + Math.random() * 4,
-    })),
-    []
+    () =>
+      floatingEmojis.map(() => ({
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        duration: 4 + Math.random() * 4,
+      })),
+    [],
   );
 
   useEffect(() => {
@@ -61,7 +68,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
     playClickSound();
     setTimeout(
       () => navigateWithTransition(navigate, `/edit-profile/${user.id}`),
-      100
+      100,
     );
   };
 
@@ -115,50 +122,66 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       </div>
 
       {/* Leaderboard / Podium */}
-      {users.length > 1 && (() => {
-        const ranked = [...users].sort((a, b) => b.points - a.points);
-        const podiumEmojis = ['🥇', '🥈', '🥉'];
-        return (
-          <div
-            className="relative mb-16 w-full max-w-3xl animate-pop-in"
-            style={{ animationDelay: '0.3s' }}
-          >
-            <h2
-              className="text-4xl font-black text-center text-[#2D1B4E] mb-6"
-              style={{ fontFamily: 'Fredoka, cursive' }}
+      {users.length > 1 &&
+        (() => {
+          const ranked = [...users].sort((a, b) => b.points - a.points);
+          const podiumEmojis = ["🥇", "🥈", "🥉"];
+          return (
+            <div
+              className="relative mb-16 w-full max-w-3xl animate-pop-in"
+              style={{ animationDelay: "0.3s" }}
             >
-              🏆 Classement Famille 🏆
-            </h2>
-            <div className="card-candy p-6" style={{ borderColor: '#FFD700' }}>
-              {ranked.slice(0, 3).map((user, i) => (
-                <div
-                  key={user.id}
-                  className="flex items-center gap-4 py-3"
-                  style={i < ranked.slice(0, 3).length - 1 ? { borderBottom: '2px solid #f0e6ff' } : {}}
-                >
-                  <span className="text-4xl w-12 text-center">{podiumEmojis[i] ?? `${i + 1}.`}</span>
-                  <span className="text-4xl">{user.avatar}</span>
-                  <span
-                    className="text-2xl font-black flex-1"
-                    style={{ color: user.color, fontFamily: 'Fredoka, cursive' }}
+              <h2
+                className="text-4xl font-black text-center text-[#2D1B4E] mb-6"
+                style={{ fontFamily: "Fredoka, cursive" }}
+              >
+                🏆 Classement Famille 🏆
+              </h2>
+              <div
+                className="card-candy p-6"
+                style={{ borderColor: "#FFD700" }}
+              >
+                {ranked.slice(0, 3).map((user, i) => (
+                  <div
+                    key={user.id}
+                    className="flex items-center gap-4 py-3"
+                    style={
+                      i < ranked.slice(0, 3).length - 1
+                        ? { borderBottom: "2px solid #f0e6ff" }
+                        : {}
+                    }
                   >
-                    {user.name}
-                  </span>
-                  <span className="text-xl font-bold" style={{ fontFamily: 'Fredoka, cursive' }}>
-                    {getBadge(user.points).emoji}
-                  </span>
-                  <span
-                    className="text-2xl font-black text-[#B8860B]"
-                    style={{ fontFamily: 'Fredoka, cursive' }}
-                  >
-                    ⭐ {user.points}
-                  </span>
-                </div>
-              ))}
+                    <span className="text-4xl w-12 text-center">
+                      {podiumEmojis[i] ?? `${i + 1}.`}
+                    </span>
+                    <span className="text-4xl">{user.avatar}</span>
+                    <span
+                      className="text-2xl font-black flex-1"
+                      style={{
+                        color: user.color,
+                        fontFamily: "Fredoka, cursive",
+                      }}
+                    >
+                      {user.name}
+                    </span>
+                    <span
+                      className="text-xl font-bold"
+                      style={{ fontFamily: "Fredoka, cursive" }}
+                    >
+                      {getBadge(user.points).emoji}
+                    </span>
+                    <span
+                      className="text-2xl font-black text-[#B8860B]"
+                      style={{ fontFamily: "Fredoka, cursive" }}
+                    >
+                      ⭐ {user.points}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-        );
-      })()}
+          );
+        })()}
 
       {/* User Cards Grid */}
       <div className="relative grid grid-cols-2 md:grid-cols-4 gap-10 max-w-7xl w-full mb-16">
@@ -239,7 +262,13 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                   const progress = getProgressToNextBadge(user.points);
                   return (
                     <div className="mt-3 text-center">
-                      <p className="text-xl font-bold" style={{ fontFamily: 'Fredoka, cursive', color: badge.color }}>
+                      <p
+                        className="text-xl font-bold"
+                        style={{
+                          fontFamily: "Fredoka, cursive",
+                          color: badge.color,
+                        }}
+                      >
                         {badge.emoji} {badge.label}
                       </p>
                       {next && (
@@ -247,22 +276,31 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                           <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full transition-all"
-                              style={{ width: `${progress}%`, backgroundColor: next.color }}
+                              style={{
+                                width: `${progress}%`,
+                                backgroundColor: next.color,
+                              }}
                             />
                           </div>
-                          <p className="text-xs text-gray-500 mt-1" style={{ fontFamily: 'Baloo 2, cursive' }}>
-                            {next.emoji} {next.label} dans {next.minPoints - user.points} pts
+                          <p
+                            className="text-xs text-gray-500 mt-1"
+                            style={{ fontFamily: "Baloo 2, cursive" }}
+                          >
+                            {next.emoji} {next.label} dans{" "}
+                            {next.minPoints - user.points} pts
                           </p>
                         </div>
                       )}
                       {/* Streak */}
                       {(user.streakDays ?? 0) > 0 && (
-                        <div
-                          className="mt-2 inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-1 px-3 shadow-md"
-                        >
+                        <div className="mt-2 inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-1 px-3 shadow-md">
                           <span className="text-base">🔥</span>
-                          <span className="text-sm font-black" style={{ fontFamily: 'Fredoka, cursive' }}>
-                            {user.streakDays} jour{(user.streakDays ?? 0) > 1 ? 's' : ''}
+                          <span
+                            className="text-sm font-black"
+                            style={{ fontFamily: "Fredoka, cursive" }}
+                          >
+                            {user.streakDays} jour
+                            {(user.streakDays ?? 0) > 1 ? "s" : ""}
                           </span>
                         </div>
                       )}
@@ -374,10 +412,10 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       <button
         onClick={() => {
           playClickSound();
-          setTimeout(() => navigateWithTransition(navigate, '/parents'), 100);
+          setTimeout(() => navigateWithTransition(navigate, "/parents"), 100);
         }}
         className="mt-4 text-sm text-gray-400 hover:text-gray-600 transition-colors opacity-60 hover:opacity-100"
-        style={{ fontFamily: 'Baloo 2, cursive' }}
+        style={{ fontFamily: "Baloo 2, cursive" }}
       >
         👨‍👩‍👧‍👦 Espace Parents
       </button>

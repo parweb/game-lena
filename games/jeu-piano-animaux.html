@@ -1,985 +1,1129 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Piano des Animaux !</title>
     <script src="game-api.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
-        :root {
-            --bg-top: #2d5a27;
-            --bg-mid: #3a7233;
-            --bg-bottom: #5a9e50;
-            --ink: #1a3316;
-            --panel: rgba(255, 255, 255, 0.88);
-            --panel-border: rgba(255, 255, 255, 0.96);
-            --success: #4caf50;
-            --gold: #ffd700;
+      :root {
+        --bg-top: #2d5a27;
+        --bg-mid: #3a7233;
+        --bg-bottom: #5a9e50;
+        --ink: #1a3316;
+        --panel: rgba(255, 255, 255, 0.88);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --success: #4caf50;
+        --gold: #ffd700;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            ellipse at 30% 20%,
+            rgba(100, 180, 80, 0.3),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 70% 80%,
+            rgba(80, 160, 60, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            var(--bg-mid) 40%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        touch-action: manipulation;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            ellipse at 30% 20%,
+            rgba(100, 180, 80, 0.3),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 70% 80%,
+            rgba(80, 160, 60, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            var(--bg-mid) 40%,
+            var(--bg-bottom) 100%
+          );
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(26, 51, 22, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
         }
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
         }
+      }
 
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
         }
-
-        body {
-            font-family: 'Baloo 2', cursive;
-            background:
-                radial-gradient(ellipse at 30% 20%, rgba(100, 180, 80, 0.3), transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(80, 160, 60, 0.3), transparent 50%),
-                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
-            color: var(--ink);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            touch-action: manipulation;
+        50% {
+          transform: translateY(-10px);
         }
+      }
 
-        /* ===================== ECRAN DE DEMARRAGE ===================== */
-        #startScreen {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            background:
-                radial-gradient(ellipse at 30% 20%, rgba(100, 180, 80, 0.3), transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(80, 160, 60, 0.3), transparent 50%),
-                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 40%, var(--bg-bottom) 100%);
-            padding: 20px;
+      .rules {
+        background: rgba(45, 90, 39, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 60px 10px 20px;
+        gap: 15px;
+      }
+
+      /* ===================== MESSAGE DE STATUT ===================== */
+      #statusMessage {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vw, 1.8rem);
+        color: white;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        min-height: 2.5em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+      }
+
+      #statusMessage.listening {
+        color: #ffd700;
+      }
+
+      #statusMessage.success {
+        color: #90ee90;
+      }
+
+      #statusMessage.error {
+        color: #ffb6b6;
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          transform: scale(1);
         }
+        50% {
+          transform: scale(1.05);
+        }
+      }
 
+      #statusMessage.pulse {
+        animation: statusPulse 0.5s ease;
+      }
+
+      /* ===================== INDICATEUR DE SEQUENCE ===================== */
+      #sequenceIndicator {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        min-height: 30px;
+        padding: 0 10px;
+      }
+
+      .seq-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        transition: all 0.3s ease;
+      }
+
+      .seq-dot.active {
+        background: #ffd700;
+        border-color: #ffd700;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+      }
+
+      .seq-dot.correct {
+        background: #4caf50;
+        border-color: #4caf50;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+      }
+
+      .seq-dot.wrong {
+        background: #ff6b6b;
+        border-color: #ff6b6b;
+        box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+      }
+
+      /* ===================== PIANO ANIMAUX ===================== */
+      #pianoContainer {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(8px, 2vw, 14px);
+        max-width: 600px;
+        width: 95%;
+        padding: 10px;
+      }
+
+      .piano-key {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: clamp(14px, 3vw, 24px);
+        border: 4px solid rgba(255, 255, 255, 0.8);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          filter 0.15s ease;
+        box-shadow:
+          0 6px 20px rgba(0, 0, 0, 0.2),
+          inset 0 -4px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .piano-key::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 40%;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.3) 0%,
+          transparent 100%
+        );
+        border-radius: clamp(10px, 3vw, 20px) clamp(10px, 3vw, 20px) 0 0;
+        pointer-events: none;
+      }
+
+      .piano-key:active {
+        transform: scale(0.92) translateY(3px);
+        box-shadow:
+          0 2px 8px rgba(0, 0, 0, 0.2),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .piano-key.glow {
+        animation: keyGlow 0.5s ease;
+        filter: brightness(1.3);
+        box-shadow:
+          0 0 30px rgba(255, 255, 255, 0.6),
+          0 6px 20px rgba(0, 0, 0, 0.2);
+        transform: scale(1.08);
+        z-index: 10;
+      }
+
+      @keyframes keyGlow {
+        0% {
+          filter: brightness(1);
+          transform: scale(1);
+        }
+        30% {
+          filter: brightness(1.5);
+          transform: scale(1.12);
+        }
+        100% {
+          filter: brightness(1.3);
+          transform: scale(1.08);
+        }
+      }
+
+      .piano-key.disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .key-emoji {
+        font-size: clamp(2rem, 7vw, 3.5rem);
+        line-height: 1;
+        filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.2));
+      }
+
+      .key-note {
+        font-family: "Chewy", cursive;
+        font-size: clamp(0.7rem, 2vw, 1rem);
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Couleurs des touches */
+      .key-0 {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+      }
+      .key-1 {
+        background: linear-gradient(135deg, #ff8c42, #e07030);
+      }
+      .key-2 {
+        background: linear-gradient(135deg, #ffd93d, #e6c230);
+      }
+      .key-3 {
+        background: linear-gradient(135deg, #6bcb77, #55b560);
+      }
+      .key-4 {
+        background: linear-gradient(135deg, #4ecdc4, #3ab8b0);
+      }
+      .key-5 {
+        background: linear-gradient(135deg, #4d96ff, #3a7fe6);
+      }
+      .key-6 {
+        background: linear-gradient(135deg, #9b59b6, #8544a0);
+      }
+      .key-7 {
+        background: linear-gradient(135deg, #ff6bd6, #e655c0);
+      }
+
+      /* ===================== OVERLAY ===================== */
+      #levelOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .level-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .level-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 15px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+        color: #4caf50;
+      }
+
+      .stat-label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 550px) {
         .start-panel {
-            background: var(--panel);
-            border: 4px solid var(--panel-border);
-            border-radius: 32px;
-            box-shadow: 0 16px 40px rgba(26, 51, 22, 0.3);
-            padding: 30px 40px;
-            text-align: center;
-            max-width: 500px;
-            width: 90%;
-            backdrop-filter: blur(10px);
-            animation: floatIn 0.6s ease-out;
+          padding: 15px 25px;
         }
-
-        @keyframes floatIn {
-            from { opacity: 0; transform: translateY(40px) scale(0.9); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
         .start-panel h1 {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(2rem, 6vw, 3rem);
-            margin: 0 0 5px;
-            color: var(--ink);
-            text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+          font-size: 1.6rem;
         }
-
-        .start-panel .subtitle {
-            font-size: clamp(1rem, 3vw, 1.3rem);
-            margin-bottom: 15px;
-            opacity: 0.85;
-        }
-
-        .start-emojis {
-            font-size: 2.5rem;
-            margin: 10px 0;
-            animation: bounce 2s ease-in-out infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
         .rules {
-            background: rgba(45, 90, 39, 0.08);
-            border-radius: 18px;
-            padding: 15px 20px;
-            margin: 15px 0;
-            text-align: left;
-            font-size: clamp(0.85rem, 2.5vw, 1rem);
-            line-height: 1.6;
+          padding: 8px 12px;
+          margin: 8px 0;
         }
-
-        .rules p { margin: 4px 0; }
-
         .btn {
-            display: inline-block;
-            padding: 14px 40px;
-            border: none;
-            border-radius: 50px;
-            font-family: 'Baloo 2', cursive;
-            font-size: clamp(1.1rem, 3vw, 1.4rem);
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+          padding: 10px 30px;
         }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-        }
-
-        .btn:active {
-            transform: translateY(1px);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-        }
-
-        .btn-play {
-            background: linear-gradient(135deg, #4caf50, #66bb6a);
-            color: white;
-            margin-top: 10px;
-        }
-
-        .btn-next {
-            background: linear-gradient(135deg, #4caf50, #66bb6a);
-            color: white;
-        }
-
-        .btn-restart {
-            background: linear-gradient(135deg, #ff7043, #ff8a65);
-            color: white;
-        }
-
-        /* ===================== HUD ===================== */
-        #hud {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 50;
-            display: none;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(8px);
-            border-bottom: 3px solid rgba(255, 255, 255, 0.9);
-        }
-
-        .hud-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: clamp(0.9rem, 2.5vw, 1.15rem);
-            font-weight: 700;
-        }
-
-        .hud-icon { font-size: 1.3em; }
-
-        .hud-level {
-            background: linear-gradient(135deg, #4caf50, #66bb6a);
-            color: white;
-            padding: 4px 16px;
-            border-radius: 20px;
-            font-size: clamp(0.85rem, 2.2vw, 1.05rem);
-        }
-
-        /* ===================== ZONE DE JEU ===================== */
-        #gameArea {
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 100%;
-            padding: 60px 10px 20px;
-            gap: 15px;
-        }
-
-        /* ===================== MESSAGE DE STATUT ===================== */
         #statusMessage {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(1.2rem, 4vw, 1.8rem);
-            color: white;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            text-align: center;
-            min-height: 2.5em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 20px;
+          font-size: 1rem;
+          min-height: 1.5em;
         }
-
-        #statusMessage.listening {
-            color: #FFD700;
-        }
-
-        #statusMessage.success {
-            color: #90EE90;
-        }
-
-        #statusMessage.error {
-            color: #FFB6B6;
-        }
-
-        @keyframes statusPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        #statusMessage.pulse {
-            animation: statusPulse 0.5s ease;
-        }
-
-        /* ===================== INDICATEUR DE SEQUENCE ===================== */
-        #sequenceIndicator {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            flex-wrap: wrap;
-            min-height: 30px;
-            padding: 0 10px;
-        }
-
         .seq-dot {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.3);
-            border: 2px solid rgba(255,255,255,0.5);
-            transition: all 0.3s ease;
+          width: 14px;
+          height: 14px;
         }
-
-        .seq-dot.active {
-            background: #FFD700;
-            border-color: #FFD700;
-            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-        }
-
-        .seq-dot.correct {
-            background: #4caf50;
-            border-color: #4caf50;
-            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
-        }
-
-        .seq-dot.wrong {
-            background: #FF6B6B;
-            border-color: #FF6B6B;
-            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
-        }
-
-        /* ===================== PIANO ANIMAUX ===================== */
-        #pianoContainer {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: clamp(8px, 2vw, 14px);
-            max-width: 600px;
-            width: 95%;
-            padding: 10px;
-        }
-
-        .piano-key {
-            position: relative;
-            aspect-ratio: 1;
-            border-radius: clamp(14px, 3vw, 24px);
-            border: 4px solid rgba(255,255,255,0.8);
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2), inset 0 -4px 8px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .piano-key::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 40%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 100%);
-            border-radius: clamp(10px, 3vw, 20px) clamp(10px, 3vw, 20px) 0 0;
-            pointer-events: none;
-        }
-
-        .piano-key:active {
-            transform: scale(0.92) translateY(3px);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2), inset 0 -2px 4px rgba(0,0,0,0.1);
-        }
-
-        .piano-key.glow {
-            animation: keyGlow 0.5s ease;
-            filter: brightness(1.3);
-            box-shadow: 0 0 30px rgba(255,255,255,0.6), 0 6px 20px rgba(0,0,0,0.2);
-            transform: scale(1.08);
-            z-index: 10;
-        }
-
-        @keyframes keyGlow {
-            0% { filter: brightness(1); transform: scale(1); }
-            30% { filter: brightness(1.5); transform: scale(1.12); }
-            100% { filter: brightness(1.3); transform: scale(1.08); }
-        }
-
-        .piano-key.disabled {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-
         .key-emoji {
-            font-size: clamp(2rem, 7vw, 3.5rem);
-            line-height: 1;
-            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+          font-size: 1.8rem;
         }
+      }
 
-        .key-note {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(0.7rem, 2vw, 1rem);
-            color: rgba(255,255,255,0.9);
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+      @media (min-width: 700px) {
+        #pianoContainer {
+          grid-template-columns: repeat(8, 1fr);
         }
-
-        /* Couleurs des touches */
-        .key-0 { background: linear-gradient(135deg, #FF6B6B, #ee5a5a); }
-        .key-1 { background: linear-gradient(135deg, #FF8C42, #e07030); }
-        .key-2 { background: linear-gradient(135deg, #FFD93D, #e6c230); }
-        .key-3 { background: linear-gradient(135deg, #6BCB77, #55b560); }
-        .key-4 { background: linear-gradient(135deg, #4ECDC4, #3ab8b0); }
-        .key-5 { background: linear-gradient(135deg, #4D96FF, #3a7fe6); }
-        .key-6 { background: linear-gradient(135deg, #9B59B6, #8544a0); }
-        .key-7 { background: linear-gradient(135deg, #FF6BD6, #e655c0); }
-
-        /* ===================== OVERLAY ===================== */
-        #levelOverlay {
-            position: fixed;
-            inset: 0;
-            z-index: 200;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(6px);
-            padding: 20px;
-        }
-
-        .level-panel {
-            background: var(--panel);
-            border: 4px solid var(--panel-border);
-            border-radius: 32px;
-            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
-            padding: 30px 40px;
-            text-align: center;
-            max-width: 440px;
-            width: 90%;
-            animation: floatIn 0.5s ease-out;
-        }
-
-        .level-panel h2 {
-            font-family: 'Chewy', cursive;
-            font-size: clamp(1.6rem, 5vw, 2.4rem);
-            margin: 0 0 10px;
-            color: var(--ink);
-        }
-
-        .stats-row {
-            display: flex;
-            justify-content: center;
-            gap: 25px;
-            margin: 15px 0;
-        }
-
-        .stat { text-align: center; }
-
-        .stat-value {
-            font-size: clamp(1.4rem, 4vw, 2rem);
-            font-weight: 800;
-            color: #4caf50;
-        }
-
-        .stat-label {
-            font-size: clamp(0.75rem, 2vw, 0.9rem);
-            opacity: 0.7;
-        }
-
-        .stars {
-            font-size: 2rem;
-            margin: 10px 0;
-        }
-
-        .buttons-row {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        /* ===================== CONFETTIS ===================== */
-        #confettiCanvas {
-            position: fixed;
-            inset: 0;
-            z-index: 300;
-            pointer-events: none;
-        }
-
-        /* ===================== RESPONSIVE ===================== */
-        @media (max-height: 550px) {
-            .start-panel { padding: 15px 25px; }
-            .start-panel h1 { font-size: 1.6rem; }
-            .rules { padding: 8px 12px; margin: 8px 0; }
-            .btn { padding: 10px 30px; }
-            #statusMessage { font-size: 1rem; min-height: 1.5em; }
-            .seq-dot { width: 14px; height: 14px; }
-            .key-emoji { font-size: 1.8rem; }
-        }
-
-        @media (min-width: 700px) {
-            #pianoContainer {
-                grid-template-columns: repeat(8, 1fr);
-            }
-        }
+      }
     </style>
-</head>
-<body>
-
-<!-- Ecran de demarrage -->
-<div id="startScreen">
-    <div class="start-panel">
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
         <h1>Piano des Animaux</h1>
         <p class="subtitle">Ecoute et reproduis la melodie !</p>
         <div class="start-emojis">🐶 🐱 🐸 🐷 🐮 🦁 🐵 🐔</div>
         <div class="rules">
-            <p>🎵 Le jeu joue une melodie avec les animaux</p>
-            <p>👀 Regarde bien quel animal s'illumine !</p>
-            <p>👆 Reproduis la melodie dans le bon ordre</p>
-            <p>🔄 Si tu te trompes, la melodie est rejouee</p>
-            <p>⭐ 3 niveaux avec des melodies de plus en plus longues</p>
+          <p>🎵 Le jeu joue une melodie avec les animaux</p>
+          <p>👀 Regarde bien quel animal s'illumine !</p>
+          <p>👆 Reproduis la melodie dans le bon ordre</p>
+          <p>🔄 Si tu te trompes, la melodie est rejouee</p>
+          <p>⭐ 3 niveaux avec des melodies de plus en plus longues</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
     </div>
-</div>
 
-<!-- HUD -->
-<div id="hud">
-    <div class="hud-item">
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
         <span class="hud-icon">🎵</span>
         <span id="sequenceNum">1 / 5</span>
-    </div>
-    <div class="hud-level" id="levelBadge">Niveau 1</div>
-    <div class="hud-item">
+      </div>
+      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span id="score">0</span>
+      </div>
     </div>
-</div>
 
-<!-- Zone de jeu -->
-<div id="gameArea">
-    <div id="statusMessage">Ecoute la melodie...</div>
-    <div id="sequenceIndicator"></div>
-    <div id="pianoContainer"></div>
-</div>
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="statusMessage">Ecoute la melodie...</div>
+      <div id="sequenceIndicator"></div>
+      <div id="pianoContainer"></div>
+    </div>
 
-<!-- Overlay niveau -->
-<div id="levelOverlay">
-    <div class="level-panel">
+    <!-- Overlay niveau -->
+    <div id="levelOverlay">
+      <div class="level-panel">
         <h2 id="overlayTitle">Bravo !</h2>
         <div class="stars" id="overlayStars"></div>
         <p id="overlayMessage"></p>
         <div class="stats-row">
-            <div class="stat">
-                <div class="stat-value" id="statSequences">-</div>
-                <div class="stat-label">Melodies reussies</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value" id="statErrors">-</div>
-                <div class="stat-label">Erreurs</div>
-            </div>
+          <div class="stat">
+            <div class="stat-value" id="statSequences">-</div>
+            <div class="stat-label">Melodies reussies</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="statErrors">-</div>
+            <div class="stat-label">Erreurs</div>
+          </div>
         </div>
         <div class="buttons-row" id="overlayButtons"></div>
+      </div>
     </div>
-</div>
 
-<!-- Canvas confettis -->
-<canvas id="confettiCanvas"></canvas>
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
 
-<script>
-// ===================== SAFE GAME EVENT WRAPPER =====================
-function safeGameEvent(fn) {
-    try {
-        if (typeof GameAPI !== 'undefined') fn();
-    } catch(e) {
-        console.warn('GameAPI error:', e);
-    }
-}
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
 
-// ===================== ANIMAUX / NOTES =====================
-const ANIMALS = [
-    { emoji: '🐶', name: 'Chien',   note: 'Do',       freq: 261.63, color: 0 },
-    { emoji: '🐱', name: 'Chat',    note: 'R\u00e9',  freq: 293.66, color: 1 },
-    { emoji: '🐸', name: 'Grenouille', note: 'Mi',     freq: 329.63, color: 2 },
-    { emoji: '🐷', name: 'Cochon',  note: 'Fa',        freq: 349.23, color: 3 },
-    { emoji: '🐮', name: 'Vache',   note: 'Sol',       freq: 392.00, color: 4 },
-    { emoji: '🦁', name: 'Lion',    note: 'La',        freq: 440.00, color: 5 },
-    { emoji: '🐵', name: 'Singe',   note: 'Si',        freq: 493.88, color: 6 },
-    { emoji: '🐔', name: 'Poule',   note: 'Do+',       freq: 523.25, color: 7 }
-];
+      // ===================== ANIMAUX / NOTES =====================
+      const ANIMALS = [
+        { emoji: "🐶", name: "Chien", note: "Do", freq: 261.63, color: 0 },
+        { emoji: "🐱", name: "Chat", note: "R\u00e9", freq: 293.66, color: 1 },
+        { emoji: "🐸", name: "Grenouille", note: "Mi", freq: 329.63, color: 2 },
+        { emoji: "🐷", name: "Cochon", note: "Fa", freq: 349.23, color: 3 },
+        { emoji: "🐮", name: "Vache", note: "Sol", freq: 392.0, color: 4 },
+        { emoji: "🦁", name: "Lion", note: "La", freq: 440.0, color: 5 },
+        { emoji: "🐵", name: "Singe", note: "Si", freq: 493.88, color: 6 },
+        { emoji: "🐔", name: "Poule", note: "Do+", freq: 523.25, color: 7 },
+      ];
 
-// ===================== NIVEAUX =====================
-const LEVELS = [
-    { seqLength: 3, totalSequences: 5, label: 'Niveau 1' },
-    { seqLength: 4, totalSequences: 5, label: 'Niveau 2' },
-    { seqLengthMin: 5, seqLengthMax: 6, totalSequences: 5, label: 'Niveau 3' }
-];
+      // ===================== NIVEAUX =====================
+      const LEVELS = [
+        { seqLength: 3, totalSequences: 5, label: "Niveau 1" },
+        { seqLength: 4, totalSequences: 5, label: "Niveau 2" },
+        {
+          seqLengthMin: 5,
+          seqLengthMax: 6,
+          totalSequences: 5,
+          label: "Niveau 3",
+        },
+      ];
 
-// ===================== ETAT DU JEU =====================
-let currentLevel = 0;
-let currentSequenceIndex = 0;
-let currentSequence = [];
-let playerInput = [];
-let totalScore = 0;
-let totalErrors = 0;
-let levelErrors = 0;
-let isPlaying = false;
-let isListening = false;
-let audioCtx = null;
-let keyElements = [];
-let sequenceTimers = [];
+      // ===================== ETAT DU JEU =====================
+      let currentLevel = 0;
+      let currentSequenceIndex = 0;
+      let currentSequence = [];
+      let playerInput = [];
+      let totalScore = 0;
+      let totalErrors = 0;
+      let levelErrors = 0;
+      let isPlaying = false;
+      let isListening = false;
+      let audioCtx = null;
+      let keyElements = [];
+      let sequenceTimers = [];
 
-// ===================== ELEMENTS DOM =====================
-const startScreen = document.getElementById('startScreen');
-const hud = document.getElementById('hud');
-const gameArea = document.getElementById('gameArea');
-const statusMessage = document.getElementById('statusMessage');
-const sequenceIndicator = document.getElementById('sequenceIndicator');
-const pianoContainer = document.getElementById('pianoContainer');
-const levelBadge = document.getElementById('levelBadge');
-const sequenceNumEl = document.getElementById('sequenceNum');
-const scoreEl = document.getElementById('score');
-const levelOverlay = document.getElementById('levelOverlay');
-const confettiCanvas = document.getElementById('confettiCanvas');
-const confettiCtx = confettiCanvas.getContext('2d');
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const statusMessage = document.getElementById("statusMessage");
+      const sequenceIndicator = document.getElementById("sequenceIndicator");
+      const pianoContainer = document.getElementById("pianoContainer");
+      const levelBadge = document.getElementById("levelBadge");
+      const sequenceNumEl = document.getElementById("sequenceNum");
+      const scoreEl = document.getElementById("score");
+      const levelOverlay = document.getElementById("levelOverlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
 
-// ===================== AUDIO =====================
-function initAudio() {
-    if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-}
+      // ===================== AUDIO =====================
+      function initAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
 
-function playNote(freq, duration) {
-    if (!audioCtx) return;
+      function playNote(freq, duration) {
+        if (!audioCtx) return;
 
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    const filter = audioCtx.createBiquadFilter();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
 
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(audioCtx.destination);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
 
-    // Son doux adapte aux enfants
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        // Son doux adapte aux enfants
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
 
-    // Legere harmonique pour enrichir le son
-    const osc2 = audioCtx.createOscillator();
-    const gain2 = audioCtx.createGain();
-    osc2.connect(gain2);
-    gain2.connect(audioCtx.destination);
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, audioCtx.currentTime);
-    gain2.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        // Legere harmonique pour enrichir le son
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.connect(gain2);
+        gain2.connect(audioCtx.destination);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, audioCtx.currentTime);
+        gain2.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtx.currentTime + duration,
+        );
 
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2000, audioCtx.currentTime);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(2000, audioCtx.currentTime);
 
-    gain.gain.setValueAtTime(0, audioCtx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.35, audioCtx.currentTime + 0.03);
-    gain.gain.setValueAtTime(0.35, audioCtx.currentTime + duration * 0.6);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.35, audioCtx.currentTime + 0.03);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime + duration * 0.6);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtx.currentTime + duration,
+        );
 
-    osc.start(audioCtx.currentTime);
-    osc.stop(audioCtx.currentTime + duration);
-    osc2.start(audioCtx.currentTime);
-    osc2.stop(audioCtx.currentTime + duration);
-}
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + duration);
+        osc2.start(audioCtx.currentTime);
+        osc2.stop(audioCtx.currentTime + duration);
+      }
 
-function playSuccessSound() {
-    if (!audioCtx) return;
-    const notes = [523, 659, 784];
-    notes.forEach((freq, i) => {
-        setTimeout(() => playNote(freq, 0.2), i * 120);
-    });
-}
+      function playSuccessSound() {
+        if (!audioCtx) return;
+        const notes = [523, 659, 784];
+        notes.forEach((freq, i) => {
+          setTimeout(() => playNote(freq, 0.2), i * 120);
+        });
+      }
 
-function playErrorSound() {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-    osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-    osc.start(audioCtx.currentTime);
-    osc.stop(audioCtx.currentTime + 0.3);
-}
+      function playErrorSound() {
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          audioCtx.currentTime + 0.3,
+        );
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + 0.3);
+      }
 
-function playWinSound() {
-    if (!audioCtx) return;
-    const notes = [523, 659, 784, 659, 784, 1047];
-    notes.forEach((freq, i) => {
-        setTimeout(() => playNote(freq, 0.3), i * 150);
-    });
-}
+      function playWinSound() {
+        if (!audioCtx) return;
+        const notes = [523, 659, 784, 659, 784, 1047];
+        notes.forEach((freq, i) => {
+          setTimeout(() => playNote(freq, 0.3), i * 150);
+        });
+      }
 
-// ===================== CREATION DU PIANO =====================
-function buildPiano() {
-    pianoContainer.innerHTML = '';
-    keyElements = [];
+      // ===================== CREATION DU PIANO =====================
+      function buildPiano() {
+        pianoContainer.innerHTML = "";
+        keyElements = [];
 
-    ANIMALS.forEach((animal, index) => {
-        const key = document.createElement('div');
-        key.className = `piano-key key-${animal.color}`;
-        key.innerHTML = `
+        ANIMALS.forEach((animal, index) => {
+          const key = document.createElement("div");
+          key.className = `piano-key key-${animal.color}`;
+          key.innerHTML = `
             <span class="key-emoji">${animal.emoji}</span>
             <span class="key-note">${animal.note}</span>
         `;
 
-        key.addEventListener('click', () => onKeyPress(index));
-        key.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            onKeyPress(index);
-        }, { passive: false });
+          key.addEventListener("click", () => onKeyPress(index));
+          key.addEventListener(
+            "touchstart",
+            (e) => {
+              e.preventDefault();
+              onKeyPress(index);
+            },
+            { passive: false },
+          );
 
-        pianoContainer.appendChild(key);
-        keyElements.push(key);
-    });
-}
-
-// ===================== DEMARRAGE =====================
-function startGame() {
-    initAudio();
-    startScreen.style.display = 'none';
-    hud.style.display = 'flex';
-    gameArea.style.display = 'flex';
-    currentLevel = 0;
-    totalScore = 0;
-    totalErrors = 0;
-    buildPiano();
-    safeGameEvent(() => GameAPI.gameStarted());
-    loadLevel(currentLevel);
-}
-
-// ===================== CHARGEMENT NIVEAU =====================
-function loadLevel(levelIndex) {
-    clearSequenceTimers();
-    const level = LEVELS[levelIndex];
-    currentSequenceIndex = 0;
-    levelErrors = 0;
-
-    levelBadge.textContent = level.label;
-    updateHUD();
-
-    // Generer et jouer la premiere sequence
-    generateAndPlaySequence();
-}
-
-// ===================== GENERATION DE SEQUENCE =====================
-function generateSequence() {
-    const level = LEVELS[currentLevel];
-    let length;
-    if (level.seqLength) {
-        length = level.seqLength;
-    } else {
-        length = level.seqLengthMin + Math.floor(Math.random() * (level.seqLengthMax - level.seqLengthMin + 1));
-    }
-
-    const seq = [];
-    for (let i = 0; i < length; i++) {
-        let note;
-        do {
-            note = Math.floor(Math.random() * ANIMALS.length);
-        } while (i > 0 && note === seq[i - 1]); // Eviter 2 notes identiques consecutives
-        seq.push(note);
-    }
-    return seq;
-}
-
-function generateAndPlaySequence() {
-    currentSequence = generateSequence();
-    playerInput = [];
-    updateSequenceIndicator();
-    setStatus('\u00c9coute la m\u00e9lodie...', '');
-    disableKeys(true);
-
-    setTimeout(() => {
-        playSequence(currentSequence, () => {
-            setStatus('\u00c0 toi de jouer !', 'listening');
-            disableKeys(false);
-            isListening = true;
+          pianoContainer.appendChild(key);
+          keyElements.push(key);
         });
-    }, 800);
-}
+      }
 
-// ===================== JOUER UNE SEQUENCE =====================
-function clearSequenceTimers() {
-    sequenceTimers.forEach(id => clearTimeout(id));
-    sequenceTimers = [];
-}
+      // ===================== DEMARRAGE =====================
+      function startGame() {
+        initAudio();
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
+        currentLevel = 0;
+        totalScore = 0;
+        totalErrors = 0;
+        buildPiano();
+        safeGameEvent(() => GameAPI.gameStarted());
+        loadLevel(currentLevel);
+      }
 
-function playSequence(seq, callback) {
-    clearSequenceTimers();
-    isPlaying = true;
-    let i = 0;
-    const noteDelay = 600;
+      // ===================== CHARGEMENT NIVEAU =====================
+      function loadLevel(levelIndex) {
+        clearSequenceTimers();
+        const level = LEVELS[levelIndex];
+        currentSequenceIndex = 0;
+        levelErrors = 0;
 
-    function playNext() {
-        if (i >= seq.length) {
-            isPlaying = false;
-            if (callback) {
-                const tid = setTimeout(callback, 400);
-                sequenceTimers.push(tid);
-            }
-            return;
+        levelBadge.textContent = level.label;
+        updateHUD();
+
+        // Generer et jouer la premiere sequence
+        generateAndPlaySequence();
+      }
+
+      // ===================== GENERATION DE SEQUENCE =====================
+      function generateSequence() {
+        const level = LEVELS[currentLevel];
+        let length;
+        if (level.seqLength) {
+          length = level.seqLength;
+        } else {
+          length =
+            level.seqLengthMin +
+            Math.floor(
+              Math.random() * (level.seqLengthMax - level.seqLengthMin + 1),
+            );
         }
 
-        const noteIndex = seq[i];
-        highlightKey(noteIndex);
-        playNote(ANIMALS[noteIndex].freq, 0.4);
-
-        i++;
-        const tid = setTimeout(playNext, noteDelay);
-        sequenceTimers.push(tid);
-    }
-
-    playNext();
-}
-
-function highlightKey(index) {
-    const key = keyElements[index];
-    key.classList.remove('glow');
-    void key.offsetWidth;
-    key.classList.add('glow');
-    setTimeout(() => key.classList.remove('glow'), 500);
-}
-
-// ===================== APPUI SUR UNE TOUCHE =====================
-function onKeyPress(index) {
-    if (isPlaying || !isListening) return;
-
-    highlightKey(index);
-    playNote(ANIMALS[index].freq, 0.3);
-    safeGameEvent(() => GameAPI.actionPerformed('note jouee'));
-
-    playerInput.push(index);
-    const pos = playerInput.length - 1;
-
-    // Verifier la note
-    if (currentSequence[pos] === index) {
-        // Bonne note
-        updateSequenceDot(pos, 'correct');
-
-        if (playerInput.length === currentSequence.length) {
-            // Sequence complete !
-            isListening = false;
-            onSequenceComplete();
+        const seq = [];
+        for (let i = 0; i < length; i++) {
+          let note;
+          do {
+            note = Math.floor(Math.random() * ANIMALS.length);
+          } while (i > 0 && note === seq[i - 1]); // Eviter 2 notes identiques consecutives
+          seq.push(note);
         }
-    } else {
-        // Mauvaise note
-        isListening = false;
-        updateSequenceDot(pos, 'wrong');
-        onSequenceError();
-    }
-}
+        return seq;
+      }
 
-// ===================== SEQUENCE REUSSIE =====================
-function onSequenceComplete() {
-    totalScore++;
-    currentSequenceIndex++;
-    const level = LEVELS[currentLevel];
-
-    playSuccessSound();
-    setStatus('Bravo ! Super !', 'success');
-    safeGameEvent(() => GameAPI.itemCollected('melodie reussie'));
-    updateHUD();
-
-    if (currentSequenceIndex >= level.totalSequences) {
-        // Niveau termine
-        setTimeout(() => onLevelComplete(), 1200);
-    } else {
-        // Prochaine sequence
-        setTimeout(() => {
-            generateAndPlaySequence();
-        }, 1500);
-    }
-}
-
-// ===================== ERREUR =====================
-function onSequenceError() {
-    totalErrors++;
-    levelErrors++;
-    playErrorSound();
-    setStatus('Oups ! R\u00e9\u00e9coute bien...', 'error');
-    safeGameEvent(() => GameAPI.actionPerformed('erreur melodie'));
-    updateHUD();
-
-    // Rejouer la sequence apres un delai
-    setTimeout(() => {
+      function generateAndPlaySequence() {
+        currentSequence = generateSequence();
         playerInput = [];
         updateSequenceIndicator();
-        setStatus('R\u00e9\u00e9coute la m\u00e9lodie...', '');
+        setStatus("\u00c9coute la m\u00e9lodie...", "");
         disableKeys(true);
 
         setTimeout(() => {
-            playSequence(currentSequence, () => {
-                setStatus('\u00c0 toi de jouer !', 'listening');
-                disableKeys(false);
-                isListening = true;
-            });
-        }, 500);
-    }, 1200);
-}
+          playSequence(currentSequence, () => {
+            setStatus("\u00c0 toi de jouer !", "listening");
+            disableKeys(false);
+            isListening = true;
+          });
+        }, 800);
+      }
 
-// ===================== INDICATEUR DE SEQUENCE =====================
-function updateSequenceIndicator() {
-    sequenceIndicator.innerHTML = '';
-    for (let i = 0; i < currentSequence.length; i++) {
-        const dot = document.createElement('div');
-        dot.className = 'seq-dot';
-        dot.id = 'seq-dot-' + i;
-        sequenceIndicator.appendChild(dot);
-    }
-}
+      // ===================== JOUER UNE SEQUENCE =====================
+      function clearSequenceTimers() {
+        sequenceTimers.forEach((id) => clearTimeout(id));
+        sequenceTimers = [];
+      }
 
-function updateSequenceDot(index, state) {
-    const dot = document.getElementById('seq-dot-' + index);
-    if (dot) {
-        dot.className = 'seq-dot ' + state;
-    }
-}
+      function playSequence(seq, callback) {
+        clearSequenceTimers();
+        isPlaying = true;
+        let i = 0;
+        const noteDelay = 600;
 
-// ===================== STATUT =====================
-function setStatus(text, className) {
-    statusMessage.textContent = text;
-    statusMessage.className = className || '';
-    statusMessage.classList.add('pulse');
-    setTimeout(() => statusMessage.classList.remove('pulse'), 500);
-}
+        function playNext() {
+          if (i >= seq.length) {
+            isPlaying = false;
+            if (callback) {
+              const tid = setTimeout(callback, 400);
+              sequenceTimers.push(tid);
+            }
+            return;
+          }
 
-// ===================== DESACTIVER/ACTIVER TOUCHES =====================
-function disableKeys(disabled) {
-    keyElements.forEach(key => {
-        if (disabled) {
-            key.classList.add('disabled');
-        } else {
-            key.classList.remove('disabled');
+          const noteIndex = seq[i];
+          highlightKey(noteIndex);
+          playNote(ANIMALS[noteIndex].freq, 0.4);
+
+          i++;
+          const tid = setTimeout(playNext, noteDelay);
+          sequenceTimers.push(tid);
         }
-    });
-}
 
-// ===================== HUD =====================
-function updateHUD() {
-    const level = LEVELS[currentLevel];
-    sequenceNumEl.textContent = Math.min(currentSequenceIndex + 1, level.totalSequences) + ' / ' + level.totalSequences;
-    scoreEl.textContent = totalScore;
-}
+        playNext();
+      }
 
-// ===================== NIVEAU TERMINE =====================
-function onLevelComplete() {
-    isListening = false;
-    disableKeys(true);
+      function highlightKey(index) {
+        const key = keyElements[index];
+        key.classList.remove("glow");
+        void key.offsetWidth;
+        key.classList.add("glow");
+        setTimeout(() => key.classList.remove("glow"), 500);
+      }
 
-    const level = LEVELS[currentLevel];
-    const isLastLevel = currentLevel >= LEVELS.length - 1;
+      // ===================== APPUI SUR UNE TOUCHE =====================
+      function onKeyPress(index) {
+        if (isPlaying || !isListening) return;
 
-    safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        highlightKey(index);
+        playNote(ANIMALS[index].freq, 0.3);
+        safeGameEvent(() => GameAPI.actionPerformed("note jouee"));
 
-    if (isLastLevel) {
-        playWinSound();
-    } else {
+        playerInput.push(index);
+        const pos = playerInput.length - 1;
+
+        // Verifier la note
+        if (currentSequence[pos] === index) {
+          // Bonne note
+          updateSequenceDot(pos, "correct");
+
+          if (playerInput.length === currentSequence.length) {
+            // Sequence complete !
+            isListening = false;
+            onSequenceComplete();
+          }
+        } else {
+          // Mauvaise note
+          isListening = false;
+          updateSequenceDot(pos, "wrong");
+          onSequenceError();
+        }
+      }
+
+      // ===================== SEQUENCE REUSSIE =====================
+      function onSequenceComplete() {
+        totalScore++;
+        currentSequenceIndex++;
+        const level = LEVELS[currentLevel];
+
         playSuccessSound();
-    }
+        setStatus("Bravo ! Super !", "success");
+        safeGameEvent(() => GameAPI.itemCollected("melodie reussie"));
+        updateHUD();
 
-    // Etoiles basees sur les erreurs
-    let stars = 1;
-    if (levelErrors === 0) stars = 3;
-    else if (levelErrors <= 2) stars = 2;
+        if (currentSequenceIndex >= level.totalSequences) {
+          // Niveau termine
+          setTimeout(() => onLevelComplete(), 1200);
+        } else {
+          // Prochaine sequence
+          setTimeout(() => {
+            generateAndPlaySequence();
+          }, 1500);
+        }
+      }
 
-    const titleEl = document.getElementById('overlayTitle');
-    const starsEl = document.getElementById('overlayStars');
-    const msgEl = document.getElementById('overlayMessage');
-    const statSeqEl = document.getElementById('statSequences');
-    const statErrEl = document.getElementById('statErrors');
-    const buttonsEl = document.getElementById('overlayButtons');
+      // ===================== ERREUR =====================
+      function onSequenceError() {
+        totalErrors++;
+        levelErrors++;
+        playErrorSound();
+        setStatus("Oups ! R\u00e9\u00e9coute bien...", "error");
+        safeGameEvent(() => GameAPI.actionPerformed("erreur melodie"));
+        updateHUD();
 
-    titleEl.textContent = isLastLevel ? 'Champion !' : 'Bravo !';
-    starsEl.textContent = '\u2B50'.repeat(stars) + '\u2606'.repeat(3 - stars);
-    msgEl.textContent = isLastLevel
-        ? 'Tu as termin\u00e9 tous les niveaux ! Tu es un vrai musicien !'
-        : level.label + ' termin\u00e9 ! Pr\u00eat pour des m\u00e9lodies plus longues ?';
+        // Rejouer la sequence apres un delai
+        setTimeout(() => {
+          playerInput = [];
+          updateSequenceIndicator();
+          setStatus("R\u00e9\u00e9coute la m\u00e9lodie...", "");
+          disableKeys(true);
 
-    statSeqEl.textContent = level.totalSequences + ' / ' + level.totalSequences;
-    statErrEl.textContent = levelErrors;
+          setTimeout(() => {
+            playSequence(currentSequence, () => {
+              setStatus("\u00c0 toi de jouer !", "listening");
+              disableKeys(false);
+              isListening = true;
+            });
+          }, 500);
+        }, 1200);
+      }
 
-    buttonsEl.innerHTML = '';
+      // ===================== INDICATEUR DE SEQUENCE =====================
+      function updateSequenceIndicator() {
+        sequenceIndicator.innerHTML = "";
+        for (let i = 0; i < currentSequence.length; i++) {
+          const dot = document.createElement("div");
+          dot.className = "seq-dot";
+          dot.id = "seq-dot-" + i;
+          sequenceIndicator.appendChild(dot);
+        }
+      }
 
-    if (!isLastLevel) {
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'btn btn-next';
-        nextBtn.textContent = 'Niveau suivant';
-        nextBtn.onclick = () => {
-            levelOverlay.style.display = 'none';
+      function updateSequenceDot(index, state) {
+        const dot = document.getElementById("seq-dot-" + index);
+        if (dot) {
+          dot.className = "seq-dot " + state;
+        }
+      }
+
+      // ===================== STATUT =====================
+      function setStatus(text, className) {
+        statusMessage.textContent = text;
+        statusMessage.className = className || "";
+        statusMessage.classList.add("pulse");
+        setTimeout(() => statusMessage.classList.remove("pulse"), 500);
+      }
+
+      // ===================== DESACTIVER/ACTIVER TOUCHES =====================
+      function disableKeys(disabled) {
+        keyElements.forEach((key) => {
+          if (disabled) {
+            key.classList.add("disabled");
+          } else {
+            key.classList.remove("disabled");
+          }
+        });
+      }
+
+      // ===================== HUD =====================
+      function updateHUD() {
+        const level = LEVELS[currentLevel];
+        sequenceNumEl.textContent =
+          Math.min(currentSequenceIndex + 1, level.totalSequences) +
+          " / " +
+          level.totalSequences;
+        scoreEl.textContent = totalScore;
+      }
+
+      // ===================== NIVEAU TERMINE =====================
+      function onLevelComplete() {
+        isListening = false;
+        disableKeys(true);
+
+        const level = LEVELS[currentLevel];
+        const isLastLevel = currentLevel >= LEVELS.length - 1;
+
+        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+
+        if (isLastLevel) {
+          playWinSound();
+        } else {
+          playSuccessSound();
+        }
+
+        // Etoiles basees sur les erreurs
+        let stars = 1;
+        if (levelErrors === 0) stars = 3;
+        else if (levelErrors <= 2) stars = 2;
+
+        const titleEl = document.getElementById("overlayTitle");
+        const starsEl = document.getElementById("overlayStars");
+        const msgEl = document.getElementById("overlayMessage");
+        const statSeqEl = document.getElementById("statSequences");
+        const statErrEl = document.getElementById("statErrors");
+        const buttonsEl = document.getElementById("overlayButtons");
+
+        titleEl.textContent = isLastLevel ? "Champion !" : "Bravo !";
+        starsEl.textContent =
+          "\u2B50".repeat(stars) + "\u2606".repeat(3 - stars);
+        msgEl.textContent = isLastLevel
+          ? "Tu as termin\u00e9 tous les niveaux ! Tu es un vrai musicien !"
+          : level.label +
+            " termin\u00e9 ! Pr\u00eat pour des m\u00e9lodies plus longues ?";
+
+        statSeqEl.textContent =
+          level.totalSequences + " / " + level.totalSequences;
+        statErrEl.textContent = levelErrors;
+
+        buttonsEl.innerHTML = "";
+
+        if (!isLastLevel) {
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "btn btn-next";
+          nextBtn.textContent = "Niveau suivant";
+          nextBtn.onclick = () => {
+            levelOverlay.style.display = "none";
             currentLevel++;
             loadLevel(currentLevel);
-        };
-        buttonsEl.appendChild(nextBtn);
-    } else {
-        safeGameEvent(() => GameAPI.gameCompleted());
-    }
+          };
+          buttonsEl.appendChild(nextBtn);
+        } else {
+          safeGameEvent(() => GameAPI.gameCompleted());
+        }
 
-    const restartBtn = document.createElement('button');
-    restartBtn.className = 'btn btn-restart';
-    restartBtn.textContent = isLastLevel ? 'Rejouer' : 'Recommencer';
-    restartBtn.onclick = () => {
-        levelOverlay.style.display = 'none';
-        if (isLastLevel) {
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = isLastLevel ? "Rejouer" : "Recommencer";
+        restartBtn.onclick = () => {
+          levelOverlay.style.display = "none";
+          if (isLastLevel) {
             currentLevel = 0;
             totalScore = 0;
             totalErrors = 0;
-        }
-        loadLevel(currentLevel);
-    };
-    buttonsEl.appendChild(restartBtn);
+          }
+          loadLevel(currentLevel);
+        };
+        buttonsEl.appendChild(restartBtn);
 
-    levelOverlay.style.display = 'flex';
-    launchConfetti();
-}
+        levelOverlay.style.display = "flex";
+        launchConfetti();
+      }
 
-// ===================== CONFETTIS =====================
-let confettiPieces = [];
-let confettiAnimId = null;
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
 
-function launchConfetti() {
-    confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
-    confettiPieces = [];
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
 
-    const colors = ['#FF6B6B','#FF8C42','#FFD93D','#6BCB77','#4ECDC4','#4D96FF','#9B59B6','#FF6BD6'];
+        const colors = [
+          "#FF6B6B",
+          "#FF8C42",
+          "#FFD93D",
+          "#6BCB77",
+          "#4ECDC4",
+          "#4D96FF",
+          "#9B59B6",
+          "#FF6BD6",
+        ];
 
-    for (let i = 0; i < 150; i++) {
-        confettiPieces.push({
+        for (let i = 0; i < 150; i++) {
+          confettiPieces.push({
             x: Math.random() * confettiCanvas.width,
             y: Math.random() * confettiCanvas.height - confettiCanvas.height,
             w: Math.random() * 10 + 5,
@@ -989,55 +1133,65 @@ function launchConfetti() {
             vy: Math.random() * 3 + 2,
             rotation: Math.random() * 360,
             rotSpeed: (Math.random() - 0.5) * 10,
-            opacity: 1
-        });
-    }
-
-    if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-    animateConfetti();
-}
-
-function animateConfetti() {
-    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-    let alive = false;
-
-    confettiPieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.rotation += p.rotSpeed;
-
-        if (p.y > confettiCanvas.height) {
-            p.opacity -= 0.02;
+            opacity: 1,
+          });
         }
 
-        if (p.opacity <= 0) return;
-        alive = true;
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
 
-        confettiCtx.save();
-        confettiCtx.translate(p.x, p.y);
-        confettiCtx.rotate(p.rotation * Math.PI / 180);
-        confettiCtx.globalAlpha = Math.max(0, p.opacity);
-        confettiCtx.fillStyle = p.color;
-        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        confettiCtx.restore();
-    });
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
 
-    if (alive) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-    } else {
-        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        confettiAnimId = null;
-    }
-}
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
 
-// ===================== RESIZE =====================
-window.addEventListener('resize', () => {
-    if (confettiCanvas) {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-    }
-});
-</script>
-</body>
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
 </html>

@@ -44,7 +44,8 @@ export const games: Game[] = [
   {
     id: "falling-cube",
     title: "Cube qui tombe",
-    description: "Esquive les cubes et attrape les étoiles! Teste tes réflexes!",
+    description:
+      "Esquive les cubes et attrape les étoiles! Teste tes réflexes!",
     thumbnail: "📦",
     path: "/games/failling-cube.html",
     previewImage: "/api/preview/falling-cube",
@@ -71,7 +72,8 @@ export const games: Game[] = [
   {
     id: "calcul-mental",
     title: "Calcul Mental",
-    description: "Deviens un champion des maths avec additions, soustractions et multiplications!",
+    description:
+      "Deviens un champion des maths avec additions, soustractions et multiplications!",
     thumbnail: "🔢",
     path: "/games/jeu-calcul-mental.html",
     previewImage: "/api/preview/calcul-mental",
@@ -80,7 +82,8 @@ export const games: Game[] = [
   {
     id: "mots-melanges",
     title: "Mots Mélangés",
-    description: "Remets les lettres dans le bon ordre pour reconstituer les mots!",
+    description:
+      "Remets les lettres dans le bon ordre pour reconstituer les mots!",
     thumbnail: "🔤",
     path: "/games/jeu-mots-melanges.html",
     previewImage: "/api/preview/mots-melanges",
@@ -89,7 +92,8 @@ export const games: Game[] = [
   {
     id: "suite-logique",
     title: "Suites Logiques",
-    description: "Trouve l'élément manquant dans les suites de formes et couleurs!",
+    description:
+      "Trouve l'élément manquant dans les suites de formes et couleurs!",
     thumbnail: "🧩",
     path: "/games/jeu-suite-logique.html",
     previewImage: "/api/preview/suite-logique",
@@ -98,7 +102,8 @@ export const games: Game[] = [
   {
     id: "attrape-couleurs",
     title: "Attrape les Couleurs",
-    description: "Attrape les bonnes bulles de couleur avant qu'elles ne disparaissent!",
+    description:
+      "Attrape les bonnes bulles de couleur avant qu'elles ne disparaissent!",
     thumbnail: "🎨",
     path: "/games/jeu-attrape-couleurs.html",
     previewImage: "/api/preview/attrape-couleurs",
@@ -116,7 +121,8 @@ export const games: Game[] = [
   {
     id: "labyrinthe",
     title: "Labyrinthe Magique",
-    description: "Guide le magicien à travers le labyrinthe pour atteindre le château!",
+    description:
+      "Guide le magicien à travers le labyrinthe pour atteindre le château!",
     thumbnail: "🏰",
     path: "/games/jeu-labyrinthe.html",
     difficulty: "easy",
@@ -124,7 +130,8 @@ export const games: Game[] = [
   {
     id: "simon",
     title: "Simon des Couleurs",
-    description: "Reproduis la séquence de couleurs! Regarde, écoute et répète.",
+    description:
+      "Reproduis la séquence de couleurs! Regarde, écoute et répète.",
     thumbnail: "🔴",
     path: "/games/jeu-simon.html",
     difficulty: "medium",
@@ -132,9 +139,97 @@ export const games: Game[] = [
   {
     id: "pendu",
     title: "Le Pendu",
-    description: "Devine les mots cachés lettre par lettre avant que le bonhomme ne soit complet!",
+    description:
+      "Devine les mots cachés lettre par lettre avant que le bonhomme ne soit complet!",
     thumbnail: "✏️",
     path: "/games/jeu-pendu.html",
     difficulty: "hard",
+  },
+  {
+    id: "taquin",
+    title: "Le Taquin",
+    description: "Remets les pièces dans le bon ordre en les faisant glisser!",
+    thumbnail: "🎯",
+    path: "/games/jeu-taquin.html",
+    difficulty: "medium",
+  },
+  {
+    id: "ombres",
+    title: "Jeu des Ombres",
+    description: "Associe chaque objet à son ombre! Observe bien les formes.",
+    thumbnail: "👤",
+    path: "/games/jeu-ombres.html",
+    difficulty: "easy",
+  },
+  {
+    id: "morpion",
+    title: "Le Morpion",
+    description: "Aligne 3 symboles avant l'ordinateur! Qui sera le champion?",
+    thumbnail: "❌",
+    path: "/games/jeu-morpion.html",
+    difficulty: "medium",
+  },
+  {
+    id: "tri-selectif",
+    title: "Tri Sélectif",
+    description:
+      "Apprends à trier les déchets dans les bonnes poubelles! Protège la planète!",
+    thumbnail: "♻️",
+    path: "/games/jeu-tri-selectif.html",
+    difficulty: "easy",
+  },
+  {
+    id: "serpent",
+    title: "Le Serpent Gourmand",
+    description:
+      "Guide le serpent pour manger les fruits sans te mordre la queue!",
+    thumbnail: "🐍",
+    path: "/games/jeu-serpent.html",
+    difficulty: "hard",
+  },
+  {
+    id: "quiz-animaux",
+    title: "Quiz des Animaux",
+    description:
+      "Teste tes connaissances sur les animaux! Habitat, nourriture et plus.",
+    thumbnail: "🦊",
+    path: "/games/jeu-quiz-animaux.html",
+    difficulty: "medium",
+  },
+  {
+    id: "attrape-mots",
+    title: "Attrape-Mots",
+    description:
+      "Attrape les bonnes lettres qui tombent du ciel pour former les mots!",
+    thumbnail: "📖",
+    path: "/games/jeu-attrape-mots.html",
+    difficulty: "hard",
+  },
+  {
+    id: "bulles",
+    title: "Bulles Magiques",
+    description:
+      "Éclate les bulles dans l'ordre des nombres! Apprends à compter en t'amusant.",
+    thumbnail: "🫧",
+    path: "/games/jeu-bulles.html",
+    difficulty: "easy",
+  },
+  {
+    id: "dessin-points",
+    title: "Dessin par Points",
+    description:
+      "Relie les points dans l'ordre pour découvrir des dessins cachés!",
+    thumbnail: "✍️",
+    path: "/games/jeu-points.html",
+    difficulty: "easy",
+  },
+  {
+    id: "intrus",
+    title: "Trouve l'Intrus",
+    description:
+      "Trouve l'élément qui n'appartient pas au groupe! Ouvre l'œil!",
+    thumbnail: "🔍",
+    path: "/games/jeu-intrus.html",
+    difficulty: "medium",
   },
 ];

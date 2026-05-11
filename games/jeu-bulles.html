@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bulles Magiques - Eclate les bulles dans l'ordre !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #89cff0;
+        --bg-bottom: #e0f7fa;
+        --ink: #1a3a5c;
+        --panel: rgba(255, 255, 255, 0.85);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --success: #4caf50;
+        --gold: #ffd700;
+        --accent: #2196f3;
+        --accent-light: #64b5f6;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(255, 255, 255, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            #b3e5fc 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.5),
+            transparent 50%
+          ),
+          linear-gradient(180deg, #89cff0 0%, #b3e5fc 50%, #e0f7fa 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(26, 58, 92, 0.2);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(33, 150, 243, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #2196f3, #64b5f6);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #2196f3, #64b5f6);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      .hud-next {
+        font-weight: 800;
+        color: var(--accent);
+        font-size: clamp(1rem, 3vw, 1.3rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        position: fixed;
+        inset: 0;
+        top: 50px;
+      }
+
+      /* ===================== BULLES ===================== */
+      .bubble {
+        position: absolute;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: filter 0.15s ease;
+        animation: bubbleAppear 0.4s ease-out;
+      }
+
+      .bubble:hover {
+        filter: brightness(1.15);
+      }
+
+      .bubble-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: inherit;
+      }
+
+      .bubble-highlight {
+        position: absolute;
+        top: 12%;
+        left: 18%;
+        width: 30%;
+        height: 25%;
+        background: radial-gradient(
+          ellipse,
+          rgba(255, 255, 255, 0.7),
+          transparent
+        );
+        border-radius: 50%;
+        transform: rotate(-30deg);
+        pointer-events: none;
+      }
+
+      .bubble-number {
+        font-family: "Chewy", cursive;
+        color: white;
+        text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.25);
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      @keyframes bubbleAppear {
+        from {
+          transform: scale(0);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Wrong bubble shake */
+      @keyframes bubbleShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        15% {
+          transform: translateX(-6px);
+        }
+        30% {
+          transform: translateX(6px);
+        }
+        45% {
+          transform: translateX(-5px);
+        }
+        60% {
+          transform: translateX(5px);
+        }
+        75% {
+          transform: translateX(-3px);
+        }
+        90% {
+          transform: translateX(3px);
+        }
+      }
+
+      .bubble-wrong {
+        animation: bubbleShake 0.5s ease;
+      }
+
+      /* Pop particles */
+      .pop-particle {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 60;
+      }
+
+      /* ===================== ECRAN NIVEAU TERMINE ===================== */
+      #levelCompleteOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .level-complete-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .level-complete-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .stars {
+        font-size: 2rem;
+        margin: 10px 0;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== BULLES DECORATIVES (arriere-plan) ===================== */
+      .deco-bubble {
+        position: fixed;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(255, 255, 255, 0.4),
+          rgba(255, 255, 255, 0.05)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Bulles decoratives d'arriere-plan -->
+    <div
+      class="deco-bubble"
+      style="
+        width: 80px;
+        height: 80px;
+        top: 10%;
+        left: 5%;
+        opacity: 0.3;
+        animation: floatDeco 8s ease-in-out infinite;
+      "
+    ></div>
+    <div
+      class="deco-bubble"
+      style="
+        width: 50px;
+        height: 50px;
+        top: 60%;
+        left: 85%;
+        opacity: 0.25;
+        animation: floatDeco 10s ease-in-out infinite 1s;
+      "
+    ></div>
+    <div
+      class="deco-bubble"
+      style="
+        width: 120px;
+        height: 120px;
+        top: 75%;
+        left: 15%;
+        opacity: 0.2;
+        animation: floatDeco 12s ease-in-out infinite 2s;
+      "
+    ></div>
+    <div
+      class="deco-bubble"
+      style="
+        width: 40px;
+        height: 40px;
+        top: 20%;
+        left: 70%;
+        opacity: 0.3;
+        animation: floatDeco 9s ease-in-out infinite 0.5s;
+      "
+    ></div>
+
+    <style>
+      @keyframes floatDeco {
+        0%,
+        100% {
+          transform: translateY(0) translateX(0);
+        }
+        25% {
+          transform: translateY(-15px) translateX(8px);
+        }
+        50% {
+          transform: translateY(-5px) translateX(-5px);
+        }
+        75% {
+          transform: translateY(-20px) translateX(3px);
+        }
+      }
+    </style>
+
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Bulles Magiques</h1>
+        <p class="subtitle">Eclate les bulles dans le bon ordre !</p>
+        <div class="start-emojis">1 2 3 4 5</div>
+        <div class="rules">
+          <p>🎯 Clique sur les bulles dans l'ordre croissant</p>
+          <p>🔢 Commence par 1, puis 2, puis 3...</p>
+          <p>⭐ 5 niveaux avec de plus en plus de bulles</p>
+          <p>🏆 Eclate toutes les bulles pour gagner !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">🔢</span>
+        <span class="hud-next">Suivant : <span id="nextNumber">1</span></span>
+      </div>
+      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-item">
+        <span class="hud-icon">✅</span>
+        <span id="poppedCount">0 / 5</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea"></div>
+
+    <!-- Overlay niveau termine -->
+    <div id="levelCompleteOverlay">
+      <div class="level-complete-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <div class="stars" id="overlayStars"></div>
+        <p id="overlayMessage"></p>
+        <div class="buttons-row" id="overlayButtons"></div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== WEB AUDIO =====================
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioCtx;
+      }
+
+      function playPopSound() {
+        try {
+          const ctx = getAudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(600, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(
+            1200,
+            ctx.currentTime + 0.05,
+          );
+          osc.frequency.exponentialRampToValueAtTime(
+            300,
+            ctx.currentTime + 0.15,
+          );
+
+          gain.gain.setValueAtTime(0.3, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.2);
+        } catch (e) {}
+      }
+
+      function playWrongSound() {
+        try {
+          const ctx = getAudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.type = "square";
+          osc.frequency.setValueAtTime(200, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(
+            120,
+            ctx.currentTime + 0.2,
+          );
+
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.25);
+        } catch (e) {}
+      }
+
+      function playLevelSound() {
+        try {
+          const ctx = getAudioCtx();
+          const notes = [523, 659, 784, 1047]; // C5 E5 G5 C6
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(
+              0.01,
+              ctx.currentTime + i * 0.12 + 0.3,
+            );
+            osc.start(ctx.currentTime + i * 0.12);
+            osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      // ===================== CONFIGURATION DES NIVEAUX =====================
+      const LEVELS = [
+        { count: 5, label: "Niveau 1" },
+        { count: 7, label: "Niveau 2" },
+        { count: 10, label: "Niveau 3" },
+        { count: 15, label: "Niveau 4" },
+        { count: 20, label: "Niveau 5" },
+      ];
+
+      const BUBBLE_COLORS = [
+        "#FF6B6B",
+        "#FF8E53",
+        "#FFC94D",
+        "#6BCB77",
+        "#4ECDC4",
+        "#45B7D1",
+        "#6C5CE7",
+        "#A55EEA",
+        "#FD79A8",
+        "#00CEC9",
+        "#E17055",
+        "#74B9FF",
+        "#55EFC4",
+        "#FDCB6E",
+        "#E056A0",
+      ];
+
+      // ===================== ETAT DU JEU =====================
+      let currentLevel = 0;
+      let nextExpected = 1;
+      let totalBubbles = 0;
+      let poppedTotal = 0;
+      let bubbles = [];
+      let wrongClicks = 0;
+      let animFrameId = null;
+
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const nextNumberEl = document.getElementById("nextNumber");
+      const poppedCountEl = document.getElementById("poppedCount");
+      const levelBadge = document.getElementById("levelBadge");
+      const levelOverlay = document.getElementById("levelCompleteOverlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== DEMARRAGE DU JEU =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "block";
+        currentLevel = 0;
+        safeGameEvent(() => GameAPI.gameStarted());
+        loadLevel(currentLevel);
+      }
+
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function loadLevel(levelIndex) {
+        const level = LEVELS[levelIndex];
+        nextExpected = 1;
+        totalBubbles = level.count;
+        poppedTotal = 0;
+        wrongClicks = 0;
+        bubbles = [];
+
+        // Clear game area
+        gameArea.innerHTML = "";
+
+        // Stop previous animation
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+
+        // Update HUD
+        levelBadge.textContent = level.label;
+        updateHUD();
+
+        // Compute bubble sizes based on count and screen
+        const areaW = window.innerWidth;
+        const areaH = window.innerHeight - 55;
+        const baseBubbleSize = Math.min(
+          Math.max(40, Math.min(areaW, areaH) / (Math.sqrt(level.count) * 1.8)),
+          90,
+        );
+
+        // Create bubbles with non-overlapping positions
+        const positions = placeBubbles(
+          level.count,
+          baseBubbleSize,
+          areaW,
+          areaH,
+        );
+
+        for (let i = 0; i < level.count; i++) {
+          const num = i + 1;
+          const sizeVariation = 0.8 + Math.random() * 0.4; // 0.8x to 1.2x
+          const size = Math.round(baseBubbleSize * sizeVariation);
+          const color = BUBBLE_COLORS[i % BUBBLE_COLORS.length];
+
+          const pos = positions[i];
+          const fontSize = Math.round(size * 0.4);
+
+          const bubbleEl = document.createElement("div");
+          bubbleEl.className = "bubble";
+          bubbleEl.style.width = size + "px";
+          bubbleEl.style.height = size + "px";
+          bubbleEl.style.left = pos.x + "px";
+          bubbleEl.style.top = pos.y + "px";
+          bubbleEl.style.background = `radial-gradient(circle at 35% 35%, ${lighten(color, 40)}, ${color} 60%, ${darken(color, 20)})`;
+          bubbleEl.style.boxShadow = `0 4px 15px ${color}66, inset 0 -3px 8px ${darken(color, 30)}44`;
+          bubbleEl.style.animationDelay = i * 0.06 + "s";
+
+          bubbleEl.innerHTML = `
+            <div class="bubble-inner">
+                <div class="bubble-highlight"></div>
+                <span class="bubble-number" style="font-size:${fontSize}px">${num}</span>
+            </div>
+        `;
+
+          bubbleEl.addEventListener("click", () =>
+            onBubbleClick(num, bubbleEl, color),
+          );
+
+          gameArea.appendChild(bubbleEl);
+
+          bubbles.push({
+            el: bubbleEl,
+            num: num,
+            x: pos.x,
+            y: pos.y,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: (Math.random() - 0.5) * 0.8,
+            size: size,
+            popped: false,
+          });
+        }
+
+        // Start animation loop
+        animateBubbles();
+      }
+
+      // ===================== PLACEMENT DES BULLES =====================
+      function placeBubbles(count, baseSize, areaW, areaH) {
+        const positions = [];
+        const padding = 10;
+        const maxAttempts = 200;
+
+        for (let i = 0; i < count; i++) {
+          const size = Math.round(baseSize * (0.8 + Math.random() * 0.4));
+          let placed = false;
+
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const x = padding + Math.random() * (areaW - size - padding * 2);
+            const y = padding + Math.random() * (areaH - size - padding * 2);
+
+            let overlaps = false;
+            for (const p of positions) {
+              const dx = x + size / 2 - (p.x + p.size / 2);
+              const dy = y + size / 2 - (p.y + p.size / 2);
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              const minDist = (size + p.size) / 2 + 8;
+              if (dist < minDist) {
+                overlaps = true;
+                break;
+              }
+            }
+
+            if (!overlaps) {
+              positions.push({ x, y, size });
+              placed = true;
+              break;
+            }
+          }
+
+          if (!placed) {
+            // Fallback: place it somewhere, accept overlap
+            const x = padding + Math.random() * (areaW - size - padding * 2);
+            const y = padding + Math.random() * (areaH - size - padding * 2);
+            positions.push({ x, y, size });
+          }
+        }
+
+        return positions;
+      }
+
+      // ===================== ANIMATION DES BULLES =====================
+      function animateBubbles() {
+        const areaW = window.innerWidth;
+        const areaH = window.innerHeight - 55;
+
+        bubbles.forEach((b) => {
+          if (b.popped) return;
+
+          b.x += b.vx;
+          b.y += b.vy;
+
+          // Bounce off edges
+          if (b.x <= 0) {
+            b.x = 0;
+            b.vx = Math.abs(b.vx);
+          }
+          if (b.x + b.size >= areaW) {
+            b.x = areaW - b.size;
+            b.vx = -Math.abs(b.vx);
+          }
+          if (b.y <= 0) {
+            b.y = 0;
+            b.vy = Math.abs(b.vy);
+          }
+          if (b.y + b.size >= areaH) {
+            b.y = areaH - b.size;
+            b.vy = -Math.abs(b.vy);
+          }
+
+          b.el.style.left = b.x + "px";
+          b.el.style.top = b.y + "px";
+        });
+
+        animFrameId = requestAnimationFrame(animateBubbles);
+      }
+
+      // ===================== CLIC SUR UNE BULLE =====================
+      function onBubbleClick(num, el, color) {
+        if (num === nextExpected) {
+          // Correct bubble
+          playPopSound();
+          popBubble(el, color);
+
+          const bubble = bubbles.find((b) => b.num === num);
+          if (bubble) bubble.popped = true;
+
+          poppedTotal++;
+          nextExpected++;
+          safeGameEvent(() => GameAPI.actionPerformed("bulle_eclatee"));
+          updateHUD();
+
+          // Level complete?
+          if (poppedTotal === totalBubbles) {
+            if (animFrameId) {
+              cancelAnimationFrame(animFrameId);
+              animFrameId = null;
+            }
+            setTimeout(() => onLevelComplete(), 500);
+          }
+        } else {
+          // Wrong bubble
+          playWrongSound();
+          wrongClicks++;
+
+          // Flash red + shake
+          const origBg = el.style.background;
+          el.style.background =
+            "radial-gradient(circle at 35% 35%, #ff9999, #e74c3c 60%, #c0392b)";
+          el.classList.add("bubble-wrong");
+
+          setTimeout(() => {
+            el.style.background = origBg;
+            el.classList.remove("bubble-wrong");
+          }, 500);
+        }
+      }
+
+      // ===================== POP UNE BULLE =====================
+      function popBubble(el, color) {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        // Remove bubble element
+        el.style.transition =
+          "transform 0.15s ease-out, opacity 0.15s ease-out";
+        el.style.transform = "scale(1.3)";
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 150);
+
+        // Create particles
+        const particleCount = 10;
+        for (let i = 0; i < particleCount; i++) {
+          const particle = document.createElement("div");
+          particle.className = "pop-particle";
+          const size = 4 + Math.random() * 8;
+          particle.style.width = size + "px";
+          particle.style.height = size + "px";
+          particle.style.background = color;
+          particle.style.left = cx + "px";
+          particle.style.top = cy + "px";
+
+          const angle =
+            (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
+          const speed = 40 + Math.random() * 60;
+          const dx = Math.cos(angle) * speed;
+          const dy = Math.sin(angle) * speed;
+
+          particle.style.transition = "all 0.5s ease-out";
+          document.body.appendChild(particle);
+
+          requestAnimationFrame(() => {
+            particle.style.left = cx + dx + "px";
+            particle.style.top = cy + dy + "px";
+            particle.style.opacity = "0";
+            particle.style.transform = "scale(0.3)";
+          });
+
+          setTimeout(() => particle.remove(), 550);
+        }
+      }
+
+      // ===================== NIVEAU TERMINE =====================
+      function onLevelComplete() {
+        const isLastLevel = currentLevel >= LEVELS.length - 1;
+
+        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        playLevelSound();
+
+        // Stars based on wrong clicks
+        let stars = 3;
+        if (wrongClicks > totalBubbles * 0.5) stars = 1;
+        else if (wrongClicks > totalBubbles * 0.2) stars = 2;
+
+        document.getElementById("overlayTitle").textContent = isLastLevel
+          ? "Champion !"
+          : "Bravo !";
+        document.getElementById("overlayStars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        document.getElementById("overlayMessage").textContent = isLastLevel
+          ? "Tu as eclate toutes les bulles magiques !"
+          : LEVELS[currentLevel].label + " termine ! Pret pour la suite ?";
+
+        const buttonsEl = document.getElementById("overlayButtons");
+        buttonsEl.innerHTML = "";
+
+        if (!isLastLevel) {
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "btn btn-next";
+          nextBtn.textContent = "Niveau suivant";
+          nextBtn.onclick = () => {
+            levelOverlay.style.display = "none";
+            currentLevel++;
+            loadLevel(currentLevel);
+          };
+          buttonsEl.appendChild(nextBtn);
+        } else {
+          safeGameEvent(() => GameAPI.gameCompleted());
+        }
+
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = isLastLevel ? "Rejouer" : "Recommencer";
+        restartBtn.onclick = () => {
+          levelOverlay.style.display = "none";
+          if (isLastLevel) {
+            currentLevel = 0;
+          }
+          loadLevel(currentLevel);
+        };
+        buttonsEl.appendChild(restartBtn);
+
+        levelOverlay.style.display = "flex";
+
+        if (isLastLevel) {
+          launchConfetti();
+        }
+      }
+
+      // ===================== MISE A JOUR DU HUD =====================
+      function updateHUD() {
+        nextNumberEl.textContent =
+          nextExpected <= totalBubbles ? nextExpected : "-";
+        poppedCountEl.textContent = poppedTotal + " / " + totalBubbles;
+      }
+
+      // ===================== COULEURS UTILS =====================
+      function lighten(hex, percent) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const r = Math.min(
+          255,
+          ((num >> 16) & 0xff) + Math.round((255 * percent) / 100),
+        );
+        const g = Math.min(
+          255,
+          ((num >> 8) & 0xff) + Math.round((255 * percent) / 100),
+        );
+        const b = Math.min(
+          255,
+          (num & 0xff) + Math.round((255 * percent) / 100),
+        );
+        return (
+          "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)
+        );
+      }
+
+      function darken(hex, percent) {
+        const num = parseInt(hex.replace("#", ""), 16);
+        const r = Math.max(
+          0,
+          ((num >> 16) & 0xff) - Math.round((255 * percent) / 100),
+        );
+        const g = Math.max(
+          0,
+          ((num >> 8) & 0xff) - Math.round((255 * percent) / 100),
+        );
+        const b = Math.max(0, (num & 0xff) - Math.round((255 * percent) / 100));
+        return (
+          "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)
+        );
+      }
+
+      // ===================== CONFETTIS =====================
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        const colors = [
+          "#FF6B6B",
+          "#FFC94D",
+          "#6BCB77",
+          "#45B7D1",
+          "#A55EEA",
+          "#FD79A8",
+          "#00CEC9",
+        ];
+
+        for (let i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        let alive = false;
+
+        confettiPieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", () => {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>

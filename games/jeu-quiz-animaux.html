@@ -1,0 +1,1282 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz des Animaux</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #f7971e;
+        --bg-bottom: #ffd200;
+        --ink: #4a2800;
+        --panel: rgba(255, 255, 255, 0.88);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --correct: #4caf50;
+        --wrong: #e53935;
+        --gold: #ffd700;
+        --accent: #ff6f00;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 255, 255, 0.3),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.2),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #f5a623 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #f7971e 0%, #f5a623 50%, #ffd200 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(120, 60, 0, 0.25);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(247, 151, 30, 0.1);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #ff6f00, #ffa040);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #ff7043, #ff8a65);
+        color: white;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #4caf50, #66bb6a);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      /* ===================== PROGRESS BAR ===================== */
+      .progress-container {
+        width: 100%;
+        max-width: 500px;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 10px;
+        margin: 12px auto 8px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #ff6f00, #ffd200);
+        border-radius: 10px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+
+      .progress-text {
+        font-size: clamp(0.8rem, 2vw, 0.95rem);
+        font-weight: 700;
+        opacity: 0.8;
+        text-align: center;
+      }
+
+      /* ===================== QUIZ AREA ===================== */
+      #quizArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 60px 15px 15px;
+      }
+
+      .quiz-card {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 12px 35px rgba(120, 60, 0, 0.2);
+        padding: 20px 30px 25px;
+        text-align: center;
+        max-width: 520px;
+        width: 95%;
+        animation: floatIn 0.4s ease-out;
+        backdrop-filter: blur(10px);
+      }
+
+      .animal-emoji {
+        font-size: clamp(4rem, 15vw, 7rem);
+        line-height: 1.1;
+        margin: 5px 0;
+        animation: animalPop 0.5s ease-out;
+      }
+
+      @keyframes animalPop {
+        from {
+          transform: scale(0.3) rotate(-10deg);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      .question-text {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 4vw, 1.7rem);
+        margin: 8px 0 15px;
+        color: var(--ink);
+      }
+
+      .answers-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .answer-btn {
+        padding: 12px 10px;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        border-radius: 18px;
+        background: white;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .answer-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        background: #fff8e1;
+      }
+
+      .answer-btn:active {
+        transform: translateY(1px);
+      }
+
+      .answer-btn.correct {
+        background: #c8e6c9;
+        border-color: var(--correct);
+        color: #1b5e20;
+        animation: correctPop 0.4s ease;
+      }
+
+      .answer-btn.wrong {
+        background: #ffcdd2;
+        border-color: var(--wrong);
+        color: #b71c1c;
+        animation: shake 0.4s ease;
+      }
+
+      .answer-btn.reveal {
+        background: #c8e6c9;
+        border-color: var(--correct);
+        color: #1b5e20;
+      }
+
+      .answer-btn.disabled {
+        cursor: default;
+        opacity: 0.7;
+      }
+
+      @keyframes correctPop {
+        0% {
+          transform: scale(1);
+        }
+        40% {
+          transform: scale(1.08);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-5px);
+        }
+        40% {
+          transform: translateX(5px);
+        }
+        60% {
+          transform: translateX(-3px);
+        }
+        80% {
+          transform: translateX(3px);
+        }
+      }
+
+      /* ===================== FEEDBACK ===================== */
+      .feedback {
+        margin-top: 12px;
+        padding: 10px 16px;
+        border-radius: 16px;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        font-weight: 600;
+        line-height: 1.4;
+        animation: floatIn 0.3s ease-out;
+        display: none;
+      }
+
+      .feedback.correct {
+        background: rgba(76, 175, 80, 0.15);
+        color: #2e7d32;
+        display: block;
+      }
+
+      .feedback.wrong {
+        background: rgba(229, 57, 53, 0.12);
+        color: #c62828;
+        display: block;
+      }
+
+      /* ===================== RESULT SCREEN ===================== */
+      #resultScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .result-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 460px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .result-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+      }
+
+      .result-emoji {
+        font-size: 3rem;
+        margin: 10px 0;
+      }
+
+      .stars {
+        font-size: 2.2rem;
+        margin: 10px 0;
+      }
+
+      .result-message {
+        font-size: clamp(1rem, 3vw, 1.2rem);
+        margin: 10px 0;
+        line-height: 1.5;
+      }
+
+      .stats-row {
+        display: flex;
+        justify-content: center;
+        gap: 25px;
+        margin: 15px 0;
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .stat-label {
+        font-size: clamp(0.75rem, 2vw, 0.9rem);
+        opacity: 0.7;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+        .animal-emoji {
+          font-size: 3.5rem;
+        }
+        .quiz-card {
+          padding: 12px 18px 15px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .answers-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Quiz des Animaux</h1>
+        <p class="subtitle">Teste tes connaissances sur les animaux !</p>
+        <div class="start-emojis">🦁 🐘 🦊 🐬 🦜</div>
+        <div class="rules">
+          <p>🎯 Reponds aux questions sur les animaux</p>
+          <p>🧠 4 choix possibles, une seule bonne reponse</p>
+          <p>📖 Decouvre des faits amusants a chaque question</p>
+          <p>⭐ 10 questions par partie !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span id="scoreDisplay">0 / 0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">📋</span>
+        <span id="questionNum">1 / 10</span>
+      </div>
+    </div>
+
+    <!-- Zone de quiz -->
+    <div id="quizArea">
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">Question 1 / 10</div>
+
+      <div class="quiz-card">
+        <div class="animal-emoji" id="animalEmoji">🦁</div>
+        <div class="question-text" id="questionText">Ou vit le lion ?</div>
+        <div class="answers-grid" id="answersGrid"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </div>
+
+    <!-- Ecran de resultat -->
+    <div id="resultScreen">
+      <div class="result-panel">
+        <h2 id="resultTitle">Bravo !</h2>
+        <div class="result-emoji" id="resultEmoji">🏆</div>
+        <div class="stars" id="resultStars"></div>
+        <p class="result-message" id="resultMessage"></p>
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-value" id="statCorrect">-</div>
+            <div class="stat-label">Bonnes reponses</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="statTotal">-</div>
+            <div class="stat-label">Questions</div>
+          </div>
+        </div>
+        <div class="buttons-row">
+          <button class="btn btn-play" onclick="startGame()">Rejouer !</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== QUESTIONS DATABASE =====================
+      const ALL_QUESTIONS = [
+        // Habitat
+        {
+          emoji: "🦁",
+          question: "Ou vit le lion ?",
+          answers: [
+            "La savane",
+            "La banquise",
+            "La foret tropicale",
+            "Le desert",
+          ],
+          correct: 0,
+          funFact:
+            "Le lion vit dans la savane africaine. On l'appelle le roi des animaux !",
+        },
+        {
+          emoji: "🐧",
+          question: "Ou vivent les pingouins ?",
+          answers: [
+            "En Afrique",
+            "Dans les regions froides",
+            "Dans la jungle",
+            "Dans le desert",
+          ],
+          correct: 1,
+          funFact:
+            "Les manchots vivent dans des regions tres froides, comme l'Antarctique !",
+        },
+        {
+          emoji: "🐠",
+          question: "Ou vit le poisson-clown ?",
+          answers: [
+            "Dans les lacs",
+            "Dans les rivieres",
+            "Dans les anemones de mer",
+            "Dans les etangs",
+          ],
+          correct: 2,
+          funFact:
+            "Le poisson-clown se cache dans les anemones de mer pour se proteger !",
+        },
+        {
+          emoji: "🐻‍❄️",
+          question: "Ou vit l'ours polaire ?",
+          answers: ["En Australie", "En Amazonie", "En Arctique", "En Afrique"],
+          correct: 2,
+          funFact:
+            "L'ours polaire vit en Arctique. Sa fourrure blanche le camoufle dans la neige !",
+        },
+        {
+          emoji: "🐒",
+          question: "Ou vivent la plupart des singes ?",
+          answers: [
+            "Dans les montagnes",
+            "Dans les forets tropicales",
+            "Dans les deserts",
+            "Dans les oceans",
+          ],
+          correct: 1,
+          funFact:
+            "Les singes adorent les forets tropicales car il y a plein de fruits et d'arbres !",
+        },
+        {
+          emoji: "🐪",
+          question: "Ou vit le chameau ?",
+          answers: [
+            "Dans la foret",
+            "Au pole Nord",
+            "Dans le desert",
+            "Sous l'eau",
+          ],
+          correct: 2,
+          funFact:
+            "Le chameau peut rester des jours sans boire grace a ses bosses qui stockent la graisse !",
+        },
+        // Alimentation
+        {
+          emoji: "🐰",
+          question: "Que mange le lapin ?",
+          answers: [
+            "De la viande",
+            "Des carottes et de l'herbe",
+            "Du poisson",
+            "Des insectes",
+          ],
+          correct: 1,
+          funFact:
+            "Le lapin est herbivore, il adore les carottes, le foin et les legumes verts !",
+        },
+        {
+          emoji: "🐼",
+          question: "Quelle est la nourriture preferee du panda ?",
+          answers: ["Le bambou", "Les bananes", "Le poisson", "Les noix"],
+          correct: 0,
+          funFact:
+            "Le panda mange environ 20 kg de bambou par jour ! C'est un gros mangeur !",
+        },
+        {
+          emoji: "🐨",
+          question: "Que mange le koala ?",
+          answers: [
+            "Des fruits",
+            "Des insectes",
+            "Des feuilles d'eucalyptus",
+            "Du miel",
+          ],
+          correct: 2,
+          funFact:
+            "Le koala ne mange que des feuilles d'eucalyptus et dort jusqu'a 22 heures par jour !",
+        },
+        {
+          emoji: "🦊",
+          question: "Que mange le renard ?",
+          answers: [
+            "Seulement de l'herbe",
+            "Un peu de tout : fruits, viande, insectes",
+            "Seulement du poisson",
+            "Seulement des noix",
+          ],
+          correct: 1,
+          funFact:
+            "Le renard est omnivore : il mange des souris, des fruits, des insectes et meme des poubelles !",
+        },
+        {
+          emoji: "🐸",
+          question: "Que mangent les grenouilles ?",
+          answers: ["Des legumes", "Des insectes", "Du fromage", "Des graines"],
+          correct: 1,
+          funFact:
+            "Les grenouilles attrapent les insectes avec leur longue langue collante, tres rapide !",
+        },
+        {
+          emoji: "🦅",
+          question: "Que mange l'aigle ?",
+          answers: [
+            "Des graines",
+            "Des petits animaux et poissons",
+            "Des fleurs",
+            "Du pain",
+          ],
+          correct: 1,
+          funFact:
+            "L'aigle a une vue incroyable : il peut voir un lapin a plus de 3 km de distance !",
+        },
+        // Cris
+        {
+          emoji: "🐮",
+          question: "Quel cri fait la vache ?",
+          answers: ["Elle miaule", "Elle aboie", "Elle meugit", "Elle rugit"],
+          correct: 2,
+          funFact:
+            'La vache meugit ! "Meuh" est le son le plus connu de la ferme !',
+        },
+        {
+          emoji: "🐔",
+          question: "Quel cri fait le coq ?",
+          answers: ["Il cocorique", "Il miaule", "Il bele", "Il siffle"],
+          correct: 0,
+          funFact:
+            'Le coq chante "Cocorico" le matin pour reveiller tout le monde a la ferme !',
+        },
+        {
+          emoji: "🐱",
+          question: "Quel cri fait le chat ?",
+          answers: ["Il aboie", "Il rugit", "Il miaule", "Il grogne"],
+          correct: 2,
+          funFact:
+            "Les chats ronronnent quand ils sont contents. Ils miaulent surtout pour parler aux humains !",
+        },
+        {
+          emoji: "🐶",
+          question: "Quel cri fait le chien ?",
+          answers: ["Il aboie", "Il miaule", "Il chante", "Il siffle"],
+          correct: 0,
+          funFact:
+            "Le chien aboie, grogne et gemit. Il communique aussi beaucoup avec sa queue !",
+        },
+        {
+          emoji: "🐑",
+          question: "Quel cri fait le mouton ?",
+          answers: ["Il rugit", "Il bele", "Il aboie", "Il coasse"],
+          correct: 1,
+          funFact:
+            'Le mouton bele "bee bee" ! Sa laine sert a fabriquer des vetements bien chauds !',
+        },
+        // Caracteristiques
+        {
+          emoji: "🐘",
+          question: "Quel est le plus grand animal terrestre ?",
+          answers: [
+            "La girafe",
+            "L'elephant",
+            "Le rhinoceros",
+            "L'hippopotame",
+          ],
+          correct: 1,
+          funFact:
+            "L'elephant peut peser jusqu'a 6 tonnes ! C'est le plus lourd animal sur terre !",
+        },
+        {
+          emoji: "🦒",
+          question: "Quel animal a le plus long cou ?",
+          answers: ["Le flamant rose", "L'autruche", "La girafe", "Le cygne"],
+          correct: 2,
+          funFact:
+            "Le cou de la girafe peut mesurer 2 metres ! Elle peut atteindre les feuilles tout en haut des arbres !",
+        },
+        {
+          emoji: "🐆",
+          question: "Quel est l'animal terrestre le plus rapide ?",
+          answers: ["Le lion", "Le cheval", "Le guepard", "Le loup"],
+          correct: 2,
+          funFact:
+            "Le guepard peut courir a 120 km/h ! Mais seulement sur de courtes distances.",
+        },
+        {
+          emoji: "🐌",
+          question: "Quel animal se deplace tres lentement ?",
+          answers: ["Le lapin", "L'escargot", "Le chat", "Le renard"],
+          correct: 1,
+          funFact:
+            "L'escargot avance a environ 50 metres par heure. Il transporte sa maison sur son dos !",
+        },
+        {
+          emoji: "🦜",
+          question: "Quel animal peut imiter la voix humaine ?",
+          answers: ["Le chat", "Le chien", "Le perroquet", "Le hamster"],
+          correct: 2,
+          funFact:
+            "Le perroquet peut apprendre des centaines de mots ! C'est un oiseau tres intelligent.",
+        },
+        {
+          emoji: "🐬",
+          question: "Le dauphin est-il un poisson ?",
+          answers: [
+            "Oui, c'est un poisson",
+            "Non, c'est un mammifere",
+            "Non, c'est un reptile",
+            "Oui, c'est un requin",
+          ],
+          correct: 1,
+          funFact:
+            "Le dauphin est un mammifere marin ! Il respire de l'air et allaite ses petits.",
+        },
+        {
+          emoji: "🦇",
+          question: "Quel animal vole mais n'est pas un oiseau ?",
+          answers: [
+            "Le papillon",
+            "La chauve-souris",
+            "L'abeille",
+            "La coccinelle",
+          ],
+          correct: 1,
+          funFact:
+            "La chauve-souris est le seul mammifere capable de voler ! Elle se repere grace aux sons.",
+        },
+        {
+          emoji: "🐢",
+          question: "Combien d'annees peut vivre une tortue ?",
+          answers: ["10 ans", "30 ans", "Plus de 100 ans", "5 ans"],
+          correct: 2,
+          funFact:
+            "Certaines tortues geantes vivent plus de 150 ans ! Ce sont les animaux les plus ages de la planete.",
+        },
+        {
+          emoji: "🦈",
+          question: "Combien de dents peut avoir un requin dans sa vie ?",
+          answers: ["50", "200", "1 000", "Plus de 20 000"],
+          correct: 3,
+          funFact:
+            "Les dents du requin repoussent sans arret ! Il peut en avoir plus de 20 000 au cours de sa vie !",
+        },
+        {
+          emoji: "🐝",
+          question: "Que fabriquent les abeilles ?",
+          answers: ["Du lait", "Du miel", "Du beurre", "Du sucre"],
+          correct: 1,
+          funFact:
+            "Les abeilles fabriquent du miel a partir du nectar des fleurs. Une abeille visite 5 000 fleurs par jour !",
+        },
+        {
+          emoji: "🐙",
+          question: "Combien de bras a une pieuvre ?",
+          answers: ["6", "8", "10", "12"],
+          correct: 1,
+          funFact:
+            "La pieuvre a 8 bras et 3 coeurs ! Elle est aussi tres intelligente et peut ouvrir des bocaux !",
+        },
+        {
+          emoji: "🦋",
+          question: "Qu'etait le papillon avant de voler ?",
+          answers: [
+            "Un ver de terre",
+            "Une chenille",
+            "Un moustique",
+            "Une fourmi",
+          ],
+          correct: 1,
+          funFact:
+            "Le papillon etait une chenille ! La transformation s'appelle la metamorphose.",
+        },
+        {
+          emoji: "🐊",
+          question: "Le crocodile est-il un dinosaure ?",
+          answers: [
+            "Oui",
+            "Non, mais il existait deja a l'epoque des dinosaures",
+            "Non, il est apparu recemment",
+            "Oui, c'est un T-Rex",
+          ],
+          correct: 1,
+          funFact:
+            "Les crocodiles existent depuis plus de 200 millions d'annees ! Ils ont survecu aux dinosaures !",
+        },
+        // More habitat/characteristic questions
+        {
+          emoji: "🦩",
+          question: "Pourquoi le flamant rose est-il rose ?",
+          answers: [
+            "Il nait rose",
+            "A cause de ce qu'il mange",
+            "A cause du soleil",
+            "Il se peint en rose",
+          ],
+          correct: 1,
+          funFact:
+            "Le flamant rose tire sa couleur des crevettes et algues qu'il mange ! Sans elles, il serait blanc !",
+        },
+        {
+          emoji: "🐄",
+          question: "Combien d'estomacs a la vache ?",
+          answers: ["1", "2", "4", "6"],
+          correct: 2,
+          funFact:
+            "La vache a 4 estomacs pour digerer l'herbe. Elle remache sa nourriture : c'est la rumination !",
+        },
+        {
+          emoji: "🐺",
+          question: "Comment vivent les loups ?",
+          answers: ["Tout seuls", "A deux", "En meute", "Avec les humains"],
+          correct: 2,
+          funFact:
+            "Les loups vivent en meute avec un chef. Ils hurlent pour communiquer entre eux !",
+        },
+        {
+          emoji: "🐍",
+          question: "Comment le serpent sent-il les odeurs ?",
+          answers: [
+            "Avec son nez",
+            "Avec sa langue",
+            "Avec ses yeux",
+            "Avec sa queue",
+          ],
+          correct: 1,
+          funFact:
+            'Le serpent utilise sa langue fourchue pour "gouter" l\'air et sentir les odeurs autour de lui !',
+        },
+        {
+          emoji: "🦉",
+          question: "Quand le hibou est-il actif ?",
+          answers: ["Le matin", "L'apres-midi", "La nuit", "A midi"],
+          correct: 2,
+          funFact:
+            "Le hibou est nocturne : il chasse la nuit ! Ses grands yeux lui permettent de voir dans le noir.",
+        },
+        {
+          emoji: "🐎",
+          question: "Comment appelle-t-on le bebe du cheval ?",
+          answers: ["Un chaton", "Un poulain", "Un veau", "Un agneau"],
+          correct: 1,
+          funFact:
+            "Le bebe du cheval s'appelle un poulain. Il peut marcher quelques heures apres sa naissance !",
+        },
+      ];
+
+      const QUESTIONS_PER_GAME = 10;
+
+      // ===================== GAME STATE =====================
+      let questions = [];
+      let currentQuestion = 0;
+      let correctCount = 0;
+      let answered = false;
+
+      // ===================== DOM ELEMENTS =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const quizArea = document.getElementById("quizArea");
+      const animalEmoji = document.getElementById("animalEmoji");
+      const questionText = document.getElementById("questionText");
+      const answersGrid = document.getElementById("answersGrid");
+      const feedbackEl = document.getElementById("feedback");
+      const progressBar = document.getElementById("progressBar");
+      const progressTextEl = document.getElementById("progressText");
+      const scoreDisplay = document.getElementById("scoreDisplay");
+      const questionNum = document.getElementById("questionNum");
+      const resultScreen = document.getElementById("resultScreen");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== START GAME =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        resultScreen.style.display = "none";
+        hud.style.display = "flex";
+        quizArea.style.display = "flex";
+
+        // Pick 10 random questions
+        questions = shuffle(ALL_QUESTIONS).slice(0, QUESTIONS_PER_GAME);
+        currentQuestion = 0;
+        correctCount = 0;
+        answered = false;
+
+        safeGameEvent(() => GameAPI.gameStarted());
+        showQuestion();
+      }
+
+      // ===================== SHOW QUESTION =====================
+      function showQuestion() {
+        answered = false;
+        const q = questions[currentQuestion];
+
+        // Update HUD
+        scoreDisplay.textContent = correctCount + " / " + currentQuestion;
+        questionNum.textContent =
+          currentQuestion + 1 + " / " + QUESTIONS_PER_GAME;
+
+        // Update progress
+        const pct = (currentQuestion / QUESTIONS_PER_GAME) * 100;
+        progressBar.style.width = pct + "%";
+        progressTextEl.textContent =
+          "Question " + (currentQuestion + 1) + " / " + QUESTIONS_PER_GAME;
+
+        // Show animal and question
+        animalEmoji.textContent = q.emoji;
+        animalEmoji.style.animation = "none";
+        // Trigger reflow for animation replay
+        void animalEmoji.offsetWidth;
+        animalEmoji.style.animation = "animalPop 0.5s ease-out";
+
+        questionText.textContent = q.question;
+
+        // Build answer buttons
+        answersGrid.innerHTML = "";
+        q.answers.forEach(function (answer, index) {
+          var btn = document.createElement("button");
+          btn.className = "answer-btn";
+          btn.textContent = answer;
+          btn.addEventListener("click", function () {
+            handleAnswer(index);
+          });
+          answersGrid.appendChild(btn);
+        });
+
+        // Hide feedback
+        feedbackEl.className = "feedback";
+        feedbackEl.style.display = "none";
+      }
+
+      // ===================== HANDLE ANSWER =====================
+      function handleAnswer(selectedIndex) {
+        if (answered) return;
+        answered = true;
+
+        var q = questions[currentQuestion];
+        var buttons = answersGrid.querySelectorAll(".answer-btn");
+        var isCorrect = selectedIndex === q.correct;
+
+        // Disable all buttons
+        buttons.forEach(function (btn) {
+          btn.classList.add("disabled");
+        });
+
+        if (isCorrect) {
+          correctCount++;
+          buttons[selectedIndex].classList.add("correct");
+          feedbackEl.className = "feedback correct";
+          feedbackEl.textContent = "✅ Bravo ! " + q.funFact;
+          safeGameEvent(function () {
+            GameAPI.actionPerformed("bonne_reponse");
+          });
+        } else {
+          buttons[selectedIndex].classList.add("wrong");
+          buttons[q.correct].classList.add("reveal");
+          feedbackEl.className = "feedback wrong";
+          feedbackEl.textContent =
+            "❌ La bonne reponse etait : " +
+            q.answers[q.correct] +
+            ". " +
+            q.funFact;
+        }
+
+        feedbackEl.style.display = "block";
+
+        // Update score display
+        scoreDisplay.textContent = correctCount + " / " + (currentQuestion + 1);
+
+        // Check for level milestones (every 5 questions)
+        if ((currentQuestion + 1) % 5 === 0) {
+          safeGameEvent(function () {
+            GameAPI.levelCompleted(Math.floor((currentQuestion + 1) / 5));
+          });
+        }
+
+        // Auto-advance after delay
+        setTimeout(function () {
+          nextQuestion();
+        }, 2500);
+      }
+
+      // ===================== NEXT QUESTION =====================
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion >= QUESTIONS_PER_GAME) {
+          showResults();
+        } else {
+          showQuestion();
+        }
+      }
+
+      // ===================== SHOW RESULTS =====================
+      function showResults() {
+        hud.style.display = "none";
+        quizArea.style.display = "none";
+
+        safeGameEvent(function () {
+          GameAPI.gameCompleted();
+        });
+
+        // Calculate stars
+        var ratio = correctCount / QUESTIONS_PER_GAME;
+        var stars = 1;
+        if (ratio >= 0.9) stars = 3;
+        else if (ratio >= 0.6) stars = 2;
+
+        // Title and emoji based on performance
+        var title, emoji;
+        if (ratio >= 0.9) {
+          title = "🏆 Champion des animaux ! 🏆";
+          emoji = "🦁";
+        } else if (ratio >= 0.6) {
+          title = "🎉 Tres bien ! 🎉";
+          emoji = "🦊";
+        } else {
+          title = "💪 Continue d'apprendre !";
+          emoji = "🐣";
+        }
+
+        document.getElementById("resultTitle").textContent = title;
+        document.getElementById("resultEmoji").textContent = emoji;
+        document.getElementById("resultStars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+
+        var messages = [];
+        if (ratio >= 0.9) messages.push("Tu connais super bien les animaux !");
+        else if (ratio >= 0.6) messages.push("Tu as bien repondu, bravo !");
+        else
+          messages.push(
+            "Tu as appris plein de choses, rejoue pour t'ameliorer !",
+          );
+
+        document.getElementById("resultMessage").textContent = messages[0];
+        document.getElementById("statCorrect").textContent = correctCount;
+        document.getElementById("statTotal").textContent = QUESTIONS_PER_GAME;
+
+        // Update progress to 100%
+        progressBar.style.width = "100%";
+
+        resultScreen.style.display = "flex";
+
+        // Confetti if good score
+        if (ratio >= 0.6) {
+          launchConfetti();
+        }
+      }
+
+      // ===================== SHUFFLE (Fisher-Yates) =====================
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var temp = a[i];
+          a[i] = a[j];
+          a[j] = temp;
+        }
+        return a;
+      }
+
+      // ===================== CONFETTI =====================
+      var confettiPieces = [];
+      var confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        var colors = [
+          "#ff6b6b",
+          "#ffd93d",
+          "#6bcb77",
+          "#4d96ff",
+          "#ff6bd6",
+          "#b47cff",
+          "#ff914d",
+        ];
+
+        for (var i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        var alive = false;
+
+        confettiPieces.forEach(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", function () {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>
