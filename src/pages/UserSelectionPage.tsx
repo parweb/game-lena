@@ -1,18 +1,23 @@
-import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
-import { UserSelection } from '../components/UserSelection';
-import { useUser } from '../context/UserContext';
-import { navigateWithTransition } from '../utils/navigation';
-import type { User } from '../types';
+import { useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { UserSelection } from "../components/UserSelection";
+import { useUser } from "../context/UserContext";
+import { navigateWithTransition } from "../utils/navigation";
+import type { User } from "../types";
 
 export function UserSelectionPage() {
   const navigate = useNavigate();
-  const { selectedUser, setSelectedUser, returnPath, setReturnPath } = useUser();
+  const { selectedUser, setSelectedUser, returnPath, setReturnPath } =
+    useUser();
+  const didMount = useRef(false);
 
-  // If user already selected (from localStorage) and no returnPath, redirect to games
+  // Only redirect on initial mount if user is already selected
   useEffect(() => {
-    if (selectedUser && !returnPath) {
-      navigateWithTransition(navigate, '/games');
+    if (!didMount.current) {
+      didMount.current = true;
+      if (selectedUser && !returnPath) {
+        navigateWithTransition(navigate, "/games");
+      }
     }
   }, [selectedUser, returnPath, navigate]);
 
@@ -27,7 +32,7 @@ export function UserSelectionPage() {
       navigateWithTransition(navigate, path);
     } else {
       // Otherwise go to games
-      navigateWithTransition(navigate, '/games');
+      navigateWithTransition(navigate, "/games");
     }
   };
 

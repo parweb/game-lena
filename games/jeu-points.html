@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dessin par Points - Relie les points !</title>
+    <script src="game-api.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
+
+      :root {
+        --bg-top: #74b9ff;
+        --bg-bottom: #a29bfe;
+        --ink: #2d3436;
+        --panel: rgba(255, 255, 255, 0.88);
+        --panel-border: rgba(255, 255, 255, 0.96);
+        --accent: #6c5ce7;
+        --accent-light: #a29bfe;
+        --success: #00b894;
+        --gold: #ffd700;
+        --line-color: #e17055;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Baloo 2", cursive;
+        background:
+          radial-gradient(
+            circle at 20% 20%,
+            rgba(255, 255, 255, 0.3),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 80% 80%,
+            rgba(255, 255, 255, 0.2),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-top) 0%,
+            #81ecec 50%,
+            var(--bg-bottom) 100%
+          );
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      #startScreen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.4),
+            transparent 50%
+          ),
+          linear-gradient(135deg, #74b9ff 0%, #81ecec 50%, #a29bfe 100%);
+        padding: 20px;
+      }
+
+      .start-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(45, 52, 54, 0.2);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        backdrop-filter: blur(10px);
+        animation: floatIn 0.6s ease-out;
+      }
+
+      @keyframes floatIn {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .start-panel h1 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(2rem, 6vw, 3rem);
+        margin: 0 0 5px;
+        color: var(--ink);
+        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+      }
+
+      .start-panel .subtitle {
+        font-size: clamp(1rem, 3vw, 1.3rem);
+        margin-bottom: 15px;
+        opacity: 0.85;
+      }
+
+      .start-emojis {
+        font-size: 2.5rem;
+        margin: 10px 0;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .rules {
+        background: rgba(108, 92, 231, 0.08);
+        border-radius: 18px;
+        padding: 15px 20px;
+        margin: 15px 0;
+        text-align: left;
+        font-size: clamp(0.85rem, 2.5vw, 1rem);
+        line-height: 1.6;
+      }
+
+      .rules p {
+        margin: 4px 0;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 14px 40px;
+        border: none;
+        border-radius: 50px;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(1.1rem, 3vw, 1.4rem);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-play {
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        color: white;
+        margin-top: 10px;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #00b894, #55efc4);
+        color: white;
+      }
+
+      .btn-restart {
+        background: linear-gradient(135deg, #e17055, #fab1a0);
+        color: white;
+      }
+
+      /* ===================== HUD ===================== */
+      #hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 20px;
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .hud-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+        font-weight: 700;
+      }
+
+      .hud-icon {
+        font-size: 1.3em;
+      }
+
+      .hud-level {
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #gameArea {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 60px 15px 15px;
+      }
+
+      #canvasWrapper {
+        position: relative;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 24px;
+        border: 4px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      #drawCanvas {
+        display: block;
+      }
+
+      /* ===================== DOTS ===================== */
+      .dot {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        border: 3px solid #fff;
+        box-shadow: 0 3px 12px rgba(108, 92, 231, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-family: "Chewy", cursive;
+        font-size: 1.1rem;
+        color: white;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+        z-index: 10;
+      }
+
+      .dot:hover {
+        transform: scale(1.15);
+        box-shadow: 0 4px 16px rgba(108, 92, 231, 0.6);
+      }
+
+      .dot.next {
+        animation: pulse 1s ease-in-out infinite;
+        background: linear-gradient(135deg, #e17055, #fab1a0);
+        box-shadow: 0 3px 16px rgba(225, 112, 85, 0.5);
+      }
+
+      .dot.connected {
+        background: linear-gradient(135deg, #00b894, #55efc4);
+        box-shadow: 0 3px 12px rgba(0, 184, 148, 0.4);
+        cursor: default;
+        transform: scale(0.85);
+      }
+
+      .dot.wrong {
+        animation: shake 0.4s ease;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 3px 16px rgba(225, 112, 85, 0.5);
+        }
+        50% {
+          transform: scale(1.2);
+          box-shadow: 0 5px 24px rgba(225, 112, 85, 0.7);
+        }
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-6px);
+        }
+        40% {
+          transform: translateX(6px);
+        }
+        60% {
+          transform: translateX(-4px);
+        }
+        80% {
+          transform: translateX(4px);
+        }
+      }
+
+      /* ===================== NOM DU DESSIN ===================== */
+      #drawingName {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+        color: var(--accent);
+        background: rgba(255, 255, 255, 0.85);
+        padding: 4px 20px;
+        border-radius: 20px;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        z-index: 20;
+        white-space: nowrap;
+      }
+
+      #drawingName.visible {
+        opacity: 1;
+      }
+
+      /* ===================== OVERLAY ===================== */
+      #levelCompleteOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(6px);
+        padding: 20px;
+      }
+
+      .level-complete-panel {
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 32px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+        padding: 30px 40px;
+        text-align: center;
+        max-width: 440px;
+        width: 90%;
+        animation: floatIn 0.5s ease-out;
+      }
+
+      .level-complete-panel h2 {
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
+        margin: 0 0 10px;
+        color: var(--ink);
+      }
+
+      .level-complete-panel p {
+        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+        margin: 8px 0;
+        opacity: 0.85;
+      }
+
+      .buttons-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+
+      /* ===================== CONFETTIS ===================== */
+      #confettiCanvas {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        pointer-events: none;
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 500px) {
+        .start-panel {
+          padding: 15px 25px;
+        }
+        .start-panel h1 {
+          font-size: 1.6rem;
+        }
+        .rules {
+          padding: 8px 12px;
+          margin: 8px 0;
+        }
+        .btn {
+          padding: 10px 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ecran de demarrage -->
+    <div id="startScreen">
+      <div class="start-panel">
+        <h1>Dessin par Points</h1>
+        <p class="subtitle">Relie les points pour decouvrir le dessin !</p>
+        <div class="start-emojis">1..2..3..</div>
+        <div class="rules">
+          <p>1. Clique sur les points dans l'ordre des numeros</p>
+          <p>2. Des lignes apparaissent entre les points</p>
+          <p>3. Quand tous les points sont relies, le dessin se revele !</p>
+          <p>6 dessins a decouvrir !</p>
+        </div>
+        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">&#x270F;&#xFE0F;</span>
+        <span id="drawingProgress">0 / 0</span>
+      </div>
+      <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
+      <div class="hud-item">
+        <span class="hud-icon">&#x2B50;</span>
+        <span id="pointsDisplay">Points : 0</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="canvasWrapper">
+        <canvas id="drawCanvas"></canvas>
+        <div id="drawingName"></div>
+      </div>
+    </div>
+
+    <!-- Overlay niveau termine -->
+    <div id="levelCompleteOverlay">
+      <div class="level-complete-panel">
+        <h2 id="overlayTitle">Bravo !</h2>
+        <p id="overlayMessage"></p>
+        <div class="buttons-row" id="overlayButtons"></div>
+      </div>
+    </div>
+
+    <!-- Canvas confettis -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script>
+      // ===================== SAFE GAME EVENT WRAPPER =====================
+      function safeGameEvent(fn) {
+        try {
+          if (typeof GameAPI !== "undefined") fn();
+        } catch (e) {
+          console.warn("GameAPI error:", e);
+        }
+      }
+
+      // ===================== DESSINS =====================
+      // Chaque dessin : { name, points (coordonnees normalisees 0-1), fillColor, fillPath (indices pour fill) }
+      const DRAWINGS = [
+        //{
+        //    name: 'Etoile',
+        //    fillColor: '#ffd700',
+        //    points: [
+        //        { x: 0.50, y: 0.05 },
+        //        { x: 0.62, y: 0.35 },
+        //        { x: 0.95, y: 0.38 },
+        //        { x: 0.70, y: 0.58 },
+        //        { x: 0.79, y: 0.92 },
+        //        { x: 0.50, y: 0.72 },
+        //        { x: 0.21, y: 0.92 },
+        //        { x: 0.30, y: 0.58 },
+        //        { x: 0.05, y: 0.38 },
+        //        { x: 0.38, y: 0.35 }
+        //    ]
+        //},
+        //{
+        //    name: 'Maison',
+        //    fillColor: '#fab1a0',
+        //    points: [
+        //        { x: 0.50, y: 0.08 },
+        //        { x: 0.85, y: 0.40 },
+        //        { x: 0.85, y: 0.92 },
+        //        { x: 0.60, y: 0.92 },
+        //        { x: 0.60, y: 0.68 },
+        //        { x: 0.40, y: 0.68 },
+        //        { x: 0.40, y: 0.92 },
+        //        { x: 0.15, y: 0.92 },
+        //        { x: 0.15, y: 0.40 }
+        //    ]
+        //},
+        //{
+        //    name: 'Chat',
+        //    fillColor: '#fdcb6e',
+        //    points: [
+        //        { x: 0.30, y: 0.10 },
+        //        { x: 0.20, y: 0.35 },
+        //        { x: 0.15, y: 0.55 },
+        //        { x: 0.20, y: 0.75 },
+        //        { x: 0.30, y: 0.90 },
+        //        { x: 0.50, y: 0.95 },
+        //        { x: 0.70, y: 0.90 },
+        //        { x: 0.80, y: 0.75 },
+        //        { x: 0.85, y: 0.55 },
+        //        { x: 0.80, y: 0.35 },
+        //        { x: 0.70, y: 0.10 },
+        //        { x: 0.60, y: 0.30 },
+        //        { x: 0.40, y: 0.30 }
+        //    ]
+        //},
+        {
+          name: "Bateau",
+          fillColor: "#74b9ff",
+          points: [
+            { x: 0.5, y: 0.08 },
+            { x: 0.8, y: 0.35 },
+            { x: 0.85, y: 0.55 },
+            { x: 0.75, y: 0.8 },
+            { x: 0.5, y: 0.9 },
+            { x: 0.25, y: 0.8 },
+            { x: 0.15, y: 0.55 },
+            { x: 0.2, y: 0.35 },
+            { x: 0.5, y: 0.35 },
+          ],
+        },
+        {
+          name: "Arbre",
+          fillColor: "#00b894",
+          points: [
+            { x: 0.5, y: 0.05 },
+            { x: 0.72, y: 0.25 },
+            { x: 0.62, y: 0.25 },
+            { x: 0.8, y: 0.45 },
+            { x: 0.68, y: 0.45 },
+            { x: 0.88, y: 0.65 },
+            { x: 0.58, y: 0.65 },
+            { x: 0.58, y: 0.95 },
+            { x: 0.42, y: 0.95 },
+            { x: 0.42, y: 0.65 },
+            { x: 0.12, y: 0.65 },
+            { x: 0.32, y: 0.45 },
+            { x: 0.2, y: 0.45 },
+            { x: 0.38, y: 0.25 },
+            { x: 0.28, y: 0.25 },
+          ],
+        },
+        {
+          name: "Coeur",
+          fillColor: "#e74c3c",
+          points: [
+            { x: 0.5, y: 0.3 },
+            { x: 0.62, y: 0.15 },
+            { x: 0.78, y: 0.1 },
+            { x: 0.92, y: 0.2 },
+            { x: 0.95, y: 0.38 },
+            { x: 0.85, y: 0.55 },
+            { x: 0.7, y: 0.72 },
+            { x: 0.5, y: 0.92 },
+            { x: 0.3, y: 0.72 },
+            { x: 0.15, y: 0.55 },
+            { x: 0.05, y: 0.38 },
+            { x: 0.08, y: 0.2 },
+            { x: 0.22, y: 0.1 },
+            { x: 0.38, y: 0.15 },
+          ],
+        },
+      ];
+
+      // ===================== ETAT DU JEU =====================
+      let currentDrawingIndex = 0;
+      let nextPointIndex = 0;
+      let totalPoints = 0;
+      let dotElements = [];
+      let canvasW = 0;
+      let canvasH = 0;
+
+      // ===================== ELEMENTS DOM =====================
+      const startScreen = document.getElementById("startScreen");
+      const hud = document.getElementById("hud");
+      const gameArea = document.getElementById("gameArea");
+      const canvasWrapper = document.getElementById("canvasWrapper");
+      const drawCanvas = document.getElementById("drawCanvas");
+      const ctx = drawCanvas.getContext("2d");
+      const drawingNameEl = document.getElementById("drawingName");
+      const drawingProgressEl = document.getElementById("drawingProgress");
+      const levelBadge = document.getElementById("levelBadge");
+      const pointsDisplay = document.getElementById("pointsDisplay");
+      const levelOverlay = document.getElementById("levelCompleteOverlay");
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // ===================== DEMARRAGE =====================
+      function startGame() {
+        startScreen.style.display = "none";
+        hud.style.display = "flex";
+        gameArea.style.display = "flex";
+        currentDrawingIndex = 0;
+        totalPoints = 0;
+        safeGameEvent(function () {
+          GameAPI.gameStarted();
+        });
+        loadDrawing(currentDrawingIndex);
+      }
+
+      // ===================== CALCUL DE TAILLE =====================
+      function computeCanvasSize() {
+        var vw = window.innerWidth;
+        var vh = window.innerHeight - 60;
+        var size = Math.min(vw - 30, vh - 30, 500);
+        return Math.floor(size);
+      }
+
+      // ===================== CHARGER UN DESSIN =====================
+      function loadDrawing(index) {
+        var drawing = DRAWINGS[index];
+        nextPointIndex = 0;
+
+        // Canvas size
+        var size = computeCanvasSize();
+        canvasW = size;
+        canvasH = size;
+        drawCanvas.width = size;
+        drawCanvas.height = size;
+        canvasWrapper.style.width = size + "px";
+        canvasWrapper.style.height = size + "px";
+
+        // Clear
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // Remove old dots
+        dotElements.forEach(function (d) {
+          d.remove();
+        });
+        dotElements = [];
+
+        // Hide drawing name
+        drawingNameEl.textContent = "";
+        drawingNameEl.classList.remove("visible");
+
+        // Update HUD
+        levelBadge.textContent =
+          "Dessin " + (index + 1) + " / " + DRAWINGS.length;
+        updateProgress();
+
+        // Create dot elements
+        var pts = drawing.points;
+        for (var i = 0; i < pts.length; i++) {
+          var dot = document.createElement("div");
+          dot.className = "dot";
+          dot.textContent = i + 1;
+          var px = pts[i].x * canvasW;
+          var py = pts[i].y * canvasH;
+          dot.style.left = px - 22 + "px";
+          dot.style.top = py - 22 + "px";
+          dot.dataset.index = i;
+          dot.addEventListener("click", onDotClick);
+          canvasWrapper.appendChild(dot);
+          dotElements.push(dot);
+        }
+
+        // Highlight the first dot
+        highlightNext();
+      }
+
+      // ===================== CLIC SUR UN POINT =====================
+      function onDotClick(e) {
+        var clickedIndex = parseInt(e.currentTarget.dataset.index);
+
+        if (clickedIndex === nextPointIndex) {
+          // Correct !
+          connectPoint(clickedIndex);
+        } else if (clickedIndex > nextPointIndex) {
+          // Wrong - shake
+          e.currentTarget.classList.add("wrong");
+          setTimeout(function () {
+            e.currentTarget.classList.remove("wrong");
+          }, 400);
+        }
+      }
+
+      // ===================== CONNECTER UN POINT =====================
+      function connectPoint(index) {
+        var drawing = DRAWINGS[currentDrawingIndex];
+        var dot = dotElements[index];
+
+        // Mark as connected
+        dot.classList.remove("next");
+        dot.classList.add("connected");
+
+        // Draw line from previous point
+        if (index > 0) {
+          var prev = drawing.points[index - 1];
+          var curr = drawing.points[index];
+          drawLine(
+            prev.x * canvasW,
+            prev.y * canvasH,
+            curr.x * canvasW,
+            curr.y * canvasH,
+          );
+        }
+
+        // Report action
+        safeGameEvent(function () {
+          GameAPI.actionPerformed("point_relie");
+        });
+        totalPoints += 2;
+        pointsDisplay.textContent = "Points : " + totalPoints;
+
+        nextPointIndex++;
+        updateProgress();
+
+        if (nextPointIndex >= drawing.points.length) {
+          // Close the shape: draw line from last point to first
+          var last = drawing.points[drawing.points.length - 1];
+          var first = drawing.points[0];
+          drawLine(
+            last.x * canvasW,
+            last.y * canvasH,
+            first.x * canvasW,
+            first.y * canvasH,
+          );
+
+          // Drawing complete!
+          setTimeout(function () {
+            revealDrawing();
+          }, 300);
+        } else {
+          highlightNext();
+        }
+      }
+
+      // ===================== DESSINER UNE LIGNE ANIMEE =====================
+      function drawLine(x1, y1, x2, y2) {
+        var steps = 20;
+        var step = 0;
+        var dx = (x2 - x1) / steps;
+        var dy = (y2 - y1) / steps;
+
+        ctx.strokeStyle = "var(--line-color)";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+
+        function animate() {
+          if (step >= steps) return;
+          step++;
+          ctx.beginPath();
+          ctx.strokeStyle = "#e17055";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.moveTo(x1 + dx * (step - 1), y1 + dy * (step - 1));
+          ctx.lineTo(x1 + dx * step, y1 + dy * step);
+          ctx.stroke();
+          if (step < steps) {
+            requestAnimationFrame(animate);
+          }
+        }
+        animate();
+      }
+
+      // ===================== METTRE EN SURBRILLANCE LE PROCHAIN POINT =====================
+      function highlightNext() {
+        dotElements.forEach(function (d, i) {
+          d.classList.remove("next");
+          if (i === nextPointIndex) {
+            d.classList.add("next");
+          }
+        });
+      }
+
+      // ===================== REVELER LE DESSIN =====================
+      function revealDrawing() {
+        var drawing = DRAWINGS[currentDrawingIndex];
+        var pts = drawing.points;
+
+        // Hide dots
+        dotElements.forEach(function (d) {
+          d.style.display = "none";
+        });
+
+        // Clear canvas and draw fill with animation
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        // Animate fill
+        var fillProgress = 0;
+        var fillSteps = 40;
+
+        function animateFill() {
+          fillProgress++;
+          var alpha = fillProgress / fillSteps;
+
+          ctx.clearRect(0, 0, canvasW, canvasH);
+
+          // Draw filled shape
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = drawing.fillColor;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x * canvasW, pts[0].y * canvasH);
+          for (var i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x * canvasW, pts[i].y * canvasH);
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          // Draw outline
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = "#2d3436";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x * canvasW, pts[0].y * canvasH);
+          for (var i = 1; i < pts.length; i++) {
+            ctx.lineTo(pts[i].x * canvasW, pts[i].y * canvasH);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          if (fillProgress < fillSteps) {
+            requestAnimationFrame(animateFill);
+          } else {
+            ctx.globalAlpha = 1;
+            onDrawingRevealed();
+          }
+        }
+
+        animateFill();
+      }
+
+      // ===================== DESSIN REVELE =====================
+      function onDrawingRevealed() {
+        var drawing = DRAWINGS[currentDrawingIndex];
+        var isLast = currentDrawingIndex >= DRAWINGS.length - 1;
+
+        // Show drawing name
+        drawingNameEl.textContent = drawing.name + " !";
+        drawingNameEl.classList.add("visible");
+
+        // Report level complete
+        safeGameEvent(function () {
+          GameAPI.levelCompleted(currentDrawingIndex + 1);
+        });
+        totalPoints += 20;
+        pointsDisplay.textContent = "Points : " + totalPoints;
+
+        // Launch confetti
+        launchConfetti();
+
+        // Show overlay after a pause
+        setTimeout(function () {
+          showOverlay(isLast);
+        }, 1500);
+      }
+
+      // ===================== AFFICHER OVERLAY =====================
+      function showOverlay(isLast) {
+        var drawing = DRAWINGS[currentDrawingIndex];
+
+        document.getElementById("overlayTitle").textContent = isLast
+          ? "Champion !"
+          : "Bravo !";
+        document.getElementById("overlayMessage").textContent = isLast
+          ? "Tu as termine tous les dessins !"
+          : "Tu as dessine : " + drawing.name + " ! On continue ?";
+
+        var buttonsEl = document.getElementById("overlayButtons");
+        buttonsEl.innerHTML = "";
+
+        if (!isLast) {
+          var nextBtn = document.createElement("button");
+          nextBtn.className = "btn btn-next";
+          nextBtn.textContent = "Dessin suivant";
+          nextBtn.onclick = function () {
+            levelOverlay.style.display = "none";
+            currentDrawingIndex++;
+            loadDrawing(currentDrawingIndex);
+          };
+          buttonsEl.appendChild(nextBtn);
+        } else {
+          safeGameEvent(function () {
+            GameAPI.gameCompleted();
+          });
+          totalPoints += 50;
+          pointsDisplay.textContent = "Points : " + totalPoints;
+        }
+
+        var restartBtn = document.createElement("button");
+        restartBtn.className = "btn btn-restart";
+        restartBtn.textContent = isLast ? "Rejouer" : "Recommencer";
+        restartBtn.onclick = function () {
+          levelOverlay.style.display = "none";
+          if (isLast) {
+            currentDrawingIndex = 0;
+            totalPoints = 0;
+            pointsDisplay.textContent = "Points : 0";
+          }
+          loadDrawing(currentDrawingIndex);
+        };
+        buttonsEl.appendChild(restartBtn);
+
+        levelOverlay.style.display = "flex";
+      }
+
+      // ===================== MISE A JOUR DU HUD =====================
+      function updateProgress() {
+        var drawing = DRAWINGS[currentDrawingIndex];
+        drawingProgressEl.textContent =
+          nextPointIndex + " / " + drawing.points.length;
+      }
+
+      // ===================== CONFETTIS =====================
+      var confettiPieces = [];
+      var confettiAnimId = null;
+
+      function launchConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        confettiPieces = [];
+
+        var colors = [
+          "#ff6b6b",
+          "#ffd93d",
+          "#6bcb77",
+          "#4d96ff",
+          "#ff6bd6",
+          "#a29bfe",
+          "#ff914d",
+        ];
+
+        for (var i = 0; i < 150; i++) {
+          confettiPieces.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+            w: Math.random() * 10 + 5,
+            h: Math.random() * 6 + 3,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: Math.random() * 3 + 2,
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            opacity: 1,
+          });
+        }
+
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(
+          0,
+          0,
+          confettiCanvas.width,
+          confettiCanvas.height,
+        );
+        var alive = false;
+
+        confettiPieces.forEach(function (p) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05;
+          p.rotation += p.rotSpeed;
+
+          if (p.y > confettiCanvas.height) {
+            p.opacity -= 0.02;
+          }
+
+          if (p.opacity <= 0) return;
+          alive = true;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.opacity);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+
+        if (alive) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiCtx.clearRect(
+            0,
+            0,
+            confettiCanvas.width,
+            confettiCanvas.height,
+          );
+          confettiAnimId = null;
+        }
+      }
+
+      // ===================== RESIZE =====================
+      window.addEventListener("resize", function () {
+        if (confettiCanvas) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      });
+    </script>
+  </body>
+</html>
