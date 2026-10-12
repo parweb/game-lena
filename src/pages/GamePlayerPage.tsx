@@ -4,14 +4,14 @@ import { GamePlayer } from "../components/GamePlayer";
 import { useUser } from "../context/UserContext";
 import { navigateWithTransition } from "../utils/navigation";
 import { playWhooshSound } from "../utils/sounds";
-import { games } from "../data";
+import { findGame } from "../../shared/catalog";
 
 export function GamePlayerPage() {
   const navigate = useNavigate();
   const { gameId } = useParams<{ gameId: string }>();
   const { selectedUser, setReturnPath } = useUser();
 
-  const game = games.find((g) => g.id === gameId);
+  const game = gameId ? findGame(gameId) : undefined;
 
   // Redirect to user selection if no user is selected
   useEffect(() => {

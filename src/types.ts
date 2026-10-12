@@ -9,12 +9,4 @@ export interface User {
   lastPlayDate?: string; // Date du dernier jeu au format YYYY-MM-DD
 }
 
-export interface Game {
-  id: string;
-  title: string;
-  description: string;
-  thumbnail: string;
-  path: string;
-  previewImage?: string;
-  difficulty: "easy" | "medium" | "hard";
-}
+export type { Game } from "../shared/catalog";

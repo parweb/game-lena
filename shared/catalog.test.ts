@@ -1,0 +1,40 @@
+import { test, expect, describe } from "bun:test";
+import { join } from "path";
+import { games, findGame, gameFileName, gamePath } from "./catalog";
+
+const gamesDir = join(import.meta.dir, "..", "games");
+
+describe("catalogue", () => {
+  test("les ids sont uniques", () => {
+    expect(new Set(games.map((game) => game.id)).size).toBe(games.length);
+  });
+
+  test("chaque jeu du catalogue a son fichier games/<id>.html", async () => {
+    for (const game of games) {
+      const exists = await Bun.file(
+        join(gamesDir, gameFileName(game.id)),
+      ).exists();
+      expect(`${game.id}: ${exists}`).toBe(`${game.id}: true`);
+    }
+  });
+
+  test("chaque fichier de jeu est dans le catalogue", () => {
+    const files = [...new Bun.Glob("*.html").scanSync(gamesDir)].sort();
+    const expected = games.map((game) => gameFileName(game.id)).sort();
+    expect(files).toEqual(expected);
+  });
+});
+
+describe("findGame", () => {
+  test("retrouve un jeu par son id", () => {
+    expect(findGame("memoire")?.title).toBe("Jeu de Mémoire");
+  });
+
+  test("retourne undefined pour un id inconnu", () => {
+    expect(findGame("inconnu")).toBeUndefined();
+  });
+});
+
+test("gamePath donne l'URL servie par le serveur", () => {
+  expect(gamePath("memoire")).toBe("/games/memoire.html");
+});

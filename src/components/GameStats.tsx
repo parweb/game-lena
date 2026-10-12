@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { getGameStats } from "../store/gameHistoryStore";
-import { games } from "../data";
+import { findGame } from "../../shared/catalog";
 
 interface GameStatsProps {
   userId: string;
@@ -25,7 +25,7 @@ export function GameStats({ userId, userColor }: GameStatsProps) {
   // Trouver le jeu favori dans le catalogue
   const favoriteGame = useMemo(() => {
     if (!stats.favoriteGameId) return null;
-    return games.find((g) => g.id === stats.favoriteGameId) || null;
+    return findGame(stats.favoriteGameId) || null;
   }, [stats.favoriteGameId]);
 
   // Ne rien afficher si aucune partie jouée

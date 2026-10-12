@@ -1,4 +1,5 @@
 import type { Game, User } from "../types";
+import { gamePath } from "../../shared/catalog";
 import {
   playWhooshSound,
   playClickSound,
@@ -191,7 +192,7 @@ export function GamePlayer({
 
           {/* The actual game */}
           <iframe
-            src={game.path}
+            src={gamePath(game.id)}
             sandbox="allow-scripts allow-same-origin"
             className="relative w-full h-full border-0 rounded-2xl bg-white"
             title={game.title}

@@ -1,4 +1,4 @@
-import { games } from "../data";
+import { games, previewPath } from "../../shared/catalog";
 import type { User, Game } from "../types";
 import {
   playChirpSound,
@@ -239,23 +239,19 @@ export function GameList({
               >
                 {/* Preview Image Section */}
                 <div className="relative aspect-video overflow-hidden">
-                  {game.previewImage ? (
-                    <img
-                      src={game.previewImage}
-                      alt={game.title}
-                      className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
-                      onError={(e) => {
-                        const target = e.currentTarget;
-                        target.style.display = "none";
-                        const fallback =
-                          target.nextElementSibling as HTMLElement | null;
-                        if (fallback) fallback.style.display = "flex";
-                      }}
-                    />
-                  ) : null}
-                  <div
-                    className={`w-full h-full bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 items-center justify-center ${game.previewImage ? "hidden" : "flex"}`}
-                  >
+                  <img
+                    src={previewPath(game.id)}
+                    alt={game.title}
+                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.style.display = "none";
+                      const fallback =
+                        target.nextElementSibling as HTMLElement | null;
+                      if (fallback) fallback.style.display = "flex";
+                    }}
+                  />
+                  <div className="w-full h-full bg-gradient-to-br from-purple-200 via-pink-200 to-blue-200 items-center justify-center hidden">
                     <div className="text-9xl group-hover:animate-jello">
                       {game.thumbnail}
                     </div>
