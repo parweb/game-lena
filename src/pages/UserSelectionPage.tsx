@@ -1,14 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { UserSelection } from "../components/UserSelection";
-import { useUser } from "../context/UserContext";
+import { useSelectedUser } from "../hooks/useUsers";
+import { useStore } from "../hooks/useStore";
+import { returnPathStore, selectUser } from "../store/usersStore";
 import { navigateWithTransition } from "../utils/navigation";
 import type { User } from "../types";
 
 export function UserSelectionPage() {
   const navigate = useNavigate();
-  const { selectedUser, setSelectedUser, returnPath, setReturnPath } =
-    useUser();
+  const selectedUser = useSelectedUser();
+  const returnPath = useStore(returnPathStore);
   const didMount = useRef(false);
 
   // Only redirect on initial mount if user is already selected
@@ -22,13 +24,12 @@ export function UserSelectionPage() {
   }, [selectedUser, returnPath, navigate]);
 
   const handleSelectUser = (user: User) => {
-    // Update user in context
-    setSelectedUser(user);
+    selectUser(user.id);
 
     // If there's a return path, go back there
     if (returnPath) {
       const path = returnPath;
-      setReturnPath(null); // Clear return path
+      returnPathStore.set(null); // Clear return path
       navigateWithTransition(navigate, path);
     } else {
       // Otherwise go to games

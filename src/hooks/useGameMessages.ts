@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useUser } from "../context/UserContext";
+import { useSelectedUser } from "./useUsers";
 import {
   playVictorySound,
   playSparkleSound,
@@ -12,7 +12,7 @@ import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
 const RATE_LIMIT_MS = 500;
 
 export function useGameMessages(gameId: string) {
-  const { selectedUser } = useUser();
+  const selectedUser = useSelectedUser();
   const lastEventTimes = useRef(new Map<string, number>());
   const selectedUserRef = useRef(selectedUser);
   selectedUserRef.current = selectedUser;

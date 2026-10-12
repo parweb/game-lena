@@ -62,6 +62,13 @@ export function getUserCount(): number {
 // UTILISATEUR SÉLECTIONNÉ
 // ============================================
 
+// Page où revenir après avoir changé d'utilisateur
+export const returnPathStore = createStore<string | null>({
+  key: STORAGE_KEYS.returnPath,
+  fallback: () => null,
+  codec: stringCodec,
+});
+
 export function getSelectedUser(): User | null {
   const userId = selectedUserIdStore.get();
   return userId ? loadUser(userId) : null;
