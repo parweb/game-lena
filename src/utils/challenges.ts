@@ -20,7 +20,7 @@ const ALL_CHALLENGES: Challenge[] = [
   {
     id: "play-3-games",
     title: "Explorateur",
-    description: "Joue 3 jeux differents",
+    description: "Joue 3 jeux différents",
     emoji: "🎮",
     type: "play_games",
     target: 3,
@@ -37,7 +37,7 @@ const ALL_CHALLENGES: Challenge[] = [
   },
   {
     id: "streak-3-days",
-    title: "Regulier",
+    title: "Régulier",
     description: "Joue 3 jours de suite",
     emoji: "🔥",
     type: "play_streak",
@@ -55,7 +55,7 @@ const ALL_CHALLENGES: Challenge[] = [
   },
   {
     id: "earn-200-points",
-    title: "Tresor dore",
+    title: "Trésor doré",
     description: "Gagne 200 points",
     emoji: "✨",
     type: "earn_points",
@@ -74,7 +74,7 @@ const ALL_CHALLENGES: Challenge[] = [
   {
     id: "play-7-games",
     title: "Infatigable",
-    description: "Joue 7 jeux differents",
+    description: "Joue 7 jeux différents",
     emoji: "🌟",
     type: "play_games",
     target: 7,
@@ -82,7 +82,7 @@ const ALL_CHALLENGES: Challenge[] = [
   },
   {
     id: "earn-300-points",
-    title: "Machine a points",
+    title: "Machine à points",
     description: "Gagne 300 points",
     emoji: "💎",
     type: "earn_points",

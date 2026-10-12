@@ -16,47 +16,32 @@ interface OnboardingStep {
 
 const steps: OnboardingStep[] = [
   {
-    emoji: "\uD83C\uDFAE",
-    title: "Bienvenue sur Game L\u00e9na!",
+    emoji: "🎮",
+    title: "Bienvenue sur Game Léna!",
     description:
-      "Plein de mini-jeux rigolos pour apprendre en s'amusant! Maths, m\u00e9moire, rapidit\u00e9... il y en a pour tous les go\u00fbts!",
-    decorations: [
-      "\uD83C\uDF88",
-      "\uD83C\uDF1F",
-      "\uD83C\uDFA8",
-      "\uD83C\uDF89",
-    ],
+      "Plein de mini-jeux rigolos pour apprendre en s'amusant! Maths, mémoire, rapidité... il y en a pour tous les goûts!",
+    decorations: ["🎈", "🌟", "🎨", "🎉"],
   },
   {
-    emoji: "\uD83D\uDC64",
+    emoji: "👤",
     title: "Choisis ton joueur!",
     description:
-      "Clique sur ton avatar pour commencer \u00e0 jouer. Tu peux aussi cr\u00e9er un nouveau joueur!",
-    decorations: ["\uD83D\uDC67", "\uD83D\uDC66", "\uD83D\uDC76", "\u2728"],
+      "Clique sur ton avatar pour commencer à jouer. Tu peux aussi créer un nouveau joueur!",
+    decorations: ["👧", "👦", "👶", "✨"],
   },
   {
-    emoji: "\u2B50",
+    emoji: "⭐",
     title: "Gagne des points!",
     description:
       "Chaque jeu te rapporte des points et des badges. Plus tu joues, plus tu montes en niveau!",
-    decorations: [
-      "\uD83C\uDFC6",
-      "\uD83E\uDD47",
-      "\uD83D\uDCAA",
-      "\uD83C\uDF1F",
-    ],
+    decorations: ["🏆", "🥇", "💪", "🌟"],
   },
   {
-    emoji: "\uD83C\uDF89",
+    emoji: "🎉",
     title: "Amuse-toi bien!",
     description:
       "C'est parti pour l'aventure! Choisis un jeu et montre ce que tu sais faire!",
-    decorations: [
-      "\uD83C\uDF88",
-      "\uD83C\uDFAA",
-      "\uD83C\uDF08",
-      "\uD83C\uDF80",
-    ],
+    decorations: ["🎈", "🎪", "🌈", "🎀"],
   },
 ];
 
@@ -175,7 +160,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
           onClick={handleSkip}
           className="absolute top-6 right-6 text-sm font-bold text-candy-purple/60 hover:text-candy-purple transition-colors z-10 font-body"
         >
-          Passer &raquo;
+          Passer »
         </button>
 
         {/* Content */}
@@ -228,7 +213,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
                 onClick={handlePrev}
                 className="px-6 py-3 rounded-full text-xl font-black border-4 border-candy-purple text-candy-purple bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all font-display"
               >
-                &larr; Pr&eacute;c&eacute;dent
+                ← Précédent
               </button>
             )}
 
@@ -239,7 +224,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
                 background: "linear-gradient(135deg, #C06FF0, #FF6B9D)",
               }}
             >
-              {isLastStep ? "C'est parti! \uD83D\uDE80" : "Suivant \u2192"}
+              {isLastStep ? "C'est parti! 🚀" : "Suivant →"}
             </button>
           </div>
         </div>

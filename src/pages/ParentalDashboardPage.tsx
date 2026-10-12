@@ -256,7 +256,7 @@ export function ParentalDashboardPage() {
                     )}
                   </div>
                   <p className="text-xs text-gray-400 mt-1 font-body">
-                    Derniere activite : {formatRelativeDate(user.lastActivity)}
+                    Dernière activité : {formatRelativeDate(user.lastActivity)}
                   </p>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export function ParentalDashboardPage() {
               style={{ borderColor: "#EF4444" }}
             >
               <span className="text-lg font-black text-red-500 font-display">
-                🗑️ Reinitialiser tous les points
+                🗑️ Réinitialiser tous les points
               </span>
             </button>
           ) : (
@@ -285,10 +285,10 @@ export function ParentalDashboardPage() {
               style={{ borderColor: "#EF4444" }}
             >
               <p className="text-lg font-black text-red-600 mb-4 font-display">
-                ⚠️ Etes-vous sur ? Cette action est irreversible.
+                ⚠️ Êtes-vous sûr ? Cette action est irréversible.
               </p>
               <p className="text-sm text-gray-500 mb-6 font-body">
-                Tous les points et les series de jours seront remis a zero.
+                Tous les points et les séries de jours seront remis à zéro.
               </p>
               <div className="flex gap-4 justify-center">
                 <button

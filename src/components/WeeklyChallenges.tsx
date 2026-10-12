@@ -29,7 +29,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
     const success = claimChallengeReward(userId, challenge.id);
     if (success) {
       awardPoints(userId, challenge.reward, {
-        reason: `Defi complete: ${challenge.title}`,
+        reason: `Défi complété : ${challenge.title}`,
       });
       playVictorySound();
 
@@ -63,7 +63,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
             🏅
           </span>
           <h2 className="text-2xl md:text-3xl font-black text-foreground font-display">
-            Defis de la semaine
+            Défis de la semaine
           </h2>
         </div>
         <span className="text-lg font-bold text-gold bg-white/60 px-4 py-1 rounded-full font-body">
@@ -124,12 +124,12 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                   </span>
                   {isCompleted && !isClaimed && (
                     <span className="text-xs font-bold text-success">
-                      Complete !
+                      Complété !
                     </span>
                   )}
                   {isClaimed && (
                     <span className="text-xs font-bold text-success">
-                      Recompense recue !
+                      Récompense reçue !
                     </span>
                   )}
                 </div>
@@ -171,7 +171,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                       background: "linear-gradient(135deg, #FFD700, #FFA000)",
                     }}
                   >
-                    Recuperer !
+                    Récupérer !
                   </button>
                 )}
 
