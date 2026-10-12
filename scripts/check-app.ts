@@ -4,20 +4,15 @@
 //
 //   bun run check-app                serveur de développement
 //   bun run check-app --production   serveur en mode production
-import puppeteer from "puppeteer-core";
 import type { Browser, Frame, Page } from "puppeteer-core";
-import { join } from "path";
 import { games } from "../shared/catalog";
 import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
 import { getISOWeek } from "../src/utils/dates";
+import { launchBrowser, sleep, startServer } from "./lib/browser";
 
-const CHROME_PATH =
-  process.env.CHROME_PATH ??
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const ROOT = join(import.meta.dir, "..");
 const PORT = 10199;
-const BASE = `http://localhost:${PORT}`;
 const production = process.argv.includes("--production");
+let BASE = "";
 
 let failures = 0;
 
@@ -28,20 +23,6 @@ function check(label: string, actual: unknown, expected: unknown): void {
   console.log(
     `${ok ? "✅" : "❌"} ${label}: ${JSON.stringify(actual)}${detail}`,
   );
-}
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function waitForServer(): Promise<void> {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    try {
-      if ((await fetch(`${BASE}/manifest.json`)).ok) return;
-    } catch {
-      // pas encore prêt
-    }
-    await sleep(250);
-  }
-  throw new Error("Le serveur n'a pas démarré");
 }
 
 // Cliquer le premier élément dont le texte contient (ou vaut exactement) `text`
@@ -448,24 +429,12 @@ async function run(page: Page): Promise<void> {
   );
 }
 
-const server = Bun.spawn(["bun", "server/index.ts"], {
-  cwd: ROOT,
-  env: {
-    ...process.env,
-    PORT: String(PORT),
-    NODE_ENV: production ? "production" : "development",
-  },
-  stdout: "ignore",
-  stderr: "ignore",
-});
+const server = await startServer(PORT, { production });
+BASE = server.base;
 
 let browser;
 try {
-  await waitForServer();
-  browser = await puppeteer.launch({
-    executablePath: CHROME_PATH,
-    headless: true,
-  });
+  browser = await launchBrowser();
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 900 });
   const errors: string[] = [];
@@ -479,7 +448,7 @@ try {
   console.error("❌ Parcours interrompu :", error);
 } finally {
   await browser?.close();
-  server.kill();
+  server.stop();
 }
 
 console.log(
