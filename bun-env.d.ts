@@ -15,3 +15,6 @@ declare module "*.module.css" {
   const classes: { readonly [key: string]: string };
   export = classes;
 }
+
+// Feuilles de style importées pour leur effet de bord (bundlées par Bun)
+declare module "*.css";
