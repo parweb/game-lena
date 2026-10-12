@@ -408,7 +408,6 @@
         const resetBtn = document.getElementById("resetBtn");
         const fullscreenBtn = document.getElementById("fullscreenBtn");
 
-        const STICKER_STORAGE_KEY = "trackpad-carnaval-stickers";
         const MAX_TRAIL_POINTS = 240;
         const CHECKPOINT_EMOJIS = [
           "🍩",
@@ -465,10 +464,7 @@
           holdMs: 0,
           holdGoalMs: 350,
           targets: [],
-          stickers: parseInt(
-            localStorage.getItem(STICKER_STORAGE_KEY) || "0",
-            10,
-          ),
+          stickers: GameKit.storage.get("stickers", 0),
           colorTick: 0,
           lastTime: performance.now(),
           isCelebrating: false,
@@ -703,7 +699,7 @@
         function completeRound() {
           state.isCelebrating = true;
           state.stickers += 1;
-          localStorage.setItem(STICKER_STORAGE_KEY, String(state.stickers));
+          GameKit.storage.set("stickers", state.stickers);
           GameAPI.levelCompleted(state.round);
 
           if (state.round % 3 === 0) {

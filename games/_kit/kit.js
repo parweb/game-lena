@@ -221,8 +221,52 @@
     },
   };
 
+  // ============================================
+  // SAUVEGARDE
+  // ============================================
+  // Petites données d'un jeu (record, compteur), rangées par jeu et par
+  // joueur : chaque enfant a les siennes.
+
+  var SELECTED_USER_KEY = "game-lena-selected-user-id";
+  var GAME_DATA_PREFIX = "game-lena-game:";
+  var gameId = (window.location.pathname.split("/").pop() || "jeu").replace(
+    /\.html$/,
+    "",
+  );
+
+  function storageKey(name) {
+    var player = null;
+    try {
+      player = localStorage.getItem(SELECTED_USER_KEY);
+    } catch (error) {
+      // stockage indisponible
+    }
+    return GAME_DATA_PREFIX + gameId + ":" + (player || "invite") + ":" + name;
+  }
+
+  var storage = {
+    // Valeur enregistrée sous ce nom, ou `fallback`
+    get: function (name, fallback) {
+      try {
+        var raw = localStorage.getItem(storageKey(name));
+        return raw === null ? fallback : JSON.parse(raw);
+      } catch (error) {
+        return fallback;
+      }
+    },
+
+    set: function (name, value) {
+      try {
+        localStorage.setItem(storageKey(name), JSON.stringify(value));
+      } catch (error) {
+        // stockage plein ou indisponible : le jeu continue sans sauvegarde
+      }
+    },
+  };
+
   window.GameKit = {
     confetti: confetti,
     audio: audio,
+    storage: storage,
   };
 })();

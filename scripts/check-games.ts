@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // Ouvre chaque jeu du catalogue dans Chrome headless et vérifie qu'il démarre :
 // pas d'erreur JavaScript, kit chargé, début de manche signalé à l'application,
-// confettis dessinés, un seul contexte audio dont la sortie suit le réglage son.
+// confettis dessinés, un seul contexte audio dont la sortie suit le réglage son,
+// sauvegardes rangées par jeu et par joueur.
 //
 //   bun run check-games [ids de jeux...]
 import type { Browser } from "puppeteer-core";
@@ -108,6 +109,22 @@ async function checkGame(
     );
   }
   if (audio.contexts > 1) problems.push(`${audio.contexts} contextes audio`);
+
+  // Les sauvegardes du kit sont rangées par jeu et par joueur
+  const saved = await page.evaluate(() => {
+    const { storage } = (window as any).GameKit;
+    storage.set("essai", { n: 7 });
+    const key = Object.keys(localStorage).find((k) => k.endsWith(":essai"));
+    const value = storage.get("essai", null);
+    if (key) localStorage.removeItem(key);
+    return { key, value: value?.n, missing: storage.get("absent", "défaut") };
+  });
+  if (saved.key !== `game-lena-game:${id}:invite:essai`) {
+    problems.push(`clé de sauvegarde ${saved.key}`);
+  }
+  if (saved.value !== 7 || saved.missing !== "défaut") {
+    problems.push("sauvegarde non relue");
+  }
 
   await context.close();
   return problems;

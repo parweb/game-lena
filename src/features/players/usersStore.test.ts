@@ -146,6 +146,20 @@ describe("profils", () => {
     ).toEqual(["lena"]);
   });
 
+  test("supprime aussi ce que les jeux ont enregistré pour l'utilisateur", () => {
+    localStorage.setItem("game-lena-game:serpent:noah:bestScore", "120");
+    localStorage.setItem("game-lena-game:serpent:lena:bestScore", "90");
+
+    deleteUser("noah");
+
+    expect(
+      localStorage.getItem("game-lena-game:serpent:noah:bestScore"),
+    ).toBeNull();
+    expect(localStorage.getItem("game-lena-game:serpent:lena:bestScore")).toBe(
+      "90",
+    );
+  });
+
   test("refuse de supprimer le dernier utilisateur", () => {
     deleteUser("noah");
     deleteUser("youenn");

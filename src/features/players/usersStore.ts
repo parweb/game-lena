@@ -143,6 +143,19 @@ export function updateUserProfile(
   }));
 }
 
+// Supprimer les données que les jeux ont enregistrées pour un utilisateur
+function deleteGameData(userId: string): void {
+  const keys: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    const [prefix, , owner] = key?.split(":") ?? [];
+    if (`${prefix}:` === STORAGE_KEYS.gameDataPrefix && owner === userId) {
+      keys.push(key!);
+    }
+  }
+  keys.forEach((key) => localStorage.removeItem(key));
+}
+
 // Supprimer un utilisateur
 export function deleteUser(userId: string): boolean {
   const users = usersStore.get();
@@ -160,9 +173,10 @@ export function deleteUser(userId: string): boolean {
   const { [userId]: _deleted, ...remaining } = users;
   usersStore.set(remaining);
 
-  // Ses défis et son historique partent avec lui
+  // Ses défis, son historique et ses sauvegardes de jeux partent avec lui
   deleteChallengeData(userId);
   deleteGameHistory(userId);
+  deleteGameData(userId);
 
   // Si c'était l'utilisateur sélectionné, le désélectionner
   if (selectedUserIdStore.get() === userId) {

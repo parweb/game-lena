@@ -387,10 +387,7 @@
       const gameOverScreen = document.getElementById("gameOverScreen");
 
       // ===================== LOAD BEST SCORE =====================
-      try {
-        const saved = localStorage.getItem("serpent_best_score");
-        if (saved) bestScore = parseInt(saved, 10) || 0;
-      } catch (e) {}
+      bestScore = GameKit.storage.get("bestScore", 0);
 
       // ===================== CANVAS SIZING =====================
       function sizeCanvas() {
@@ -678,9 +675,7 @@
         const isNewRecord = score > bestScore;
         if (isNewRecord) {
           bestScore = score;
-          try {
-            localStorage.setItem("serpent_best_score", String(bestScore));
-          } catch (e) {}
+          GameKit.storage.set("bestScore", bestScore);
         }
 
         // Pick title and message

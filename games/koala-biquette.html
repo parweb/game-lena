@@ -288,15 +288,15 @@
 
       // ========== NOUVELLES FONCTIONNALITÉS ==========
 
-      // Compteur de victoires avec localStorage
-      let victoryCount = parseInt(localStorage.getItem("victoryCount") || "0");
+      // Compteur de victoires du joueur
+      let victoryCount = GameKit.storage.get("victoryCount", 0);
       const victoryCountDisplay = document.getElementById("victoryCount");
       victoryCountDisplay.textContent = victoryCount;
 
       function incrementVictory() {
         victoryCount++;
         victoryCountDisplay.textContent = victoryCount;
-        localStorage.setItem("victoryCount", victoryCount);
+        GameKit.storage.set("victoryCount", victoryCount);
 
         // Animation du compteur
         victoryCountDisplay.style.transform = "scale(2)";

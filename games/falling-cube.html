@@ -178,7 +178,7 @@
       // Game state
       let gameState = "playing";
       let score = 0;
-      let highScore = localStorage.getItem("zarmaHighScore") || 0;
+      let highScore = GameKit.storage.get("highScore", 0);
       let streak = 0;
       let frameCount = 0;
       let animFrameId = null;
@@ -509,7 +509,7 @@
 
         if (score > highScore) {
           highScore = score;
-          localStorage.setItem("zarmaHighScore", highScore);
+          GameKit.storage.set("highScore", highScore);
           highScoreEl.textContent = `Record: ${highScore}`;
         }
 

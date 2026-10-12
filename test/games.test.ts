@@ -3,6 +3,7 @@
 import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import { games, gameFileName } from "../shared/catalog";
+import { STORAGE_KEYS } from "../src/lib/storageKeys";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -47,5 +48,18 @@ describe("conventions des jeux", () => {
       [],
     );
     expect(offenders(/\.destination\b/)).toEqual([]);
+  });
+
+  test("aucun jeu n'écrit lui-même dans localStorage", () => {
+    expect(offenders(/\blocalStorage\b/)).toEqual([]);
+  });
+});
+
+describe("kit", () => {
+  test("partage les clés de stockage de l'application", async () => {
+    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
+    expect(kit).toContain(`"${STORAGE_KEYS.soundMuted}"`);
+    expect(kit).toContain(`"${STORAGE_KEYS.selectedUserId}"`);
+    expect(kit).toContain(`"${STORAGE_KEYS.gameDataPrefix}"`);
   });
 });

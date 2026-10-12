@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
   onboardingDone: "game-lena-onboarding-done",
   parentalPin: "game-lena-parental-pin",
   schemaVersion: "game-lena-schema-version",
+  // Données des jeux, écrites par games/_kit/kit.js : game-lena-game:<jeu>:<joueur>:<nom>
+  gameDataPrefix: "game-lena-game:",
 } as const;
 
 // Anciennes clés, lues uniquement par lib/migrateStorage
