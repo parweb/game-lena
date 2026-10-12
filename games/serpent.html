@@ -453,11 +453,24 @@
         // Update HUD
         updateHUD();
 
+        // Le serpent et le premier fruit sont visibles pendant qu'il attend
+        draw();
+
         // Start game loop
         gameRunning = true;
+        waitingForPlayer = true;
         if (gameLoop) clearInterval(gameLoop);
         gameLoop = setInterval(tick, speed);
       }
+
+      // Le serpent attend le premier geste du joueur pour partir : sans cela il
+      // irait droit dans le mur avant qu'on ait posé la main
+      let waitingForPlayer = true;
+      ["keydown", "pointerdown"].forEach((type) => {
+        window.addEventListener(type, () => {
+          waitingForPlayer = false;
+        });
+      });
 
       // ===================== PLACE FRUIT =====================
       function placeFruit() {
@@ -475,7 +488,7 @@
 
       // ===================== GAME TICK =====================
       function tick() {
-        if (!gameRunning) return;
+        if (!gameRunning || waitingForPlayer) return;
 
         // Apply next direction
         direction = { ...nextDirection };

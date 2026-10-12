@@ -214,11 +214,36 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
-  // Serpent, Simon : rejouer après une défaite ouvre une nouvelle manche
-  serpent: async (page) =>
-    (await eventsAfter(page, "restartGame()")).includes("GAME_STARTED")
-      ? []
-      : ["nouvelle manche non signalée en rejouant"],
+  // Serpent : il attend le premier geste pour partir, et rejouer après une
+  // défaite ouvre une nouvelle manche
+  serpent: async (page) => {
+    const problems: string[] = [];
+    const restarted = await eventsAfter(page, "restartGame()");
+    if (!restarted.includes("GAME_STARTED")) {
+      problems.push("nouvelle manche non signalée en rejouant");
+    }
+    const head = () => page.evaluate("snake[0].x + ',' + snake[0].y");
+    const drawn = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>("#gameCanvas")!;
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height);
+      return data.some((value) => value > 0);
+    });
+    if (!drawn) problems.push("plateau vide en attendant le premier geste");
+    const initial = await head();
+    await sleep(600);
+    if ((await head()) !== initial) {
+      problems.push("le serpent part avant le premier geste");
+    }
+    await page.keyboard.press("ArrowRight");
+    await sleep(600);
+    if ((await head()) === initial) {
+      problems.push("le serpent ne part pas au premier geste");
+    }
+    return problems;
+  },
+  // Simon : rejouer après une défaite ouvre une nouvelle manche
   simon: async (page) =>
     (await eventsAfter(page, "restartGame()")).includes("GAME_STARTED")
       ? []
