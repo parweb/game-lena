@@ -5,7 +5,7 @@ import {
   playSparkleSound,
   playBoingSound,
 } from "../lib/sounds";
-import { awardPoints } from "../store/progress";
+import { awardPoints } from "../features/progress/progress";
 import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
 
 // Minimum interval between same event type (ms)

@@ -5,7 +5,7 @@
 // Chaque migration fait passer le stockage à la version suivante.
 
 import { normalizeGameId } from "../../shared/catalog";
-import { MAX_PLAYS_PER_USER } from "../store/gameHistoryStore";
+import { MAX_PLAYS_PER_USER } from "../features/progress/gameHistoryStore";
 import { invalidateAllStores } from "./createStore";
 import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from "./storageKeys";
 

@@ -2,7 +2,7 @@
 // SYSTEME DE DEFIS HEBDOMADAIRES
 // ============================================
 
-import { dateKey, getISOWeek } from "../lib/dates";
+import { dateKey, getISOWeek } from "../../lib/dates";
 import { countConsecutiveDays } from "./streak";
 
 export interface Challenge {

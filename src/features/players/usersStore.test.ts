@@ -13,8 +13,8 @@ import {
   deleteUser,
   resetAllProgress,
 } from "./usersStore";
-import { recordPointsEarned } from "../../store/challengeStore";
-import { recordGamePlay } from "../../store/gameHistoryStore";
+import { recordPointsEarned } from "../progress/challengeStore";
+import { recordGamePlay } from "../progress/gameHistoryStore";
 
 beforeEach(installBrowserEnv);
 

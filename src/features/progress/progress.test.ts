@@ -1,8 +1,8 @@
 import { test, expect, describe, beforeEach } from "bun:test";
-import { installBrowserEnv } from "../../test/browser-env";
-import { EVENT_POINTS, START_BONUS } from "../../shared/protocol";
+import { installBrowserEnv } from "../../../test/browser-env";
+import { EVENT_POINTS, START_BONUS } from "../../../shared/protocol";
 import { awardPoints, startGameSession } from "./progress";
-import { loadUser } from "../features/players/usersStore";
+import { loadUser } from "../players/usersStore";
 import { getChallengeData } from "./challengeStore";
 import { getGameHistory, getGameStats } from "./gameHistoryStore";
 

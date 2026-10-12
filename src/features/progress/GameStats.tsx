@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useGameStats } from "../hooks/useGameStats";
-import { findGame } from "../../shared/catalog";
+import { useGameStats } from "./useGameStats";
+import { findGame } from "../../../shared/catalog";
 
 interface GameStatsProps {
   userId: string;

@@ -1,6 +1,6 @@
-import type { User } from "../types";
-import { START_BONUS } from "../../shared/protocol";
-import { addPointsToUser } from "../features/players/usersStore";
+import type { User } from "../../types";
+import { START_BONUS } from "../../../shared/protocol";
+import { addPointsToUser } from "../players/usersStore";
 import { recordGamePlayed, recordPointsEarned } from "./challengeStore";
 import { addPointsToLastPlay, recordGamePlay } from "./gameHistoryStore";
 

@@ -3,7 +3,7 @@ import { gamePath } from "../../shared/catalog";
 import { playWhooshSound, playClickSound, playHoverSound } from "../lib/sounds";
 import { useEffect, useRef, useMemo } from "react";
 import { useGameMessages } from "../hooks/useGameMessages";
-import { startGameSession } from "../store/progress";
+import { startGameSession } from "../features/progress/progress";
 
 interface GamePlayerProps {
   game: Game;

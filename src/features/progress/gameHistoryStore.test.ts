@@ -1,5 +1,5 @@
 import { test, expect, describe, beforeEach } from "bun:test";
-import { installBrowserEnv } from "../../test/browser-env";
+import { installBrowserEnv } from "../../../test/browser-env";
 import {
   MAX_PLAYS_PER_USER,
   recordGamePlay,

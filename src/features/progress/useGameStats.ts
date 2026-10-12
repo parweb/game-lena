@@ -1,7 +1,7 @@
 import { useMemo } from "react";
-import { historyStore, computeGameStats } from "../store/gameHistoryStore";
-import type { GameStatsSummary } from "../store/gameHistoryStore";
-import { useStore } from "../lib/useStore";
+import { historyStore, computeGameStats } from "./gameHistoryStore";
+import type { GameStatsSummary } from "./gameHistoryStore";
+import { useStore } from "../../lib/useStore";
 
 // Statistiques de jeu d'un utilisateur, toujours à jour
 export function useGameStats(userId: string): GameStatsSummary {

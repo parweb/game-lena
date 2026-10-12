@@ -8,8 +8,8 @@ import {
   playHoverSound,
 } from "../lib/sounds";
 import { useEffect, useMemo, useState } from "react";
-import { GameStats } from "./GameStats";
-import { WeeklyChallenges } from "./WeeklyChallenges";
+import { GameStats } from "../features/progress/GameStats";
+import { WeeklyChallenges } from "../features/progress/WeeklyChallenges";
 import { FloatingEmojis } from "../ui/FloatingEmojis";
 
 type DifficultyFilter = "all" | "easy" | "medium" | "hard";

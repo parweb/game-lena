@@ -5,8 +5,8 @@
 // Format: { userId: GamePlayRecord[] }, de la plus ancienne à la plus récente,
 // limité à 100 parties par utilisateur
 
-import { createStore, isRecord } from "../lib/createStore";
-import { STORAGE_KEYS } from "../lib/storageKeys";
+import { createStore, isRecord } from "../../lib/createStore";
+import { STORAGE_KEYS } from "../../lib/storageKeys";
 
 export const MAX_PLAYS_PER_USER = 100;
 

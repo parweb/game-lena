@@ -4,9 +4,9 @@
 // Stocke la progression des defis de chaque utilisateur
 // Format: { userId: ChallengeData }
 
-import { createStore, isRecord } from "../lib/createStore";
-import { STORAGE_KEYS } from "../lib/storageKeys";
-import { dateKey, getISOWeek } from "../lib/dates";
+import { createStore, isRecord } from "../../lib/createStore";
+import { STORAGE_KEYS } from "../../lib/storageKeys";
+import { dateKey, getISOWeek } from "../../lib/dates";
 
 export interface ChallengeData {
   weekNumber: number;

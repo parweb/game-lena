@@ -3,9 +3,9 @@ import { users as defaultUsers } from "./defaultUsers";
 import { createStore, isRecord, stringCodec } from "../../lib/createStore";
 import { STORAGE_KEYS } from "../../lib/storageKeys";
 import { dateKey } from "../../lib/dates";
-import { nextStreak } from "../../utils/streak";
-import { deleteChallengeData } from "../../store/challengeStore";
-import { deleteGameHistory } from "../../store/gameHistoryStore";
+import { nextStreak } from "../progress/streak";
+import { deleteChallengeData } from "../progress/challengeStore";
+import { deleteGameHistory } from "../progress/gameHistoryStore";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
