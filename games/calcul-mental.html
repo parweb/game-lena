@@ -936,6 +936,7 @@
           streak: 0,
           bestStreak: 0,
           levelScore: 0,
+          correctAnswers: 0,
           currentQuestion: null,
           isAnswering: false,
         };
@@ -1094,6 +1095,7 @@
             state.score += 10;
             state.streak += 1;
             state.levelScore += 10;
+            state.correctAnswers++;
             if (state.streak > state.bestStreak)
               state.bestStreak = state.streak;
 
@@ -1213,7 +1215,10 @@
         // === Fin de niveau ===
         function completeLevel() {
           playLevelSound();
-          GameAPI.levelCompleted(state.level);
+          // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
+          if (state.levelScore * 2 >= QUESTIONS_PER_LEVEL * 10) {
+            GameAPI.levelCompleted(state.level);
+          }
 
           // Calculer les etoiles (sur 3)
           const ratio = state.levelScore / (QUESTIONS_PER_LEVEL * 10);
@@ -1253,7 +1258,9 @@
         // === Fin de jeu ===
         function showGameComplete() {
           playVictorySound();
-          GameAPI.gameCompleted();
+          if (state.correctAnswers * 2 >= TOTAL_LEVELS * QUESTIONS_PER_LEVEL) {
+            GameAPI.gameCompleted();
+          }
 
           const totalPossible = TOTAL_LEVELS * QUESTIONS_PER_LEVEL * 10;
           const ratio = state.score / totalPossible;
@@ -1328,6 +1335,7 @@
               streak: 0,
               bestStreak: 0,
               levelScore: 0,
+              correctAnswers: 0,
               currentQuestion: null,
               isAnswering: false,
             };

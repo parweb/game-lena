@@ -794,8 +794,12 @@
         clearItemTimer();
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
+        // Un niveau n'est réussi qu'avec au moins la moitié des objets bien triés
+        const passed = correctCount * 2 >= currentObjects.length;
 
-        GameAPI.levelCompleted(currentLevel + 1);
+        if (passed) {
+          GameAPI.levelCompleted(currentLevel + 1);
+        }
 
         // Calculate stars
         const total = currentObjects.length;
@@ -833,7 +837,7 @@
             loadLevel(currentLevel);
           };
           buttonsEl.appendChild(nextBtn);
-        } else {
+        } else if (passed) {
           GameAPI.gameCompleted();
         }
 

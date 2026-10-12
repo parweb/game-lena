@@ -990,6 +990,7 @@
       let streak = 0;
       let maxStreak = 0;
       let totalCorrect = 0;
+      let levelCorrect = 0;
       let totalQuestions = 0;
       let isAnswering = false;
 
@@ -1008,6 +1009,7 @@
       }
 
       function startLevel() {
+        levelCorrect = 0;
         currentQuestionIndex = 0;
         switch (currentLevel) {
           case 1:
@@ -1094,6 +1096,7 @@
           streak++;
           if (streak > maxStreak) maxStreak = streak;
           totalCorrect++;
+          levelCorrect++;
           showFeedback(true);
           spawnConfetti(25);
           GameAPI.actionPerformed("bonne reponse");
@@ -1142,7 +1145,10 @@
       }
 
       function endLevel() {
-        GameAPI.levelCompleted(currentLevel);
+        // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
+        if (levelCorrect * 2 >= questions.length) {
+          GameAPI.levelCompleted(currentLevel);
+        }
 
         if (currentLevel >= 3) {
           endGame();
@@ -1174,7 +1180,9 @@
       }
 
       function endGame() {
-        GameAPI.gameCompleted();
+        if (totalCorrect * 2 >= totalQuestions) {
+          GameAPI.gameCompleted();
+        }
         document.getElementById("game-container").style.display = "none";
 
         const pct =

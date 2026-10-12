@@ -27,6 +27,23 @@ async function eventsAfter(page: Page, code: string): Promise<string[]> {
 const count = (events: string[], name: string) =>
   events.filter((event) => event === name).length;
 
+// Un événement de réussite ne part que si le joueur a réussi
+async function passOrFail(
+  page: Page,
+  failing: string,
+  passing: string,
+  event: string,
+): Promise<string[]> {
+  const problems: string[] = [];
+  if ((await eventsAfter(page, failing)).includes(event)) {
+    problems.push(`${event} envoyé sans bonnes réponses`);
+  }
+  if (!(await eventsAfter(page, passing)).includes(event)) {
+    problems.push(`${event} non envoyé malgré de bonnes réponses`);
+  }
+  return problems;
+}
+
 // Vérifications propres à un jeu : chacune retourne la liste de ses problèmes
 const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   "falling-cube": async (page) => {
@@ -44,6 +61,30 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     }
     return problems;
   },
+
+  // Quiz, suites, tri : niveau et victoire ne sont signalés qu'avec au moins
+  // la moitié de bonnes réponses
+  "quiz-animaux": (page) =>
+    passOrFail(
+      page,
+      "correctCount = 0; showResults();",
+      "correctCount = 8; showResults();",
+      "GAME_COMPLETED",
+    ),
+  "suite-logique": (page) =>
+    passOrFail(
+      page,
+      "totalCorrect = 0; totalQuestions = 24; endGame();",
+      "totalCorrect = 20; totalQuestions = 24; endGame();",
+      "GAME_COMPLETED",
+    ),
+  "tri-selectif": (page) =>
+    passOrFail(
+      page,
+      "correctCount = 0; onLevelComplete();",
+      "correctCount = currentObjects.length; onLevelComplete();",
+      "LEVEL_COMPLETED",
+    ),
 };
 
 const requested = process.argv.slice(2);

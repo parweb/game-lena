@@ -917,8 +917,11 @@
         // Update score display
         scoreDisplay.textContent = correctCount + " / " + (currentQuestion + 1);
 
-        // Check for level milestones (every 5 questions)
-        if ((currentQuestion + 1) % 5 === 0) {
+        // Level milestones (every 5 questions), with at least half the answers right
+        if (
+          (currentQuestion + 1) % 5 === 0 &&
+          correctCount * 2 >= currentQuestion + 1
+        ) {
           GameAPI.levelCompleted(Math.floor((currentQuestion + 1) / 5));
         }
 
@@ -943,7 +946,10 @@
         hud.style.display = "none";
         quizArea.style.display = "none";
 
-        GameAPI.gameCompleted();
+        // Le quiz n'est réussi qu'avec au moins la moitié de bonnes réponses
+        if (correctCount * 2 >= QUESTIONS_PER_GAME) {
+          GameAPI.gameCompleted();
+        }
 
         // Calculate stars
         var ratio = correctCount / QUESTIONS_PER_GAME;
