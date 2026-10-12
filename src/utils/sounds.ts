@@ -7,8 +7,9 @@ let audioContext: AudioContext | null = null;
 function getAudioContext(): AudioContext | null {
   if (soundMutedStore.get()) return null;
   if (!audioContext) {
-    audioContext = new (window.AudioContext ||
-      (window as any).webkitAudioContext)();
+    audioContext = new (
+      window.AudioContext || (window as any).webkitAudioContext
+    )();
   }
   if (audioContext.state === "suspended") {
     audioContext.resume();
