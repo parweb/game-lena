@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "bun-react-template",
+      "name": "game-lena",
       "dependencies": {
         "bun-plugin-tailwind": "^0.1.2",
         "react": "^19",
