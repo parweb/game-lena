@@ -128,12 +128,13 @@
         justify-content: center;
         font-family: "Chewy", cursive;
         font-size: clamp(1.4rem, 4vw, 2rem);
-        color: white;
+        color: rgba(255, 255, 255, 0.4);
         text-transform: uppercase;
         transition: all 0.3s ease;
       }
 
       .letter-slot.filled {
+        color: white;
         background: rgba(76, 175, 80, 0.3);
         border-color: var(--success);
         animation: slotPop 0.3s ease;
@@ -573,6 +574,7 @@
           const slot = document.createElement("div");
           slot.className = "letter-slot";
           slot.id = "slot-" + i;
+          slot.textContent = currentWord[i].toUpperCase();
           // Show hint for first letter
           if (i === 0) {
             slot.classList.add("hint");

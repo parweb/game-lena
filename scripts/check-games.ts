@@ -62,6 +62,16 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
+  // Attrape-mots : le mot à former est affiché
+  "attrape-mots": async (page) => {
+    const shown = await page.evaluate(
+      `Array.from(document.querySelectorAll(".letter-slot"))
+        .map((slot) => slot.textContent)
+        .join("") === currentWord.toUpperCase() && currentWord.length > 0`,
+    );
+    return shown ? [] : ["mot à former non affiché"];
+  },
+
   // Intrus : « Rejouer » réaffiche la grille
   intrus: async (page) => {
     await page.evaluate("endGame(); restartGame();");
