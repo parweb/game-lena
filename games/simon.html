@@ -6,6 +6,7 @@
     <title>Simon des Couleurs - Reproduis la sequence !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
         --bg-top: #1a1a2e;
@@ -23,21 +24,6 @@
         --simon-yellow-lit: #ffcc5c;
         --success: #2ed573;
         --error: #ff4757;
-      }
-
-      * {
-        box-sizing: border-box;
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      html,
-      body {
-        margin: 0;
-        width: 100%;
-        height: 100%;
-        overflow: hidden;
       }
 
       body {
@@ -99,45 +85,12 @@
         color: #2d1b4e;
       }
 
-      @keyframes floatIn {
-        from {
-          opacity: 0;
-          transform: translateY(40px) scale(0.9);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
       .start-panel h1 {
         font-family: "Chewy", cursive;
         font-size: clamp(2rem, 6vw, 3rem);
         margin: 0 0 5px;
         color: #2d1b4e;
         text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
-      }
-
-      .start-panel .subtitle {
-        font-size: clamp(1rem, 3vw, 1.3rem);
-        margin-bottom: 15px;
-        opacity: 0.85;
-      }
-
-      .start-emojis {
-        font-size: 2.5rem;
-        margin: 10px 0;
-        animation: bounce 2s ease-in-out infinite;
-      }
-
-      @keyframes bounce {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-10px);
-        }
       }
 
       .rules {
@@ -150,31 +103,9 @@
         line-height: 1.6;
       }
 
-      .rules p {
-        margin: 4px 0;
-      }
-
-      .btn {
-        display: inline-block;
-        padding: 14px 40px;
-        border: none;
-        border-radius: 50px;
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(1.1rem, 3vw, 1.4rem);
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-      }
-
       .btn:hover {
         transform: translateY(-2px);
         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-      }
-
-      .btn:active {
-        transform: translateY(1px);
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
       }
 
       .btn-play {
@@ -207,18 +138,6 @@
         background: rgba(26, 26, 46, 0.8);
         backdrop-filter: blur(8px);
         border-bottom: 3px solid rgba(255, 255, 255, 0.15);
-      }
-
-      .hud-item {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: clamp(0.9rem, 2.5vw, 1.15rem);
-        font-weight: 700;
-      }
-
-      .hud-icon {
-        font-size: 1.3em;
       }
 
       .hud-level {
@@ -468,12 +387,6 @@
       }
 
       /* ===================== CONFETTIS ===================== */
-      #confettiCanvas {
-        position: fixed;
-        inset: 0;
-        z-index: 300;
-        pointer-events: none;
-      }
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
