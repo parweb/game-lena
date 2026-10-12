@@ -5,7 +5,7 @@ import { join } from "path";
 import { pathAfter, serveFile } from "./static";
 
 const server = serve({
-  port: 10111,
+  port: Number(process.env.PORT) || 10111,
   routes: {
     // Serve PWA manifest
     "/manifest.json": async () => {
