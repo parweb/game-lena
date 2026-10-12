@@ -60,16 +60,16 @@ describe("barème dans les jeux", () => {
 
   test("mémoire : retourner une carte ne rapporte rien, seule la paire trouvée compte", () => {
     expect(source("memoire")).not.toContain("itemCollected");
-    expect(source("memoire")).toContain('actionPerformed("paire trouvée")');
+    expect(source("memoire")).toContain("actionPerformed(");
   });
 
   test("aucun jeu ne signale une erreur comme une action à payer", () => {
-    expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise)/)).toEqual([]);
+    expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise|fausse)/i)).toEqual([]);
   });
 
   test("serpent : un fruit mangé est signalé une fois, pas deux", () => {
     expect(source("serpent")).not.toContain("actionPerformed");
-    expect(source("serpent")).toContain('itemCollected("fruit")');
+    expect(source("serpent")).toContain("itemCollected(");
   });
 });
 

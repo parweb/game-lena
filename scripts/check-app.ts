@@ -10,7 +10,7 @@ import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
 import { getISOWeek } from "../src/lib/dates";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 
-const PORT = 10199;
+const PORT = Number(process.env.CHECK_PORT) || 10199;
 const production = process.argv.includes("--production");
 let BASE = "";
 

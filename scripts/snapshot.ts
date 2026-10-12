@@ -23,7 +23,7 @@ interface Shot {
   rules: string[];
 }
 
-const PORT = 10198;
+const PORT = Number(process.env.CHECK_PORT) || 10198;
 const SNAPSHOT_DIR = join(tmpdir(), "game-lena-snapshots");
 const VIEWPORTS = [
   { width: 1280, height: 720 },

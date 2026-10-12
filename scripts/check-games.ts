@@ -9,7 +9,7 @@ import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 
-const PORT = 10197;
+const PORT = Number(process.env.CHECK_PORT) || 10197;
 const START_BUTTONS =
   ".btn-play, #startBtn, .big-btn, #startScreen button, #start-screen button, #titleScreen button";
 
