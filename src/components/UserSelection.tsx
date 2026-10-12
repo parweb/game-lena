@@ -7,8 +7,6 @@ import {
 } from "../utils/sounds";
 import { useEffect, useState, useMemo } from "react";
 import { useUsers } from "../hooks/useUsers";
-import { useNavigate } from "react-router-dom";
-import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
 import { OnboardingOverlay } from "./OnboardingOverlay";
 import { onboardingDoneStore } from "../store/preferences";
@@ -21,6 +19,8 @@ import {
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
+  onEditUser: (user: User) => void;
+  onOpenParents: () => void;
 }
 
 const floatingEmojis = [
@@ -36,9 +36,12 @@ const floatingEmojis = [
   "🎳",
 ];
 
-export function UserSelection({ onSelectUser }: UserSelectionProps) {
+export function UserSelection({
+  onSelectUser,
+  onEditUser,
+  onOpenParents,
+}: UserSelectionProps) {
   const users = useUsers();
-  const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(
     () => !onboardingDoneStore.get(),
@@ -60,16 +63,13 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
 
   const handleUserClick = (user: User) => {
     playSparkleSound();
-    setTimeout(() => onSelectUser(user), 200);
+    onSelectUser(user);
   };
 
   const handleEditClick = (e: React.MouseEvent, user: User) => {
     e.stopPropagation();
     playClickSound();
-    setTimeout(
-      () => navigateWithTransition(navigate, `/edit-profile/${user.id}`),
-      100,
-    );
+    onEditUser(user);
   };
 
   const handleAddUser = (name: string, avatar: string, color: string) => {
@@ -387,7 +387,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
       <button
         onClick={() => {
           playClickSound();
-          setTimeout(() => navigateWithTransition(navigate, "/parents"), 100);
+          onOpenParents();
         }}
         className="mt-4 text-sm text-gray-400 hover:text-gray-600 transition-colors opacity-60 hover:opacity-100 font-body"
       >

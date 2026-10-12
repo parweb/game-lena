@@ -1,14 +1,13 @@
-import { useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { UserSelection } from "../components/UserSelection";
 import { useSelectedUser } from "../hooks/useUsers";
 import { useStore } from "../hooks/useStore";
 import { returnPathStore, selectUser } from "../store/usersStore";
-import { navigateWithTransition } from "../utils/navigation";
+import { useAppNavigate } from "../hooks/useAppNavigate";
 import type { User } from "../types";
 
 export function UserSelectionPage() {
-  const navigate = useNavigate();
+  const go = useAppNavigate();
   const selectedUser = useSelectedUser();
   const returnPath = useStore(returnPathStore);
   const didMount = useRef(false);
@@ -18,10 +17,10 @@ export function UserSelectionPage() {
     if (!didMount.current) {
       didMount.current = true;
       if (selectedUser && !returnPath) {
-        navigateWithTransition(navigate, "/games");
+        go("/games");
       }
     }
-  }, [selectedUser, returnPath, navigate]);
+  }, [selectedUser, returnPath, go]);
 
   const handleSelectUser = (user: User) => {
     selectUser(user.id);
@@ -30,12 +29,18 @@ export function UserSelectionPage() {
     if (returnPath) {
       const path = returnPath;
       returnPathStore.set(null); // Clear return path
-      navigateWithTransition(navigate, path);
+      go(path, { delay: 200 });
     } else {
       // Otherwise go to games
-      navigateWithTransition(navigate, "/games");
+      go("/games", { delay: 200 });
     }
   };
 
-  return <UserSelection onSelectUser={handleSelectUser} />;
+  return (
+    <UserSelection
+      onSelectUser={handleSelectUser}
+      onEditUser={(user) => go(`/edit-profile/${user.id}`, { delay: 100 })}
+      onOpenParents={() => go("/parents", { delay: 100 })}
+    />
+  );
 }

@@ -45,7 +45,7 @@ export function GamePlayer({
 
   const handleBack = () => {
     playWhooshSound();
-    setTimeout(onBack, 100);
+    onBack();
   };
 
   return (

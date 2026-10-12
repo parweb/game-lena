@@ -1,8 +1,7 @@
-import { useNavigate } from "react-router-dom";
-import { navigateWithTransition } from "../utils/navigation";
+import { useAppNavigate } from "../hooks/useAppNavigate";
 
 export function NotFoundPage() {
-  const navigate = useNavigate();
+  const go = useAppNavigate();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-400 via-pink-300 to-yellow-200 flex items-center justify-center p-4">
@@ -15,7 +14,7 @@ export function NotFoundPage() {
           Cette page n'existe pas... Tu t'es peut-être perdu(e) en chemin !
         </p>
         <button
-          onClick={() => navigateWithTransition(navigate, "/")}
+          onClick={() => go("/")}
           className="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg rounded-full shadow-lg hover:scale-105 active:scale-95 transition-transform cursor-pointer font-display"
         >
           Retour à l'accueil

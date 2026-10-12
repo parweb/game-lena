@@ -69,12 +69,12 @@ export function GameList({
 
   const handleGameClick = (game: Game) => {
     playBoingSound();
-    setTimeout(() => onSelectGame(game), 150);
+    onSelectGame(game);
   };
 
   const handleBackClick = () => {
     playWhooshSound();
-    setTimeout(onBack, 100);
+    onBack();
   };
 
   return (

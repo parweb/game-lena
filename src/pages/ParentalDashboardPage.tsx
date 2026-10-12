@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { navigateWithTransition } from "../utils/navigation";
+import { useAppNavigate } from "../hooks/useAppNavigate";
 import { playClickSound, playWhooshSound } from "../utils/sounds";
 import { resetAllProgress } from "../store/usersStore";
 import { useUsers } from "../hooks/useUsers";
@@ -112,14 +111,14 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
 }
 
 export function ParentalDashboardPage() {
-  const navigate = useNavigate();
+  const go = useAppNavigate();
   const [authenticated, setAuthenticated] = useState(false);
   const users = useUsers();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const handleBack = () => {
     playWhooshSound();
-    setTimeout(() => navigateWithTransition(navigate, "/"), 100);
+    go("/", { delay: 100 });
   };
 
   const handleResetPoints = () => {
