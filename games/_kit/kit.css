@@ -1,0 +1,8 @@
+/*
+ * Game Lena - Kit de jeu : styles communs à tous les jeux
+ *
+ * À inclure avant la feuille de style du jeu :
+ *   <link rel="stylesheet" href="_kit/kit.css" />
+ */
+
+@import url("fonts.css");
