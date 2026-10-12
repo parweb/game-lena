@@ -6,45 +6,10 @@ import {
   playBoingSound,
 } from "../utils/sounds";
 import { recordPointsEarned } from "../store/challengeStore";
-
-// Standardized message protocol for games
-export interface GameMessage {
-  type: "GAME_EVENT";
-  event:
-    | "GAME_STARTED"
-    | "GAME_COMPLETED"
-    | "LEVEL_COMPLETED"
-    | "ACHIEVEMENT_UNLOCKED"
-    | "ACTION_PERFORMED"
-    | "ITEM_COLLECTED";
-  points?: number;
-  data?: {
-    level?: number;
-    achievement?: string;
-    action?: string;
-    item?: string;
-    [key: string]: any;
-  };
-}
-
-// Points configuration for different events
-const POINTS_CONFIG: Record<string, number> = {
-  GAME_STARTED: 5,
-  GAME_COMPLETED: 50,
-  LEVEL_COMPLETED: 20,
-  ACHIEVEMENT_UNLOCKED: 30,
-  ACTION_PERFORMED: 2,
-  ITEM_COLLECTED: 10,
-};
-
-// Max points per single event to prevent abuse
-const MAX_POINTS_PER_EVENT = 100;
+import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
 
 // Minimum interval between same event type (ms)
 const RATE_LIMIT_MS = 500;
-
-// Valid event types
-const VALID_EVENTS = new Set(Object.keys(POINTS_CONFIG));
 
 export function useGameMessages() {
   const { addPoints, selectedUser } = useUser();
@@ -59,15 +24,9 @@ export function useGameMessages() {
         return;
       }
 
-      const message = event.data;
-
-      // Validate message structure
-      if (!message || message.type !== "GAME_EVENT" || !message.event) {
-        return;
-      }
-
-      // Validate event type
-      if (!VALID_EVENTS.has(message.event)) {
+      // Validate message structure and event type
+      const message = parseGameMessage(event.data);
+      if (!message) {
         return;
       }
 
@@ -79,9 +38,8 @@ export function useGameMessages() {
       }
       lastEventTimes.current.set(message.event, now);
 
-      // Calculate and clamp points
-      const rawPoints = message.points ?? POINTS_CONFIG[message.event] ?? 0;
-      const points = Math.min(Math.max(0, rawPoints), MAX_POINTS_PER_EVENT);
+      // The shell decides what an event is worth, whatever the game sends
+      const points = EVENT_POINTS[message.event];
 
       if (points > 0) {
         // Add points with reason
