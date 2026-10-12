@@ -72,6 +72,26 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return stuck ? ["le point reste marqué en erreur"] : [];
   },
 
+  // Morpion : la cinquième victoire affiche le bilan, « Recommencer » remet à zéro
+  morpion: async (page) => {
+    const problems: string[] = [];
+    await page.evaluate("playerScore = 4; onPlayerWin([0, 1, 2]);");
+    await sleep(1500);
+    const shown = await page.evaluate(
+      "getComputedStyle(document.getElementById('resultOverlay')).display !== 'none'",
+    );
+    if (!shown) problems.push("bilan non affiché à la cinquième victoire");
+    const restarted = await eventsAfter(page, "resetAll()");
+    const reset = await page.evaluate(
+      "playerScore === 0 && getComputedStyle(document.getElementById('resultOverlay')).display === 'none'",
+    );
+    if (!reset) problems.push("« Recommencer » ne remet pas les scores à zéro");
+    if (!restarted.includes("GAME_STARTED")) {
+      problems.push("nouvelle manche non signalée");
+    }
+    return problems;
+  },
+
   // Attrape-mots : le mot à former est affiché
   "attrape-mots": async (page) => {
     const shown = await page.evaluate(

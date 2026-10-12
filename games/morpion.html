@@ -659,6 +659,13 @@
           gameCompleted = true;
           GameAPI.gameCompleted();
           completedBanner.style.display = "block";
+          // Laisser voir la ligne gagnante avant le bilan
+          setTimeout(() => {
+            showResultOverlay(
+              "🏆 Champion !",
+              "Tu as gagné 5 manches contre l'ordinateur !",
+            );
+          }, 1200);
         }
 
         GameKit.confetti({
@@ -763,6 +770,7 @@
         gameCompleted = false;
         completedBanner.style.display = "none";
         updateScores();
+        GameAPI.gameStarted();
         newRound();
       }
 
