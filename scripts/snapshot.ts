@@ -4,9 +4,10 @@
 // pour les jeux, liste des règles CSS.
 //
 //   bun run snapshot save <nom> [--app] [--games] [ids de jeux...]
-//   bun run snapshot compare <nom> [--app] [--games] [ids de jeux...]
+//   bun run snapshot compare <nom> [--app] [--games] [--styles-only] [ids de jeux...]
 //
-// Sans --app ni --games, les deux sont pris. Les photos vont dans le dossier
+// Sans --app ni --games, les deux sont pris. --styles-only ne compare que le rendu,
+// pas la liste des règles (quand une refonte réécrit volontairement les règles). Les photos vont dans le dossier
 // temporaire du système.
 import type { Browser, Page } from "puppeteer-core";
 import { mkdir } from "fs/promises";
@@ -40,6 +41,7 @@ const gameIds = rest.filter((arg) => !arg.startsWith("--"));
 const explicit =
   rest.includes("--app") || rest.includes("--games") || gameIds.length > 0;
 const withApp = !explicit || rest.includes("--app");
+const stylesOnly = rest.includes("--styles-only");
 const withGames = !explicit || rest.includes("--games") || gameIds.length > 0;
 
 // Rendu reproductible : hasard fixé, animations et minuteries gelées sur demande
@@ -444,7 +446,7 @@ function compare(
         );
       }
     }
-    if (a.rules.length > 0 || b.rules.length > 0) {
+    if (!stylesOnly && (a.rules.length > 0 || b.rules.length > 0)) {
       const rulesB = new Set(b.rules);
       const rulesA = new Set(a.rules);
       for (const rule of a.rules.filter((rule) => !rulesB.has(rule))) {
