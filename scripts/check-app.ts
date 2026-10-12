@@ -322,6 +322,22 @@ async function run(page: Page): Promise<void> {
     koala.url(),
     `${BASE}/games/koala-biquette.html`,
   );
+
+  // Changer de joueur depuis un jeu ramène à ce jeu
+  await clickText(page, "LÉNA");
+  await waitForPath(page, "/");
+  await clickSelector(page, 'button[aria-label="Choisir NOAH"]');
+  await waitForPath(page, "/play/koala-basic");
+  check(
+    "retour au jeu après changement de joueur",
+    await stored(page, "game-lena-selected-user-id"),
+    "noah",
+  );
+  check(
+    "chemin de retour consommé",
+    await stored(page, "game-lena-return-path"),
+    null,
+  );
 }
 
 const server = Bun.spawn(["bun", "server/index.ts"], {
