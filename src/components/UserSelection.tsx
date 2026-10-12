@@ -10,7 +10,8 @@ import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
 import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
-import { OnboardingOverlay, isOnboardingDone } from "./OnboardingOverlay";
+import { OnboardingOverlay } from "./OnboardingOverlay";
+import { onboardingDoneStore } from "../store/preferences";
 import { addUser } from "../store/usersStore";
 import {
   getBadge,
@@ -40,7 +41,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
   const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(
-    () => !isOnboardingDone(),
+    () => !onboardingDoneStore.get(),
   );
 
   const floatingPositions = useMemo(

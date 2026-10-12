@@ -10,3 +10,8 @@ export const soundMutedStore = createStore<boolean>({
   key: STORAGE_KEYS.soundMuted,
   fallback: () => false,
 });
+
+export const onboardingDoneStore = createStore<boolean>({
+  key: STORAGE_KEYS.onboardingDone,
+  fallback: () => false,
+});

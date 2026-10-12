@@ -5,23 +5,7 @@ import {
   playChirpSound,
 } from "../utils/sounds";
 import { useModalBehavior } from "../hooks/useModalBehavior";
-import { STORAGE_KEYS } from "../lib/storageKeys";
-
-export function isOnboardingDone(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.onboardingDone) === "true";
-  } catch {
-    return false;
-  }
-}
-
-function markOnboardingDone(): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.onboardingDone, "true");
-  } catch {
-    // ignore
-  }
-}
+import { onboardingDoneStore } from "../store/preferences";
 
 interface OnboardingStep {
   emoji: string;
@@ -97,7 +81,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
   const finish = useCallback(() => {
     playChirpSound();
-    markOnboardingDone();
+    onboardingDoneStore.set(true);
     onComplete();
   }, [onComplete]);
 
