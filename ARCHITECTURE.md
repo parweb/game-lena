@@ -56,7 +56,6 @@ interface UserContextType {
   setSelectedUser: (user) => void; // Sélectionner un utilisateur
   returnPath: string | null; // Chemin de retour pour navigation
   setReturnPath: (path) => void; // Définir le chemin de retour
-  addPoints: (points, reason) => void; // Ajouter des points
   refreshUser: () => void; // Recharger l'utilisateur depuis le store
 }
 ```
@@ -65,17 +64,25 @@ interface UserContextType {
 
 1. **Initialisation**: Charge l'utilisateur sélectionné depuis le store
 2. **setSelectedUser**: Sauvegarde l'ID dans le store
-3. **addPoints**:
-   - Met à jour le store via `addPointsToUser()`
-   - Rafraîchit le state local
-   - Dispatch event `pointsEarned` pour les notifications
-4. **Synchronisation**: Écoute `usersStoreUpdated` et `storage` events
+3. **Synchronisation**: Écoute `usersStoreUpdated` et `storage` events
+
+Le contexte ne crédite pas de points : c'est le rôle de `src/store/progress.ts`.
+
+## ⭐ Progression (`src/store/progress.ts`)
+
+Seul point d'entrée pour créditer des points. Il met à jour les stores concernés et notifie l'interface.
+
+| Fonction                                         | Description                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------- |
+| `awardPoints(userId, points, { reason, gameId })` | Crédite le joueur et dispatch `pointsEarned` pour les notifications. Avec un `gameId`, les points comptent aussi pour les défis de la semaine et s'ajoutent à la partie en cours dans l'historique |
+| `startGameSession(userId, gameId)`               | Enregistre la partie (historique, défis) et crédite le bonus de lancement   |
 
 ```typescript
 // Exemple d'utilisation
-const { selectedUser, addPoints } = useUser();
-addPoints(10, "Lettre trouvée"); // Met à jour le store et le UI
+awardPoints(user.id, 10, { reason: "Lettre trouvée", gameId: game.id });
 ```
+
+Ce que vaut un événement de jeu est défini dans `shared/protocol.ts`, la liste des jeux dans `shared/catalog.ts`.
 
 ## 🎣 Hook `useUsersWithPoints`
 
@@ -100,9 +107,10 @@ const users = useUsersWithPoints();
 Jeu (iframe)
   ↓ postMessage
 GamePlayer.tsx (useGameMessages)
-  ↓ addPoints()
-UserContext
-  ↓ addPointsToUser()
+  ↓ parseGameMessage() + EVENT_POINTS   (shared/protocol.ts)
+  ↓ awardPoints()
+progress
+  ↓ addPointsToUser()   + défis de la semaine, historique
 usersStore
   ↓ saveAllUsers()
 localStorage
