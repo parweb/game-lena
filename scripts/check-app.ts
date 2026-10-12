@@ -1,0 +1,363 @@
+#!/usr/bin/env bun
+// Rejoue le parcours complet de l'application dans Chrome headless,
+// sur un serveur lancé pour l'occasion (les données du navigateur sont vierges).
+//
+//   bun run check-app                serveur de développement
+//   bun run check-app --production   serveur en mode production
+import puppeteer from "puppeteer-core";
+import type { Frame, Page } from "puppeteer-core";
+import { join } from "path";
+import { games } from "../shared/catalog";
+import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
+
+const CHROME_PATH =
+  process.env.CHROME_PATH ??
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const ROOT = join(import.meta.dir, "..");
+const PORT = 10199;
+const BASE = `http://localhost:${PORT}`;
+const production = process.argv.includes("--production");
+
+let failures = 0;
+
+function check(label: string, actual: unknown, expected: unknown): void {
+  const ok = actual === expected;
+  if (!ok) failures++;
+  const detail = ok ? "" : ` (attendu ${JSON.stringify(expected)})`;
+  console.log(
+    `${ok ? "✅" : "❌"} ${label}: ${JSON.stringify(actual)}${detail}`,
+  );
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForServer(): Promise<void> {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      if ((await fetch(`${BASE}/manifest.json`)).ok) return;
+    } catch {
+      // pas encore prêt
+    }
+    await sleep(250);
+  }
+  throw new Error("Le serveur n'a pas démarré");
+}
+
+// Cliquer le premier élément dont le texte contient (ou vaut exactement) `text`
+async function clickText(
+  page: Page,
+  text: string,
+  { exact = false, selector = "button" } = {},
+): Promise<void> {
+  await page.waitForFunction(
+    (text, exact, selector) =>
+      Array.from(document.querySelectorAll<HTMLElement>(selector)).some((el) =>
+        exact ? el.innerText.trim() === text : el.innerText.includes(text),
+      ),
+    { timeout: 5000 },
+    text,
+    exact,
+    selector,
+  );
+  await page.evaluate(
+    (text, exact, selector) => {
+      const element = Array.from(
+        document.querySelectorAll<HTMLElement>(selector),
+      ).find((el) =>
+        exact ? el.innerText.trim() === text : el.innerText.includes(text),
+      );
+      element?.click();
+    },
+    text,
+    exact,
+    selector,
+  );
+}
+
+async function clickSelector(page: Page, selector: string): Promise<void> {
+  await page.waitForSelector(selector, { timeout: 5000 });
+  await page.$eval(selector, (el) => (el as HTMLElement).click());
+}
+
+function waitForPath(page: Page, path: string) {
+  return page.waitForFunction(
+    (path) => location.pathname === path,
+    { timeout: 5000 },
+    path,
+  );
+}
+
+const stored = (page: Page, key: string) =>
+  page.evaluate((key) => localStorage.getItem(key), key);
+
+async function points(page: Page, userId: string): Promise<number> {
+  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  return users[userId]?.points ?? 0;
+}
+
+async function gameFrame(page: Page, gameId: string): Promise<Frame> {
+  const url = `${BASE}/games/${gameId}.html`;
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const frame = page.frames().find((f) => f.url() === url);
+    if (frame) return frame;
+    await sleep(125);
+  }
+  throw new Error(`Jeu non chargé : ${url}`);
+}
+
+const playerCards = (page: Page) =>
+  page.$$eval('button[aria-label^="Choisir "]', (els) => els.length);
+
+async function openProfileEditor(page: Page, name: string): Promise<void> {
+  await page.waitForSelector(`button[aria-label="Choisir ${name}"]`);
+  await page.evaluate((name) => {
+    const card = document.querySelector(`button[aria-label="Choisir ${name}"]`);
+    card?.parentElement
+      ?.querySelector<HTMLElement>('button[title="Modifier le profil"]')
+      ?.click();
+  }, name);
+  await page.waitForFunction(
+    () => location.pathname.startsWith("/edit-profile/"),
+    { timeout: 5000 },
+  );
+}
+
+async function run(page: Page): Promise<void> {
+  // Première visite : onboarding
+  await page.goto(`${BASE}/`, { waitUntil: "networkidle0" });
+  const onboarding = '[aria-labelledby="onboarding-title"]';
+  check(
+    "onboarding à la première visite",
+    (await page.$(onboarding)) !== null,
+    true,
+  );
+  await clickText(page, "Passer");
+  await page.waitForFunction(
+    (selector) => !document.querySelector(selector),
+    { timeout: 5000 },
+    onboarding,
+  );
+  check(
+    "onboarding mémorisé",
+    await stored(page, "game-lena-onboarding-done"),
+    "true",
+  );
+
+  // Choix du joueur
+  check("joueurs par défaut", await playerCards(page), 4);
+  await clickSelector(page, 'button[aria-label="Choisir LÉNA"]');
+  await waitForPath(page, "/games");
+  check(
+    "joueur sélectionné",
+    await stored(page, "game-lena-selected-user-id"),
+    "lena",
+  );
+
+  // Liste des jeux
+  const gameCards = 'button[aria-label^="Jouer à "]';
+  await page.waitForSelector(gameCards);
+  const cardCount = () => page.$$eval(gameCards, (els) => els.length);
+  check("jeux du catalogue affichés", await cardCount(), games.length);
+  await page.waitForFunction(
+    () =>
+      Array.from(
+        document.querySelectorAll<HTMLImageElement>('img[src^="/previews/"]'),
+      ).every((img) => img.complete),
+    { timeout: 10000 },
+  );
+  const previews = await page.$$eval(
+    'img[src^="/previews/"]',
+    (imgs) =>
+      (imgs as HTMLImageElement[]).filter((img) => img.naturalWidth > 0).length,
+  );
+  check("previews chargées", previews, games.length);
+  await clickText(page, "Facile");
+  await sleep(200);
+  check(
+    "filtre Facile",
+    await cardCount(),
+    games.filter((game) => game.difficulty === "easy").length,
+  );
+  await clickText(page, "Tous");
+
+  // Partie : bonus de lancement, puis événements du jeu
+  await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
+  await waitForPath(page, "/play/memoire");
+  const frame = await gameFrame(page, "memoire");
+  await sleep(1200);
+  let expected = START_BONUS;
+  check("bonus de lancement", await points(page, "lena"), expected);
+
+  await frame.waitForSelector(".btn-play");
+  await frame.$eval(".btn-play", (el) => (el as HTMLElement).click());
+  await sleep(700);
+  expected += EVENT_POINTS.GAME_STARTED;
+  check(
+    "démarrage du jeu sans second bonus",
+    await points(page, "lena"),
+    expected,
+  );
+
+  await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
+  await sleep(300);
+  expected += EVENT_POINTS.LEVEL_COMPLETED;
+  check("niveau terminé", await points(page, "lena"), expected);
+  check(
+    "notification de points",
+    await page.evaluate(
+      (text) => document.body.innerText.includes(text),
+      `+${EVENT_POINTS.LEVEL_COMPLETED} points!`,
+    ),
+    true,
+  );
+
+  await frame.evaluate(() =>
+    window.parent.postMessage(
+      { type: "GAME_EVENT", event: "ACHIEVEMENT_UNLOCKED", points: 9999 },
+      location.origin,
+    ),
+  );
+  await sleep(300);
+  expected += EVENT_POINTS.ACHIEVEMENT_UNLOCKED;
+  check(
+    "points annoncés par un jeu ignorés",
+    await points(page, "lena"),
+    expected,
+  );
+
+  // Retour à la liste : le total suit
+  await clickText(page, "Retour");
+  await waitForPath(page, "/games");
+  await page.waitForSelector(gameCards);
+  check(
+    "total affiché dans la liste",
+    await page.evaluate(
+      (text) => document.body.innerText.includes(text),
+      `${expected} points`,
+    ),
+    true,
+  );
+
+  // Son
+  await clickSelector(page, 'button[aria-label="Couper le son"]');
+  await page.waitForSelector('button[aria-label="Activer le son"]');
+  check(
+    "son coupé mémorisé",
+    await stored(page, "game-lena-sound-muted"),
+    "true",
+  );
+  await clickSelector(page, 'button[aria-label="Activer le son"]');
+  await page.waitForSelector('button[aria-label="Couper le son"]');
+  check("son réactivé", await stored(page, "game-lena-sound-muted"), "false");
+
+  // Espace parents
+  await page.goto(`${BASE}/parents`, { waitUntil: "networkidle0" });
+  for (const digit of "1234") {
+    await clickText(page, digit, { exact: true });
+  }
+  await page.waitForFunction(
+    () => document.body.innerText.includes("Statistiques Famille"),
+    { timeout: 5000 },
+  );
+  check(
+    "total famille",
+    await page.evaluate(
+      (text) => document.body.innerText.includes(text),
+      `⭐ ${expected}`,
+    ),
+    true,
+  );
+  await clickText(page, "initialiser tous les points");
+  await clickText(page, "Confirmer", { exact: true });
+  await sleep(200);
+  check("remise à zéro des points", await points(page, "lena"), 0);
+
+  // Créer, modifier puis supprimer un joueur
+  await page.goto(`${BASE}/games`, { waitUntil: "networkidle0" });
+  await clickText(page, "Retour");
+  await waitForPath(page, "/");
+  check(
+    "retour à l'accueil désélectionne",
+    await stored(page, "game-lena-selected-user-id"),
+    null,
+  );
+
+  await clickText(page, "NOUVEAU JOUEUR");
+  await page.waitForSelector('[aria-labelledby="add-user-title"] input');
+  await page.type('[aria-labelledby="add-user-title"] input', "mila");
+  await clickText(page, "Créer");
+  await page.waitForSelector('button[aria-label="Choisir MILA"]');
+  check("joueur ajouté", await playerCards(page), 5);
+
+  await openProfileEditor(page, "MILA");
+  const nameInput = '[aria-labelledby="edit-profile-title"] input';
+  await page.waitForSelector(nameInput);
+  await page.$eval(nameInput, (el) => {
+    (el as HTMLInputElement).focus();
+    (el as HTMLInputElement).select();
+  });
+  await page.keyboard.type("zoé");
+  await clickText(page, "Sauvegarder");
+  await waitForPath(page, "/");
+  await page.waitForSelector('button[aria-label="Choisir ZOÉ"]');
+  check("profil renommé", await playerCards(page), 5);
+
+  await openProfileEditor(page, "ZOÉ");
+  await clickText(page, "Supprimer le joueur");
+  await clickText(page, "Oui, supprimer");
+  await waitForPath(page, "/");
+  await page.waitForFunction(
+    () => !document.querySelector('button[aria-label="Choisir ZOÉ"]'),
+    { timeout: 5000 },
+  );
+  check("joueur supprimé", await playerCards(page), 4);
+
+  // Ancien lien d'un jeu renommé
+  await clickSelector(page, 'button[aria-label="Choisir LÉNA"]');
+  await waitForPath(page, "/games");
+  await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
+  const koala = await gameFrame(page, "koala-biquette");
+  check(
+    "ancien lien /play/koala-basic",
+    koala.url(),
+    `${BASE}/games/koala-biquette.html`,
+  );
+}
+
+const server = Bun.spawn(["bun", "server/index.ts"], {
+  cwd: ROOT,
+  env: {
+    ...process.env,
+    PORT: String(PORT),
+    NODE_ENV: production ? "production" : "development",
+  },
+  stdout: "ignore",
+  stderr: "ignore",
+});
+
+let browser;
+try {
+  await waitForServer();
+  browser = await puppeteer.launch({
+    executablePath: CHROME_PATH,
+    headless: true,
+  });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1400, height: 900 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+
+  await run(page);
+  check("erreurs JavaScript", errors.join(" | "), "");
+} catch (error) {
+  failures++;
+  console.error("❌ Parcours interrompu :", error);
+} finally {
+  await browser?.close();
+  server.kill();
+}
+
+console.log(
+  failures === 0 ? "\n✅ Parcours complet OK" : `\n❌ ${failures} échec(s)`,
+);
+process.exit(failures === 0 ? 0 : 1);
