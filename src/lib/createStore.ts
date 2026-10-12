@@ -24,6 +24,12 @@ interface StoreOptions<T> {
   fallback: () => T;
   // JSON par défaut
   codec?: Codec<T>;
+  // Refuser un contenu lisible mais qui n'a pas la forme attendue
+  validate?: (value: unknown) => boolean;
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 // Pour les clés qui contiennent une chaîne brute et non du JSON
@@ -43,6 +49,7 @@ export function createStore<T>({
   key,
   fallback,
   codec,
+  validate,
 }: StoreOptions<T>): Store<T> {
   const parse = codec?.parse ?? (JSON.parse as (raw: string) => T);
   const serialize = codec?.serialize ?? JSON.stringify;
@@ -59,7 +66,9 @@ export function createStore<T>({
     if (raw === null) return fallback();
 
     try {
-      return parse(raw);
+      const value = parse(raw);
+      if (validate && !validate(value)) throw new Error("forme inattendue");
+      return value;
     } catch (error) {
       console.error(`Contenu illisible pour ${key}:`, error);
       // Garder une copie : la prochaine écriture remplacera le contenu

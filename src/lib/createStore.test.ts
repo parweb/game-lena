@@ -1,6 +1,6 @@
 import { test, expect, describe, beforeEach } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
-import { createStore, stringCodec } from "./createStore";
+import { createStore, isRecord, stringCodec } from "./createStore";
 
 beforeEach(installBrowserEnv);
 
@@ -46,6 +46,18 @@ describe("createStore", () => {
 
     expect(store.get()).toEqual({ n: 1 });
     expect(localStorage.getItem("t-casse.corrupted")).toBe("{pas du json");
+  });
+
+  test("traite un contenu de la mauvaise forme comme illisible", () => {
+    localStorage.setItem("t-forme", "[1, 2]");
+    const store = createStore<Record<string, unknown>>({
+      key: "t-forme",
+      fallback: () => ({}),
+      validate: isRecord,
+    });
+
+    expect(store.get()).toEqual({});
+    expect(localStorage.getItem("t-forme.corrupted")).toBe("[1, 2]");
   });
 });
 
