@@ -362,9 +362,7 @@
       </div>
 
       <div id="controls">
-        <button class="ctrlBtn" id="soundBtn">🔊 Son ON</button>
         <button class="ctrlBtn" id="resetBtn">🔁 Rejouer</button>
-        <button class="ctrlBtn" id="fullscreenBtn">⛶ Écran</button>
       </div>
 
       <div id="coachBubble">
@@ -389,9 +387,7 @@
         const missionText = document.getElementById("missionText");
         const startHint = document.getElementById("startHint");
 
-        const soundBtn = document.getElementById("soundBtn");
         const resetBtn = document.getElementById("resetBtn");
-        const fullscreenBtn = document.getElementById("fullscreenBtn");
 
         const MAX_TRAIL_POINTS = 240;
         const CHECKPOINT_EMOJIS = [
@@ -427,7 +423,6 @@
           height: window.innerHeight,
           dpr: Math.min(window.devicePixelRatio || 1, 2),
           running: false,
-          soundOn: true,
           pointer: {
             x: window.innerWidth * 0.5,
             y: window.innerHeight * 0.5,
@@ -720,10 +715,6 @@
         }
 
         function ensureAudioContext() {
-          if (!state.soundOn) {
-            return null;
-          }
-
           if (!audioContext) {
             audioContext = GameKit.audio.context();
           }
@@ -768,14 +759,6 @@
           notes.forEach((freq, index) => {
             playTone(freq, 0.14, "sine", 0.09, index * 0.08);
           });
-        }
-
-        function playUiToggleSound(isEnabled) {
-          if (isEnabled) {
-            playTone(740, 0.12, "triangle", 0.08);
-          } else {
-            playTone(260, 0.11, "square", 0.06);
-          }
         }
 
         function onPointerMove(event) {
@@ -1253,24 +1236,7 @@
           requestAnimationFrame(loop);
         }
 
-        function toggleSound() {
-          state.soundOn = !state.soundOn;
-          soundBtn.textContent = state.soundOn ? "🔊 Son ON" : "🔇 Son OFF";
-          playUiToggleSound(state.soundOn);
-        }
-
-        function toggleFullscreen() {
-          if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-            return;
-          }
-
-          document.exitFullscreen().catch(() => {});
-        }
-
-        soundBtn.addEventListener("click", toggleSound);
         resetBtn.addEventListener("click", resetExperience);
-        fullscreenBtn.addEventListener("click", toggleFullscreen);
 
         window.addEventListener("pointermove", onPointerMove, {
           passive: true,
