@@ -114,20 +114,9 @@ GameAPI.itemCollected("pièce");
 GameAPI.itemCollected("gemme");
 ```
 
-#### `GameAPI.customEvent(eventType, points, data)`
+## 🎯 Barème des points
 
-Envoie un événement personnalisé avec des points personnalisés.
-
-- **Paramètres**:
-  - `eventType` (string) - Type d'événement (voir les types ci-dessous)
-  - `points` (number) - Nombre de points à attribuer
-  - `data` (object) - Données supplémentaires (optionnel)
-
-```javascript
-GameAPI.customEvent("LEVEL_COMPLETED", 50, { level: 10, time: 120 });
-```
-
-## 🎯 Configuration des points par défaut
+Un jeu signale ce qui s'est passé, il n'envoie pas de points : c'est l'application qui décide de ce que vaut chaque événement. Le barème est défini à un seul endroit, `shared/protocol.ts`.
 
 | Événement              | Points | Usage recommandé               |
 | ---------------------- | ------ | ------------------------------ |
@@ -271,7 +260,7 @@ L'API affiche automatiquement des logs dans la console:
 
 ```
 🎮 Game API chargée et prête à l'emploi!
-🎮 Game Event envoyé: ITEM_COLLECTED +10 points { item: 'étoile' }
+🎮 Game Event envoyé: ITEM_COLLECTED { item: 'étoile' }
 ```
 
 ### Tester votre intégration
@@ -315,7 +304,7 @@ type GameEvent =
 ## ❓ FAQ
 
 **Q: Puis-je attribuer des points négatifs?**
-R: Non, les points négatifs sont ignorés par le système.
+R: Non, un jeu n'envoie pas de points : il signale des événements, qui valent tous zéro ou plus.
 
 **Q: Y a-t-il une limite de points?**
 R: Non, les points peuvent augmenter indéfiniment.
@@ -327,7 +316,7 @@ R: Oui! Les points sont attribués au joueur, peu importe le jeu.
 R: Le système empile les notifications et les affiche une par une.
 
 **Q: Puis-je personnaliser les points par événement?**
-R: Oui, utilisez `GameAPI.customEvent()` pour un contrôle total.
+R: Non, le barème est le même pour tous les jeux. Pour le faire évoluer, modifiez `EVENT_POINTS` dans `shared/protocol.ts`.
 
 ## 🚀 Pour aller plus loin
 
