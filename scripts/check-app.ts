@@ -461,18 +461,23 @@ async function run(page: Page): Promise<void> {
       await page.click(selector);
     }
   };
+  await frame.evaluate(() => ((window as any).partieEnCours = true));
   await press('button[aria-label="Plein écran"]');
   await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
+  await sleep(300);
   check(
-    "plein écran : le jeu et son en-tête",
-    await page.evaluate(
-      () =>
+    "plein écran : seulement le jeu, sur tout l'écran",
+    await page.evaluate(() => {
+      const rect = document.querySelector("iframe")!.getBoundingClientRect();
+      return (
         document.fullscreenElement !== null &&
-        document.fullscreenElement.querySelector("iframe") !== null &&
-        document.fullscreenElement.querySelector(
-          'header button[aria-label="Quitter le plein écran"]',
-        ) !== null,
-    ),
+        document.querySelector("header") === null &&
+        Math.round(rect.left) === 0 &&
+        Math.round(rect.top) === 0 &&
+        Math.round(rect.width) === window.innerWidth &&
+        Math.round(rect.height) === window.innerHeight
+      );
+    }),
     true,
   );
   // Ce que l'application affiche par-dessus le jeu reste visible en plein écran
@@ -491,24 +496,43 @@ async function run(page: Page): Promise<void> {
   await press('button[aria-label="Quitter le plein écran"]');
   await page.waitForSelector('button[aria-label="Plein écran"]');
   check(
-    "plein écran quitté",
-    await page.evaluate(() => document.fullscreenElement === null),
+    "plein écran quitté, en-tête revenu",
+    await page.evaluate(
+      () =>
+        document.fullscreenElement === null &&
+        document.querySelector("header") !== null,
+    ),
     true,
   );
-  // Le bouton n'existe que dans un jeu : en sortir ne laisse pas l'écran en plein écran
+  check(
+    "le plein écran ne recharge pas le jeu",
+    await frame.evaluate(() => (window as any).partieEnCours === true),
+    true,
+  );
+
+  // En plein écran, on ne quitte le jeu que par le retour du navigateur : le plein écran s'arrête avec lui
   await press('button[aria-label="Plein écran"]');
   await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
-
-  // Retour à la liste : le total suit
-  await clickText(page, "Retour");
+  await page.goBack();
   await waitForPath(page, "/games");
-  await page.waitForSelector(gameCards);
   await sleep(300);
   check(
     "quitter le jeu quitte le plein écran",
     await page.evaluate(() => document.fullscreenElement === null),
     true,
   );
+  // Y revenir relance le jeu, avec son bonus de lancement
+  await page.goForward();
+  await waitForPath(page, "/play/memoire");
+  await gameFrame(page, "memoire");
+  await sleep(1200);
+  expected += START_BONUS;
+  check("jeu relancé", await points(page, "lena"), expected);
+
+  // Retour à la liste : le total suit
+  await clickText(page, "Retour");
+  await waitForPath(page, "/games");
+  await page.waitForSelector(gameCards);
   check(
     "total affiché dans la liste",
     await page.evaluate(

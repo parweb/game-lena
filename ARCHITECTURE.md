@@ -110,7 +110,7 @@ Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil
 | `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                   |
 | `fonts/`       | Fichiers de polices, utilisés aussi par l'application                          |
 
-Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : le son et le plein écran. Le plein écran est celui de toute l'application, pour que l'en-tête et les points gagnés restent visibles ; quitter le jeu le quitte. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
+Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : le son et le plein écran. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
 
 Le jeu et l'application sont de la même origine. Le kit en profite pour lire deux clés de l'application, le son coupé et le joueur sélectionné, plutôt que d'attendre des messages. Un test vérifie que le kit et `storageKeys.ts` parlent des mêmes clés.
 
