@@ -489,10 +489,28 @@ try {
   await page.setViewport({ width: 1400, height: 900 });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
+  // Tout doit venir du serveur de l'application : rien ne dépend d'Internet
+  const external = new Set<string>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.host !== `localhost:${PORT}`) {
+      external.add(url.host);
+    }
+  });
 
   await run(page);
   await runWithLegacyData(browser);
   check("erreurs JavaScript", errors.join(" | "), "");
+  check("requêtes vers l'extérieur", [...external].join(", "), "");
+  check(
+    "polices chargées",
+    await page.evaluate(
+      () =>
+        document.fonts.check('16px "Fredoka"') &&
+        document.fonts.check('16px "Baloo 2"'),
+    ),
+    true,
+  );
 } catch (error) {
   failures++;
   console.error("❌ Parcours interrompu :", error);
