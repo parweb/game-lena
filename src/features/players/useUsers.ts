@@ -1,11 +1,11 @@
 import { useMemo } from "react";
-import type { User } from "../types";
+import type { User } from "../../types";
 import {
   usersStore,
   selectedUserIdStore,
   sortByLastActivity,
-} from "../store/usersStore";
-import { useStore } from "../lib/useStore";
+} from "./usersStore";
+import { useStore } from "../../lib/useStore";
 
 // Tous les utilisateurs, triés par dernière activité
 export function useUsers(): User[] {

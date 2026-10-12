@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { UserSelection } from "../components/UserSelection";
-import { useSelectedUser } from "../hooks/useUsers";
-import { useStore } from "../lib/useStore";
-import { returnPathStore, selectUser } from "../store/usersStore";
-import { useAppNavigate } from "../app/useAppNavigate";
-import type { User } from "../types";
+import { UserSelection } from "./UserSelection";
+import { useSelectedUser } from "./useUsers";
+import { useStore } from "../../lib/useStore";
+import { returnPathStore, selectUser } from "./usersStore";
+import { useAppNavigate } from "../../app/useAppNavigate";
+import type { User } from "../../types";
 
 export function UserSelectionPage() {
   const go = useAppNavigate();

@@ -1,11 +1,11 @@
-import type { User } from "../types";
-import { users as defaultUsers } from "../data";
-import { createStore, isRecord, stringCodec } from "../lib/createStore";
-import { STORAGE_KEYS } from "../lib/storageKeys";
-import { dateKey } from "../lib/dates";
-import { nextStreak } from "../utils/streak";
-import { deleteChallengeData } from "./challengeStore";
-import { deleteGameHistory } from "./gameHistoryStore";
+import type { User } from "../../types";
+import { users as defaultUsers } from "./defaultUsers";
+import { createStore, isRecord, stringCodec } from "../../lib/createStore";
+import { STORAGE_KEYS } from "../../lib/storageKeys";
+import { dateKey } from "../../lib/dates";
+import { nextStreak } from "../../utils/streak";
+import { deleteChallengeData } from "../../store/challengeStore";
+import { deleteGameHistory } from "../../store/gameHistoryStore";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS

@@ -1,22 +1,18 @@
-import type { User } from "../types";
+import type { User } from "../../types";
 import {
   playVictorySound,
   playSparkleSound,
   playClickSound,
   playHoverSound,
-} from "../lib/sounds";
+} from "../../lib/sounds";
 import { useEffect, useState } from "react";
-import { useUsers } from "../hooks/useUsers";
+import { useUsers } from "./useUsers";
 import { AddUserModal } from "./AddUserModal";
-import { OnboardingOverlay } from "./OnboardingOverlay";
-import { onboardingDoneStore } from "../lib/preferences";
-import { addUser } from "../store/usersStore";
-import {
-  getBadge,
-  getNextBadge,
-  getProgressToNextBadge,
-} from "../utils/badges";
-import { FloatingEmojis } from "../ui/FloatingEmojis";
+import { OnboardingOverlay } from "../../components/OnboardingOverlay";
+import { onboardingDoneStore } from "../../lib/preferences";
+import { addUser } from "./usersStore";
+import { getBadge, getNextBadge, getProgressToNextBadge } from "./badges";
+import { FloatingEmojis } from "../../ui/FloatingEmojis";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;

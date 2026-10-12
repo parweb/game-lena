@@ -1,6 +1,6 @@
 import { GameList } from "../components/GameList";
 import { useRequiredUser } from "../app/RequireUser";
-import { returnPathStore, selectUser } from "../store/usersStore";
+import { returnPathStore, selectUser } from "../features/players/usersStore";
 import { useAppNavigate } from "../app/useAppNavigate";
 import { playWhooshSound } from "../lib/sounds";
 import type { Game } from "../types";

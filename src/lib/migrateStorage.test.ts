@@ -3,7 +3,7 @@ import { installBrowserEnv } from "../../test/browser-env";
 import { getISOWeek } from "./dates";
 import { getChallengeData } from "../store/challengeStore";
 import { getGameHistory, getGameStats } from "../store/gameHistoryStore";
-import { loadUser } from "../store/usersStore";
+import { loadUser } from "../features/players/usersStore";
 import { migrateStorage } from "./migrateStorage";
 
 beforeEach(installBrowserEnv);

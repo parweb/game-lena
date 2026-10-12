@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Outlet, useLocation, useOutletContext } from "react-router-dom";
 import type { User } from "../types";
-import { useSelectedUser } from "../hooks/useUsers";
+import { useSelectedUser } from "../features/players/useUsers";
 import { useAppNavigate } from "./useAppNavigate";
-import { returnPathStore } from "../store/usersStore";
+import { returnPathStore } from "../features/players/usersStore";
 
 /**
  * Garde des pages qui demandent un joueur : sans joueur sélectionné,

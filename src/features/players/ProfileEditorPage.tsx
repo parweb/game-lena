@@ -1,9 +1,9 @@
 import { useParams } from "react-router-dom";
 import { useEffect } from "react";
-import { ProfileEditor } from "../components/ProfileEditor";
-import { updateUserProfile, loadUser, deleteUser } from "../store/usersStore";
-import { useAppNavigate } from "../app/useAppNavigate";
-import { playWhooshSound } from "../lib/sounds";
+import { ProfileEditor } from "./ProfileEditor";
+import { updateUserProfile, loadUser, deleteUser } from "./usersStore";
+import { useAppNavigate } from "../../app/useAppNavigate";
+import { playWhooshSound } from "../../lib/sounds";
 
 export function ProfileEditorPage() {
   const go = useAppNavigate();

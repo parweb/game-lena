@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { GamePlayer } from "../components/GamePlayer";
 import { useRequiredUser } from "../app/RequireUser";
-import { returnPathStore } from "../store/usersStore";
+import { returnPathStore } from "../features/players/usersStore";
 import { useAppNavigate } from "../app/useAppNavigate";
 import { playWhooshSound } from "../lib/sounds";
 import { findGame } from "../../shared/catalog";

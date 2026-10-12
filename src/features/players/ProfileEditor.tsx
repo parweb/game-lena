@@ -1,7 +1,7 @@
 import { useState } from "react";
-import type { User } from "../types";
-import { playClickSound, playHoverSound } from "../lib/sounds";
-import { getUserCount } from "../store/usersStore";
+import type { User } from "../../types";
+import { playClickSound, playHoverSound } from "../../lib/sounds";
+import { getUserCount } from "./usersStore";
 import { PlayerForm } from "./PlayerForm";
 
 interface ProfileEditorProps {

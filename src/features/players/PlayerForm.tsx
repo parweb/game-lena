@@ -4,9 +4,9 @@ import {
   playClickSound,
   playSparkleSound,
   playHoverSound,
-} from "../lib/sounds";
-import { EMOJI_OPTIONS, COLOR_OPTIONS } from "../constants";
-import { Modal } from "../ui/Modal";
+} from "../../lib/sounds";
+import { EMOJI_OPTIONS, COLOR_OPTIONS } from "./playerOptions";
+import { Modal } from "../../ui/Modal";
 
 interface PlayerFormProps {
   titleId: string;

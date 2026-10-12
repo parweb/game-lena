@@ -1,8 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { UserSelectionPage } from "../pages/UserSelectionPage";
+import { UserSelectionPage } from "../features/players/UserSelectionPage";
 import { GameListPage } from "../pages/GameListPage";
 import { GamePlayerPage } from "../pages/GamePlayerPage";
-import { ProfileEditorPage } from "../pages/ProfileEditorPage";
+import { ProfileEditorPage } from "../features/players/ProfileEditorPage";
 import { ParentalDashboardPage } from "../pages/ParentalDashboardPage";
 import { NotFoundPage } from "./NotFoundPage";
 import { PointsNotificationManager } from "../components/PointsNotificationManager";

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useSelectedUser } from "./useUsers";
+import { useSelectedUser } from "../features/players/useUsers";
 import {
   playVictorySound,
   playSparkleSound,
