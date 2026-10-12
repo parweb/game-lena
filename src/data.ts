@@ -37,8 +37,8 @@ export const games: Game[] = [
     title: "Koala et Biquette",
     description: "Trouve les lettres pour former des mots!",
     thumbnail: "🐨",
-    path: "/games/jeu-koala-biquette-advanced.html",
-    previewImage: "/api/preview/koala-advanced",
+    path: "/games/koala-basic.html",
+    previewImage: "/api/preview/koala-basic",
     difficulty: "easy",
   },
   {
@@ -47,7 +47,7 @@ export const games: Game[] = [
     description:
       "Esquive les cubes et attrape les étoiles! Teste tes réflexes!",
     thumbnail: "📦",
-    path: "/games/failling-cube.html",
+    path: "/games/falling-cube.html",
     previewImage: "/api/preview/falling-cube",
     difficulty: "easy",
   },
@@ -56,7 +56,7 @@ export const games: Game[] = [
     title: "Carnaval Trackpad",
     description: "Suis les portes rigolotes pour apprendre le trackpad!",
     thumbnail: "🤪",
-    path: "/games/jeu-trackpad-carnaval.html",
+    path: "/games/trackpad-carnival.html",
     previewImage: "/api/preview/trackpad-carnival",
     difficulty: "easy",
   },
@@ -65,7 +65,7 @@ export const games: Game[] = [
     title: "Jeu de Mémoire",
     description: "Retourne les cartes et trouve toutes les paires d'animaux!",
     thumbnail: "🧠",
-    path: "/games/jeu-memoire.html",
+    path: "/games/memoire.html",
     previewImage: "/api/preview/memoire",
     difficulty: "medium",
   },
@@ -75,7 +75,7 @@ export const games: Game[] = [
     description:
       "Deviens un champion des maths avec additions, soustractions et multiplications!",
     thumbnail: "🔢",
-    path: "/games/jeu-calcul-mental.html",
+    path: "/games/calcul-mental.html",
     previewImage: "/api/preview/calcul-mental",
     difficulty: "medium",
   },
@@ -85,7 +85,7 @@ export const games: Game[] = [
     description:
       "Remets les lettres dans le bon ordre pour reconstituer les mots!",
     thumbnail: "🔤",
-    path: "/games/jeu-mots-melanges.html",
+    path: "/games/mots-melanges.html",
     previewImage: "/api/preview/mots-melanges",
     difficulty: "hard",
   },
@@ -95,7 +95,7 @@ export const games: Game[] = [
     description:
       "Trouve l'élément manquant dans les suites de formes et couleurs!",
     thumbnail: "🧩",
-    path: "/games/jeu-suite-logique.html",
+    path: "/games/suite-logique.html",
     previewImage: "/api/preview/suite-logique",
     difficulty: "hard",
   },
@@ -105,7 +105,7 @@ export const games: Game[] = [
     description:
       "Attrape les bonnes bulles de couleur avant qu'elles ne disparaissent!",
     thumbnail: "🎨",
-    path: "/games/jeu-attrape-couleurs.html",
+    path: "/games/attrape-couleurs.html",
     previewImage: "/api/preview/attrape-couleurs",
     difficulty: "easy",
   },
@@ -114,7 +114,7 @@ export const games: Game[] = [
     title: "Piano des Animaux",
     description: "Écoute et reproduis les mélodies jouées par les animaux!",
     thumbnail: "🎹",
-    path: "/games/jeu-piano-animaux.html",
+    path: "/games/piano-animaux.html",
     previewImage: "/api/preview/piano-animaux",
     difficulty: "medium",
   },
@@ -124,7 +124,7 @@ export const games: Game[] = [
     description:
       "Guide le magicien à travers le labyrinthe pour atteindre le château!",
     thumbnail: "🏰",
-    path: "/games/jeu-labyrinthe.html",
+    path: "/games/labyrinthe.html",
     difficulty: "easy",
   },
   {
@@ -133,7 +133,7 @@ export const games: Game[] = [
     description:
       "Reproduis la séquence de couleurs! Regarde, écoute et répète.",
     thumbnail: "🔴",
-    path: "/games/jeu-simon.html",
+    path: "/games/simon.html",
     difficulty: "medium",
   },
   {
@@ -142,7 +142,7 @@ export const games: Game[] = [
     description:
       "Devine les mots cachés lettre par lettre avant que le bonhomme ne soit complet!",
     thumbnail: "✏️",
-    path: "/games/jeu-pendu.html",
+    path: "/games/pendu.html",
     difficulty: "hard",
   },
   {
@@ -150,7 +150,7 @@ export const games: Game[] = [
     title: "Le Taquin",
     description: "Remets les pièces dans le bon ordre en les faisant glisser!",
     thumbnail: "🎯",
-    path: "/games/jeu-taquin.html",
+    path: "/games/taquin.html",
     difficulty: "medium",
   },
   {
@@ -158,7 +158,7 @@ export const games: Game[] = [
     title: "Jeu des Ombres",
     description: "Associe chaque objet à son ombre! Observe bien les formes.",
     thumbnail: "👤",
-    path: "/games/jeu-ombres.html",
+    path: "/games/ombres.html",
     difficulty: "easy",
   },
   {
@@ -166,7 +166,7 @@ export const games: Game[] = [
     title: "Le Morpion",
     description: "Aligne 3 symboles avant l'ordinateur! Qui sera le champion?",
     thumbnail: "❌",
-    path: "/games/jeu-morpion.html",
+    path: "/games/morpion.html",
     difficulty: "medium",
   },
   {
@@ -175,7 +175,7 @@ export const games: Game[] = [
     description:
       "Apprends à trier les déchets dans les bonnes poubelles! Protège la planète!",
     thumbnail: "♻️",
-    path: "/games/jeu-tri-selectif.html",
+    path: "/games/tri-selectif.html",
     difficulty: "easy",
   },
   {
@@ -184,7 +184,7 @@ export const games: Game[] = [
     description:
       "Guide le serpent pour manger les fruits sans te mordre la queue!",
     thumbnail: "🐍",
-    path: "/games/jeu-serpent.html",
+    path: "/games/serpent.html",
     difficulty: "hard",
   },
   {
@@ -193,7 +193,7 @@ export const games: Game[] = [
     description:
       "Teste tes connaissances sur les animaux! Habitat, nourriture et plus.",
     thumbnail: "🦊",
-    path: "/games/jeu-quiz-animaux.html",
+    path: "/games/quiz-animaux.html",
     difficulty: "medium",
   },
   {
@@ -202,7 +202,7 @@ export const games: Game[] = [
     description:
       "Attrape les bonnes lettres qui tombent du ciel pour former les mots!",
     thumbnail: "📖",
-    path: "/games/jeu-attrape-mots.html",
+    path: "/games/attrape-mots.html",
     difficulty: "hard",
   },
   {
@@ -211,7 +211,7 @@ export const games: Game[] = [
     description:
       "Éclate les bulles dans l'ordre des nombres! Apprends à compter en t'amusant.",
     thumbnail: "🫧",
-    path: "/games/jeu-bulles.html",
+    path: "/games/bulles.html",
     difficulty: "easy",
   },
   {
@@ -220,7 +220,7 @@ export const games: Game[] = [
     description:
       "Relie les points dans l'ordre pour découvrir des dessins cachés!",
     thumbnail: "✍️",
-    path: "/games/jeu-points.html",
+    path: "/games/dessin-points.html",
     difficulty: "easy",
   },
   {
@@ -229,7 +229,7 @@ export const games: Game[] = [
     description:
       "Trouve l'élément qui n'appartient pas au groupe! Ouvre l'œil!",
     thumbnail: "🔍",
-    path: "/games/jeu-intrus.html",
+    path: "/games/intrus.html",
     difficulty: "medium",
   },
 ];
