@@ -1,21 +1,32 @@
-# bun-react-tailwind-shadcn-template
+# Game Léna
 
-To install dependencies:
+Mini-jeux éducatifs pour enfants : une application React (profils, points, badges, défis de la semaine) qui embarque des jeux HTML autonomes.
 
-```bash
-bun install
-```
-
-To start a development server:
+## Commandes
 
 ```bash
-bun dev
+bun install        # installer les dépendances
+bun dev            # serveur de développement sur http://localhost:10111
+bun start          # serveur en mode production
+bun test           # tests
+bun run previews   # générer les previews manquantes des jeux (Chrome requis)
 ```
 
-To run for production:
+## Organisation
 
-```bash
-bun start
-```
+| Dossier    | Contenu                                                                    |
+| ---------- | -------------------------------------------------------------------------- |
+| `src/`     | Application React (pages, composants, stores localStorage)                 |
+| `games/`   | Un fichier HTML autonome par jeu (`<id>.html`) et `game-api.js`            |
+| `shared/`  | Catalogue des jeux et contrat de points, communs au shell et aux scripts   |
+| `server/`  | Serveur Bun : application, jeux, previews, fichiers PWA                    |
+| `scripts/` | Génération des previews                                                    |
+| `public/`  | Previews, manifest, service worker                                         |
 
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+## Ajouter un jeu
+
+1. Créer `games/<id>.html` et y inclure `<script src="game-api.js"></script>` (voir [POINTS_API.md](POINTS_API.md)).
+2. Déclarer le jeu dans `shared/catalog.ts` avec le même id.
+3. Lancer `bun run previews`, puis `bun test` : un test vérifie que le catalogue, les fichiers et les previews correspondent.
+
+L'état de l'application est décrit dans [ARCHITECTURE.md](ARCHITECTURE.md).
