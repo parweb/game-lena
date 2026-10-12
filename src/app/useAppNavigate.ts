@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { navigateWithTransition } from "../utils/navigation";
+import { navigateWithTransition } from "./navigation";
 
 interface NavigateOptions {
   // Laisser le son du bouton démarrer avant de changer de page

@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useEffect } from "react";
 import { ProfileEditor } from "../components/ProfileEditor";
 import { updateUserProfile, loadUser, deleteUser } from "../store/usersStore";
-import { useAppNavigate } from "../hooks/useAppNavigate";
+import { useAppNavigate } from "../app/useAppNavigate";
 import { playWhooshSound } from "../lib/sounds";
 
 export function ProfileEditorPage() {

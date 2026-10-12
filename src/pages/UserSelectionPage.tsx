@@ -3,7 +3,7 @@ import { UserSelection } from "../components/UserSelection";
 import { useSelectedUser } from "../hooks/useUsers";
 import { useStore } from "../lib/useStore";
 import { returnPathStore, selectUser } from "../store/usersStore";
-import { useAppNavigate } from "../hooks/useAppNavigate";
+import { useAppNavigate } from "../app/useAppNavigate";
 import type { User } from "../types";
 
 export function UserSelectionPage() {

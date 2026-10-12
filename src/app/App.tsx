@@ -1,14 +1,14 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { UserSelectionPage } from "./pages/UserSelectionPage";
-import { GameListPage } from "./pages/GameListPage";
-import { GamePlayerPage } from "./pages/GamePlayerPage";
-import { ProfileEditorPage } from "./pages/ProfileEditorPage";
-import { ParentalDashboardPage } from "./pages/ParentalDashboardPage";
-import { NotFoundPage } from "./pages/NotFoundPage";
-import { PointsNotificationManager } from "./components/PointsNotificationManager";
-import { SoundToggle } from "./ui/SoundToggle";
-import { RequireUser } from "./components/RequireUser";
-import "./index.css";
+import { UserSelectionPage } from "../pages/UserSelectionPage";
+import { GameListPage } from "../pages/GameListPage";
+import { GamePlayerPage } from "../pages/GamePlayerPage";
+import { ProfileEditorPage } from "../pages/ProfileEditorPage";
+import { ParentalDashboardPage } from "../pages/ParentalDashboardPage";
+import { NotFoundPage } from "./NotFoundPage";
+import { PointsNotificationManager } from "../components/PointsNotificationManager";
+import { SoundToggle } from "../ui/SoundToggle";
+import { RequireUser } from "./RequireUser";
+import "../index.css";
 
 export function App() {
   return (

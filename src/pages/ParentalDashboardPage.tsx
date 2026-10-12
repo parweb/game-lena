@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAppNavigate } from "../hooks/useAppNavigate";
+import { useAppNavigate } from "../app/useAppNavigate";
 import { playClickSound, playWhooshSound } from "../lib/sounds";
 import { resetAllProgress } from "../store/usersStore";
 import { useUsers } from "../hooks/useUsers";

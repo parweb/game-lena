@@ -1,4 +1,4 @@
-import { useAppNavigate } from "../hooks/useAppNavigate";
+import { useAppNavigate } from "./useAppNavigate";
 
 export function NotFoundPage() {
   const go = useAppNavigate();
