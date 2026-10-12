@@ -8,7 +8,7 @@ import {
 import { useEffect, useState } from "react";
 import { useUsers } from "./useUsers";
 import { AddUserModal } from "./AddUserModal";
-import { OnboardingOverlay } from "../../components/OnboardingOverlay";
+import { OnboardingOverlay } from "../onboarding/OnboardingOverlay";
 import { onboardingDoneStore } from "../../lib/preferences";
 import { addUser } from "./usersStore";
 import { getBadge, getNextBadge, getProgressToNextBadge } from "./badges";

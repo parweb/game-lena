@@ -3,9 +3,9 @@ import {
   playClickSound,
   playSparkleSound,
   playChirpSound,
-} from "../lib/sounds";
-import { Modal } from "../ui/Modal";
-import { onboardingDoneStore } from "../lib/preferences";
+} from "../../lib/sounds";
+import { Modal } from "../../ui/Modal";
+import { onboardingDoneStore } from "../../lib/preferences";
 
 interface OnboardingStep {
   emoji: string;
