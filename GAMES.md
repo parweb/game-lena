@@ -111,6 +111,20 @@ GameKit.storage.set("bestScore", 120);
 
 Les valeurs sont rangées par jeu et par joueur : chaque enfant a son record. Un jeu n'écrit pas lui-même dans `localStorage`.
 
+### Jeux de taille fixe
+
+Un jeu dessiné dans un canvas de taille fixe (800 × 600 pour Koala et Biquette et Cube qui tombe) doit rester entier dans une petite fenêtre et jouable au doigt :
+
+```js
+GameKit.fit(canvas); // réduit et recentre l'élément quand la fenêtre est plus petite que lui
+
+canvas.addEventListener("pointerdown", (event) => {
+  const { x, y } = GameKit.pointerPosition(event, canvas); // coordonnées du canvas
+});
+```
+
+Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` sur le canvas pour que le doigt déplace les objets du jeu et non la page.
+
 ## Styles
 
 `_kit/kit.css` déclare les polices locales : **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres). Aucun jeu ne charge quoi que ce soit depuis Internet.

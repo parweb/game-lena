@@ -44,6 +44,40 @@ async function passOrFail(
   return problems;
 }
 
+// Un jeu de taille fixe tient dans une petite fenêtre, et un pointeur placé au
+// centre de son canvas à l'écran correspond bien au centre du canvas
+async function fitsSmallWindow(page: Page): Promise<string[]> {
+  const problems: string[] = [];
+  await page.setViewport({ width: 480, height: 420 });
+  await sleep(300);
+  const measure = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#gameCanvas")!;
+    const rect = canvas.getBoundingClientRect();
+    const center = (window as any).GameKit.pointerPosition(
+      {
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      },
+      canvas,
+    );
+    return {
+      fits:
+        rect.left >= -1 &&
+        rect.top >= -1 &&
+        rect.right <= window.innerWidth + 1 &&
+        rect.bottom <= window.innerHeight + 1,
+      centered:
+        Math.abs(center.x - canvas.width / 2) < 2 &&
+        Math.abs(center.y - canvas.height / 2) < 2,
+    };
+  });
+  if (!measure.fits) problems.push("le jeu dépasse d'une petite fenêtre");
+  if (!measure.centered) problems.push("le pointeur ne tombe pas juste");
+  await page.setViewport({ width: 1280, height: 720 });
+  await sleep(200);
+  return problems;
+}
+
 // Vérifications propres à un jeu : chacune retourne la liste de ses problèmes
 const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   "falling-cube": async (page) => {
@@ -59,6 +93,7 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     if (count(milestone, "LEVEL_COMPLETED") !== 1) {
       problems.push("palier de score non signalé une fois");
     }
+    problems.push(...(await fitsSmallWindow(page)));
     return problems;
   },
 
@@ -133,9 +168,12 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     );
     const levels = count(events, "LEVEL_COMPLETED");
     const completed = count(events, "GAME_COMPLETED");
-    return levels === 5 && completed === 1
-      ? []
-      : [`5 mots → ${levels} niveaux et ${completed} fin de manche`];
+    const problems =
+      levels === 5 && completed === 1
+        ? []
+        : [`5 mots → ${levels} niveaux et ${completed} fin de manche`];
+    problems.push(...(await fitsSmallWindow(page)));
+    return problems;
   },
 
   // Quiz, suites, tri : niveau et victoire ne sont signalés qu'avec au moins

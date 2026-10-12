@@ -264,9 +264,58 @@
     },
   };
 
+  // ============================================
+  // JEUX DE TAILLE FIXE
+  // ============================================
+  // Un jeu dessiné dans un canvas de taille fixe est réduit pour tenir dans
+  // la fenêtre (jamais agrandi), et reste jouable à la souris comme au doigt.
+
+  // Réduire `element` à la taille de la fenêtre, maintenant et à chaque redimensionnement
+  function fit(element) {
+    // Dans une page en flexbox, l'élément serait rétréci avant d'être mesuré
+    element.style.flexShrink = "0";
+
+    function apply() {
+      element.style.transform = "";
+      var rect = element.getBoundingClientRect();
+      var scale = Math.min(
+        1,
+        window.innerWidth / rect.width,
+        window.innerHeight / rect.height,
+      );
+      if (scale >= 1) return;
+      // Recentrer dans la fenêtre, quelle que soit la mise en page du jeu
+      var dx = window.innerWidth / 2 - (rect.left + rect.width / 2);
+      var dy = window.innerHeight / 2 - (rect.top + rect.height / 2);
+      element.style.transform =
+        "translate(" + dx + "px, " + dy + "px) scale(" + scale + ")";
+    }
+    apply();
+    window.addEventListener("resize", apply);
+  }
+
+  // Position d'un pointeur dans les coordonnées du canvas, quelle que soit
+  // sa taille à l'écran
+  function pointerPosition(event, canvas) {
+    var rect = canvas.getBoundingClientRect();
+    var scale = rect.width / canvas.offsetWidth || 1;
+    return {
+      x:
+        (((event.clientX - rect.left) / scale - canvas.clientLeft) *
+          canvas.width) /
+        canvas.clientWidth,
+      y:
+        (((event.clientY - rect.top) / scale - canvas.clientTop) *
+          canvas.height) /
+        canvas.clientHeight,
+    };
+  }
+
   window.GameKit = {
     confetti: confetti,
     audio: audio,
     storage: storage,
+    fit: fit,
+    pointerPosition: pointerPosition,
   };
 })();

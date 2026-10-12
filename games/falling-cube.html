@@ -32,6 +32,7 @@
       canvas {
         display: block;
         background: #1a1a2e;
+        touch-action: none;
       }
 
       #ui {
@@ -218,11 +219,12 @@
         keys[e.key] = false;
       });
 
+      // Tenir dans la fenêtre, même plus petite que 800 x 600
+      GameKit.fit(document.getElementById("gameContainer"));
+
       // Pointer/touch control: player follows mouse/finger X position
       canvas.addEventListener("pointermove", (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const x = (e.clientX - rect.left) * scaleX;
+        const { x } = GameKit.pointerPosition(e, canvas);
         player.x = Math.max(
           0,
           Math.min(canvas.width - player.width, x - player.width / 2),

@@ -21,6 +21,8 @@
         border-radius: 20px;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         cursor: pointer;
+        /* le doigt déplace les objets du jeu, pas la page */
+        touch-action: none;
       }
       #message {
         display: none; /* Le mot sera dessiné dans le canvas */
@@ -285,6 +287,9 @@
 
       canvas.width = 800;
       canvas.height = 600;
+
+      // Tenir dans la fenêtre, même plus petite que 800 x 600
+      GameKit.fit(canvas);
 
       // ========== NOUVELLES FONCTIONNALITÉS ==========
 
@@ -2371,10 +2376,8 @@
       }
 
       // Gestion des événements souris
-      canvas.addEventListener("mousedown", (event) => {
-        const rect = canvas.getBoundingClientRect();
-        const mouseX = event.clientX - rect.left;
-        const mouseY = event.clientY - rect.top;
+      canvas.addEventListener("pointerdown", (event) => {
+        const { x: mouseX, y: mouseY } = GameKit.pointerPosition(event, canvas);
 
         // Vérifier si on clique sur une lettre/chiffre (PRIORITÉ ABSOLUE)
         for (let i = lettersAndNumbers.length - 1; i >= 0; i--) {
@@ -2531,11 +2534,12 @@
         }
       });
 
-      canvas.addEventListener("mousemove", (event) => {
+      canvas.addEventListener("pointermove", (event) => {
         if (draggedObject) {
-          const rect = canvas.getBoundingClientRect();
-          const mouseX = event.clientX - rect.left;
-          const mouseY = event.clientY - rect.top;
+          const { x: mouseX, y: mouseY } = GameKit.pointerPosition(
+            event,
+            canvas,
+          );
 
           draggedObject.object.x = mouseX - mouseOffset.x;
           draggedObject.object.y = mouseY - mouseOffset.y;
@@ -2555,7 +2559,7 @@
         }
       });
 
-      canvas.addEventListener("mouseup", () => {
+      canvas.addEventListener("pointerup", () => {
         if (draggedObject) {
           playSparkleSound();
           createStarBurst(draggedObject.object.x, draggedObject.object.y, 15);
