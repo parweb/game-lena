@@ -1147,14 +1147,19 @@
 
       // Système de lettres volantes pour la victoire
       let winningLetters = [];
+      let wordsCompleted = 0;
 
       // Animation de victoire!
       function celebrateWin() {
         wonGame = true;
         playHappySound();
 
-        // Attribution de points pour le mot complété
-        GameAPI.levelCompleted(1);
+        // Chaque mot complété est un niveau ; une manche se termine tous les 5 mots
+        wordsCompleted++;
+        GameAPI.levelCompleted(wordsCompleted);
+        if (wordsCompleted % 5 === 0) {
+          GameAPI.gameCompleted();
+        }
 
         // Incrémenter le compteur de victoires!
         incrementVictory();

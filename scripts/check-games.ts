@@ -62,6 +62,19 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
+  // Koala : chaque mot est un niveau, et le cinquième termine une manche
+  "koala-biquette": async (page) => {
+    const events = await eventsAfter(
+      page,
+      "for (let i = 0; i < 5; i++) celebrateWin();",
+    );
+    const levels = count(events, "LEVEL_COMPLETED");
+    const completed = count(events, "GAME_COMPLETED");
+    return levels === 5 && completed === 1
+      ? []
+      : [`5 mots → ${levels} niveaux et ${completed} fin de manche`];
+  },
+
   // Quiz, suites, tri : niveau et victoire ne sont signalés qu'avec au moins
   // la moitié de bonnes réponses
   "quiz-animaux": (page) =>
