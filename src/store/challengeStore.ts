@@ -1,11 +1,12 @@
 // ============================================
 // STORE DES DEFIS HEBDOMADAIRES
 // ============================================
-// Stocke la progression des defis par utilisateur dans localStorage
+// Stocke la progression des defis de chaque utilisateur
+// Format: { userId: ChallengeData }
 
-import { normalizeGameId } from "../../shared/catalog";
-import { dateKey, getISOWeek } from "../utils/dates";
+import { createStore, isRecord } from "../lib/createStore";
 import { STORAGE_KEYS } from "../lib/storageKeys";
+import { dateKey, getISOWeek } from "../utils/dates";
 
 export interface ChallengeData {
   weekNumber: number;
@@ -16,67 +17,57 @@ export interface ChallengeData {
   claimedRewards: string[]; // IDs des defis dont la recompense a ete reclamee
 }
 
-function getStoreKey(userId: string): string {
-  return `${STORAGE_KEYS.challengeProgressPrefix}${userId}`;
-}
+type ChallengesByUser = Record<string, ChallengeData>;
 
-function getCurrentWeekInfo(): { weekNumber: number; year: number } {
+export const challengesStore = createStore<ChallengesByUser>({
+  key: STORAGE_KEYS.challenges,
+  fallback: () => ({}),
+  validate: isRecord,
+});
+
+/**
+ * Progression d'un utilisateur pour la semaine en cours.
+ * Celle d'une semaine passee est ignoree : la semaine repart de zero.
+ */
+export function currentWeekData(
+  challenges: ChallengesByUser,
+  userId: string,
+): ChallengeData {
   const { week, year } = getISOWeek();
-  return { weekNumber: week, year };
+  const data = challenges[userId];
+
+  if (!data || data.weekNumber !== week || data.year !== year) {
+    return {
+      weekNumber: week,
+      year,
+      gamesPlayed: [],
+      pointsEarned: 0,
+      playDays: [],
+      claimedRewards: [],
+    };
+  }
+
+  return data;
 }
 
-function createEmptyData(weekNumber: number, year: number): ChallengeData {
-  return {
-    weekNumber,
-    year,
-    gamesPlayed: [],
-    pointsEarned: 0,
-    playDays: [],
-    claimedRewards: [],
-  };
-}
-
-/**
- * Charge les donnees de progression des defis pour un utilisateur.
- * Reset automatique si la semaine a change.
- */
 export function getChallengeData(userId: string): ChallengeData {
-  const { weekNumber, year } = getCurrentWeekInfo();
-
-  try {
-    const stored = localStorage.getItem(getStoreKey(userId));
-    if (!stored) {
-      return createEmptyData(weekNumber, year);
-    }
-
-    const data: ChallengeData = JSON.parse(stored);
-
-    // Reset automatique si la semaine ou l'annee a change
-    if (data.weekNumber !== weekNumber || data.year !== year) {
-      const empty = createEmptyData(weekNumber, year);
-      saveChallengeData(userId, empty);
-      return empty;
-    }
-
-    data.gamesPlayed = [...new Set(data.gamesPlayed.map(normalizeGameId))];
-    return data;
-  } catch (error) {
-    console.error("Erreur lecture challenge data:", error);
-    return createEmptyData(weekNumber, year);
-  }
+  return currentWeekData(challengesStore.get(), userId);
 }
 
-/**
- * Sauvegarde les donnees de progression des defis.
- */
-function saveChallengeData(userId: string, data: ChallengeData): void {
-  try {
-    localStorage.setItem(getStoreKey(userId), JSON.stringify(data));
-    // Notifier les composants du changement
-    window.dispatchEvent(new Event("challengeDataUpdated"));
-  } catch (error) {
-    console.error("Erreur sauvegarde challenge data:", error);
-  }
+function updateChallengeData(
+  userId: string,
+  change: (data: ChallengeData) => ChallengeData,
+): void {
+  challengesStore.update((challenges) => ({
+    ...challenges,
+    [userId]: change(currentWeekData(challenges, userId)),
+  }));
+}
+
+// Ajouter la date du jour si pas deja presente
+function withToday(playDays: string[]): string[] {
+  const todayStr = dateKey();
+  return playDays.includes(todayStr) ? playDays : [...playDays, todayStr];
 }
 
 /**
@@ -84,52 +75,41 @@ function saveChallengeData(userId: string, data: ChallengeData): void {
  * Met aussi a jour la liste des jours joues.
  */
 export function recordGamePlayed(userId: string, gameId: string): void {
-  const data = getChallengeData(userId);
-
-  // Ajouter le jeu si pas deja dans la liste
-  if (!data.gamesPlayed.includes(gameId)) {
-    data.gamesPlayed.push(gameId);
-  }
-
-  // Ajouter la date du jour si pas deja presente
-  const todayStr = dateKey();
-  if (!data.playDays.includes(todayStr)) {
-    data.playDays.push(todayStr);
-  }
-
-  saveChallengeData(userId, data);
+  updateChallengeData(userId, (data) => ({
+    ...data,
+    gamesPlayed: data.gamesPlayed.includes(gameId)
+      ? data.gamesPlayed
+      : [...data.gamesPlayed, gameId],
+    playDays: withToday(data.playDays),
+  }));
 }
 
 /**
  * Enregistre des points gagnes cette semaine.
  */
 export function recordPointsEarned(userId: string, points: number): void {
-  const data = getChallengeData(userId);
-  data.pointsEarned += points;
-
-  // Ajouter la date du jour si pas deja presente
-  const todayStr = dateKey();
-  if (!data.playDays.includes(todayStr)) {
-    data.playDays.push(todayStr);
-  }
-
-  saveChallengeData(userId, data);
+  updateChallengeData(userId, (data) => ({
+    ...data,
+    pointsEarned: data.pointsEarned + points,
+    playDays: withToday(data.playDays),
+  }));
 }
 
 /**
- * Marque la recompense d'un defi comme reclamee et retourne les points.
+ * Marque la recompense d'un defi comme reclamee.
+ * Retourne false si elle l'etait deja.
  */
 export function claimChallengeReward(
   userId: string,
   challengeId: string,
 ): boolean {
-  const data = getChallengeData(userId);
-
-  if (data.claimedRewards.includes(challengeId)) {
+  if (getChallengeData(userId).claimedRewards.includes(challengeId)) {
     return false; // Deja reclame
   }
 
-  data.claimedRewards.push(challengeId);
-  saveChallengeData(userId, data);
+  updateChallengeData(userId, (data) => ({
+    ...data,
+    claimedRewards: [...data.claimedRewards, challengeId],
+  }));
   return true;
 }

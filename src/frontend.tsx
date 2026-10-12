@@ -8,6 +8,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { migrateStorage } from "./lib/migrateStorage";
+
+// Mettre les données enregistrées au format courant avant de les lire
+migrateStorage();
 
 const elem = document.getElementById("root")!;
 const app = (

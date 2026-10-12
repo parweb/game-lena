@@ -3,9 +3,16 @@ export const STORAGE_KEYS = {
   users: "game-lena-users",
   selectedUserId: "game-lena-selected-user-id",
   returnPath: "game-lena-return-path",
-  challengeProgressPrefix: "game-lena-challenge-progress-",
+  challenges: "game-lena-challenges",
   gameHistory: "game-lena-game-history",
   soundMuted: "game-lena-sound-muted",
   onboardingDone: "game-lena-onboarding-done",
   parentalPin: "game-lena-parental-pin",
+  schemaVersion: "game-lena-schema-version",
+} as const;
+
+// Anciennes clés, lues uniquement par lib/migrateStorage
+export const LEGACY_STORAGE_KEYS = {
+  // Une clé par joueur : game-lena-challenge-progress-<userId>
+  challengeProgressPrefix: "game-lena-challenge-progress-",
 } as const;

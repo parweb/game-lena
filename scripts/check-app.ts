@@ -5,10 +5,11 @@
 //   bun run check-app                serveur de développement
 //   bun run check-app --production   serveur en mode production
 import puppeteer from "puppeteer-core";
-import type { Frame, Page } from "puppeteer-core";
+import type { Browser, Frame, Page } from "puppeteer-core";
 import { join } from "path";
 import { games } from "../shared/catalog";
 import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
+import { getISOWeek } from "../src/utils/dates";
 
 const CHROME_PATH =
   process.env.CHROME_PATH ??
@@ -122,6 +123,78 @@ async function openProfileEditor(page: Page, name: string): Promise<void> {
   );
 }
 
+// Un navigateur qui contient les données d'une version précédente
+async function runWithLegacyData(browser: Browser): Promise<void> {
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  const { week, year } = getISOWeek();
+
+  // Page sans code applicatif, pour écrire le stockage avant le premier chargement
+  await page.goto(`${BASE}/manifest.json`);
+  await page.evaluate(
+    (week, year) => {
+      localStorage.setItem(
+        "game-lena-users",
+        JSON.stringify({
+          lena: {
+            id: "lena",
+            name: "LÉNA",
+            avatar: "🦄",
+            color: "#4169E1",
+            points: 730,
+          },
+          noah: {
+            id: "noah",
+            name: "NOAH",
+            avatar: "🚀",
+            color: "#e14141",
+            points: 12,
+          },
+        }),
+      );
+      localStorage.setItem("game-lena-selected-user-id", "lena");
+      localStorage.setItem("game-lena-onboarding-done", "true");
+      localStorage.setItem(
+        "game-lena-challenge-progress-lena",
+        JSON.stringify({
+          weekNumber: week,
+          year,
+          gamesPlayed: ["koala-basic"],
+          pointsEarned: 60,
+          playDays: [],
+          claimedRewards: [],
+        }),
+      );
+    },
+    week,
+    year,
+  );
+
+  await page.goto(`${BASE}/games`, { waitUntil: "networkidle0" });
+  await page.waitForSelector('button[aria-label^="Jouer à "]');
+  check(
+    "anciennes données : points conservés",
+    await page.evaluate(() => document.body.innerText.includes("730 points")),
+    true,
+  );
+  const challenges = JSON.parse(
+    (await stored(page, "game-lena-challenges")) ?? "{}",
+  );
+  check("anciennes données : défis repris", challenges.lena?.pointsEarned, 60);
+  check(
+    "anciennes données : id de jeu traduit",
+    JSON.stringify(challenges.lena?.gamesPlayed),
+    '["koala-biquette"]',
+  );
+  check(
+    "anciennes données : ancienne clé retirée",
+    await stored(page, "game-lena-challenge-progress-lena"),
+    null,
+  );
+
+  await context.close();
+}
+
 async function run(page: Page): Promise<void> {
   // Première visite : onboarding
   await page.goto(`${BASE}/`, { waitUntil: "networkidle0" });
@@ -224,6 +297,10 @@ async function run(page: Page): Promise<void> {
     await points(page, "lena"),
     expected,
   );
+  const weekly = JSON.parse(
+    (await stored(page, "game-lena-challenges")) ?? "{}",
+  );
+  check("défis de la semaine alimentés", weekly.lena?.pointsEarned, expected);
 
   // Retour à la liste : le total suit
   await clickText(page, "Retour");
@@ -364,6 +441,7 @@ try {
   page.on("pageerror", (error) => errors.push(String(error)));
 
   await run(page);
+  await runWithLegacyData(browser);
   check("erreurs JavaScript", errors.join(" | "), "");
 } catch (error) {
   failures++;

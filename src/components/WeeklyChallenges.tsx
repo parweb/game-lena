@@ -1,11 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getWeeklyChallenges, getChallengeProgress } from "../utils/challenges";
 import type { Challenge } from "../utils/challenges";
 import { getISOWeek } from "../utils/dates";
-import {
-  getChallengeData,
-  claimChallengeReward,
-} from "../store/challengeStore";
+import { claimChallengeReward } from "../store/challengeStore";
+import { useChallengeData } from "../hooks/useChallengeData";
 import { awardPoints } from "../store/progress";
 import { playSparkleSound, playVictorySound } from "../utils/sounds";
 
@@ -16,29 +14,16 @@ interface WeeklyChallengesProps {
 
 export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   const [challenges] = useState<Challenge[]>(() => getWeeklyChallenges());
-  const [challengeData, setChallengeData] = useState(() =>
-    getChallengeData(userId),
-  );
+  const challengeData = useChallengeData(userId);
   const [claimedAnimations, setClaimedAnimations] = useState<Set<string>>(
     new Set(),
   );
   const claimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const weekNum = getISOWeek().week;
 
-  // Rafraichir les donnees quand le store change
-  const refreshData = useCallback(() => {
-    setChallengeData(getChallengeData(userId));
-  }, [userId]);
-
   useEffect(() => {
-    refreshData();
-
-    window.addEventListener("challengeDataUpdated", refreshData);
-    return () => {
-      window.removeEventListener("challengeDataUpdated", refreshData);
-      clearTimeout(claimTimerRef.current);
-    };
-  }, [refreshData]);
+    return () => clearTimeout(claimTimerRef.current);
+  }, []);
 
   const handleClaimReward = (challenge: Challenge) => {
     const success = claimChallengeReward(userId, challenge.id);
@@ -57,9 +42,6 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
           return next;
         });
       }, 1500);
-
-      // Rafraichir apres la reclamation
-      refreshData();
     }
   };
 
