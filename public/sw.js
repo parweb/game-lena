@@ -1,5 +1,5 @@
 // Service Worker for Game Léna PWA
-const CACHE_NAME = "game-lena-v1";
+const CACHE_NAME = "game-lena-v2";
 const OFFLINE_URL = "/offline.html";
 
 // Essential files to pre-cache at install time
