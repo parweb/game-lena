@@ -63,14 +63,14 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
             🏅
           </span>
           <h2
-            className="text-2xl md:text-3xl font-black text-[#2D1B4E]"
+            className="text-2xl md:text-3xl font-black text-foreground"
             style={{ fontFamily: "Fredoka, cursive" }}
           >
             Defis de la semaine
           </h2>
         </div>
         <span
-          className="text-lg font-bold text-[#B8860B] bg-white/60 px-4 py-1 rounded-full"
+          className="text-lg font-bold text-gold bg-white/60 px-4 py-1 rounded-full"
           style={{ fontFamily: "Baloo 2, cursive" }}
         >
           Semaine {weekNum}
@@ -109,7 +109,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                 </span>
                 <div className="flex-1 min-w-0">
                   <h3
-                    className="text-lg font-black text-[#2D1B4E] truncate"
+                    className="text-lg font-black text-foreground truncate"
                     style={{ fontFamily: "Fredoka, cursive" }}
                   >
                     {challenge.title}
@@ -136,12 +136,12 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                     {Math.min(progress, challenge.target)}/{challenge.target}
                   </span>
                   {isCompleted && !isClaimed && (
-                    <span className="text-xs font-bold text-[#4CAF50]">
+                    <span className="text-xs font-bold text-success">
                       Complete !
                     </span>
                   )}
                   {isClaimed && (
-                    <span className="text-xs font-bold text-[#4CAF50]">
+                    <span className="text-xs font-bold text-success">
                       Recompense recue !
                     </span>
                   )}

@@ -35,15 +35,13 @@ export function PointsNotification({
       }`}
     >
       <div
-        className="bg-white rounded-3xl shadow-2xl px-8 py-6 border-4 border-[#FFD93D] animate-pop-in"
+        className="bg-white rounded-3xl shadow-2xl px-8 py-6 border-4 border-sun animate-pop-in"
         style={{ fontFamily: "Fredoka, cursive" }}
       >
         <div className="flex items-center gap-4">
           <span className="text-6xl animate-bounce-playful">⭐</span>
           <div>
-            <p className="text-4xl font-black text-[#FFD93D]">
-              +{points} points!
-            </p>
+            <p className="text-4xl font-black text-sun">+{points} points!</p>
             {reason && (
               <p className="text-lg font-bold text-gray-600 mt-1">{reason}</p>
             )}

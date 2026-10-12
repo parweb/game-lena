@@ -106,15 +106,15 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
         className="relative mb-20 text-center animate-pop-in"
         style={{ animationDelay: "0.2s" }}
       >
-        <div className="absolute -inset-4 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-full blur-3xl opacity-30 animate-pulse"></div>
+        <div className="absolute -inset-4 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue rounded-full blur-3xl opacity-30 animate-pulse"></div>
         <h1
-          className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-6 animate-bounce-playful"
+          className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-6 animate-bounce-playful"
           style={{ fontFamily: "Fredoka, cursive" }}
         >
           🎮 BIENVENUE! 🎮
         </h1>
         <p
-          className="relative text-4xl font-bold text-[#2D1B4E] animate-wiggle"
+          className="relative text-4xl font-bold text-foreground animate-wiggle"
           style={{ fontFamily: "Baloo 2, cursive", animationDuration: "2s" }}
         >
           Qui veut s'amuser aujourd'hui? ✨
@@ -132,7 +132,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
               style={{ animationDelay: "0.3s" }}
             >
               <h2
-                className="text-4xl font-black text-center text-[#2D1B4E] mb-6"
+                className="text-4xl font-black text-center text-foreground mb-6"
                 style={{ fontFamily: "Fredoka, cursive" }}
               >
                 🏆 Classement Famille 🏆
@@ -171,7 +171,7 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                       {getBadge(user.points).emoji}
                     </span>
                     <span
-                      className="text-2xl font-black text-[#B8860B]"
+                      className="text-2xl font-black text-gold"
                       style={{ fontFamily: "Fredoka, cursive" }}
                     >
                       ⭐ {user.points}
@@ -246,9 +246,9 @@ export function UserSelection({ onSelectUser }: UserSelectionProps) {
                 </div>
 
                 {/* Points display */}
-                <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-[#FFD93D] shadow-lg">
+                <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-sun shadow-lg">
                   <p
-                    className="text-2xl font-black text-[#B8860B]"
+                    className="text-2xl font-black text-gold"
                     style={{ fontFamily: "Fredoka, cursive" }}
                   >
                     ⭐ {user.points} points

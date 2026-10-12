@@ -136,7 +136,7 @@ export function GameList({
               >
                 {user.name}
               </p>
-              <p className="text-2xl font-bold text-[#B8860B] mt-1">
+              <p className="text-2xl font-bold text-gold mt-1">
                 ⭐ {user.points} points
               </p>
             </div>
@@ -208,7 +208,7 @@ export function GameList({
           <div className="col-span-full text-center py-16">
             <p className="text-6xl mb-4">🎮</p>
             <p
-              className="text-3xl font-black text-[#2D1B4E]"
+              className="text-3xl font-black text-foreground"
               style={{ fontFamily: "Fredoka, cursive" }}
             >
               Pas encore de jeux dans cette catégorie!
@@ -272,7 +272,7 @@ export function GameList({
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <div className="transform scale-0 group-hover:scale-100 transition-transform bg-white rounded-full p-8 shadow-2xl animate-bounce-playful">
                       <svg
-                        className="w-20 h-20 text-[#6BFFB8]"
+                        className="w-20 h-20 text-candy-green"
                         fill="currentColor"
                         viewBox="0 0 24 24"
                       >
@@ -285,7 +285,7 @@ export function GameList({
                 {/* Game Info */}
                 <div className="p-8">
                   <h3
-                    className="text-4xl font-black text-[#2D1B4E] mb-4 group-hover:scale-105 transition-transform"
+                    className="text-4xl font-black text-foreground mb-4 group-hover:scale-105 transition-transform"
                     style={{ fontFamily: "Fredoka, cursive" }}
                   >
                     {game.thumbnail} {game.title}

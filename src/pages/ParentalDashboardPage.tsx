@@ -54,7 +54,7 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
     <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-blue-50">
       <div className="card-candy p-10 max-w-sm w-full text-center animate-pop-in">
         <h2
-          className="text-3xl font-black text-[#2D1B4E] mb-2"
+          className="text-3xl font-black text-foreground mb-2"
           style={{ fontFamily: "Fredoka, cursive" }}
         >
           🔒 Espace Parents
@@ -175,7 +175,7 @@ export function ParentalDashboardPage() {
             <span className="text-2xl">⬅️</span>
           </button>
           <h1
-            className="text-4xl font-black text-[#2D1B4E]"
+            className="text-4xl font-black text-foreground"
             style={{ fontFamily: "Fredoka, cursive" }}
           >
             👨‍👩‍👧‍👦 Espace Parents
@@ -189,7 +189,7 @@ export function ParentalDashboardPage() {
           style={{ animationDelay: "0.1s" }}
         >
           <h2
-            className="text-2xl font-black text-[#2D1B4E] mb-4"
+            className="text-2xl font-black text-foreground mb-4"
             style={{ fontFamily: "Fredoka, cursive" }}
           >
             📊 Statistiques Famille
@@ -203,7 +203,7 @@ export function ParentalDashboardPage() {
                 Points totaux
               </p>
               <p
-                className="text-3xl font-black text-[#B8860B]"
+                className="text-3xl font-black text-gold"
                 style={{ fontFamily: "Fredoka, cursive" }}
               >
                 ⭐ {totalPoints}
@@ -244,7 +244,7 @@ export function ParentalDashboardPage() {
           style={{ animationDelay: "0.2s" }}
         >
           <h2
-            className="text-2xl font-black text-[#2D1B4E]"
+            className="text-2xl font-black text-foreground"
             style={{ fontFamily: "Fredoka, cursive" }}
           >
             👧 Profils des enfants
@@ -283,7 +283,7 @@ export function ParentalDashboardPage() {
                       {badge.emoji} {badge.label}
                     </span>
                     <span
-                      className="text-sm font-bold text-[#B8860B]"
+                      className="text-sm font-bold text-gold"
                       style={{ fontFamily: "Baloo 2, cursive" }}
                     >
                       ⭐ {user.points} pts

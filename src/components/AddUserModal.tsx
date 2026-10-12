@@ -59,7 +59,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
         <div className="text-center mb-8">
           <h2
             id="add-user-title"
-            className="text-5xl font-black text-[#2D1B4E] mb-2"
+            className="text-5xl font-black text-foreground mb-2"
           >
             ➕ Ajouter un joueur
           </h2>
@@ -82,7 +82,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
 
         {/* Name Input */}
         <div className="mb-6">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             📝 Prénom
           </label>
           <input
@@ -108,7 +108,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
 
         {/* Color Selector */}
         <div className="mb-6">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             🎨 Couleur
           </label>
           <div className="grid grid-cols-5 gap-3">
@@ -138,7 +138,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
 
         {/* Emoji Selector */}
         <div className="mb-8">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             😀 Emoji
           </label>
           <div className="grid grid-cols-10 gap-2 max-h-48 overflow-y-auto p-4 bg-gray-50 rounded-2xl">

@@ -84,7 +84,7 @@ export function GamePlayer({
         <button
           onClick={handleBack}
           onMouseEnter={playHoverSound}
-          className="relative bg-white text-[#2D1B4E] font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-[#FFD93D]"
+          className="relative bg-white text-foreground font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-sun"
         >
           <svg
             className="w-7 h-7"
@@ -111,7 +111,7 @@ export function GamePlayer({
             <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">
               En cours
             </p>
-            <p className="text-3xl font-black text-[#2D1B4E]">{game.title}</p>
+            <p className="text-3xl font-black text-foreground">{game.title}</p>
           </div>
           {user && onUserClick && (
             <>
@@ -137,7 +137,7 @@ export function GamePlayer({
                   >
                     {user.name}
                   </p>
-                  <p className="text-lg font-bold text-[#B8860B]">
+                  <p className="text-lg font-bold text-gold">
                     ⭐ {user.points} points
                   </p>
                 </div>
@@ -178,7 +178,7 @@ export function GamePlayer({
         {/* Game iframe with fancy frame */}
         <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
           {/* Rainbow border glow */}
-          <div className="absolute -inset-1 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] rounded-3xl blur-xl opacity-50 animate-pulse"></div>
+          <div className="absolute -inset-1 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue rounded-3xl blur-xl opacity-50 animate-pulse"></div>
 
           {/* The actual game */}
           <iframe

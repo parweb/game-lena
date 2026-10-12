@@ -28,7 +28,7 @@ export function GameStats({ userId, userColor }: GameStatsProps) {
       }}
     >
       <div
-        className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-[#2D1B4E]"
+        className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-foreground"
         style={{ fontFamily: "Fredoka, cursive" }}
       >
         <span>

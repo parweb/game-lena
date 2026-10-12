@@ -78,7 +78,7 @@ export function ProfileEditor({
         <div className="text-center mb-8">
           <h2
             id="edit-profile-title"
-            className="text-5xl font-black text-[#2D1B4E] mb-2"
+            className="text-5xl font-black text-foreground mb-2"
           >
             ✏️ Modifier le profil
           </h2>
@@ -100,7 +100,7 @@ export function ProfileEditor({
 
         {/* Name Input */}
         <div className="mb-6">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             📝 Prénom
           </label>
           <input
@@ -125,7 +125,7 @@ export function ProfileEditor({
 
         {/* Color Selector */}
         <div className="mb-6">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             🎨 Couleur
           </label>
           <div className="grid grid-cols-5 gap-3">
@@ -155,7 +155,7 @@ export function ProfileEditor({
 
         {/* Emoji Selector */}
         <div className="mb-8">
-          <label className="block text-2xl font-black text-[#2D1B4E] mb-3">
+          <label className="block text-2xl font-black text-foreground mb-3">
             😀 Emoji
           </label>
           <div className="grid grid-cols-10 gap-2 max-h-60 overflow-y-auto p-4 bg-gray-50 rounded-2xl">

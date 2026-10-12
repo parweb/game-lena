@@ -139,7 +139,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[#2D1B4E]/60 backdrop-blur-md"
+        className="absolute inset-0 bg-foreground/60 backdrop-blur-md"
         style={{ animation: "onboarding-fade-in 0.4s ease-out" }}
       />
 
@@ -161,19 +161,19 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
       {/* Card */}
       <div
-        className={`relative w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl border-6 border-[#C06FF0] overflow-hidden ${slideClass}`}
+        className={`relative w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl border-6 border-candy-purple overflow-hidden ${slideClass}`}
         style={{
           boxShadow:
             "0 8px 0 rgba(0,0,0,0.1), 0 25px 60px rgba(192,111,240,0.35)",
         }}
       >
         {/* Gradient header band */}
-        <div className="h-3 bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF]" />
+        <div className="h-3 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue" />
 
         {/* Skip button */}
         <button
           onClick={handleSkip}
-          className="absolute top-6 right-6 text-sm font-bold text-[#C06FF0]/60 hover:text-[#C06FF0] transition-colors z-10"
+          className="absolute top-6 right-6 text-sm font-bold text-candy-purple/60 hover:text-candy-purple transition-colors z-10"
           style={{ fontFamily: "Baloo 2, cursive" }}
         >
           Passer &raquo;
@@ -194,7 +194,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
           {/* Title */}
           <h2
             id="onboarding-title"
-            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B9D] via-[#C06FF0] to-[#6BA3FF] mb-4"
+            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-4"
             style={{ fontFamily: "Fredoka, cursive" }}
           >
             {step.title}
@@ -202,7 +202,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
           {/* Description */}
           <p
-            className="text-xl md:text-2xl text-[#2D1B4E]/80 leading-relaxed mb-8 max-w-md mx-auto"
+            className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-8 max-w-md mx-auto"
             style={{ fontFamily: "Baloo 2, cursive" }}
           >
             {step.description}
@@ -231,7 +231,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
             {currentStep > 0 && (
               <button
                 onClick={handlePrev}
-                className="px-6 py-3 rounded-full text-xl font-black border-4 border-[#C06FF0] text-[#C06FF0] bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all"
+                className="px-6 py-3 rounded-full text-xl font-black border-4 border-candy-purple text-candy-purple bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all"
                 style={{ fontFamily: "Fredoka, cursive" }}
               >
                 &larr; Pr&eacute;c&eacute;dent
@@ -252,7 +252,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
         </div>
 
         {/* Gradient footer band */}
-        <div className="h-3 bg-gradient-to-r from-[#6BA3FF] via-[#C06FF0] to-[#FF6B9D]" />
+        <div className="h-3 bg-gradient-to-r from-candy-blue via-candy-purple to-candy-pink" />
       </div>
 
       {/* Inline keyframes */}

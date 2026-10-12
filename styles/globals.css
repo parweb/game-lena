@@ -5,6 +5,9 @@
   --color-candy-purple: #c06ff0;
   --color-candy-blue: #6ba3ff;
   --color-candy-green: #6bffb8;
+  --color-gold: #b8860b;
+  --color-sun: #ffd93d;
+  --color-success: #4caf50;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
