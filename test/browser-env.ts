@@ -1,6 +1,8 @@
 // Faux environnement navigateur pour tester les stores avec bun test :
 // un localStorage en mémoire et un window qui sait dispatcher des events.
 
+import { invalidateAllStores } from "../src/lib/createStore";
+
 class MemoryStorage implements Storage {
   private items = new Map<string, string>();
 
@@ -35,4 +37,5 @@ export function installBrowserEnv(): void {
     localStorage: new MemoryStorage(),
     window: globalThis,
   });
+  invalidateAllStores();
 }
