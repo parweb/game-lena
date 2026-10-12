@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-display: "Fredoka", cursive;
+  --font-body: "Baloo 2", cursive;
+
   --color-candy-pink: #ff6b9d;
   --color-candy-purple: #c06ff0;
   --color-candy-blue: #6ba3ff;
@@ -25,7 +28,7 @@
   }
 
   body {
-    font-family: "Baloo 2", cursive;
+    font-family: var(--font-body);
     background: url("../public/background.jpeg") center/cover fixed;
     color: var(--foreground);
     overflow-x: hidden;
@@ -268,7 +271,7 @@
 }
 
 .btn-playful {
-  font-family: "Fredoka", cursive;
+  font-family: var(--font-display);
   font-weight: 700;
   position: relative;
   overflow: hidden;

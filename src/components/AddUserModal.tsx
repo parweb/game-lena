@@ -49,10 +49,9 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
       className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in"
     >
       <div
-        className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in"
+        className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-8 border-8 animate-pop-in font-display"
         style={{
           borderColor: color,
-          fontFamily: "Fredoka, cursive",
         }}
       >
         {/* Header */}
@@ -170,18 +169,16 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
           <button
             onClick={handleCancel}
             onMouseEnter={playHoverSound}
-            className="flex-1 bg-gray-300 text-gray-700 font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
-            style={{ fontFamily: "Fredoka, cursive" }}
+            className="flex-1 bg-gray-300 text-gray-700 font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95 font-display"
           >
             ❌ Annuler
           </button>
           <button
             onClick={handleSave}
             onMouseEnter={playHoverSound}
-            className="flex-1 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95"
+            className="flex-1 text-white font-black text-2xl py-4 px-8 rounded-full shadow-xl transform hover:scale-105 transition-all active:scale-95 font-display"
             style={{
               backgroundColor: color,
-              fontFamily: "Fredoka, cursive",
             }}
           >
             ✅ Créer

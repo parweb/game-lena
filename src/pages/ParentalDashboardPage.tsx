@@ -53,16 +53,10 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-blue-50">
       <div className="card-candy p-10 max-w-sm w-full text-center animate-pop-in">
-        <h2
-          className="text-3xl font-black text-foreground mb-2"
-          style={{ fontFamily: "Fredoka, cursive" }}
-        >
+        <h2 className="text-3xl font-black text-foreground mb-2 font-display">
           🔒 Espace Parents
         </h2>
-        <p
-          className="text-lg text-gray-500 mb-8"
-          style={{ fontFamily: "Baloo 2, cursive" }}
-        >
+        <p className="text-lg text-gray-500 mb-8 font-body">
           Entrez le code PIN
         </p>
 
@@ -83,10 +77,7 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
         </div>
 
         {error && (
-          <p
-            className="text-red-500 text-sm mb-4 font-bold"
-            style={{ fontFamily: "Baloo 2, cursive" }}
-          >
+          <p className="text-red-500 text-sm mb-4 font-bold font-body">
             Code incorrect
           </p>
         )}
@@ -108,8 +99,7 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
                     : digit === "←"
                       ? "bg-gray-200 text-gray-600 hover:bg-gray-300 active:scale-95"
                       : "bg-purple-100 text-purple-700 hover:bg-purple-200 active:scale-95"
-                }`}
-                style={{ fontFamily: "Fredoka, cursive" }}
+                } font-display`}
               >
                 {digit}
               </button>
@@ -174,10 +164,7 @@ export function ParentalDashboardPage() {
           >
             <span className="text-2xl">⬅️</span>
           </button>
-          <h1
-            className="text-4xl font-black text-foreground"
-            style={{ fontFamily: "Fredoka, cursive" }}
-          >
+          <h1 className="text-4xl font-black text-foreground font-display">
             👨‍👩‍👧‍👦 Espace Parents
           </h1>
           <div className="w-12" /> {/* Spacer */}
@@ -188,51 +175,33 @@ export function ParentalDashboardPage() {
           className="card-candy p-6 mb-8 animate-pop-in"
           style={{ animationDelay: "0.1s" }}
         >
-          <h2
-            className="text-2xl font-black text-foreground mb-4"
-            style={{ fontFamily: "Fredoka, cursive" }}
-          >
+          <h2 className="text-2xl font-black text-foreground mb-4 font-display">
             📊 Statistiques Famille
           </h2>
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-gradient-to-br from-yellow-100 to-orange-100 rounded-2xl p-4 text-center">
-              <p
-                className="text-sm text-gray-600 mb-1"
-                style={{ fontFamily: "Baloo 2, cursive" }}
-              >
+              <p className="text-sm text-gray-600 mb-1 font-body">
                 Points totaux
               </p>
-              <p
-                className="text-3xl font-black text-gold"
-                style={{ fontFamily: "Fredoka, cursive" }}
-              >
+              <p className="text-3xl font-black text-gold font-display">
                 ⭐ {totalPoints}
               </p>
             </div>
             <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl p-4 text-center">
-              <p
-                className="text-sm text-gray-600 mb-1"
-                style={{ fontFamily: "Baloo 2, cursive" }}
-              >
+              <p className="text-sm text-gray-600 mb-1 font-body">
                 Joueur le plus actif
               </p>
               {mostActive ? (
                 <p
-                  className="text-2xl font-black"
+                  className="text-2xl font-black font-display"
                   style={{
-                    fontFamily: "Fredoka, cursive",
                     color: mostActive.color,
                   }}
                 >
                   {mostActive.avatar} {mostActive.name}
                 </p>
               ) : (
-                <p
-                  className="text-lg text-gray-400"
-                  style={{ fontFamily: "Fredoka, cursive" }}
-                >
-                  Aucun
-                </p>
+                <p className="text-lg text-gray-400 font-display">Aucun</p>
               )}
             </div>
           </div>
@@ -243,10 +212,7 @@ export function ParentalDashboardPage() {
           className="space-y-4 mb-8 animate-pop-in"
           style={{ animationDelay: "0.2s" }}
         >
-          <h2
-            className="text-2xl font-black text-foreground"
-            style={{ fontFamily: "Fredoka, cursive" }}
-          >
+          <h2 className="text-2xl font-black text-foreground font-display">
             👧 Profils des enfants
           </h2>
 
@@ -264,9 +230,8 @@ export function ParentalDashboardPage() {
                 {/* Infos */}
                 <div className="flex-1 min-w-0">
                   <h3
-                    className="text-xl font-black truncate"
+                    className="text-xl font-black truncate font-display"
                     style={{
-                      fontFamily: "Fredoka, cursive",
                       color: user.color,
                     }}
                   >
@@ -274,18 +239,14 @@ export function ParentalDashboardPage() {
                   </h3>
                   <div className="flex flex-wrap items-center gap-3 mt-1">
                     <span
-                      className="text-sm font-bold"
+                      className="text-sm font-bold font-body"
                       style={{
-                        fontFamily: "Baloo 2, cursive",
                         color: badge.color,
                       }}
                     >
                       {badge.emoji} {badge.label}
                     </span>
-                    <span
-                      className="text-sm font-bold text-gold"
-                      style={{ fontFamily: "Baloo 2, cursive" }}
-                    >
+                    <span className="text-sm font-bold text-gold font-body">
                       ⭐ {user.points} pts
                     </span>
                     {(user.streakDays ?? 0) > 0 && (
@@ -295,10 +256,7 @@ export function ParentalDashboardPage() {
                       </span>
                     )}
                   </div>
-                  <p
-                    className="text-xs text-gray-400 mt-1"
-                    style={{ fontFamily: "Baloo 2, cursive" }}
-                  >
+                  <p className="text-xs text-gray-400 mt-1 font-body">
                     Derniere activite : {formatRelativeDate(user.lastActivity)}
                   </p>
                 </div>
@@ -318,10 +276,7 @@ export function ParentalDashboardPage() {
               className="w-full card-candy p-4 text-center hover:scale-[1.02] transition-transform active:scale-[0.98]"
               style={{ borderColor: "#EF4444" }}
             >
-              <span
-                className="text-lg font-black text-red-500"
-                style={{ fontFamily: "Fredoka, cursive" }}
-              >
+              <span className="text-lg font-black text-red-500 font-display">
                 🗑️ Reinitialiser tous les points
               </span>
             </button>
@@ -330,16 +285,10 @@ export function ParentalDashboardPage() {
               className="card-candy p-6 text-center"
               style={{ borderColor: "#EF4444" }}
             >
-              <p
-                className="text-lg font-black text-red-600 mb-4"
-                style={{ fontFamily: "Fredoka, cursive" }}
-              >
+              <p className="text-lg font-black text-red-600 mb-4 font-display">
                 ⚠️ Etes-vous sur ? Cette action est irreversible.
               </p>
-              <p
-                className="text-sm text-gray-500 mb-6"
-                style={{ fontFamily: "Baloo 2, cursive" }}
-              >
+              <p className="text-sm text-gray-500 mb-6 font-body">
                 Tous les points et les series de jours seront remis a zero.
               </p>
               <div className="flex gap-4 justify-center">
@@ -348,15 +297,13 @@ export function ParentalDashboardPage() {
                     playClickSound();
                     setShowResetConfirm(false);
                   }}
-                  className="px-8 py-3 rounded-full bg-gray-200 text-gray-700 font-black hover:bg-gray-300 transition-all active:scale-95"
-                  style={{ fontFamily: "Fredoka, cursive" }}
+                  className="px-8 py-3 rounded-full bg-gray-200 text-gray-700 font-black hover:bg-gray-300 transition-all active:scale-95 font-display"
                 >
                   Annuler
                 </button>
                 <button
                   onClick={handleResetPoints}
-                  className="px-8 py-3 rounded-full bg-red-500 text-white font-black hover:bg-red-600 transition-all active:scale-95"
-                  style={{ fontFamily: "Fredoka, cursive" }}
+                  className="px-8 py-3 rounded-full bg-red-500 text-white font-black hover:bg-red-600 transition-all active:scale-95 font-display"
                 >
                   Confirmer
                 </button>

@@ -34,10 +34,7 @@ export function PointsNotification({
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
       }`}
     >
-      <div
-        className="bg-white rounded-3xl shadow-2xl px-8 py-6 border-4 border-sun animate-pop-in"
-        style={{ fontFamily: "Fredoka, cursive" }}
-      >
+      <div className="bg-white rounded-3xl shadow-2xl px-8 py-6 border-4 border-sun animate-pop-in font-display">
         <div className="flex items-center gap-4">
           <span className="text-6xl animate-bounce-playful">⭐</span>
           <div>

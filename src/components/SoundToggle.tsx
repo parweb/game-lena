@@ -13,9 +13,8 @@ export function SoundToggle() {
       onClick={toggle}
       aria-pressed={!muted}
       aria-label={muted ? "Activer le son" : "Couper le son"}
-      className="fixed bottom-6 right-6 z-50 bg-white/90 backdrop-blur-sm border-4 border-candy-purple rounded-full w-10 h-10 md:w-14 md:h-14 flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all active:scale-95"
+      className="fixed bottom-6 right-6 z-50 bg-white/90 backdrop-blur-sm border-4 border-candy-purple rounded-full w-10 h-10 md:w-14 md:h-14 flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all active:scale-95 font-display"
       title={muted ? "Activer le son" : "Couper le son"}
-      style={{ fontFamily: "Fredoka, cursive" }}
     >
       <span className="text-xl md:text-3xl">{muted ? "🔇" : "🔊"}</span>
     </button>

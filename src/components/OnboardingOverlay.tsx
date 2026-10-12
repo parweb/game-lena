@@ -173,8 +173,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
         {/* Skip button */}
         <button
           onClick={handleSkip}
-          className="absolute top-6 right-6 text-sm font-bold text-candy-purple/60 hover:text-candy-purple transition-colors z-10"
-          style={{ fontFamily: "Baloo 2, cursive" }}
+          className="absolute top-6 right-6 text-sm font-bold text-candy-purple/60 hover:text-candy-purple transition-colors z-10 font-body"
         >
           Passer &raquo;
         </button>
@@ -194,17 +193,13 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
           {/* Title */}
           <h2
             id="onboarding-title"
-            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-4"
-            style={{ fontFamily: "Fredoka, cursive" }}
+            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-4 font-display"
           >
             {step.title}
           </h2>
 
           {/* Description */}
-          <p
-            className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-8 max-w-md mx-auto"
-            style={{ fontFamily: "Baloo 2, cursive" }}
-          >
+          <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-8 max-w-md mx-auto font-body">
             {step.description}
           </p>
 
@@ -231,8 +226,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
             {currentStep > 0 && (
               <button
                 onClick={handlePrev}
-                className="px-6 py-3 rounded-full text-xl font-black border-4 border-candy-purple text-candy-purple bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all"
-                style={{ fontFamily: "Fredoka, cursive" }}
+                className="px-6 py-3 rounded-full text-xl font-black border-4 border-candy-purple text-candy-purple bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all font-display"
               >
                 &larr; Pr&eacute;c&eacute;dent
               </button>
@@ -240,9 +234,8 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
             <button
               onClick={handleNext}
-              className="px-8 py-3 rounded-full text-xl font-black text-white shadow-lg hover:shadow-xl active:scale-95 transition-all"
+              className="px-8 py-3 rounded-full text-xl font-black text-white shadow-lg hover:shadow-xl active:scale-95 transition-all font-display"
               style={{
-                fontFamily: "Fredoka, cursive",
                 background: "linear-gradient(135deg, #C06FF0, #FF6B9D)",
               }}
             >

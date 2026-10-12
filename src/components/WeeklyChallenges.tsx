@@ -62,17 +62,11 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
           <span className="text-4xl animate-bounce-playful" aria-hidden="true">
             🏅
           </span>
-          <h2
-            className="text-2xl md:text-3xl font-black text-foreground"
-            style={{ fontFamily: "Fredoka, cursive" }}
-          >
+          <h2 className="text-2xl md:text-3xl font-black text-foreground font-display">
             Defis de la semaine
           </h2>
         </div>
-        <span
-          className="text-lg font-bold text-gold bg-white/60 px-4 py-1 rounded-full"
-          style={{ fontFamily: "Baloo 2, cursive" }}
-        >
+        <span className="text-lg font-bold text-gold bg-white/60 px-4 py-1 rounded-full font-body">
           Semaine {weekNum}
         </span>
       </div>
@@ -108,16 +102,10 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                   {challenge.emoji}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <h3
-                    className="text-lg font-black text-foreground truncate"
-                    style={{ fontFamily: "Fredoka, cursive" }}
-                  >
+                  <h3 className="text-lg font-black text-foreground truncate font-display">
                     {challenge.title}
                   </h3>
-                  <p
-                    className="text-sm font-bold text-gray-500 truncate"
-                    style={{ fontFamily: "Baloo 2, cursive" }}
-                  >
+                  <p className="text-sm font-bold text-gray-500 truncate font-body">
                     {challenge.description}
                   </p>
                 </div>
@@ -127,10 +115,9 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
               <div className="mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <span
-                    className="text-sm font-black"
+                    className="text-sm font-black font-display"
                     style={{
                       color: isCompleted ? "#4CAF50" : userColor,
-                      fontFamily: "Fredoka, cursive",
                     }}
                   >
                     {Math.min(progress, challenge.target)}/{challenge.target}
@@ -165,10 +152,9 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
               {/* Recompense / Bouton */}
               <div className="flex items-center justify-between">
                 <span
-                  className="text-sm font-bold"
+                  className="text-sm font-bold font-body"
                   style={{
                     color: "#B8860B",
-                    fontFamily: "Baloo 2, cursive",
                   }}
                 >
                   🎁 +{challenge.reward} points
@@ -180,10 +166,9 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                       playSparkleSound();
                       handleClaimReward(challenge);
                     }}
-                    className="text-sm font-black text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg"
+                    className="text-sm font-black text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg font-display"
                     style={{
                       background: "linear-gradient(135deg, #FFD700, #FFA000)",
-                      fontFamily: "Fredoka, cursive",
                     }}
                   >
                     Recuperer !

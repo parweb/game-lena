@@ -57,10 +57,9 @@ export function GamePlayer({
     >
       {/* Magical Top Bar */}
       <div
-        className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden"
+        className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden font-display"
         style={{
           background: "linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)",
-          fontFamily: "Fredoka, cursive",
         }}
       >
         {/* Animated sparkles background */}
@@ -129,10 +128,9 @@ export function GamePlayer({
                 <span className="text-5xl">{user.avatar}</span>
                 <div className="text-left">
                   <p
-                    className="text-2xl font-black"
+                    className="text-2xl font-black font-display"
                     style={{
                       color: user.color,
-                      fontFamily: "Fredoka, cursive",
                     }}
                   >
                     {user.name}

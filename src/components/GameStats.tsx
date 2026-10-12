@@ -27,10 +27,7 @@ export function GameStats({ userId, userColor }: GameStatsProps) {
         animationDelay: "0.28s",
       }}
     >
-      <div
-        className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-foreground"
-        style={{ fontFamily: "Fredoka, cursive" }}
-      >
+      <div className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-foreground font-display">
         <span>
           🎮 {stats.totalGamesPlayed}{" "}
           {stats.totalGamesPlayed > 1 ? "parties" : "partie"}

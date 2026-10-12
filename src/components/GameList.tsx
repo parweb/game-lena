@@ -104,10 +104,9 @@ export function GameList({
           <button
             onClick={handleBackClick}
             onMouseEnter={playHoverSound}
-            className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 transition-all active:scale-95 shadow-2xl animate-pop-in"
+            className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 transition-all active:scale-95 shadow-2xl animate-pop-in font-display"
             style={{
               backgroundColor: user.color,
-              fontFamily: "Fredoka, cursive",
             }}
           >
             ← Retour
@@ -126,13 +125,10 @@ export function GameList({
             <span className="text-7xl animate-bounce-playful">
               {user.avatar}
             </span>
-            <div
-              style={{ fontFamily: "Baloo 2, cursive" }}
-              className="text-left"
-            >
+            <div className="text-left font-body">
               <p
-                className="text-4xl font-black"
-                style={{ color: user.color, fontFamily: "Fredoka, cursive" }}
+                className="text-4xl font-black font-display"
+                style={{ color: user.color }}
               >
                 {user.name}
               </p>
@@ -154,9 +150,8 @@ export function GameList({
               style={{ backgroundColor: user.color }}
             ></div>
             <h1
-              className="relative text-7xl md:text-8xl font-black text-transparent bg-clip-text animate-bounce-playful"
+              className="relative text-7xl md:text-8xl font-black text-transparent bg-clip-text animate-bounce-playful font-display"
               style={{
-                fontFamily: "Fredoka, cursive",
                 backgroundImage: `linear-gradient(135deg, ${user.color}, #FF6B9D, #C06FF0)`,
               }}
             >
@@ -180,9 +175,8 @@ export function GameList({
                 playClickSound();
                 setFilter(btn.value);
               }}
-              className="text-xl font-black py-3 px-6 rounded-full shadow-lg transform hover:scale-110 transition-all active:scale-95"
+              className="text-xl font-black py-3 px-6 rounded-full shadow-lg transform hover:scale-110 transition-all active:scale-95 font-display"
               style={{
-                fontFamily: "Fredoka, cursive",
                 backgroundColor: filter === btn.value ? user.color : "white",
                 color: filter === btn.value ? "white" : "#2D1B4E",
                 border: `3px solid ${filter === btn.value ? user.color : "#e5e7eb"}`,
@@ -207,10 +201,7 @@ export function GameList({
         {filteredGames.length === 0 && (
           <div className="col-span-full text-center py-16">
             <p className="text-6xl mb-4">🎮</p>
-            <p
-              className="text-3xl font-black text-foreground"
-              style={{ fontFamily: "Fredoka, cursive" }}
-            >
+            <p className="text-3xl font-black text-foreground font-display">
               Pas encore de jeux dans cette catégorie!
             </p>
           </div>
@@ -259,10 +250,9 @@ export function GameList({
 
                   {/* Difficulty Badge */}
                   <div
-                    className="absolute top-6 right-6 text-white font-black text-xl py-3 px-6 rounded-full shadow-2xl z-10 transform group-hover:scale-110 transition-transform"
+                    className="absolute top-6 right-6 text-white font-black text-xl py-3 px-6 rounded-full shadow-2xl z-10 transform group-hover:scale-110 transition-transform font-display"
                     style={{
                       backgroundColor: difficulty.color,
-                      fontFamily: "Fredoka, cursive",
                     }}
                   >
                     {difficulty.emoji} {difficulty.label}
@@ -284,16 +274,10 @@ export function GameList({
 
                 {/* Game Info */}
                 <div className="p-8">
-                  <h3
-                    className="text-4xl font-black text-foreground mb-4 group-hover:scale-105 transition-transform"
-                    style={{ fontFamily: "Fredoka, cursive" }}
-                  >
+                  <h3 className="text-4xl font-black text-foreground mb-4 group-hover:scale-105 transition-transform font-display">
                     {game.thumbnail} {game.title}
                   </h3>
-                  <p
-                    className="text-2xl font-bold text-gray-600"
-                    style={{ fontFamily: "Baloo 2, cursive" }}
-                  >
+                  <p className="text-2xl font-bold text-gray-600 font-body">
                     {game.description}
                   </p>
                 </div>
