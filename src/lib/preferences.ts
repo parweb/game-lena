@@ -27,3 +27,10 @@ const parentalPinStore = createStore<string | null>({
 export function getParentalPin(): string {
   return parentalPinStore.get() || DEFAULT_PARENTAL_PIN;
 }
+
+// Changer le code de l'espace parents : 4 chiffres, sinon il est refusé
+export function setParentalPin(pin: string): boolean {
+  if (!/^\d{4}$/.test(pin)) return false;
+  parentalPinStore.set(pin);
+  return true;
+}

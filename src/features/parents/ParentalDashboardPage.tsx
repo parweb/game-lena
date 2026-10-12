@@ -4,7 +4,8 @@ import { playClickSound, playWhooshSound } from "../../lib/sounds";
 import { resetAllProgress } from "../players/usersStore";
 import { useUsers } from "../players/useUsers";
 import { getBadge } from "../players/badges";
-import { getParentalPin } from "../../lib/preferences";
+import { getParentalPin, setParentalPin } from "../../lib/preferences";
+import { PinPad } from "./PinPad";
 
 function formatRelativeDate(lastActivity?: number): string {
   if (!lastActivity) return "Jamais";
@@ -18,103 +19,14 @@ function formatRelativeDate(lastActivity?: number): string {
   return `Il y a ${days} jours`;
 }
 
-function PinEntry({ onSuccess }: { onSuccess: () => void }) {
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState(false);
-
-  const handleDigitClick = (digit: string) => {
-    playClickSound();
-    if (pin.length < 4) {
-      const newPin = pin + digit;
-      setPin(newPin);
-      setError(false);
-
-      if (newPin.length === 4) {
-        if (newPin === getParentalPin()) {
-          onSuccess();
-        } else {
-          setError(true);
-          setTimeout(() => {
-            setPin("");
-            setError(false);
-          }, 800);
-        }
-      }
-    }
-  };
-
-  const handleDelete = () => {
-    playClickSound();
-    setPin(pin.slice(0, -1));
-    setError(false);
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-blue-50">
-      <div className="card-candy p-10 max-w-sm w-full text-center animate-pop-in">
-        <h2 className="text-3xl font-black text-foreground mb-2 font-display">
-          🔒 Espace Parents
-        </h2>
-        <p className="text-lg text-gray-500 mb-8 font-body">
-          Entrez le code PIN
-        </p>
-
-        {/* PIN dots */}
-        <div className="flex justify-center gap-4 mb-8">
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className={`w-5 h-5 rounded-full transition-all ${
-                error
-                  ? "bg-red-400 animate-bounce-playful"
-                  : i < pin.length
-                    ? "bg-purple-500 scale-110"
-                    : "bg-gray-200"
-              }`}
-            />
-          ))}
-        </div>
-
-        {error && (
-          <p className="text-red-500 text-sm mb-4 font-bold font-body">
-            Code incorrect
-          </p>
-        )}
-
-        {/* Numpad */}
-        <div className="grid grid-cols-3 gap-3">
-          {["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "←"].map(
-            (digit, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  if (digit === "←") handleDelete();
-                  else if (digit !== "") handleDigitClick(digit);
-                }}
-                disabled={digit === ""}
-                className={`h-14 rounded-2xl text-2xl font-black transition-all ${
-                  digit === ""
-                    ? "invisible"
-                    : digit === "←"
-                      ? "bg-gray-200 text-gray-600 hover:bg-gray-300 active:scale-95"
-                      : "bg-purple-100 text-purple-700 hover:bg-purple-200 active:scale-95"
-                } font-display`}
-              >
-                {digit}
-              </button>
-            ),
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function ParentalDashboardPage() {
   const go = useAppNavigate();
   const [authenticated, setAuthenticated] = useState(false);
   const users = useUsers();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  // Changement de code : null, puis le nouveau code à confirmer
+  const [pinChange, setPinChange] = useState<{ newPin?: string } | null>(null);
+  const [pinChanged, setPinChanged] = useState(false);
 
   const handleBack = () => {
     playWhooshSound();
@@ -137,7 +49,59 @@ export function ParentalDashboardPage() {
         >
           <span className="text-2xl">⬅️</span>
         </button>
-        <PinEntry onSuccess={() => setAuthenticated(true)} />
+        <PinPad
+          title="🔒 Espace Parents"
+          subtitle="Entrez le code PIN"
+          errorMessage="Code incorrect"
+          onComplete={(pin) => {
+            const valid = pin === getParentalPin();
+            if (valid) setAuthenticated(true);
+            return valid;
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (pinChange) {
+    const { newPin } = pinChange;
+    return (
+      <div className="relative">
+        <button
+          onClick={() => {
+            playClickSound();
+            setPinChange(null);
+          }}
+          className="absolute top-6 left-6 z-10 bg-white/80 backdrop-blur-sm rounded-full p-3 shadow-lg hover:scale-110 transition-transform active:scale-95"
+          title="Annuler"
+        >
+          <span className="text-2xl">⬅️</span>
+        </button>
+        {newPin === undefined ? (
+          <PinPad
+            key="new"
+            title="🔑 Nouveau code"
+            subtitle="Choisissez un code à 4 chiffres"
+            errorMessage="Code refusé"
+            onComplete={(pin) => {
+              setPinChange({ newPin: pin });
+              return true;
+            }}
+          />
+        ) : (
+          <PinPad
+            key="confirm"
+            title="🔑 Nouveau code"
+            subtitle="Saisissez-le une seconde fois"
+            errorMessage="Les deux codes sont différents"
+            onComplete={(pin) => {
+              if (pin !== newPin || !setParentalPin(pin)) return false;
+              setPinChange(null);
+              setPinChanged(true);
+              return true;
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -266,6 +230,27 @@ export function ParentalDashboardPage() {
 
         {/* Actions */}
         <div className="animate-pop-in" style={{ animationDelay: "0.3s" }}>
+          {pinChanged && (
+            <p
+              role="status"
+              className="text-center text-lg font-black text-success mb-4 font-display"
+            >
+              ✅ Code modifié
+            </p>
+          )}
+          <button
+            onClick={() => {
+              playClickSound();
+              setPinChanged(false);
+              setPinChange({});
+            }}
+            className="w-full card-candy p-4 mb-4 text-center hover:scale-[1.02] transition-transform active:scale-[0.98]"
+            style={{ borderColor: "var(--color-candy-purple)" }}
+          >
+            <span className="text-lg font-black text-candy-purple font-display">
+              🔑 Changer le code
+            </span>
+          </button>
           {!showResetConfirm ? (
             <button
               onClick={() => {

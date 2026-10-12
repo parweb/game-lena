@@ -401,6 +401,45 @@ async function run(page: Page): Promise<void> {
   await sleep(200);
   check("remise à zéro des points", await points(page, "lena"), 0);
 
+  // Changer le code de l'espace parents : saisie, confirmation, puis l'ancien est refusé
+  const typeCode = async (code: string) => {
+    for (const digit of code) {
+      await clickText(page, digit, { exact: true });
+    }
+  };
+  const waitForText = (text: string) =>
+    page.waitForFunction(
+      (text) => document.body.innerText.includes(text),
+      { timeout: 5000 },
+      text,
+    );
+  await clickText(page, "Changer le code");
+  await waitForText("Choisissez un code");
+  await typeCode("4321");
+  await waitForText("une seconde fois");
+  await typeCode("4321");
+  await waitForText("Code modifié");
+  check(
+    "code parental changé",
+    await stored(page, "game-lena-parental-pin"),
+    "4321",
+  );
+
+  await page.goto(`${BASE}/parents`, { waitUntil: "networkidle0" });
+  await typeCode("1234");
+  await waitForText("Code incorrect");
+  check(
+    "ancien code refusé",
+    await page.evaluate(
+      () => !document.body.innerText.includes("Statistiques Famille"),
+    ),
+    true,
+  );
+  await sleep(1000);
+  await typeCode("4321");
+  await waitForText("Statistiques Famille");
+  check("nouveau code accepté", true, true);
+
   // Créer, modifier puis supprimer un joueur
   await page.goto(`${BASE}/games`, { waitUntil: "networkidle0" });
   await clickText(page, "Retour");
