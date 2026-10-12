@@ -7,6 +7,7 @@ import { ParentalDashboardPage } from "./pages/ParentalDashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PointsNotificationManager } from "./components/PointsNotificationManager";
 import { SoundToggle } from "./components/SoundToggle";
+import { RequireUser } from "./components/RequireUser";
 import "./index.css";
 
 export function App() {
@@ -16,8 +17,10 @@ export function App() {
       <SoundToggle />
       <Routes>
         <Route path="/" element={<UserSelectionPage />} />
-        <Route path="/games" element={<GameListPage />} />
-        <Route path="/play/:gameId" element={<GamePlayerPage />} />
+        <Route element={<RequireUser />}>
+          <Route path="/games" element={<GameListPage />} />
+          <Route path="/play/:gameId" element={<GamePlayerPage />} />
+        </Route>
         <Route path="/edit-profile/:userId" element={<ProfileEditorPage />} />
         <Route path="/parents" element={<ParentalDashboardPage />} />
         <Route path="*" element={<NotFoundPage />} />

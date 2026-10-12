@@ -11,7 +11,7 @@ import { startGameSession } from "../store/progress";
 
 interface GamePlayerProps {
   game: Game;
-  user: User | null;
+  user: User;
   onBack: () => void;
   onUserClick?: () => void;
 }
@@ -38,9 +38,7 @@ export function GamePlayer({
     playClickSound();
 
     // Record the play and award points for starting a game
-    if (user) {
-      startGameSession(user.id, game.id);
-    }
+    startGameSession(user.id, game.id);
   }, [user, game]);
 
   const handleBack = () => {
@@ -112,7 +110,7 @@ export function GamePlayer({
             </p>
             <p className="text-3xl font-black text-foreground">{game.title}</p>
           </div>
-          {user && onUserClick && (
+          {onUserClick && (
             <>
               <div className="h-12 w-px bg-gray-300 mx-2"></div>
               <button

@@ -412,10 +412,13 @@ async function run(page: Page): Promise<void> {
     `${BASE}/games/koala-biquette.html`,
   );
 
-  // Jeu inconnu : deux redirections s'enchaînent, sans erreur
+  // Jeu inconnu : page introuvable, sans redirection en chaîne
   await page.goto(`${BASE}/play/pas-un-jeu`, { waitUntil: "networkidle0" });
-  await waitForPath(page, "/games");
-  check("jeu inconnu → liste des jeux", new URL(page.url()).pathname, "/games");
+  check(
+    "jeu inconnu → page introuvable",
+    await page.evaluate(() => document.body.innerText.includes("Oups !")),
+    true,
+  );
   await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
   await gameFrame(page, "koala-biquette");
 
