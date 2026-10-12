@@ -263,15 +263,11 @@
       <span class="star">⭐</span> <span id="victoryCount">0</span>
     </div>
 
-    <!-- Boutons de contrôle -->
+    <!-- Bouton du jeu : le son et le plein écran sont dans l'en-tête de l'application -->
     <div class="controls">
       <button class="control-btn" id="dayNightBtn" title="Mode Jour/Nuit">
         🌙
       </button>
-      <button class="control-btn" id="fullscreenBtn" title="Plein écran">
-        ⛶
-      </button>
-      <button class="control-btn" id="soundBtn" title="Son">🔊</button>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -314,10 +310,6 @@
       let isNightMode = false;
       const dayNightBtn = document.getElementById("dayNightBtn");
 
-      // Mode Son activé/désactivé
-      let soundEnabled = true;
-      const soundBtn = document.getElementById("soundBtn");
-
       // Ralentissement progressif du tapis
       let baseConveyorSpeed = 2.5 - victoryCount * 0.1; // Plus lent au début
       if (baseConveyorSpeed < 0.8) baseConveyorSpeed = 0.8; // Minimum
@@ -337,16 +329,8 @@
       // Système audio
       const audioContext = GameKit.audio.context();
 
-      // Wrapper pour vérifier si le son est activé
-      function playSoundIfEnabled(soundFunction) {
-        if (soundEnabled) {
-          soundFunction();
-        }
-      }
-
       // Son pour le koala (son grave et doux)
       function playKoalaSound() {
-        if (!soundEnabled) return;
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
 
@@ -2573,32 +2557,13 @@
         }
       });
 
-      // ========== EVENT LISTENERS POUR LES BOUTONS ==========
+      // ========== EVENT LISTENER DU BOUTON JOUR/NUIT ==========
 
       // Bouton Jour/Nuit
       dayNightBtn.addEventListener("click", () => {
         isNightMode = !isNightMode;
         dayNightBtn.textContent = isNightMode ? "☀️" : "🌙";
         playPickupSound();
-      });
-
-      // Bouton Plein écran
-      fullscreenBtn.addEventListener("click", () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen();
-          fullscreenBtn.textContent = "🗗";
-        } else {
-          document.exitFullscreen();
-          fullscreenBtn.textContent = "⛶";
-        }
-        playPickupSound();
-      });
-
-      // Bouton Son
-      soundBtn.addEventListener("click", () => {
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
-        if (soundEnabled) playPickupSound();
       });
 
       // ========== FIN EVENT LISTENERS ==========
