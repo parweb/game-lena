@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PointsNotification } from "./PointsNotification";
 
 interface Notification {
@@ -45,9 +45,11 @@ export function PointsNotificationManager() {
     };
   }, []);
 
-  const removeNotification = (id: string) => {
+  // Identité stable : sinon chaque nouvelle notification relancerait
+  // la minuterie de toutes les autres
+  const removeNotification = useCallback((id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
+  }, []);
 
   return (
     <>
@@ -62,9 +64,10 @@ export function PointsNotificationManager() {
           }}
         >
           <PointsNotification
+            id={notification.id}
             points={notification.points}
             reason={notification.reason}
-            onComplete={() => removeNotification(notification.id)}
+            onComplete={removeNotification}
           />
         </div>
       ))}

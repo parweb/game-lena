@@ -309,6 +309,15 @@ async function run(page: Page): Promise<void> {
     await points(page, "lena"),
     expected,
   );
+  const toastTops = await page.$$eval('[role="status"]', (toasts) =>
+    toasts.map((toast) => Math.round(toast.getBoundingClientRect().top)),
+  );
+  check("plusieurs notifications affichées", toastTops.length >= 2, true);
+  check(
+    "notifications empilées, pas superposées",
+    new Set(toastTops).size,
+    toastTops.length,
+  );
   const weekly = JSON.parse(
     (await stored(page, "game-lena-challenges")) ?? "{}",
   );
