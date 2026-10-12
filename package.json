@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot --watch src/index.ts",
-    "start": "NODE_ENV=production bun src/index.ts",
+    "dev": "bun --hot --watch server/index.ts",
+    "start": "NODE_ENV=production bun server/index.ts",
     "test": "bun test"
   },
   "dependencies": {

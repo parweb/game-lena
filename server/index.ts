@@ -1,6 +1,6 @@
 import { serve } from "bun";
 import { file } from "bun";
-import index from "./index.html";
+import index from "../src/index.html";
 import { join } from "path";
 import { generatePreview } from "./preview-generator";
 
