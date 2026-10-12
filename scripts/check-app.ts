@@ -295,6 +295,13 @@ async function run(page: Page): Promise<void> {
     ),
     true,
   );
+  check(
+    "notification en français",
+    await page.evaluate(() =>
+      document.body.innerText.includes("Niveau terminé"),
+    ),
+    true,
+  );
 
   await frame.evaluate(() =>
     window.parent.postMessage(

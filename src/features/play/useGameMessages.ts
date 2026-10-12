@@ -6,6 +6,7 @@ import {
   playBoingSound,
 } from "../../lib/sounds";
 import { awardPoints } from "../progress/progress";
+import { eventLabel } from "./eventLabel";
 import { newRun, parseGameMessage, scoreEvent } from "../../../shared/protocol";
 
 export function useGameMessages(gameId: string) {
@@ -36,9 +37,7 @@ export function useGameMessages(gameId: string) {
 
       if (points > 0 && user) {
         // Add points with reason
-        const reason =
-          message.data?.achievement || message.data?.action || message.event;
-        awardPoints(user.id, points, { reason, gameId });
+        awardPoints(user.id, points, { reason: eventLabel(message), gameId });
 
         // Play sound based on event type
         switch (message.event) {
