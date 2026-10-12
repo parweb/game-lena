@@ -8,6 +8,7 @@ import {
 import { useEffect, useRef, useMemo } from "react";
 import { useGameMessages } from "./useGameMessages";
 import { startGameSession } from "../progress/progress";
+import { GameControls } from "./GameControls";
 
 interface GamePlayerProps {
   game: Game;
@@ -54,7 +55,7 @@ export function GamePlayer({
       }}
     >
       {/* Magical Top Bar */}
-      <div
+      <header
         className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden font-display"
         style={{
           background: "linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)",
@@ -142,9 +143,11 @@ export function GamePlayer({
           )}
         </div>
 
-        {/* Spacer for layout balance */}
-        <div className="w-48"></div>
-      </div>
+        {/* Son et plein écran : les mêmes commandes pour tous les jeux */}
+        <div className="w-48 flex justify-end">
+          <GameControls />
+        </div>
+      </header>
 
       {/* Game Container with fancy border */}
       <div className="flex-1 relative p-4 overflow-hidden">

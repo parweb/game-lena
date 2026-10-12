@@ -400,10 +400,75 @@ async function run(page: Page): Promise<void> {
   await sleep(200);
   check("son du jeu rétabli", await gameVolume(), 1);
 
+  // Son et plein écran : dans l'en-tête du jeu, une seule fois, pour tous les jeux
+  check(
+    "son et plein écran dans l'en-tête",
+    await page.evaluate(() => {
+      const inHeader = (label: string) =>
+        document.querySelectorAll(`header button[aria-label="${label}"]`)
+          .length === 1 &&
+        document.querySelectorAll(`button[aria-label="${label}"]`).length === 1;
+      return inHeader("Couper le son") && inHeader("Plein écran");
+    }),
+    true,
+  );
+  // Le plein écran exige un vrai geste : clic de souris, ou appui en mode tablette
+  const press = async (selector: string) => {
+    if (tablet) {
+      const problem = await tapElement(page, page, selector);
+      if (problem) tapProblems.push(problem);
+    } else {
+      await page.click(selector);
+    }
+  };
+  await press('button[aria-label="Plein écran"]');
+  await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
+  check(
+    "plein écran : le jeu et son en-tête",
+    await page.evaluate(
+      () =>
+        document.fullscreenElement !== null &&
+        document.fullscreenElement.querySelector("iframe") !== null &&
+        document.fullscreenElement.querySelector(
+          'header button[aria-label="Quitter le plein écran"]',
+        ) !== null,
+    ),
+    true,
+  );
+  // Ce que l'application affiche par-dessus le jeu reste visible en plein écran
+  await page.waitForSelector('[role="status"]', { hidden: true });
+  await frame.evaluate(() => (window as any).GameAPI.itemCollected("étoile"));
+  await sleep(300);
+  expected += EVENT_POINTS.ITEM_COLLECTED;
+  check(
+    "plein écran : les points gagnés restent affichés",
+    await page.evaluate(() => {
+      const toast = document.querySelector('[role="status"]');
+      return toast !== null && document.fullscreenElement!.contains(toast);
+    }),
+    true,
+  );
+  await press('button[aria-label="Quitter le plein écran"]');
+  await page.waitForSelector('button[aria-label="Plein écran"]');
+  check(
+    "plein écran quitté",
+    await page.evaluate(() => document.fullscreenElement === null),
+    true,
+  );
+  // Le bouton n'existe que dans un jeu : en sortir ne laisse pas l'écran en plein écran
+  await press('button[aria-label="Plein écran"]');
+  await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
+
   // Retour à la liste : le total suit
   await clickText(page, "Retour");
   await waitForPath(page, "/games");
   await page.waitForSelector(gameCards);
+  await sleep(300);
+  check(
+    "quitter le jeu quitte le plein écran",
+    await page.evaluate(() => document.fullscreenElement === null),
+    true,
+  );
   check(
     "total affiché dans la liste",
     await page.evaluate(

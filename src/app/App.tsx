@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { UserSelectionPage } from "../features/players/UserSelectionPage";
 import { GameListPage } from "../features/catalog/GameListPage";
 import { GamePlayerPage } from "../features/play/GamePlayerPage";
@@ -10,11 +10,17 @@ import { SoundToggle } from "../ui/SoundToggle";
 import { RequireUser } from "./RequireUser";
 import "../index.css";
 
+// Sur la page d'un jeu, le son se règle dans l'en-tête, à côté du plein écran
+function FloatingSoundToggle() {
+  const { pathname } = useLocation();
+  return pathname.startsWith("/play/") ? null : <SoundToggle />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <PointsNotificationManager />
-      <SoundToggle />
+      <FloatingSoundToggle />
       <Routes>
         <Route path="/" element={<UserSelectionPage />} />
         <Route element={<RequireUser />}>
