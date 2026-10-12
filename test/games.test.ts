@@ -50,6 +50,14 @@ describe("conventions des jeux", () => {
     expect(offenders(/\.destination\b/)).toEqual([]);
   });
 
+  test("aucun jeu n'a son propre bouton de son ou de plein écran", () => {
+    expect(
+      offenders(/requestFullscreen|exitFullscreen|fullscreenElement/),
+    ).toEqual([]);
+    expect(offenders(/id="(?:soundBtn|fullscreenBtn|muteBtn)"/)).toEqual([]);
+    expect(offenders(/soundEnabled|soundOn\b|toggleSound/)).toEqual([]);
+  });
+
   test("aucun jeu n'écrit lui-même dans localStorage", () => {
     expect(offenders(/\blocalStorage\b/)).toEqual([]);
   });

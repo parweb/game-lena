@@ -187,7 +187,7 @@ export function GamePlayer({
             sandbox="allow-scripts allow-same-origin"
             className="relative w-full h-full border-0 rounded-2xl bg-white"
             title={game.title}
-            allow="autoplay; fullscreen"
+            allow="autoplay"
           />
         </div>
       </div>
