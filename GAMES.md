@@ -127,7 +127,7 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 
 ## Styles
 
-`_kit/kit.css` déclare les polices locales : **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres). Aucun jeu ne charge quoi que ce soit depuis Internet.
+`_kit/kit.css` est la base de tous les jeux : la remise à zéro commune (`box-sizing`, page sans marge ni défilement, pas de sélection de texte) et les polices locales, **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres). Aucun jeu ne charge quoi que ce soit depuis Internet.
 
 `_kit/template.css` contient le gabarit des jeux à écrans : écran de démarrage (`#startScreen`, `.start-panel`, `.rules`), boutons (`.btn`, `.btn-play`, `.btn-restart`), barre de score (`#hud`, `.hud-item`), canvas des confettis. Un jeu du gabarit ne redéfinit pas ces règles : il donne ses couleurs par des variables dans `:root`.
 

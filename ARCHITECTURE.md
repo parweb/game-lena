@@ -106,7 +106,7 @@ Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil
 | Fichier        | Rôle                                                                           |
 | -------------- | ------------------------------------------------------------------------------ |
 | `kit.js`       | `GameAPI` (événements), `GameKit.confetti`, `GameKit.audio`, `GameKit.storage` |
-| `kit.css`      | Polices locales                                                                |
+| `kit.css`      | Remise à zéro commune et polices locales                                       |
 | `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                   |
 | `fonts/`       | Fichiers de polices, utilisés aussi par l'application                          |
 
