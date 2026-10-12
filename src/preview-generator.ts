@@ -10,7 +10,6 @@ const CACHE_DIR = join(process.cwd(), "public", "previews");
 
 // Mapping of game IDs to their file paths
 const gameFiles: Record<string, string> = {
-  "koala-basic": "games/jeu-koala-biquette.html",
   "koala-advanced": "games/jeu-koala-biquette-advanced.html",
   "falling-cube": "games/failling-cube.html",
   "trackpad-carnival": "games/jeu-trackpad-carnaval.html",
