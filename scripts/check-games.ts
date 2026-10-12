@@ -1,14 +1,16 @@
 #!/usr/bin/env bun
 // Ouvre chaque jeu du catalogue dans Chrome headless et vérifie qu'il démarre :
 // pas d'erreur JavaScript, kit chargé, début de manche signalé à l'application,
-// confettis dessinés, un seul contexte audio dont la sortie suit le réglage son,
-// sauvegardes rangées par jeu et par joueur.
+// aide ouverte à la demande avec le jeu en pause derrière, confettis dessinés,
+// un seul contexte audio dont la sortie suit le réglage son, sauvegardes rangées
+// par jeu et par joueur.
 //
 //   bun run check-games [ids de jeux...]
 //   bun run check-games --tablet [ids...]     tablette émulée (iPad en paysage), appuis tactiles
 //   bun run check-games --portrait [ids...]   la même, tenue en portrait
 import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
+import { gameCommand } from "../shared/protocol";
 import {
   TABLET,
   TABLET_PORTRAIT,
@@ -84,6 +86,112 @@ async function fitsSmallWindow(page: Page): Promise<string[]> {
   if (!measure.centered) problems.push("le pointeur ne tombe pas juste");
   await page.setViewport({ width: 1280, height: 720 });
   await sleep(200);
+  return problems;
+}
+
+// L'aide : fermée à l'ouverture du jeu, ouverte à la demande de l'application,
+// et le jeu attend derrière (animations, minuteries, horloge) jusqu'à sa fermeture
+async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
+  const problems: string[] = [];
+  const helpShown = () =>
+    page.evaluate(() => {
+      const help = document.getElementById("help");
+      return help !== null && getComputedStyle(help).display !== "none";
+    });
+  if (await helpShown()) problems.push("aide affichée d'elle-même");
+
+  // Témoins de ce qui tourne dans le jeu : une animation et une minuterie
+  await page.evaluate(() => {
+    const probe = { frames: 0, ticks: 0 };
+    (window as any).__probe = probe;
+    const loop = () => {
+      probe.frames++;
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    setInterval(() => probe.ticks++, 30);
+  });
+  const sample = () =>
+    page.evaluate(() => ({
+      ...((window as any).__probe as { frames: number; ticks: number }),
+      clock: performance.now(),
+      events: ((window as any).__gameEvents as string[]).length,
+    }));
+
+  // Ouvert seul, le jeu est sa propre fenêtre parente : la demande lui arrive
+  // comme si elle venait de l'application
+  await page.evaluate(
+    (command) => window.postMessage(command, location.origin),
+    gameCommand("SHOW_HELP"),
+  );
+  await sleep(300);
+  const help = await page.evaluate(() => {
+    const element = document.getElementById("help");
+    if (!element || getComputedStyle(element).display === "none") return null;
+    const rect = element.getBoundingClientRect();
+    return {
+      covers:
+        rect.left <= 0 &&
+        rect.top <= 0 &&
+        rect.right >= window.innerWidth &&
+        rect.bottom >= window.innerHeight,
+      onTop:
+        document.elementFromPoint(5, 5)?.closest("#help") !== null &&
+        document
+          .elementFromPoint(window.innerWidth - 5, window.innerHeight - 5)
+          ?.closest("#help") !== null,
+      text: element.innerText.trim().length,
+      buttons: element.querySelectorAll("button").length,
+    };
+  });
+  if (!help) return [...problems, "aide non ouverte à la demande"];
+  if (!help.covers || !help.onTop) {
+    problems.push("l'aide ne recouvre pas tout le jeu");
+  }
+  if (help.text < 30) problems.push("aide sans explication");
+  if (help.buttons !== 1) {
+    problems.push(`${help.buttons} boutons dans l'aide (un seul attendu)`);
+  }
+
+  const before = await sample();
+  await sleep(400);
+  const during = await sample();
+  if (
+    during.frames !== before.frames ||
+    during.ticks !== before.ticks ||
+    during.clock !== before.clock ||
+    during.events !== before.events
+  ) {
+    problems.push("le jeu continue pendant l'aide");
+  }
+
+  if (realTap) {
+    const problem = await tapElement(page, page, "#help button");
+    if (problem) problems.push(problem);
+  } else {
+    await page.evaluate(() =>
+      document.querySelector<HTMLElement>("#help button")?.click(),
+    );
+  }
+  await sleep(300);
+  if (await helpShown()) {
+    problems.push("aide non refermée par son bouton");
+    return problems;
+  }
+  const resumed = await sample();
+  await sleep(300);
+  const after = await sample();
+  if (
+    after.frames === resumed.frames ||
+    after.ticks === resumed.ticks ||
+    after.clock === resumed.clock
+  ) {
+    problems.push("le jeu ne reprend pas après l'aide");
+  }
+  // Le temps passé dans l'aide ne compte pas pour le jeu
+  if (after.clock - before.clock > 1500) {
+    problems.push("l'horloge du jeu a avancé pendant l'aide");
+  }
   return problems;
 }
 
@@ -259,7 +367,11 @@ async function checkGame(
   await page.goto(`${base}/games/${id}.html`, { waitUntil: "networkidle0" });
   await page.mouse.move(400, 300);
   await page.mouse.move(600, 400);
-  if (device) {
+  // Un jeu qui a son aide démarre seul ; les autres attendent encore leur bouton
+  const selfStarting = (await page.$("#help")) !== null;
+  if (selfStarting) {
+    if (device) await page.touchscreen.tap(400, 300);
+  } else if (device) {
     // Un doigt : appui réel sur le bouton de démarrage, s'il y en a un
     if (await page.$(START_BUTTONS)) {
       const problem = await tapElement(page, page, START_BUTTONS);
@@ -319,6 +431,8 @@ async function checkGame(
       `GAME_STARTED non envoyé (reçu : ${state.events.join(", ") || "rien"})`,
     );
   }
+
+  if (selfStarting) problems.push(...(await checkHelp(page, device !== null)));
 
   // Les confettis du kit se dessinent, que le jeu déclare un canvas ou non
   const confettiPixels = await page.evaluate(async () => {

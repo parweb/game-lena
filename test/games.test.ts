@@ -4,6 +4,7 @@ import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import { games, gameFileName } from "../shared/catalog";
 import { STORAGE_KEYS } from "../src/lib/storageKeys";
+import { GAME_COMMANDS, gameCommand } from "../shared/protocol";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -87,5 +88,13 @@ describe("kit", () => {
     expect(kit).toContain(`"${STORAGE_KEYS.soundMuted}"`);
     expect(kit).toContain(`"${STORAGE_KEYS.selectedUserId}"`);
     expect(kit).toContain(`"${STORAGE_KEYS.gameDataPrefix}"`);
+  });
+
+  test("répond aux demandes de l'application", async () => {
+    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
+    expect(kit).toContain(`"${gameCommand("SHOW_HELP").type}"`);
+    for (const command of GAME_COMMANDS) {
+      expect(kit).toContain(`"${command}"`);
+    }
   });
 });

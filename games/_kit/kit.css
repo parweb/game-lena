@@ -23,3 +23,21 @@ body {
   height: 100%;
   overflow: hidden;
 }
+
+/* Aide du jeu (#help) : fermée tant que l'application ne la demande pas */
+
+#help:not(.open) {
+  display: none;
+}
+
+/* Ouverte, elle passe devant tout le jeu */
+#help.open {
+  z-index: 1000;
+}
+
+/* Pendant la pause, les animations du jeu s'arrêtent ; celles de l'aide continuent */
+.kit-paused *:not(#help, #help *),
+.kit-paused *:not(#help, #help *)::before,
+.kit-paused *:not(#help, #help *)::after {
+  animation-play-state: paused !important;
+}

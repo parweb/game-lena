@@ -28,6 +28,22 @@ export interface GameMessage {
   data?: GameEventData;
 }
 
+// Dans l'autre sens, ce que le shell peut demander à un jeu. Le kit y répond
+// pour tous les jeux : SHOW_HELP ouvre l'explication du jeu (son élément #help)
+// et met le jeu en pause.
+export const GAME_COMMANDS = ["SHOW_HELP"] as const;
+
+export type GameCommandName = (typeof GAME_COMMANDS)[number];
+
+export interface GameCommand {
+  type: "GAME_COMMAND";
+  command: GameCommandName;
+}
+
+export function gameCommand(command: GameCommandName): GameCommand {
+  return { type: "GAME_COMMAND", command };
+}
+
 // Bonus crédité une seule fois par le shell à l'ouverture d'un jeu
 export const START_BONUS = 5;
 

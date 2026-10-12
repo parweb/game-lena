@@ -15,9 +15,223 @@
  *    GameAPI.gameCompleted();      // fin d'une manche (victoire)
  *
  * C'est l'application qui décide des points (barème dans shared/protocol.ts).
+ *
+ * 3. Écrire l'explication du jeu dans un élément #help : c'est le bouton
+ *    « Aide » de l'application qui l'ouvre, et le jeu se met en pause derrière.
  */
 (function () {
   "use strict";
+
+  // ============================================
+  // PAUSE
+  // ============================================
+  // Pendant l'aide, le temps du jeu s'arrête. Animations, minuteries et
+  // horloges passent par les versions ci-dessous : le kit est chargé avant le
+  // code du jeu, qui ne connaît qu'elles et n'a pas de pause à gérer.
+
+  var paused = false;
+  var pausedAt = 0; // heure réelle du début de la pause en cours
+  var pausedAtDate = 0; // la même, à l'horloge de Date
+  var pausedTotal = 0; // durée cumulée des pauses terminées
+  var realNow = performance.now.bind(performance);
+  var realDateNow = Date.now;
+  var realRequestFrame = window.requestAnimationFrame.bind(window);
+  var realCancelFrame = window.cancelAnimationFrame.bind(window);
+  var realSetTimeout = window.setTimeout.bind(window);
+  var realSetInterval = window.setInterval.bind(window);
+  var realClearTimeout = window.clearTimeout.bind(window);
+
+  // Les horloges du jeu ne comptent pas le temps passé en pause, et restent
+  // exactement immobiles pendant qu'elle dure
+  performance.now = function () {
+    return (paused ? pausedAt : realNow()) - pausedTotal;
+  };
+
+  Date.now = function () {
+    return (paused ? pausedAtDate : realDateNow()) - Math.round(pausedTotal);
+  };
+
+  // --- Animations ---
+
+  var frames = {}; // id → { callback, real }
+  var nextFrameId = 1;
+
+  function requestFrame(id) {
+    frames[id].real = realRequestFrame(function (timestamp) {
+      var frame = frames[id];
+      if (!frame) return;
+      delete frames[id];
+      frame.callback(timestamp - pausedTotal);
+    });
+  }
+
+  window.requestAnimationFrame = function (callback) {
+    var id = nextFrameId++;
+    frames[id] = { callback: callback, real: null };
+    if (!paused) requestFrame(id);
+    return id;
+  };
+
+  window.cancelAnimationFrame = function (id) {
+    var frame = frames[id];
+    if (!frame) return;
+    if (frame.real !== null) realCancelFrame(frame.real);
+    delete frames[id];
+  };
+
+  // --- Minuteries ---
+
+  var timers = {}; // id → { id, callback, args, delay, repeat, due, remaining, real }
+  var nextTimerId = 1e9; // loin des identifiants que donne le navigateur
+
+  function arm(timer, delay) {
+    timer.due = realNow() + delay;
+    timer.real = realSetTimeout(function () {
+      // Réarmée avant l'appel : le jeu peut l'arrêter depuis son propre rappel
+      if (timer.repeat) arm(timer, timer.delay);
+      else delete timers[timer.id];
+      timer.callback.apply(window, timer.args);
+    }, delay);
+  }
+
+  function addTimer(callback, delay, args, repeat) {
+    var timer = {
+      id: nextTimerId++,
+      callback: callback,
+      args: args,
+      delay: Math.max(0, Number(delay) || 0),
+      repeat: repeat,
+      due: 0,
+      remaining: 0,
+      real: null,
+    };
+    timers[timer.id] = timer;
+    if (paused) timer.remaining = timer.delay;
+    else arm(timer, timer.delay);
+    return timer.id;
+  }
+
+  window.setTimeout = function (callback, delay) {
+    if (typeof callback !== "function") {
+      return realSetTimeout.apply(window, arguments);
+    }
+    var args = Array.prototype.slice.call(arguments, 2);
+    return addTimer(callback, delay, args, false);
+  };
+
+  window.setInterval = function (callback, delay) {
+    if (typeof callback !== "function") {
+      return realSetInterval.apply(window, arguments);
+    }
+    var args = Array.prototype.slice.call(arguments, 2);
+    return addTimer(callback, delay, args, true);
+  };
+
+  window.clearTimeout = window.clearInterval = function (id) {
+    var timer = timers[id];
+    if (!timer) {
+      realClearTimeout(id);
+      return;
+    }
+    if (timer.real !== null) realClearTimeout(timer.real);
+    delete timers[id];
+  };
+
+  // --- Arrêt et reprise ---
+
+  function pauseGame() {
+    if (paused) return;
+    paused = true;
+    pausedAt = realNow();
+    pausedAtDate = realDateNow();
+    Object.keys(frames).forEach(function (id) {
+      if (frames[id].real !== null) realCancelFrame(frames[id].real);
+      frames[id].real = null;
+    });
+    Object.keys(timers).forEach(function (id) {
+      var timer = timers[id];
+      realClearTimeout(timer.real);
+      timer.remaining = Math.max(0, timer.due - pausedAt);
+      timer.real = null;
+    });
+    // Les animations CSS du jeu s'arrêtent avec lui (règle .kit-paused de kit.css)
+    document.documentElement.classList.add("kit-paused");
+    if (audioContext && audioContext.state === "running") {
+      audioContext.suspend();
+    }
+  }
+
+  function resumeGame() {
+    if (!paused) return;
+    paused = false;
+    pausedTotal += realNow() - pausedAt;
+    Object.keys(frames).forEach(requestFrame);
+    Object.keys(timers).forEach(function (id) {
+      arm(timers[id], timers[id].remaining);
+    });
+    document.documentElement.classList.remove("kit-paused");
+    if (audioContext && audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+  }
+
+  // Le clavier ne joue pas pendant la pause ; Échap referme l'aide
+  ["keydown", "keyup", "keypress"].forEach(function (type) {
+    window.addEventListener(
+      type,
+      function (event) {
+        if (!paused) return;
+        event.stopImmediatePropagation();
+        if (type === "keydown" && event.key === "Escape") closeHelp();
+      },
+      true,
+    );
+  });
+
+  // ============================================
+  // AIDE
+  // ============================================
+  // L'explication du jeu est son élément #help. Elle ne s'affiche pas d'elle-même :
+  // le bouton « Aide » de l'application la demande, et n'importe quel bouton
+  // qu'elle contient la referme.
+
+  function openHelp() {
+    var help = document.getElementById("help");
+    if (!help || help.classList.contains("open")) return;
+    pauseGame();
+    help.classList.add("open");
+  }
+
+  function closeHelp() {
+    var help = document.getElementById("help");
+    if (!help || !help.classList.contains("open")) return;
+    help.classList.remove("open");
+    resumeGame();
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest && event.target.closest("#help button")) {
+      closeHelp();
+    }
+  });
+
+  // Demandes de l'application (shared/protocol.ts)
+  window.addEventListener("message", function (event) {
+    if (
+      event.source !== window.parent ||
+      event.origin !== window.location.origin
+    ) {
+      return;
+    }
+    var message = event.data;
+    if (
+      message &&
+      message.type === "GAME_COMMAND" &&
+      message.command === "SHOW_HELP"
+    ) {
+      openHelp();
+    }
+  });
 
   // ============================================
   // ÉVÉNEMENTS ENVOYÉS À L'APPLICATION
@@ -198,7 +412,7 @@
       applyMute();
     }
     // Créé avant le premier geste de l'utilisateur, un contexte reste suspendu
-    if (audioContext.state === "suspended") {
+    if (audioContext.state === "suspended" && !paused) {
       audioContext.resume();
     }
     return audioContext;
@@ -312,6 +526,7 @@
   }
 
   window.GameKit = {
+    help: { open: openHelp, close: closeHelp },
     confetti: confetti,
     audio: audio,
     storage: storage,
