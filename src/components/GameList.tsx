@@ -10,6 +10,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { GameStats } from "./GameStats";
 import { WeeklyChallenges } from "./WeeklyChallenges";
+import { FloatingEmojis } from "./FloatingEmojis";
 
 type DifficultyFilter = "all" | "easy" | "medium" | "hard";
 
@@ -47,16 +48,6 @@ export function GameList({
 }: GameListProps) {
   const [filter, setFilter] = useState<DifficultyFilter>("all");
 
-  const decorativePositions = useMemo(
-    () =>
-      decorativeEmojis.map(() => ({
-        left: Math.random() * 100,
-        top: Math.random() * 100,
-        duration: 5 + Math.random() * 3,
-      })),
-    [],
-  );
-
   const filteredGames = useMemo(
     () =>
       filter === "all" ? games : games.filter((g) => g.difficulty === filter),
@@ -80,21 +71,13 @@ export function GameList({
   return (
     <div className="min-h-screen relative p-4 md:p-8 overflow-hidden">
       {/* Floating decorations */}
-      {decorativeEmojis.map((emoji, i) => (
-        <div
-          key={i}
-          aria-hidden="true"
-          className="absolute text-6xl opacity-15 pointer-events-none animate-float-soft"
-          style={{
-            left: `${decorativePositions[i]?.left ?? 0}%`,
-            top: `${decorativePositions[i]?.top ?? 0}%`,
-            animationDelay: `${i * 0.7}s`,
-            animationDuration: `${decorativePositions[i]?.duration ?? 5}s`,
-          }}
-        >
-          {emoji}
-        </div>
-      ))}
+      <FloatingEmojis
+        emojis={decorativeEmojis}
+        opacityClass="opacity-15"
+        delayStep={0.7}
+        minDuration={5}
+        durationRange={3}
+      />
 
       {/* Header Section */}
       <div className="relative max-w-7xl mx-auto mb-12 z-10">

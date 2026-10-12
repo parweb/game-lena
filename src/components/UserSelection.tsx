@@ -5,7 +5,7 @@ import {
   playClickSound,
   playHoverSound,
 } from "../utils/sounds";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useUsers } from "../hooks/useUsers";
 import { AddUserModal } from "./AddUserModal";
 import { OnboardingOverlay } from "./OnboardingOverlay";
@@ -16,6 +16,7 @@ import {
   getNextBadge,
   getProgressToNextBadge,
 } from "../utils/badges";
+import { FloatingEmojis } from "./FloatingEmojis";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;
@@ -47,16 +48,6 @@ export function UserSelection({
     () => !onboardingDoneStore.get(),
   );
 
-  const floatingPositions = useMemo(
-    () =>
-      floatingEmojis.map(() => ({
-        left: Math.random() * 100,
-        top: Math.random() * 100,
-        duration: 4 + Math.random() * 4,
-      })),
-    [],
-  );
-
   useEffect(() => {
     playVictorySound();
   }, []);
@@ -85,21 +76,13 @@ export function UserSelection({
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden">
       {/* Floating decorative emojis */}
-      {floatingEmojis.map((emoji, i) => (
-        <div
-          key={i}
-          aria-hidden="true"
-          className="absolute text-6xl opacity-20 pointer-events-none animate-float-soft"
-          style={{
-            left: `${floatingPositions[i]?.left ?? 0}%`,
-            top: `${floatingPositions[i]?.top ?? 0}%`,
-            animationDelay: `${i * 0.5}s`,
-            animationDuration: `${floatingPositions[i]?.duration ?? 4}s`,
-          }}
-        >
-          {emoji}
-        </div>
-      ))}
+      <FloatingEmojis
+        emojis={floatingEmojis}
+        opacityClass="opacity-20"
+        delayStep={0.5}
+        minDuration={4}
+        durationRange={4}
+      />
 
       {/* Magical Title */}
       <div
