@@ -1,9 +1,12 @@
 // Service Worker for Game Léna PWA
-const CACHE_NAME = "game-lena-v2";
+//
+// CACHE_VERSION et GAME_URLS sont déclarés en tête de ce fichier par le serveur
+// (server/serviceWorker.ts) : la version change dès qu'un jeu change.
+const CACHE_NAME = "game-lena-" + CACHE_VERSION;
 const OFFLINE_URL = "/offline.html";
 
-// Essential files to pre-cache at install time
-const PRECACHE_URLS = ["/", "/offline.html", "/manifest.json"];
+// Files to pre-cache at install time: the shell entry points and every game
+const PRECACHE_URLS = ["/", "/offline.html", "/manifest.json", ...GAME_URLS];
 
 // ---- INSTALL ----
 // Pre-cache essential resources

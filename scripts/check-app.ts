@@ -500,6 +500,24 @@ try {
 
   await run(page);
   await runWithLegacyData(browser);
+  // Le service worker s'installe et met les jeux en cache d'avance
+  const offline = await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    const [name] = await caches.keys();
+    const cache = await caches.open(name!);
+    return {
+      name,
+      game: Boolean(await cache.match("/games/taquin.html")),
+      kit: Boolean(await cache.match("/games/_kit/kit.js")),
+    };
+  });
+  check(
+    "cache versionné",
+    /^game-lena-[0-9a-f]{12}$/.test(offline.name ?? ""),
+    true,
+  );
+  check("jeux précachés pour le hors-ligne", offline.game && offline.kit, true);
+
   check("erreurs JavaScript", errors.join(" | "), "");
   check("requêtes vers l'extérieur", [...external].join(", "), "");
   check(

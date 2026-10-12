@@ -2,6 +2,7 @@ import { serve } from "bun";
 import { file } from "bun";
 import index from "../src/index.html";
 import { join } from "path";
+import { buildServiceWorker } from "./serviceWorker";
 import { pathAfter, serveFile } from "./static";
 
 const server = serve({
@@ -22,7 +23,7 @@ const server = serve({
 
     // Serve Service Worker (must be at root scope)
     "/sw.js": async () => {
-      return new Response(file(join(process.cwd(), "public", "sw.js")), {
+      return new Response(await buildServiceWorker(), {
         headers: {
           "Content-Type": "application/javascript",
           "Cache-Control": "no-cache",
