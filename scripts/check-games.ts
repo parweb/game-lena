@@ -62,6 +62,16 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
+  // Dessin par points : l'erreur sur un mauvais point s'efface
+  "dessin-points": async (page) => {
+    await page.evaluate("dotElements[dotElements.length - 1].click()");
+    await sleep(700);
+    const stuck = await page.evaluate(
+      "dotElements[dotElements.length - 1].classList.contains('wrong')",
+    );
+    return stuck ? ["le point reste marqué en erreur"] : [];
+  },
+
   // Attrape-mots : le mot à former est affiché
   "attrape-mots": async (page) => {
     const shown = await page.evaluate(

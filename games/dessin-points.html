@@ -509,16 +509,18 @@
 
       // ===================== CLIC SUR UN POINT =====================
       function onDotClick(e) {
-        var clickedIndex = parseInt(e.currentTarget.dataset.index);
+        // e.currentTarget n'est plus défini une fois l'événement traité
+        var dot = e.currentTarget;
+        var clickedIndex = parseInt(dot.dataset.index);
 
         if (clickedIndex === nextPointIndex) {
           // Correct !
           connectPoint(clickedIndex);
         } else if (clickedIndex > nextPointIndex) {
           // Wrong - shake
-          e.currentTarget.classList.add("wrong");
+          dot.classList.add("wrong");
           setTimeout(function () {
-            e.currentTarget.classList.remove("wrong");
+            dot.classList.remove("wrong");
           }, 400);
         }
       }
