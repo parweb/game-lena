@@ -4,6 +4,7 @@
 // Stocke la progression des defis par utilisateur dans localStorage
 
 import { getISOWeekNumber } from "../utils/challenges";
+import { dateKey } from "../utils/dates";
 
 export interface ChallengeData {
   weekNumber: number;
@@ -94,7 +95,7 @@ export function recordGamePlayed(userId: string, gameId: string): void {
   }
 
   // Ajouter la date du jour si pas deja presente
-  const todayStr = new Date().toISOString().split("T")[0]!;
+  const todayStr = dateKey();
   if (!data.playDays.includes(todayStr)) {
     data.playDays.push(todayStr);
   }
@@ -110,7 +111,7 @@ export function recordPointsEarned(userId: string, points: number): void {
   data.pointsEarned += points;
 
   // Ajouter la date du jour si pas deja presente
-  const todayStr = new Date().toISOString().split("T")[0]!;
+  const todayStr = dateKey();
   if (!data.playDays.includes(todayStr)) {
     data.playDays.push(todayStr);
   }
