@@ -6,7 +6,7 @@ import { ProfileEditorPage } from "./pages/ProfileEditorPage";
 import { ParentalDashboardPage } from "./pages/ParentalDashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PointsNotificationManager } from "./components/PointsNotificationManager";
-import { SoundToggle } from "./components/SoundToggle";
+import { SoundToggle } from "./ui/SoundToggle";
 import { RequireUser } from "./components/RequireUser";
 import "./index.css";
 

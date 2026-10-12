@@ -4,7 +4,7 @@ import {
   playSparkleSound,
   playChirpSound,
 } from "../lib/sounds";
-import { Modal } from "./Modal";
+import { Modal } from "../ui/Modal";
 import { onboardingDoneStore } from "../lib/preferences";
 
 interface OnboardingStep {

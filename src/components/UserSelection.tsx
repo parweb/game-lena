@@ -16,7 +16,7 @@ import {
   getNextBadge,
   getProgressToNextBadge,
 } from "../utils/badges";
-import { FloatingEmojis } from "./FloatingEmojis";
+import { FloatingEmojis } from "../ui/FloatingEmojis";
 
 interface UserSelectionProps {
   onSelectUser: (user: User) => void;

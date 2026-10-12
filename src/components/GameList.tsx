@@ -10,7 +10,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { GameStats } from "./GameStats";
 import { WeeklyChallenges } from "./WeeklyChallenges";
-import { FloatingEmojis } from "./FloatingEmojis";
+import { FloatingEmojis } from "../ui/FloatingEmojis";
 
 type DifficultyFilter = "all" | "easy" | "medium" | "hard";
 

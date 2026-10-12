@@ -6,7 +6,7 @@ import {
   playHoverSound,
 } from "../lib/sounds";
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from "../constants";
-import { Modal } from "./Modal";
+import { Modal } from "../ui/Modal";
 
 interface PlayerFormProps {
   titleId: string;

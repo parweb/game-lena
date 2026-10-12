@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useModalBehavior } from "../hooks/useModalBehavior";
+import { useModalBehavior } from "./useModalBehavior";
 
 interface ModalProps {
   // id de l'élément qui titre la fenêtre
