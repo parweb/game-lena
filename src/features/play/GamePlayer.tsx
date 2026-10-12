@@ -153,24 +153,24 @@ export function GamePlayer({
 
       {/* Game Container with fancy border */}
       <div className="flex-1 relative p-4 overflow-hidden">
-        {/* Decorative corner elements */}
-        <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10">
+        {/* Décor des coins : il passe devant le jeu, mais ne prend aucun appui */}
+        <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none">
           🎮
         </div>
         <div
-          className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
           style={{ animationDelay: "1s" }}
         >
           🎯
         </div>
         <div
-          className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
           style={{ animationDelay: "2s" }}
         >
           ⭐
         </div>
         <div
-          className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10"
+          className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
           style={{ animationDelay: "3s" }}
         >
           ✨

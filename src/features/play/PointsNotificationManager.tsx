@@ -61,6 +61,8 @@ export function PointsNotificationManager() {
             top: `${6 + index * 7}rem`,
             right: "2rem",
             zIndex: 50,
+            // Affichée par-dessus le jeu : elle ne doit pas lui prendre ses appuis
+            pointerEvents: "none",
           }}
         >
           <PointsNotification

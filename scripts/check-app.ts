@@ -400,6 +400,26 @@ async function run(page: Page): Promise<void> {
   await sleep(200);
   check("son du jeu rétabli", await gameVolume(), 1);
 
+  // Rien de l'application ne prend les appuis du jeu : ses coins et son centre lui appartiennent
+  const covering = await page.evaluate(() => {
+    const iframe = document.querySelector("iframe")!;
+    const rect = iframe.getBoundingClientRect();
+    const inset = 40;
+    const points: [number, number][] = [
+      [rect.left + inset, rect.top + inset],
+      [rect.right - inset, rect.top + inset],
+      [rect.left + inset, rect.bottom - inset],
+      [rect.right - inset, rect.bottom - inset],
+      [rect.left + rect.width / 2, rect.top + rect.height / 2],
+    ];
+    return points
+      .map(([x, y]) => document.elementFromPoint(x, y))
+      .filter((element) => element !== iframe)
+      .map((element) => element?.textContent?.trim() || element?.tagName)
+      .join(" ");
+  });
+  check("rien ne prend les appuis du jeu", covering, "");
+
   // Son et plein écran : dans l'en-tête du jeu, une seule fois, pour tous les jeux
   check(
     "son et plein écran dans l'en-tête",
