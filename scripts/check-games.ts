@@ -5,13 +5,46 @@
 // sauvegardes rangées par jeu et par joueur.
 //
 //   bun run check-games [ids de jeux...]
-import type { Browser } from "puppeteer-core";
+import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 
 const PORT = 10197;
 const START_BUTTONS =
   ".btn-play, #startBtn, .big-btn, #startScreen button, #start-screen button, #titleScreen button";
+
+// Exécute du code dans le jeu (ses variables globales sont accessibles) et retourne
+// les événements envoyés à l'application pendant ce temps
+async function eventsAfter(page: Page, code: string): Promise<string[]> {
+  await page.evaluate(() => {
+    (window as any).__gameEvents.length = 0;
+  });
+  await page.evaluate(code);
+  await sleep(150);
+  return page.evaluate(() => [...(window as any).__gameEvents]);
+}
+
+const count = (events: string[], name: string) =>
+  events.filter((event) => event === name).length;
+
+// Vérifications propres à un jeu : chacune retourne la liste de ses problèmes
+const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
+  "falling-cube": async (page) => {
+    const problems: string[] = [];
+    const lost = await eventsAfter(page, "gameOver()");
+    if (lost.includes("GAME_COMPLETED")) {
+      problems.push("perdre signale une victoire");
+    }
+    const milestone = await eventsAfter(
+      page,
+      "restart(); score = 1040; updateScore(); updateScore();",
+    );
+    if (count(milestone, "LEVEL_COMPLETED") !== 1) {
+      problems.push("palier de score non signalé une fois");
+    }
+    return problems;
+  },
+};
 
 const requested = process.argv.slice(2);
 const ids = requested.length > 0 ? requested : games.map((game) => game.id);
@@ -125,6 +158,9 @@ async function checkGame(
   if (saved.value !== 7 || saved.missing !== "défaut") {
     problems.push("sauvegarde non relue");
   }
+
+  const scenario = SCENARIOS[id];
+  if (scenario) problems.push(...(await scenario(page)));
 
   await context.close();
   return problems;

@@ -178,6 +178,7 @@
       // Game state
       let gameState = "playing";
       let score = 0;
+      let levelReached = 0;
       let highScore = GameKit.storage.get("highScore", 0);
       let streak = 0;
       let frameCount = 0;
@@ -386,6 +387,7 @@
             stars.splice(i, 1);
             score += 50;
             streak += 5;
+            GameAPI.itemCollected("étoile");
             createParticles(
               star.x + star.size / 2,
               star.y + star.size / 2,
@@ -489,6 +491,13 @@
       // Update score display
       function updateScore() {
         scoreEl.textContent = score;
+
+        // Palier franchi tous les 500 points
+        const level = Math.floor(score / 500);
+        if (level > levelReached) {
+          levelReached = level;
+          GameAPI.levelCompleted(level);
+        }
         if (streak > 5) {
           streakEl.textContent = `🔥 ${streak}x`;
         } else {
@@ -512,14 +521,13 @@
           GameKit.storage.set("highScore", highScore);
           highScoreEl.textContent = `Record: ${highScore}`;
         }
-
-        GameAPI.gameCompleted();
       }
 
       // Restart
       function restart() {
         gameState = "playing";
         score = 0;
+        levelReached = 0;
         streak = 0;
         frameCount = 0;
         obstacles.length = 0;
