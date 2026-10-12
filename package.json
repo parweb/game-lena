@@ -8,8 +8,8 @@
     "start": "NODE_ENV=production bun server/index.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src shared server scripts test",
-    "verify": "tsc --noEmit && prettier --check --log-level warn src shared server scripts test && bun test",
+    "format": "prettier --write src shared server scripts test games",
+    "verify": "tsc --noEmit && prettier --check --log-level warn src shared server scripts test games && bun test",
     "previews": "bun scripts/previews.ts",
     "check-app": "bun scripts/check-app.ts",
     "snapshot": "bun scripts/snapshot.ts"
