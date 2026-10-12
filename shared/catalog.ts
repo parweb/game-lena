@@ -16,7 +16,7 @@ export interface Game {
 
 export const games: Game[] = [
   {
-    id: "koala-basic",
+    id: "koala-biquette",
     title: "Koala et Biquette",
     description: "Trouve les lettres pour former des mots!",
     thumbnail: "🐨",
@@ -186,8 +186,19 @@ export const games: Game[] = [
   },
 ];
 
+// Anciens ids encore présents dans les données enregistrées
+// (historique, défis, liens /play/...)
+const LEGACY_GAME_IDS: Record<string, string> = {
+  "koala-basic": "koala-biquette",
+};
+
+export function normalizeGameId(id: string): string {
+  return LEGACY_GAME_IDS[id] ?? id;
+}
+
 export function findGame(id: string): Game | undefined {
-  return games.find((game) => game.id === id);
+  const gameId = normalizeGameId(id);
+  return games.find((game) => game.id === gameId);
 }
 
 export function gameFileName(id: string): string {

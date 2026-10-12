@@ -4,6 +4,8 @@
 // Enregistre chaque partie jouée par utilisateur
 // Stocké dans localStorage, limité à 200 entrées max
 
+import { normalizeGameId } from "../../shared/catalog";
+
 const GAME_HISTORY_KEY = "game-lena-game-history";
 const MAX_HISTORY_ENTRIES = 200;
 
@@ -19,7 +21,11 @@ function loadHistory(): GamePlayRecord[] {
   try {
     const stored = localStorage.getItem(GAME_HISTORY_KEY);
     if (!stored) return [];
-    return JSON.parse(stored);
+    const records: GamePlayRecord[] = JSON.parse(stored);
+    return records.map((record) => ({
+      ...record,
+      gameId: normalizeGameId(record.gameId),
+    }));
   } catch (error) {
     console.error("Erreur lors du chargement de l'historique:", error);
     return [];

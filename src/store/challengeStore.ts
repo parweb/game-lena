@@ -3,6 +3,7 @@
 // ============================================
 // Stocke la progression des defis par utilisateur dans localStorage
 
+import { normalizeGameId } from "../../shared/catalog";
 import { dateKey, getISOWeek } from "../utils/dates";
 
 export interface ChallengeData {
@@ -58,6 +59,7 @@ export function getChallengeData(userId: string): ChallengeData {
       return empty;
     }
 
+    data.gamesPlayed = [...new Set(data.gamesPlayed.map(normalizeGameId))];
     return data;
   } catch (error) {
     console.error("Erreur lecture challenge data:", error);

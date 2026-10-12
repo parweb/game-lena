@@ -5,6 +5,7 @@ import {
   findGame,
   gameFileName,
   gamePath,
+  normalizeGameId,
   previewFileName,
 } from "./catalog";
 
@@ -48,6 +49,11 @@ describe("findGame", () => {
 
   test("retourne undefined pour un id inconnu", () => {
     expect(findGame("inconnu")).toBeUndefined();
+  });
+
+  test("retrouve un jeu par son ancien id", () => {
+    expect(normalizeGameId("koala-basic")).toBe("koala-biquette");
+    expect(findGame("koala-basic")?.id).toBe("koala-biquette");
   });
 });
 
