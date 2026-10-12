@@ -275,7 +275,7 @@
     <canvas id="gameCanvas"></canvas>
 
     <!-- API de points pour l'application principale -->
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
 
     <script>
       const canvas = document.getElementById("gameCanvas");
@@ -1024,9 +1024,7 @@
             playIntermediateVictorySound();
 
             // Attribution de points pour la lettre trouvée
-            if (window.GameAPI) {
-              GameAPI.itemCollected(`lettre ${newLetter}`);
-            }
+            GameAPI.itemCollected(`lettre ${newLetter}`);
 
             // Petite explosion d'étoiles au milieu de l'écran (sur le mot)
             createStarBurst(canvas.width / 2, canvas.height / 2, 25);
@@ -1158,9 +1156,7 @@
         playHappySound();
 
         // Attribution de points pour le mot complété
-        if (window.GameAPI) {
-          GameAPI.levelCompleted(1);
-        }
+        GameAPI.levelCompleted(1);
 
         // Incrémenter le compteur de victoires!
         incrementVictory();
@@ -2601,9 +2597,7 @@
       // ========== FIN EVENT LISTENERS ==========
 
       // Signaler le démarrage du jeu
-      if (window.GameAPI) {
-        GameAPI.gameStarted();
-      }
+      GameAPI.gameStarted();
 
       // Démarrer le jeu
       gameLoop();

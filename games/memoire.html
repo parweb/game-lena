@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jeu de Memoire - Trouve les paires !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -509,15 +509,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
         { cols: 4, rows: 3, pairs: 6, label: "Niveau 1" },
@@ -573,7 +564,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -654,7 +645,7 @@
 
         card.classList.add("flipped");
         flippedCards.push(card);
-        safeGameEvent(() => GameAPI.itemCollected("carte"));
+        GameAPI.itemCollected("carte");
 
         if (flippedCards.length === 2) {
           moveCount++;
@@ -675,7 +666,7 @@
             card1.classList.add("matched", "match-anim");
             card2.classList.add("matched", "match-anim");
             matchedPairs++;
-            safeGameEvent(() => GameAPI.actionPerformed("paire trouvée"));
+            GameAPI.actionPerformed("paire trouvée");
             updateHUD();
             flippedCards = [];
             lockBoard = false;
@@ -707,7 +698,7 @@
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         // Compute stars (based on moves efficiency)
         const perfectMoves = totalPairs;
@@ -743,7 +734,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

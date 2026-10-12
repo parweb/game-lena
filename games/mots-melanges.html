@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mots Melanges - Jeu de Lettres</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&family=Rubik+Bubbles&display=swap");
 
@@ -596,15 +596,6 @@
     </div>
 
     <script>
-      // === SAFE GAME EVENT WRAPPER ===
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // === DONNEES DES NIVEAUX ===
       const LEVELS = [
         {
@@ -723,7 +714,7 @@
         score = 0;
         wordsCompleted = 0;
         showScreen("gameScreen");
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadWord();
       }
 
@@ -821,7 +812,7 @@
           score += 5;
           updateScore();
 
-          safeGameEvent(() => GameAPI.actionPerformed("lettre placee"));
+          GameAPI.actionPerformed("lettre placee");
 
           // Verifier si mot complet
           if (answerPosition === currentWord.length) {
@@ -850,7 +841,7 @@
         updateScore();
 
         const wordData = LEVELS[currentLevel].words[currentWordIndex];
-        safeGameEvent(() => GameAPI.itemCollected("mot reconstitue"));
+        GameAPI.itemCollected("mot reconstitue");
 
         // Petite animation de celebration
         const fb = document.getElementById("feedback");
@@ -883,7 +874,7 @@
 
       function levelCompleted() {
         const levelNum = currentLevel + 1;
-        safeGameEvent(() => GameAPI.levelCompleted(levelNum));
+        GameAPI.levelCompleted(levelNum);
         score += 30;
         updateScore();
 
@@ -925,7 +916,7 @@
       }
 
       function gameWon() {
-        safeGameEvent(() => GameAPI.gameCompleted());
+        GameAPI.gameCompleted();
         spawnConfetti(50);
         document.getElementById("winScore").textContent =
           "Score final : " +

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Attrape les Couleurs !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -509,15 +509,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== COULEURS =====================
       const COLORS = [
         { name: "ROUGE", css: "#FF4444", dark: "#CC0000" },
@@ -666,7 +657,7 @@
         gameArea.style.display = "block";
         colorWord.style.display = "block";
         currentLevel = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -809,7 +800,7 @@
           score++;
           bubble.el.classList.add("good-catch");
           playSound("good");
-          safeGameEvent(() => GameAPI.itemCollected("bonne bulle"));
+          GameAPI.itemCollected("bonne bulle");
 
           // Score popup
           showScorePopup(cx, cy, "+1");
@@ -828,7 +819,7 @@
           // Mauvaise bulle - juste un petit poof
           bubble.el.classList.add("poof");
           playSound("poof");
-          safeGameEvent(() => GameAPI.actionPerformed("mauvaise bulle"));
+          GameAPI.actionPerformed("mauvaise bulle");
         }
 
         setTimeout(() => {
@@ -949,7 +940,7 @@
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
         if (success) {
-          safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+          GameAPI.levelCompleted(currentLevel + 1);
 
           if (isLastLevel) {
             playSound("win");
@@ -1013,7 +1004,7 @@
         }
 
         if (success && isLastLevel) {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

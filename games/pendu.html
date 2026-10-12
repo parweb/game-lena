@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Le Pendu - Devine le mot !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -686,15 +686,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== BANQUE DE MOTS =====================
       const WORD_BANK = [
         {
@@ -829,7 +820,7 @@
         wordsCompleted = 0;
         totalErrors = 0;
         usedWords.clear();
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         buildKeyboard();
         nextWord();
       }
@@ -928,7 +919,7 @@
         if (currentWord.includes(letter)) {
           // Bonne lettre
           if (keyBtn) keyBtn.classList.add("key-correct");
-          safeGameEvent(() => GameAPI.actionPerformed("bonne_lettre"));
+          GameAPI.actionPerformed("bonne_lettre");
           renderWord();
 
           // Check win
@@ -939,7 +930,7 @@
             roundOver = true;
             wordsCompleted++;
             updateHUD();
-            safeGameEvent(() => GameAPI.levelCompleted(wordsCompleted));
+            GameAPI.levelCompleted(wordsCompleted);
             setTimeout(() => showWordComplete(), 500);
           }
         } else {
@@ -979,7 +970,7 @@
 
         if (wordsCompleted >= WORDS_TO_WIN) {
           // Game completed!
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
           showMessage(
             "🏆 Champion ! 🏆",
             "Tu as devine " + WORDS_TO_WIN + " mots, bravo !",

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Piano des Animaux !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -618,15 +618,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== ANIMAUX / NOTES =====================
       const ANIMALS = [
         { emoji: "🐶", name: "Chien", note: "Do", freq: 261.63, color: 0 },
@@ -803,7 +794,7 @@
         totalScore = 0;
         totalErrors = 0;
         buildPiano();
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -910,7 +901,7 @@
 
         highlightKey(index);
         playNote(ANIMALS[index].freq, 0.3);
-        safeGameEvent(() => GameAPI.actionPerformed("note jouee"));
+        GameAPI.actionPerformed("note jouee");
 
         playerInput.push(index);
         const pos = playerInput.length - 1;
@@ -941,7 +932,7 @@
 
         playSuccessSound();
         setStatus("Bravo ! Super !", "success");
-        safeGameEvent(() => GameAPI.itemCollected("melodie reussie"));
+        GameAPI.itemCollected("melodie reussie");
         updateHUD();
 
         if (currentSequenceIndex >= level.totalSequences) {
@@ -961,7 +952,7 @@
         levelErrors++;
         playErrorSound();
         setStatus("Oups ! R\u00e9\u00e9coute bien...", "error");
-        safeGameEvent(() => GameAPI.actionPerformed("erreur melodie"));
+        GameAPI.actionPerformed("erreur melodie");
         updateHUD();
 
         // Rejouer la sequence apres un delai
@@ -1036,7 +1027,7 @@
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         if (isLastLevel) {
           playWinSound();
@@ -1081,7 +1072,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

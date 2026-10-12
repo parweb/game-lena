@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Trouve l'Intrus !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -551,15 +551,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== QUESTIONS =====================
       // Each question: { category, categoryName, items (3 correct), intrus, explanation }
       // Ordered by increasing difficulty
@@ -772,7 +763,7 @@
         // Pick 10 questions with increasing difficulty
         questions = pickQuestions();
 
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         showQuestion();
       }
 
@@ -875,15 +866,11 @@
           // Show category
           categoryLabel.textContent = "Categorie : " + question.categoryName;
 
-          safeGameEvent(function () {
-            GameAPI.actionPerformed("intrus_trouve");
-          });
+          GameAPI.actionPerformed("intrus_trouve");
 
           // Check level milestones (every 5)
           if (score > 0 && score % 5 === 0) {
-            safeGameEvent(function () {
-              GameAPI.levelCompleted(Math.floor(score / 5));
-            });
+            GameAPI.levelCompleted(Math.floor(score / 5));
           }
 
           // Next question after delay
@@ -941,9 +928,7 @@
         endScreen.style.display = "flex";
 
         if (score >= 10) {
-          safeGameEvent(function () {
-            GameAPI.gameCompleted();
-          });
+          GameAPI.gameCompleted();
         }
 
         if (score >= 5) {

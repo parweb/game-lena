@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Calcul Mental - Jeu de Maths</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&family=Rubik+Bubbles&display=swap");
 
@@ -821,15 +821,6 @@
       (() => {
         "use strict";
 
-        // === SafeGameEvent wrapper ===
-        function safeGameEvent(fn) {
-          try {
-            if (typeof GameAPI !== "undefined") fn();
-          } catch (e) {
-            console.warn("GameAPI error:", e);
-          }
-        }
-
         // === Refs DOM ===
         const startScreen = document.getElementById("startScreen");
         const startBtn = document.getElementById("startBtn");
@@ -1113,17 +1104,13 @@
 
             questionCard.classList.add("bounce");
 
-            safeGameEvent(function () {
-              GameAPI.actionPerformed("bonne reponse");
-            });
+            GameAPI.actionPerformed("bonne reponse");
 
             // Bonus serie de 5
             if (state.streak > 0 && state.streak % 5 === 0) {
               state.score += 20;
               spawnStar();
-              safeGameEvent(function () {
-                GameAPI.itemCollected("etoile");
-              });
+              GameAPI.itemCollected("etoile");
             }
           } else {
             btn.classList.add("wrong");
@@ -1227,9 +1214,7 @@
         // === Fin de niveau ===
         function completeLevel() {
           playLevelSound();
-          safeGameEvent(function () {
-            GameAPI.levelCompleted(state.level);
-          });
+          GameAPI.levelCompleted(state.level);
 
           // Calculer les etoiles (sur 3)
           const ratio = state.levelScore / (QUESTIONS_PER_LEVEL * 10);
@@ -1269,9 +1254,7 @@
         // === Fin de jeu ===
         function showGameComplete() {
           playVictorySound();
-          safeGameEvent(function () {
-            GameAPI.gameCompleted();
-          });
+          GameAPI.gameCompleted();
 
           const totalPossible = TOTAL_LEVELS * QUESTIONS_PER_LEVEL * 10;
           const ratio = state.score / totalPossible;
@@ -1349,9 +1332,7 @@
               currentQuestion: null,
               isAnswering: false,
             };
-            safeGameEvent(function () {
-              GameAPI.gameStarted();
-            });
+            GameAPI.gameStarted();
             showQuestion();
           }, 400);
         }

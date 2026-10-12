@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jeu des Ombres - Trouve la bonne ombre !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -565,15 +565,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const EMOJI_SETS = {
         animaux: ["🐱", "🐶", "🐰", "🐻", "🦊", "🐸", "🐢", "🦋", "🐝", "🐧"],
@@ -626,7 +617,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -709,7 +700,7 @@
           selectedObject.classList.remove("selected");
 
           matchedCount++;
-          safeGameEvent(() => GameAPI.actionPerformed("match"));
+          GameAPI.actionPerformed("match");
           updateHUD();
 
           selectedObject = null;
@@ -744,7 +735,7 @@
       function onLevelComplete() {
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         // Stars based on errors
         let stars = 1;
@@ -778,7 +769,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

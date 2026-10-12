@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Labyrinthe Magique - Trouve le tresor !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -395,15 +395,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== CONFIGURATION DES NIVEAUX =====================
       // Each level: rows x cols for the maze grid
       const LEVELS = [
@@ -455,7 +446,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -716,7 +707,7 @@
           if (starCells[i].row === toR && starCells[i].col === toC) {
             starCells.splice(i, 1);
             starsCollected++;
-            safeGameEvent(() => GameAPI.itemCollected("etoile"));
+            GameAPI.itemCollected("etoile");
           }
         }
 
@@ -726,7 +717,7 @@
         // Check if reached goal
         if (playerRow === goalRow && playerCol === goalCol) {
           stopTimer();
-          safeGameEvent(() => GameAPI.actionPerformed("labyrinthe resolu"));
+          GameAPI.actionPerformed("labyrinthe resolu");
           setTimeout(() => onLevelComplete(), 400);
         }
       }
@@ -831,7 +822,7 @@
         const isLastLevel = currentLevel >= LEVELS.length - 1;
         const level = LEVELS[currentLevel];
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         // Compute stars based on move efficiency
         // Optimal path length for a maze is roughly (rows + cols)
@@ -868,7 +859,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

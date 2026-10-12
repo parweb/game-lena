@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quiz des Animaux</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -590,15 +590,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== QUESTIONS DATABASE =====================
       const ALL_QUESTIONS = [
         // Habitat
@@ -1013,7 +1004,7 @@
         correctCount = 0;
         answered = false;
 
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         showQuestion();
       }
 
@@ -1078,9 +1069,7 @@
           buttons[selectedIndex].classList.add("correct");
           feedbackEl.className = "feedback correct";
           feedbackEl.textContent = "✅ Bravo ! " + q.funFact;
-          safeGameEvent(function () {
-            GameAPI.actionPerformed("bonne_reponse");
-          });
+          GameAPI.actionPerformed("bonne_reponse");
         } else {
           buttons[selectedIndex].classList.add("wrong");
           buttons[q.correct].classList.add("reveal");
@@ -1099,9 +1088,7 @@
 
         // Check for level milestones (every 5 questions)
         if ((currentQuestion + 1) % 5 === 0) {
-          safeGameEvent(function () {
-            GameAPI.levelCompleted(Math.floor((currentQuestion + 1) / 5));
-          });
+          GameAPI.levelCompleted(Math.floor((currentQuestion + 1) / 5));
         }
 
         // Auto-advance after delay
@@ -1125,9 +1112,7 @@
         hud.style.display = "none";
         quizArea.style.display = "none";
 
-        safeGameEvent(function () {
-          GameAPI.gameCompleted();
-        });
+        GameAPI.gameCompleted();
 
         // Calculate stars
         var ratio = correctCount / QUESTIONS_PER_GAME;

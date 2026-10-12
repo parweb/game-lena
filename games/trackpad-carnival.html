@@ -391,7 +391,7 @@
       </div>
     </div>
 
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <script>
       (() => {
         const canvas = document.getElementById("gameCanvas");
@@ -475,12 +475,6 @@
           isCelebrating: false,
           transitionTimer: null,
         };
-
-        function safeGameEvent(method, ...args) {
-          if (window.GameAPI && typeof window.GameAPI[method] === "function") {
-            window.GameAPI[method](...args);
-          }
-        }
 
         function setCoachMessage(text) {
           coachBubble.textContent = text;
@@ -645,7 +639,7 @@
           }
 
           state.running = true;
-          safeGameEvent("gameStarted");
+          GameAPI.gameStarted();
           startHint.classList.add("hidden");
           setCoachMessage("Goooo! Attrape la porte qui pulse.");
           startRound(false);
@@ -691,7 +685,7 @@
           playCheckpointSound();
 
           if (state.stepIndex % 2 === 0) {
-            safeGameEvent("actionPerformed", "checkpoint carnaval");
+            GameAPI.actionPerformed("checkpoint carnaval");
           }
 
           state.stepIndex += 1;
@@ -711,10 +705,10 @@
           state.isCelebrating = true;
           state.stickers += 1;
           localStorage.setItem(STICKER_STORAGE_KEY, String(state.stickers));
-          safeGameEvent("levelCompleted", state.round);
+          GameAPI.levelCompleted(state.round);
 
           if (state.round % 3 === 0) {
-            safeGameEvent("gameCompleted");
+            GameAPI.gameCompleted();
           }
 
           setCoachMessage(

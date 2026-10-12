@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ZARMA - Esquive les Cubes!</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       * {
         margin: 0;
@@ -513,9 +513,7 @@
           highScoreEl.textContent = `Record: ${highScore}`;
         }
 
-        if (typeof GameAPI !== "undefined") {
-          GameAPI.gameCompleted();
-        }
+        GameAPI.gameCompleted();
       }
 
       // Restart
@@ -531,9 +529,7 @@
         gameOverEl.classList.remove("show");
         updateScore();
 
-        if (typeof GameAPI !== "undefined") {
-          GameAPI.gameStarted();
-        }
+        GameAPI.gameStarted();
 
         // Relancer la boucle
         if (!animFrameId) {
@@ -581,9 +577,7 @@
 
       // Initialize
       highScoreEl.textContent = `Record: ${highScore}`;
-      if (typeof GameAPI !== "undefined") {
-        GameAPI.gameStarted();
-      }
+      GameAPI.gameStarted();
       gameLoop();
     </script>
   </body>

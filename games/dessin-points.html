@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dessin par Points - Relie les points !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -469,15 +469,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== DESSINS =====================
       // Chaque dessin : { name, points (coordonnees normalisees 0-1), fillColor, fillPath (indices pour fill) }
       const DRAWINGS = [
@@ -619,9 +610,7 @@
         gameArea.style.display = "flex";
         currentDrawingIndex = 0;
         totalPoints = 0;
-        safeGameEvent(function () {
-          GameAPI.gameStarted();
-        });
+        GameAPI.gameStarted();
         loadDrawing(currentDrawingIndex);
       }
 
@@ -723,9 +712,7 @@
         }
 
         // Report action
-        safeGameEvent(function () {
-          GameAPI.actionPerformed("point_relie");
-        });
+        GameAPI.actionPerformed("point_relie");
         totalPoints += 2;
         pointsDisplay.textContent = "Points : " + totalPoints;
 
@@ -857,9 +844,7 @@
         drawingNameEl.classList.add("visible");
 
         // Report level complete
-        safeGameEvent(function () {
-          GameAPI.levelCompleted(currentDrawingIndex + 1);
-        });
+        GameAPI.levelCompleted(currentDrawingIndex + 1);
         totalPoints += 20;
         pointsDisplay.textContent = "Points : " + totalPoints;
 
@@ -897,9 +882,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(function () {
-            GameAPI.gameCompleted();
-          });
+          GameAPI.gameCompleted();
           totalPoints += 50;
           pointsDisplay.textContent = "Points : " + totalPoints;
         }

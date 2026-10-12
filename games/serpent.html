@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, user-scalable=no"
     />
     <title>Le Serpent Gourmand</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -504,15 +504,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== CONSTANTS =====================
       const GRID_SIZE = 20;
       const FRUITS = ["🍎", "🍊", "🍇", "🍓", "🍌"];
@@ -595,7 +586,7 @@
           controlsEl.style.display = "grid";
         }
         bestDisplay.textContent = "Meilleur : " + bestScore;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         initGame();
       }
 
@@ -690,25 +681,25 @@
           score += 10;
           fruitsEaten++;
 
-          safeGameEvent(() => GameAPI.itemCollected("fruit"));
+          GameAPI.itemCollected("fruit");
 
           // Action every 10 points
           if (Math.floor(score / 10) > lastScoreActionAt) {
             lastScoreActionAt = Math.floor(score / 10);
-            safeGameEvent(() => GameAPI.actionPerformed("score_" + score));
+            GameAPI.actionPerformed("score_" + score);
           }
 
           // Level milestones
           const newLevel = Math.floor(fruitsEaten / 5);
           if (newLevel > levelReached) {
             levelReached = newLevel;
-            safeGameEvent(() => GameAPI.levelCompleted(levelReached));
+            GameAPI.levelCompleted(levelReached);
           }
 
           // Game completed at score >= 50
           if (score >= 50 && !gameCompletedSent) {
             gameCompletedSent = true;
-            safeGameEvent(() => GameAPI.gameCompleted());
+            GameAPI.gameCompleted();
           }
 
           // Speed up

@@ -6,7 +6,7 @@ const gamesDir = join(import.meta.dir, "..", "games");
 
 describe("serveFile", () => {
   test("sert un fichier existant", async () => {
-    const response = await serveFile(gamesDir, "game-api.js");
+    const response = await serveFile(gamesDir, "_kit/kit.js");
     expect(response.status).toBe(200);
     expect(await response.text()).toContain("GameAPI");
   });

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tri Selectif - Sauve la planete !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -649,15 +649,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== BANQUE D'OBJETS =====================
       const OBJECTS = [
         { emoji: "🍌", name: "Peau de banane", bin: "compost" },
@@ -775,7 +766,7 @@
         gameArea.style.display = "flex";
         currentLevel = 0;
         score = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -912,7 +903,7 @@
         if (isCorrect) {
           correctCount++;
           score += 10;
-          safeGameEvent(() => GameAPI.actionPerformed("tri_correct"));
+          GameAPI.actionPerformed("tri_correct");
           showFeedback(
             true,
             "✅ Bravo ! " +
@@ -972,7 +963,7 @@
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         // Calculate stars
         const total = currentObjects.length;
@@ -1011,7 +1002,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

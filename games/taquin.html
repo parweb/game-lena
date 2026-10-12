@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Le Taquin - Remets les pieces en ordre !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -431,15 +431,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== COULEURS DES PIECES =====================
       const TILE_COLORS = [
         "#e74c3c",
@@ -499,7 +490,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
 
@@ -666,7 +657,7 @@
 
         moveCount++;
         updateHUD();
-        safeGameEvent(() => GameAPI.actionPerformed("move"));
+        GameAPI.actionPerformed("move");
 
         setTimeout(() => {
           isAnimating = false;
@@ -747,7 +738,7 @@
       function onLevelComplete() {
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentLevel + 1));
+        GameAPI.levelCompleted(currentLevel + 1);
 
         // Stars based on move efficiency
         const totalTiles = gridSize * gridSize - 1;
@@ -784,7 +775,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
         }
 
         const restartBtn = document.createElement("button");

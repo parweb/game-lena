@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Attrape-Mots - Attrape les bonnes lettres !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -593,15 +593,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== BANQUE DE MOTS =====================
       const WORD_BANK = [
         "chat",
@@ -721,7 +712,7 @@
         lives = MAX_LIVES;
         usedWords = [];
 
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         updateHUD();
         renderLives();
         loadNextWord();
@@ -880,7 +871,7 @@
           totalLettersCaught++;
           updateHUD();
 
-          safeGameEvent(() => GameAPI.actionPerformed("lettre_attrapee"));
+          GameAPI.actionPerformed("lettre_attrapee");
           showFeedback("+1", "#4caf50");
 
           // Highlight next needed slot
@@ -909,7 +900,7 @@
         wordsCompleted++;
         currentWordIndex++;
 
-        safeGameEvent(() => GameAPI.levelCompleted(currentWordIndex));
+        GameAPI.levelCompleted(currentWordIndex);
         showFeedback("Bravo !", "#ffd700");
 
         if (currentWordIndex >= TOTAL_WORDS) {
@@ -930,7 +921,7 @@
         stopSpawning();
         clearFallingLetters();
 
-        safeGameEvent(() => GameAPI.gameCompleted());
+        GameAPI.gameCompleted();
 
         // Calculate stars based on remaining lives
         let stars = 1;

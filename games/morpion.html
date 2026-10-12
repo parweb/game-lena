@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Le Morpion - Joue contre l'ordinateur !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -551,15 +551,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== WINNING COMBINATIONS =====================
       const WIN_COMBOS = [
         [0, 1, 2],
@@ -635,7 +626,7 @@
         gameCompleted = false;
         completedBanner.style.display = "none";
         updateScores();
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
         buildGrid();
         newRound();
       }
@@ -825,17 +816,17 @@
           ];
         messageEl.textContent = msg;
 
-        safeGameEvent(() => GameAPI.actionPerformed("victoire"));
+        GameAPI.actionPerformed("victoire");
 
         // Check level milestones
         if (playerScore === 3) {
-          safeGameEvent(() => GameAPI.levelCompleted(1));
+          GameAPI.levelCompleted(1);
         }
 
         // Check game completed
         if (playerScore === 5 && !gameCompleted) {
           gameCompleted = true;
-          safeGameEvent(() => GameAPI.gameCompleted());
+          GameAPI.gameCompleted();
           completedBanner.style.display = "block";
         }
 

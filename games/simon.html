@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Simon des Couleurs - Reproduis la sequence !</title>
-    <script src="game-api.js"></script>
+    <script src="_kit/kit.js"></script>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chewy&display=swap");
 
@@ -575,15 +575,6 @@
     <canvas id="confettiCanvas"></canvas>
 
     <script>
-      // ===================== SAFE GAME EVENT WRAPPER =====================
-      function safeGameEvent(fn) {
-        try {
-          if (typeof GameAPI !== "undefined") fn();
-        } catch (e) {
-          console.warn("GameAPI error:", e);
-        }
-      }
-
       // ===================== AUDIO (Web Audio API) =====================
       let audioCtx = null;
 
@@ -699,7 +690,7 @@
         score = 0;
         updateHUD();
 
-        safeGameEvent(() => GameAPI.gameStarted());
+        GameAPI.gameStarted();
 
         nextRound();
       }
@@ -780,8 +771,8 @@
             disableButtons();
             score++;
 
-            safeGameEvent(() => GameAPI.actionPerformed("sequence"));
-            safeGameEvent(() => GameAPI.levelCompleted(score));
+            GameAPI.actionPerformed("sequence");
+            GameAPI.levelCompleted(score);
 
             updateHUD();
             showFeedback("success");
@@ -818,7 +809,7 @@
       // ===================== VICTOIRE =====================
       function onGameWon() {
         playVictoryMelody();
-        safeGameEvent(() => GameAPI.gameCompleted());
+        GameAPI.gameCompleted();
 
         document.getElementById("resultTitle").textContent = "Champion !";
         document.getElementById("resultStars").textContent = "⭐⭐⭐";

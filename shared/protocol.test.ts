@@ -87,12 +87,12 @@ describe("barème", () => {
   });
 });
 
-describe("games/game-api.js", () => {
+describe("games/_kit/kit.js", () => {
   test("émet exactement les événements du contrat", async () => {
     const source = await Bun.file(
-      join(import.meta.dir, "..", "games", "game-api.js"),
+      join(import.meta.dir, "..", "games", "_kit", "kit.js"),
     ).text();
-    const emitted = [...source.matchAll(/_sendMessage\(\s*"([A-Z_]+)"/g)].map(
+    const emitted = [...source.matchAll(/\bsend\("([A-Z_]+)"/g)].map(
       (match) => match[1]!,
     );
     expect(emitted.sort()).toEqual([...GAME_EVENTS].sort());

@@ -1,7 +1,7 @@
 // ============================================
 // CONTRAT ENTRE LE SHELL ET LES JEUX
 // ============================================
-// Les jeux signalent ce qui s'est passé (via games/game-api.js),
+// Les jeux signalent ce qui s'est passé (via games/_kit/kit.js),
 // le shell décide de ce que ça vaut. Le barème n'existe qu'ici.
 
 export const GAME_EVENTS = [
