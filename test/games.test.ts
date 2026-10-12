@@ -55,6 +55,15 @@ describe("conventions des jeux", () => {
   });
 });
 
+describe("barème dans les jeux", () => {
+  const source = (id: string) => sources.find((game) => game.id === id)!.html;
+
+  test("mémoire : retourner une carte ne rapporte rien, seule la paire trouvée compte", () => {
+    expect(source("memoire")).not.toContain("itemCollected");
+    expect(source("memoire")).toContain('actionPerformed("paire trouvée")');
+  });
+});
+
 describe("kit", () => {
   test("partage les clés de stockage de l'application", async () => {
     const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
