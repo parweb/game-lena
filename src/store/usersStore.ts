@@ -53,13 +53,6 @@ export function loadUser(userId: string): User | null {
   return users[userId] || null;
 }
 
-// Sauvegarder un utilisateur spécifique
-export function saveUser(user: User): void {
-  const users = loadAllUsers();
-  users[user.id] = user;
-  saveAllUsers(users);
-}
-
 // Mettre à jour la dernière activité d'un utilisateur
 export function updateUserActivity(userId: string): User | null {
   const users = loadAllUsers();
@@ -71,42 +64,6 @@ export function updateUserActivity(userId: string): User | null {
   }
 
   user.lastActivity = Date.now();
-  saveAllUsers(users);
-
-  return user;
-}
-
-// Mettre à jour le streak (série de jours consécutifs) d'un utilisateur
-export function updateStreak(userId: string): User | null {
-  const users = loadAllUsers();
-  const user = users[userId];
-
-  if (!user) {
-    console.error(`User ${userId} not found`);
-    return null;
-  }
-
-  const today = new Date();
-  const todayStr = today.toISOString().split("T")[0]!; // YYYY-MM-DD
-
-  if (user.lastPlayDate === todayStr) {
-    // Déjà joué aujourd'hui, pas de changement
-    return user;
-  }
-
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split("T")[0]!;
-
-  if (user.lastPlayDate === yesterdayStr) {
-    // Joué hier → streak + 1
-    user.streakDays = (user.streakDays || 1) + 1;
-  } else {
-    // Pas joué hier → reset à 1
-    user.streakDays = 1;
-  }
-
-  user.lastPlayDate = todayStr;
   saveAllUsers(users);
 
   return user;

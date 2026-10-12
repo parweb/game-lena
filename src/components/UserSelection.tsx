@@ -2,7 +2,6 @@ import type { User } from "../types";
 import {
   playVictorySound,
   playSparkleSound,
-  playBubbleSound,
   playClickSound,
   playHoverSound,
 } from "../utils/sounds";

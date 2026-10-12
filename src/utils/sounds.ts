@@ -205,31 +205,6 @@ export function playVictorySound() {
   });
 }
 
-// Bubble pop sound
-export function playBubbleSound() {
-  const ctx = getAudioContext();
-  if (!ctx) return;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc.frequency.setValueAtTime(600, ctx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.08);
-
-  gain.gain.setValueAtTime(0.25, ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
-
-  osc.type = "sine";
-  osc.onended = () => {
-    osc.disconnect();
-    gain.disconnect();
-  };
-  osc.start(ctx.currentTime);
-  osc.stop(ctx.currentTime + 0.08);
-}
-
 // Debounced sound wrapper — prevents rapid-fire sounds on fast mouse movements
 function createDebouncedSound(soundFn: () => void, delayMs = 80): () => void {
   let lastCall = 0;

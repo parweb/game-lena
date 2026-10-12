@@ -105,23 +105,3 @@ export function getGameStats(userId: string): {
     favoriteGameId,
   };
 }
-
-// Retourner les derniers jeux joués (dédupliqués), limités par `limit`
-export function getLastPlayedGames(
-  userId: string,
-  limit: number,
-): { gameId: string; lastPlayed: number }[] {
-  const userHistory = getGameHistory(userId); // déjà trié par date desc
-
-  const seen = new Set<string>();
-  const result: { gameId: string; lastPlayed: number }[] = [];
-
-  for (const record of userHistory) {
-    if (seen.has(record.gameId)) continue;
-    seen.add(record.gameId);
-    result.push({ gameId: record.gameId, lastPlayed: record.timestamp });
-    if (result.length >= limit) break;
-  }
-
-  return result;
-}
