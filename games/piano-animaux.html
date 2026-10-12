@@ -17,11 +17,9 @@
         --panel-border: rgba(255, 255, 255, 0.96);
         --success: #4caf50;
         --gold: #ffd700;
-      }
 
-      body {
-        font-family: "Baloo 2", cursive;
-        background:
+        /* Thème du gabarit */
+        --kit-page-bg:
           radial-gradient(
             ellipse at 30% 20%,
             rgba(100, 180, 80, 0.3),
@@ -38,83 +36,37 @@
             var(--bg-mid) 40%,
             var(--bg-bottom) 100%
           );
-        color: var(--ink);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
+        --kit-start-bg:
+          radial-gradient(
+            ellipse at 30% 20%,
+            rgba(100, 180, 80, 0.3),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 70% 80%,
+            rgba(80, 160, 60, 0.3),
+            transparent 50%
+          ),
+          linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            var(--bg-mid) 40%,
+            var(--bg-bottom) 100%
+          );
+        --kit-panel-shadow: 0 16px 40px rgba(26, 51, 22, 0.3);
+        --kit-rules-bg: rgba(45, 90, 39, 0.08);
+        --kit-play-bg: linear-gradient(135deg, #4caf50, #66bb6a);
+        --kit-hud-bg: rgba(255, 255, 255, 0.75);
+      }
+
+      body {
         touch-action: manipulation;
       }
 
       /* ===================== ECRAN DE DEMARRAGE ===================== */
-      #startScreen {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        z-index: 100;
-        background:
-          radial-gradient(
-            ellipse at 30% 20%,
-            rgba(100, 180, 80, 0.3),
-            transparent 50%
-          ),
-          radial-gradient(
-            ellipse at 70% 80%,
-            rgba(80, 160, 60, 0.3),
-            transparent 50%
-          ),
-          linear-gradient(
-            180deg,
-            var(--bg-top) 0%,
-            var(--bg-mid) 40%,
-            var(--bg-bottom) 100%
-          );
-        padding: 20px;
-      }
-
-      .start-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(26, 51, 22, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 500px;
-        width: 90%;
-        backdrop-filter: blur(10px);
-        animation: floatIn 0.6s ease-out;
-      }
 
       .start-panel h1 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(2rem, 6vw, 3rem);
-        margin: 0 0 5px;
         color: var(--ink);
-        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
-      }
-
-      .rules {
-        background: rgba(45, 90, 39, 0.08);
-        border-radius: 18px;
-        padding: 15px 20px;
-        margin: 15px 0;
-        text-align: left;
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
-        line-height: 1.6;
-      }
-
-      .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-      }
-
-      .btn-play {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
-        margin-top: 10px;
       }
 
       .btn-next {
@@ -122,26 +74,7 @@
         color: white;
       }
 
-      .btn-restart {
-        background: linear-gradient(135deg, #ff7043, #ff8a65);
-        color: white;
-      }
-
       /* ===================== HUD ===================== */
-      #hud {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 50;
-        display: none;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 20px;
-        background: rgba(255, 255, 255, 0.75);
-        backdrop-filter: blur(8px);
-        border-bottom: 3px solid rgba(255, 255, 255, 0.9);
-      }
 
       .hud-level {
         background: linear-gradient(135deg, #4caf50, #66bb6a);
@@ -421,14 +354,6 @@
       .stars {
         font-size: 2rem;
         margin: 10px 0;
-      }
-
-      .buttons-row {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        margin-top: 15px;
-        flex-wrap: wrap;
       }
 
       /* ===================== CONFETTIS ===================== */

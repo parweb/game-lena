@@ -24,11 +24,9 @@
         --simon-yellow-lit: #ffcc5c;
         --success: #2ed573;
         --error: #ff4757;
-      }
 
-      body {
-        font-family: "Baloo 2", cursive;
-        background:
+        /* Thème du gabarit */
+        --kit-page-bg:
           radial-gradient(
             circle at 30% 20%,
             rgba(55, 66, 250, 0.15),
@@ -45,78 +43,29 @@
             #0f3460 50%,
             var(--bg-bottom) 100%
           );
-        color: var(--ink);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-      }
-
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
-      #startScreen {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        z-index: 100;
-        background:
+        --kit-start-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(55, 66, 250, 0.2),
             transparent 50%
           ),
           linear-gradient(135deg, #1a1a2e 0%, #0f3460 50%, #16213e 100%);
-        padding: 20px;
+        --kit-panel-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        --kit-rules-bg: rgba(55, 66, 250, 0.08);
+        --kit-play-bg: linear-gradient(135deg, #3742fa, #5352ed);
+        --kit-restart-bg: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        --kit-hud-bg: rgba(26, 26, 46, 0.8);
+        --kit-hud-border: 3px solid rgba(255, 255, 255, 0.15);
       }
 
+      /* ===================== ECRAN DE DEMARRAGE ===================== */
+
       .start-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 500px;
-        width: 90%;
-        backdrop-filter: blur(10px);
-        animation: floatIn 0.6s ease-out;
         color: #2d1b4e;
       }
 
       .start-panel h1 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(2rem, 6vw, 3rem);
-        margin: 0 0 5px;
         color: #2d1b4e;
-        text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
-      }
-
-      .rules {
-        background: rgba(55, 66, 250, 0.08);
-        border-radius: 18px;
-        padding: 15px 20px;
-        margin: 15px 0;
-        text-align: left;
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
-        line-height: 1.6;
-      }
-
-      .btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-      }
-
-      .btn-play {
-        background: linear-gradient(135deg, #3742fa, #5352ed);
-        color: white;
-        margin-top: 10px;
-      }
-
-      .btn-restart {
-        background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
-        color: white;
       }
 
       .btn-replay {
@@ -125,20 +74,6 @@
       }
 
       /* ===================== HUD ===================== */
-      #hud {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 50;
-        display: none;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 20px;
-        background: rgba(26, 26, 46, 0.8);
-        backdrop-filter: blur(8px);
-        border-bottom: 3px solid rgba(255, 255, 255, 0.15);
-      }
 
       .hud-level {
         background: linear-gradient(135deg, #3742fa, #5352ed);
@@ -348,14 +283,6 @@
       .result-stars {
         font-size: 2rem;
         margin: 10px 0;
-      }
-
-      .buttons-row {
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        margin-top: 15px;
-        flex-wrap: wrap;
       }
 
       /* ===================== FEEDBACK FLASH ===================== */
