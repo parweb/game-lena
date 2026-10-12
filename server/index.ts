@@ -3,6 +3,7 @@ import { file } from "bun";
 import index from "../src/index.html";
 import { join } from "path";
 import { generatePreview } from "./preview-generator";
+import { pathAfter, serveFile } from "./static";
 
 const server = serve({
   port: 10111,
@@ -58,36 +59,15 @@ const server = serve({
     },
 
     // Serve static game files from games directory
-    "/games/*": async (req) => {
-      const url = new URL(req.url);
-      const filePath = join(process.cwd(), url.pathname);
-      const gamesDir = join(process.cwd(), "games");
-      // Prevent path traversal
-      if (!filePath.startsWith(gamesDir)) {
-        return new Response("Forbidden", { status: 403 });
-      }
-      try {
-        return new Response(file(filePath));
-      } catch (e) {
-        return new Response("Game not found", { status: 404 });
-      }
-    },
+    "/games/*": (req) =>
+      serveFile(join(process.cwd(), "games"), pathAfter(req, "/games/")),
 
     // Serve preview images from public directory
-    "/previews/*": async (req) => {
-      const url = new URL(req.url);
-      const filePath = join(process.cwd(), "public", url.pathname);
-      const previewsDir = join(process.cwd(), "public", "previews");
-      // Prevent path traversal
-      if (!filePath.startsWith(previewsDir)) {
-        return new Response("Forbidden", { status: 403 });
-      }
-      try {
-        return new Response(file(filePath));
-      } catch (e) {
-        return new Response("Preview not found", { status: 404 });
-      }
-    },
+    "/previews/*": (req) =>
+      serveFile(
+        join(process.cwd(), "public", "previews"),
+        pathAfter(req, "/previews/"),
+      ),
 
     // Serve index.html for all unmatched routes.
     "/*": index,
