@@ -1,212 +1,135 @@
-# 🏗️ Architecture du système de state
+# Architecture
 
-## Vue d'ensemble
-
-Le système utilise **une seule source de vérité** pour gérer tous les utilisateurs et leurs points via un store centralisé dans le localStorage.
-
-## 📦 Store centralisé (`src/store/usersStore.ts`)
-
-### Structure du localStorage
-
-```typescript
-// Tous les utilisateurs avec leurs points
-localStorage['game-lena-users'] = {
-  "lena": { id: "lena", name: "Léna", avatar: "🦄", color: "#FF69B4", points: 150 },
-  "noah": { id: "noah", name: "Noah", avatar: "🚀", color: "#4169E1", points: 80 },
-  ...
-}
-
-// ID de l'utilisateur actuellement sélectionné
-localStorage['game-lena-selected-user-id'] = "lena"
-
-// Chemin de retour pour la navigation
-localStorage['game-lena-return-path'] = "/games"
-```
-
-### Fonctions principales
-
-| Fonction                          | Description                                             |
-| --------------------------------- | ------------------------------------------------------- |
-| `loadAllUsers()`                  | Charge tous les utilisateurs depuis localStorage        |
-| `saveAllUsers(users)`             | Sauvegarde tous les utilisateurs (source unique)        |
-| `loadUser(userId)`                | Charge un utilisateur spécifique                        |
-| `saveUser(user)`                  | Sauvegarde un utilisateur (met à jour le store complet) |
-| `addPointsToUser(userId, points)` | Ajoute des points et sauvegarde automatiquement         |
-| `getAllUsersArray()`              | Retourne tous les utilisateurs sous forme de tableau    |
-| `getSelectedUser()`               | Charge l'utilisateur sélectionné                        |
-| `setSelectedUserId(userId)`       | Définit l'ID de l'utilisateur sélectionné               |
-
-### Event de synchronisation
-
-Quand le store est modifié, un event `usersStoreUpdated` est dispatché pour notifier tous les composants.
-
-```typescript
-window.dispatchEvent(new Event("usersStoreUpdated"));
-```
-
-## 🎯 Context API (`src/context/UserContext.tsx`)
-
-Le UserContext est une **interface légère** au-dessus du store centralisé.
-
-### État géré
-
-```typescript
-interface UserContextType {
-  selectedUser: User | null; // Utilisateur actuellement sélectionné
-  setSelectedUser: (user) => void; // Sélectionner un utilisateur
-  returnPath: string | null; // Chemin de retour pour navigation
-  setReturnPath: (path) => void; // Définir le chemin de retour
-  refreshUser: () => void; // Recharger l'utilisateur depuis le store
-}
-```
-
-### Fonctionnement
-
-1. **Initialisation**: Charge l'utilisateur sélectionné depuis le store
-2. **setSelectedUser**: Sauvegarde l'ID dans le store
-3. **Synchronisation**: Écoute `usersStoreUpdated` et `storage` events
-
-Le contexte ne crédite pas de points : c'est le rôle de `src/store/progress.ts`.
-
-## ⭐ Progression (`src/store/progress.ts`)
-
-Seul point d'entrée pour créditer des points. Il met à jour les stores concernés et notifie l'interface.
-
-| Fonction                                         | Description                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------- |
-| `awardPoints(userId, points, { reason, gameId })` | Crédite le joueur et dispatch `pointsEarned` pour les notifications. Avec un `gameId`, les points comptent aussi pour les défis de la semaine et s'ajoutent à la partie en cours dans l'historique |
-| `startGameSession(userId, gameId)`               | Enregistre la partie (historique, défis) et crédite le bonus de lancement   |
-
-```typescript
-// Exemple d'utilisation
-awardPoints(user.id, 10, { reason: "Lettre trouvée", gameId: game.id });
-```
-
-Ce que vaut un événement de jeu est défini dans `shared/protocol.ts`, la liste des jeux dans `shared/catalog.ts`.
-
-## 🎣 Hook `useUsersWithPoints`
-
-Hook simple pour obtenir tous les utilisateurs avec leurs points à jour.
-
-```typescript
-const users = useUsersWithPoints();
-// users = [{ id: "lena", points: 150, ... }, ...]
-```
-
-### Fonctionnement
-
-1. Initialise avec `getAllUsersArray()`
-2. Écoute les events `usersStoreUpdated` et `storage`
-3. Rafraîchit automatiquement quand le store change
-
-## 🔄 Flux de données
-
-### Quand un utilisateur gagne des points
+Game Léna réunit deux choses : une application React, qui gère les joueurs, leurs points et la liste des jeux, et des jeux HTML autonomes qu'elle affiche dans une iframe. Un contrat partagé les relie.
 
 ```
-Jeu (iframe)
-  ↓ postMessage
-GamePlayer.tsx (useGameMessages)
-  ↓ parseGameMessage() + EVENT_POINTS   (shared/protocol.ts)
-  ↓ awardPoints()
-progress
-  ↓ addPointsToUser()   + défis de la semaine, historique
-usersStore
-  ↓ saveAllUsers()
-localStorage
-  ↓ dispatch 'usersStoreUpdated'
-Tous les composants écoutant le store
-  ↓ refreshUser() / getAllUsersArray()
-UI mis à jour partout
+application (src/)                           jeu (games/<id>.html + games/_kit/)
+┌──────────────────────────────┐            ┌─────────────────────────────┐
+│ GamePlayer                   │   iframe   │ GameAPI.levelCompleted(2)   │
+│   useGameMessages ◄──────────┼────────────┼── postMessage GAME_EVENT    │
+│     scoreEvent (barème)      │            │                             │
+│     awardPoints              │            │ GameKit.audio / storage     │
+│       stores ─► localStorage ┼────────────┼─► lit le réglage du son,    │
+└──────────────────────────────┘            │   range ses sauvegardes     │
+                                            └─────────────────────────────┘
 ```
 
-### Quand on sélectionne un utilisateur
+## Dossiers
+
+| Dossier    | Contenu                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `shared/`  | Le contrat : catalogue des jeux et barème des points. Importé par l'application et les scripts |
+| `src/`     | L'application React                                                                            |
+| `games/`   | Un fichier HTML par jeu, et le kit commun dans `games/_kit/`                                   |
+| `server/`  | Le serveur Bun                                                                                 |
+| `scripts/` | Previews des jeux et vérifications dans Chrome                                                 |
+| `test/`    | Tests transverses et faux environnement navigateur pour tester les stores                      |
+| `public/`  | Previews, manifest, service worker                                                             |
+
+## Le contrat (`shared/`)
+
+**`catalog.ts`** est le seul registre des jeux. L'id d'un jeu donne tout le reste : son fichier `games/<id>.html`, sa preview `public/previews/<id>.png`, sa route `/play/<id>`. Un id renommé garde son ancien nom dans `LEGACY_GAME_IDS`, pour que les anciens liens fonctionnent.
+
+**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Le détail est dans [GAMES.md](GAMES.md).
+
+## L'application (`src/`)
 
 ```
-UserSelectionPage
-  ↓ handleSelectUser()
-UserContext.setSelectedUser()
-  ↓ setSelectedUserId()
-localStorage['game-lena-selected-user-id']
-  ↓ setSelectedUserState()
-État local mis à jour
+src/
+  frontend.tsx, index.html     point d'entrée
+  app/                         routes, garde RequireUser, navigation, page introuvable
+  features/
+    players/                   joueurs : store, choix du joueur, formulaire, badges
+    catalog/                   liste des jeux
+    play/                      lecteur de jeu, écoute des messages, notifications de points
+    progress/                  points, défis de la semaine, séries, historique
+    parents/                   espace parents
+    onboarding/                premier lancement
+  lib/                         createStore, migration, dates, sons, préférences
+  ui/                          composants génériques : Modal, FloatingEmojis, SoundToggle
+  styles/                      thème Tailwind, polices
 ```
 
-## ✅ Avantages de cette architecture
+Une fonctionnalité regroupe son store, ses hooks, ses composants et sa page. `lib/` et `ui/` ne dépendent d'aucune fonctionnalité.
 
-### 1. Source unique de vérité
+### État
 
-- Tous les utilisateurs stockés au même endroit
-- Plus de risque d'incohérence entre différents stores
-- Facile à déboguer (un seul endroit à regarder)
+Tout l'état persistant passe par **`lib/createStore.ts`** : un store lie une clé `localStorage` à une valeur gardée en cache.
 
-### 2. Synchronisation automatique
+- `get()` rend la même référence tant que rien ne change, `set()` et `update()` écrivent et préviennent les abonnés.
+- Une écriture faite ailleurs (autre onglet, iframe d'un jeu) est relue grâce à l'événement `storage`.
+- Un contenu illisible, ou de la mauvaise forme (`validate`), est copié sous `<clé>.corrupted` avant de repartir de la valeur par défaut : rien n'est écrasé sans trace.
+- `lib/useStore.ts` branche un store sur React avec `useSyncExternalStore`.
 
-- Les composants écoutent le store
-- Mise à jour automatique quand les données changent
-- Fonctionne même avec plusieurs onglets ouverts
+| Clé `localStorage`                    | Contenu                                       | Module                                  |
+| ------------------------------------- | --------------------------------------------- | --------------------------------------- |
+| `game-lena-users`                     | `{ userId: User }`, points compris            | `features/players/usersStore.ts`        |
+| `game-lena-selected-user-id`          | id du joueur sélectionné                      | `features/players/usersStore.ts`        |
+| `game-lena-return-path`               | page où revenir après un changement de joueur | `features/players/usersStore.ts`        |
+| `game-lena-challenges`                | `{ userId: défis de la semaine }`             | `features/progress/challengeStore.ts`   |
+| `game-lena-history`                   | `{ userId: parties }`, 100 par joueur         | `features/progress/gameHistoryStore.ts` |
+| `game-lena-sound-muted`               | son coupé, lu aussi par le kit des jeux       | `lib/preferences.ts`                    |
+| `game-lena-onboarding-done`           | premier lancement déjà vu                     | `lib/preferences.ts`                    |
+| `game-lena-parental-pin`              | code de l'espace parents (1234 par défaut)    | `lib/preferences.ts`                    |
+| `game-lena-schema-version`            | version du format des données                 | `lib/migrateStorage.ts`                 |
+| `game-lena-game:<jeu>:<joueur>:<nom>` | sauvegardes des jeux                          | `games/_kit/kit.js`                     |
 
-### 3. Code simple et maintenable
+Toutes les clés sont déclarées dans `lib/storageKeys.ts`.
 
-- Logique centralisée dans `usersStore.ts`
-- Composants légers qui utilisent le store
-- Pas de logique complexe de synchronisation
+Règles :
 
-### 4. Performance
+- **Les écritures sont immuables.** Un store ne modifie jamais l'objet qu'il a rendu : il en produit un nouveau, sans quoi React ne verrait pas le changement.
+- **Les composants lisent par hooks** (`useUsers`, `useSelectedUser`, `useChallengeData`, `useGameStats`) et appellent les fonctions des stores pour écrire. Aucun composant ne touche à `localStorage`.
+- **Les points n'ont qu'une porte d'entrée**, `features/progress/progress.ts` : `awardPoints` crédite le joueur, alimente les défis et l'historique quand les points viennent d'un jeu, et émet l'événement `pointsEarned` que les notifications écoutent. `startGameSession` enregistre une partie et crédite le bonus de lancement.
+- **Supprimer un joueur supprime tout ce qui lui appartient** : défis, historique, sauvegardes de jeux.
 
-- Les composants ne se re-rendent que quand le store change
-- Pas de polling ou de vérifications répétées
-- Event-driven architecture
+### Migration des données
 
-### 5. Testabilité
+`lib/migrateStorage.ts` s'exécute au démarrage, avant toute lecture. `game-lena-schema-version` dit où en sont les données ; chaque entrée de `MIGRATIONS` fait passer à la version suivante. Une migration écrit le nouveau format avant de retirer l'ancien, et n'avance la version qu'en cas de succès. La clé `game-lena-users` n'a jamais changé de format.
 
-- Store séparé du contexte React
-- Fonctions pures faciles à tester
-- Pas de dépendances circulaires
+Pour changer la forme d'une donnée : ajouter une migration à la fin de la liste, avec son test.
 
-## 🐛 Debugging
+### Navigation
 
-### Voir le contenu du store
+Les routes sont dans `app/App.tsx`. Les pages qui demandent un joueur sont placées sous `app/RequireUser.tsx` : sans joueur sélectionné, la garde retient la page demandée et renvoie à l'accueil ; avec, elle fournit le joueur à la page (`useRequiredUser`).
 
-```javascript
-// Dans la console du navigateur
-JSON.parse(localStorage.getItem("game-lena-users"));
-localStorage.getItem("game-lena-selected-user-id");
-```
+Toute navigation passe par `app/useAppNavigate.ts`, qui applique la transition de vue et, si on le demande, un court délai pour laisser le son du bouton démarrer. Les composants ne naviguent pas : ils appellent le rappel que leur page leur donne.
 
-### Réinitialiser les points
+### Interface
 
-```javascript
-import { resetAllPoints } from "./store/usersStore";
-resetAllPoints(); // Remet tous les points à 0
-```
+Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`, `success`, `candy-*`) et polices (`font-display` pour Fredoka, `font-body` pour Baloo 2) sont des tokens Tailwind. Les composants les utilisent par leurs classes ; un `style` inline ne sert qu'aux valeurs calculées (la couleur d'un joueur, un délai d'animation).
 
-### Forcer un rafraîchissement
+## Les jeux et leur kit (`games/`)
 
-```javascript
-window.dispatchEvent(new Event("usersStoreUpdated"));
-```
+Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil de build. Ce qu'ils ont en commun vit dans `games/_kit/` :
 
-## 📝 Règles à suivre
+| Fichier        | Rôle                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
+| `kit.js`       | `GameAPI` (événements), `GameKit.confetti`, `GameKit.audio`, `GameKit.storage` |
+| `kit.css`      | Polices locales                                                                |
+| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                   |
+| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                          |
 
-### ✅ DO
+Le jeu et l'application sont de la même origine. Le kit en profite pour lire deux clés de l'application, le son coupé et le joueur sélectionné, plutôt que d'attendre des messages. Un test vérifie que le kit et `storageKeys.ts` parlent des mêmes clés.
 
-- Toujours utiliser les fonctions du store pour modifier les données
-- Écouter `usersStoreUpdated` pour les mises à jour automatiques
-- Utiliser `useUser()` pour accéder à l'utilisateur sélectionné
-- Utiliser `useUsersWithPoints()` pour lister tous les utilisateurs
+## Serveur (`server/`)
 
-### ❌ DON'T
+`index.ts` déclare les routes : l'application pour toute URL inconnue, `/games/*` et `/previews/*` en fichiers statiques, le manifest, la page hors ligne et le service worker. `static.ts` sert un fichier d'un dossier et répond 404 s'il n'existe pas ou sort du dossier. Le port vient de `PORT`, 10111 par défaut.
 
-- Ne jamais modifier `localStorage` directement
-- Ne pas dupliquer les données utilisateur ailleurs
-- Ne pas créer de nouveaux stores pour les points
-- Ne pas gérer la synchronisation manuellement
+### Hors ligne
 
-## 🔮 Extensions futures possibles
+`serviceWorker.ts` construit `/sw.js` à chaque requête : il place devant `public/sw.js` une version de cache calculée à partir du contenu des jeux et du kit, et la liste de ces fichiers. Modifier un jeu change donc la version, ce qui fait installer le nouveau service worker et purger l'ancien cache ; et tous les jeux sont mis en cache à l'installation. Polices comprises, rien n'est chargé depuis Internet.
 
-- Ajout de statistiques par jeu (temps joué, meilleures performances)
-- Système de badges et achievements
-- Historique des points gagnés
-- Export/import des profils utilisateurs
-- Système de sauvegarde dans le cloud
+## Vérifier un changement
+
+| Commande              | Ce qu'elle vérifie                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `bun run verify`      | Typage, format, tests unitaires                                                                            |
+| `bun run check-app`   | Le parcours complet de l'application dans Chrome, y compris la reprise de données d'une version précédente |
+| `bun run check-games` | Chaque jeu démarre, utilise le kit, et passe ses scénarios                                                 |
+| `bun run snapshot`    | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                          |
+| `bun run previews`    | Génère les previews manquantes                                                                             |
+
+Les trois dernières lancent leur propre serveur et demandent Chrome (`CHROME_PATH` pour un autre emplacement).
+
+Le fichier `bunfig.toml` désactive l'installation des dépendances pair : sans cela, le paquet npm `bun` s'installe et son binaire vide masque le vrai `bun` dans les scripts.

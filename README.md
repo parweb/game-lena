@@ -1,32 +1,28 @@
 # Game Léna
 
-Mini-jeux éducatifs pour enfants : une application React (profils, points, badges, défis de la semaine) qui embarque des jeux HTML autonomes.
+Mini-jeux éducatifs pour enfants : une application React (profils, points, badges, défis de la semaine) qui embarque des jeux HTML autonomes, utilisable hors ligne.
 
 ## Commandes
 
 ```bash
-bun install        # installer les dépendances
-bun dev            # serveur de développement sur http://localhost:10111
-bun start          # serveur en mode production
-bun test           # tests
-bun run previews   # générer les previews manquantes des jeux (Chrome requis)
+bun install          # installer les dépendances
+bun dev              # serveur de développement sur http://localhost:10111
+bun start            # serveur en mode production
+bun run verify       # typage, format et tests
+bun run check-app    # parcours complet de l'application dans Chrome
+bun run check-games  # démarrage et scénarios de chaque jeu dans Chrome
+bun run previews     # générer les previews manquantes des jeux
 ```
 
 ## Organisation
 
-| Dossier    | Contenu                                                                    |
-| ---------- | -------------------------------------------------------------------------- |
-| `src/`     | Application React (pages, composants, stores localStorage)                 |
-| `games/`   | Un fichier HTML autonome par jeu (`<id>.html`) et `game-api.js`            |
-| `shared/`  | Catalogue des jeux et contrat de points, communs au shell et aux scripts   |
-| `server/`  | Serveur Bun : application, jeux, previews, fichiers PWA                    |
-| `scripts/` | Génération des previews                                                    |
-| `public/`  | Previews, manifest, service worker                                         |
+| Dossier    | Contenu                                                         |
+| ---------- | --------------------------------------------------------------- |
+| `src/`     | Application React, rangée par fonctionnalité                    |
+| `games/`   | Un fichier HTML autonome par jeu, et le kit commun dans `_kit/` |
+| `shared/`  | Catalogue des jeux et barème des points                         |
+| `server/`  | Serveur Bun : application, jeux, previews, service worker       |
+| `scripts/` | Previews et vérifications dans Chrome                           |
 
-## Ajouter un jeu
-
-1. Créer `games/<id>.html` et y inclure `<script src="game-api.js"></script>` (voir [POINTS_API.md](POINTS_API.md)).
-2. Déclarer le jeu dans `shared/catalog.ts` avec le même id.
-3. Lancer `bun run previews`, puis `bun test` : un test vérifie que le catalogue, les fichiers et les previews correspondent.
-
-L'état de l'application est décrit dans [ARCHITECTURE.md](ARCHITECTURE.md).
+- [ARCHITECTURE.md](ARCHITECTURE.md) : comment l'ensemble est construit, où vit l'état, comment vérifier un changement.
+- [GAMES.md](GAMES.md) : écrire un jeu, le kit, le barème.
