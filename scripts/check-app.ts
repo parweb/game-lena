@@ -4,14 +4,24 @@
 //
 //   bun run check-app                serveur de développement
 //   bun run check-app --production   serveur en mode production
+//   bun run check-app --tablet       tablette émulée : écran d'iPad, vrais appuis tactiles
 import type { Browser, Frame, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
 import { getISOWeek } from "../src/lib/dates";
-import { launchBrowser, sleep, startServer } from "./lib/browser";
+import {
+  TABLET,
+  launchBrowser,
+  sleep,
+  startServer,
+  tapElement,
+} from "./lib/browser";
 
 const PORT = Number(process.env.CHECK_PORT) || 10199;
 const production = process.argv.includes("--production");
+const tablet = process.argv.includes("--tablet");
+// Éléments qu'un doigt n'a pas pu toucher normalement (mode tablette)
+const tapProblems: string[] = [];
 let BASE = "";
 
 let failures = 0;
@@ -23,6 +33,20 @@ function check(label: string, actual: unknown, expected: unknown): void {
   console.log(
     `${ok ? "✅" : "❌"} ${label}: ${JSON.stringify(actual)}${detail}`,
   );
+}
+
+// Activer l'élément marqué : clic simulé, ou appui tactile réel en mode tablette
+const MARK = "data-check-target";
+async function activateMarked(page: Page): Promise<void> {
+  if (tablet) {
+    const problem = await tapElement(page, page, `[${MARK}]`);
+    if (problem) tapProblems.push(problem);
+  } else {
+    await page.$eval(`[${MARK}]`, (el) => (el as HTMLElement).click());
+  }
+  await page.evaluate((mark) => {
+    document.querySelector(`[${mark}]`)?.removeAttribute(mark);
+  }, MARK);
 }
 
 // Cliquer le premier élément dont le texte contient (ou vaut exactement) `text`
@@ -42,23 +66,26 @@ async function clickText(
     selector,
   );
   await page.evaluate(
-    (text, exact, selector) => {
+    (text, exact, selector, mark) => {
       const element = Array.from(
         document.querySelectorAll<HTMLElement>(selector),
       ).find((el) =>
         exact ? el.innerText.trim() === text : el.innerText.includes(text),
       );
-      element?.click();
+      element?.setAttribute(mark, "");
     },
     text,
     exact,
     selector,
+    MARK,
   );
+  await activateMarked(page);
 }
 
 async function clickSelector(page: Page, selector: string): Promise<void> {
   await page.waitForSelector(selector, { timeout: 5000 });
-  await page.$eval(selector, (el) => (el as HTMLElement).click());
+  await page.$eval(selector, (el, mark) => el.setAttribute(mark, ""), MARK);
+  await activateMarked(page);
 }
 
 function waitForPath(page: Page, path: string) {
@@ -92,12 +119,19 @@ const playerCards = (page: Page) =>
 
 async function openProfileEditor(page: Page, name: string): Promise<void> {
   await page.waitForSelector(`button[aria-label="Choisir ${name}"]`);
-  await page.evaluate((name) => {
-    const card = document.querySelector(`button[aria-label="Choisir ${name}"]`);
-    card?.parentElement
-      ?.querySelector<HTMLElement>('button[title="Modifier le profil"]')
-      ?.click();
-  }, name);
+  await page.evaluate(
+    (name, mark) => {
+      const card = document.querySelector(
+        `button[aria-label="Choisir ${name}"]`,
+      );
+      card?.parentElement
+        ?.querySelector<HTMLElement>('button[title="Modifier le profil"]')
+        ?.setAttribute(mark, "");
+    },
+    name,
+    MARK,
+  );
+  await activateMarked(page);
   await page.waitForFunction(
     () => location.pathname.startsWith("/edit-profile/"),
     { timeout: 5000 },
@@ -274,7 +308,12 @@ async function run(page: Page): Promise<void> {
   check("bonus de lancement", await points(page, "lena"), expected);
 
   await frame.waitForSelector(".btn-play");
-  await frame.$eval(".btn-play", (el) => (el as HTMLElement).click());
+  if (tablet) {
+    const problem = await tapElement(page, frame, ".btn-play");
+    if (problem) tapProblems.push(problem);
+  } else {
+    await frame.$eval(".btn-play", (el) => (el as HTMLElement).click());
+  }
   await sleep(700);
   expected += EVENT_POINTS.GAME_STARTED;
   check(
@@ -532,7 +571,11 @@ let browser;
 try {
   browser = await launchBrowser();
   const page = await browser.newPage();
-  await page.setViewport({ width: 1400, height: 900 });
+  if (tablet) {
+    await page.emulate(TABLET);
+  } else {
+    await page.setViewport({ width: 1400, height: 900 });
+  }
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   // Tout doit venir du serveur de l'application : rien ne dépend d'Internet
@@ -565,6 +608,9 @@ try {
   check("jeux précachés pour le hors-ligne", offline.game && offline.kit, true);
 
   check("erreurs JavaScript", errors.join(" | "), "");
+  if (tablet) {
+    check("éléments impossibles à toucher", tapProblems.join(" | "), "");
+  }
   check("requêtes vers l'extérieur", [...external].join(", "), "");
   check(
     "polices chargées",
@@ -578,6 +624,9 @@ try {
 } catch (error) {
   failures++;
   console.error("❌ Parcours interrompu :", error);
+  if (tapProblems.length > 0) {
+    console.error("   appuis en échec :", tapProblems.join(" | "));
+  }
 } finally {
   await browser?.close();
   server.stop();
