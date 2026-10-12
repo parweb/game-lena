@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // Ouvre chaque jeu du catalogue dans Chrome headless et vérifie qu'il démarre :
-// pas d'erreur JavaScript, kit chargé, début de manche signalé à l'application.
+// pas d'erreur JavaScript, kit chargé, début de manche signalé à l'application,
+// confettis dessinés, un seul contexte audio dont la sortie suit le réglage son.
 //
 //   bun run check-games [ids de jeux...]
 import type { Browser } from "puppeteer-core";
@@ -30,7 +31,18 @@ async function checkGame(
   // Ouvert seul, le jeu est sa propre fenêtre parente : ses messages lui reviennent
   await page.evaluateOnNewDocument(() => {
     const events: string[] = [];
-    Object.assign(window, { __gameEvents: events });
+    let audioContexts = 0;
+    const NativeAudioContext = window.AudioContext;
+    window.AudioContext = class extends NativeAudioContext {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        audioContexts++;
+      }
+    };
+    Object.assign(window, {
+      __gameEvents: events,
+      __audioContexts: () => audioContexts,
+    });
     window.addEventListener("message", (event) => {
       if (event.data?.type === "GAME_EVENT") events.push(event.data.event);
     });
@@ -72,6 +84,30 @@ async function checkGame(
     return painted;
   });
   if (confettiPixels === 0) problems.push("confettis non dessinés");
+
+  // La sortie audio du kit se coupe et se rétablit avec le réglage de l'application
+  const audio = await page.evaluate(() => {
+    const { audio } = (window as any).GameKit;
+    const setMuted = (muted: boolean) => {
+      localStorage.setItem("game-lena-sound-muted", String(muted));
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "game-lena-sound-muted" }),
+      );
+      return audio.output.gain.value as number;
+    };
+    return {
+      initial: audio.output.gain.value as number,
+      muted: setMuted(true),
+      restored: setMuted(false),
+      contexts: (window as any).__audioContexts() as number,
+    };
+  });
+  if (audio.initial !== 1 || audio.muted !== 0 || audio.restored !== 1) {
+    problems.push(
+      `sortie audio ${audio.initial} → ${audio.muted} → ${audio.restored}`,
+    );
+  }
+  if (audio.contexts > 1) problems.push(`${audio.contexts} contextes audio`);
 
   await context.close();
   return problems;

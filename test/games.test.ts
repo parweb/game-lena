@@ -1,0 +1,51 @@
+// Conventions que tous les jeux respectent : ce que le kit fournit,
+// un jeu ne le refait pas de son côté.
+import { test, expect, describe } from "bun:test";
+import { join } from "path";
+import { games, gameFileName } from "../shared/catalog";
+
+const gamesDir = join(import.meta.dir, "..", "games");
+
+const sources = await Promise.all(
+  games.map(async (game) => ({
+    id: game.id,
+    html: await Bun.file(join(gamesDir, gameFileName(game.id))).text(),
+  })),
+);
+
+// Jeux dont le source contient le motif
+function offenders(pattern: RegExp): string[] {
+  return sources.filter(({ html }) => pattern.test(html)).map(({ id }) => id);
+}
+
+describe("conventions des jeux", () => {
+  test("chaque jeu charge le kit", () => {
+    const missing = sources
+      .filter(
+        ({ html }) => !html.includes('<script src="_kit/kit.js"></script>'),
+      )
+      .map(({ id }) => id);
+    expect(missing).toEqual([]);
+  });
+
+  test("aucun jeu ne dépend d'un serveur extérieur", () => {
+    expect(offenders(/https?:\/\/(?!www\.w3\.org)/)).toEqual([]);
+  });
+
+  test("aucun jeu n'enveloppe ou ne garde ses appels à GameAPI", () => {
+    expect(offenders(/safeGameEvent|typeof GameAPI|window\.GameAPI/)).toEqual(
+      [],
+    );
+  });
+
+  test("aucun jeu ne recopie les confettis du kit", () => {
+    expect(offenders(/function (?:launch|animate)Confetti/)).toEqual([]);
+  });
+
+  test("aucun jeu ne crée son contexte audio ni ne contourne la sortie du kit", () => {
+    expect(offenders(/new \(?\s*(?:window\.)?(?:webkit)?AudioContext/)).toEqual(
+      [],
+    );
+    expect(offenders(/\.destination\b/)).toEqual([]);
+  });
+});

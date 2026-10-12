@@ -341,6 +341,19 @@ async function run(page: Page): Promise<void> {
   );
   check("défis de la semaine alimentés", weekly.lena?.pointsEarned, expected);
 
+  // Le bouton son de l'application coupe aussi le son du jeu en cours
+  const gameVolume = () =>
+    frame.evaluate(() => (window as any).GameKit.audio.output.gain.value);
+  check("son du jeu actif", await gameVolume(), 1);
+  await clickSelector(page, 'button[aria-label="Couper le son"]');
+  await page.waitForSelector('button[aria-label="Activer le son"]');
+  await sleep(200);
+  check("son du jeu coupé par l'application", await gameVolume(), 0);
+  await clickSelector(page, 'button[aria-label="Activer le son"]');
+  await page.waitForSelector('button[aria-label="Couper le son"]');
+  await sleep(200);
+  check("son du jeu rétabli", await gameVolume(), 1);
+
   // Retour à la liste : le total suit
   await clickText(page, "Retour");
   await waitForPath(page, "/games");

@@ -853,7 +853,7 @@
 
         function ensureAudio() {
           if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            audioCtx = GameKit.audio.context();
           }
           if (audioCtx.state === "suspended") {
             audioCtx.resume();
@@ -872,7 +872,7 @@
             gain.gain.setValueAtTime(vol || 0.1, t);
             gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
             osc.connect(gain);
-            gain.connect(ac.destination);
+            gain.connect(GameKit.audio.output);
             osc.start(t);
             osc.stop(t + dur);
           } catch (e) {

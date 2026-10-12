@@ -330,9 +330,7 @@
       // ========== FIN NOUVELLES FONCTIONNALITÉS ==========
 
       // Système audio
-      const audioContext = new (
-        window.AudioContext || window.webkitAudioContext
-      )();
+      const audioContext = GameKit.audio.context();
 
       // Wrapper pour vérifier si le son est activé
       function playSoundIfEnabled(soundFunction) {
@@ -348,7 +346,7 @@
         const gainNode = audioContext.createGain();
 
         oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
+        gainNode.connect(GameKit.audio.output);
 
         oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(
@@ -373,7 +371,7 @@
         const gainNode = audioContext.createGain();
 
         oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
+        gainNode.connect(GameKit.audio.output);
 
         oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(
@@ -402,7 +400,7 @@
         const gainNode = audioContext.createGain();
 
         oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
+        gainNode.connect(GameKit.audio.output);
 
         oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(
@@ -429,7 +427,7 @@
           const gainNode = audioContext.createGain();
 
           oscillator.connect(gainNode);
-          gainNode.connect(audioContext.destination);
+          gainNode.connect(GameKit.audio.output);
 
           oscillator.frequency.setValueAtTime(
             freq,
@@ -456,7 +454,7 @@
         const gainNode = audioContext.createGain();
 
         oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
+        gainNode.connect(GameKit.audio.output);
 
         oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(
@@ -481,7 +479,7 @@
         const gainNode = audioContext.createGain();
 
         oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
+        gainNode.connect(GameKit.audio.output);
 
         oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
         oscillator.frequency.exponentialRampToValueAtTime(
@@ -509,7 +507,7 @@
           const gainNode = audioContext.createGain();
 
           oscillator.connect(gainNode);
-          gainNode.connect(audioContext.destination);
+          gainNode.connect(GameKit.audio.output);
 
           oscillator.frequency.setValueAtTime(
             freq,
@@ -536,7 +534,7 @@
         const osc1 = audioContext.createOscillator();
         const gain1 = audioContext.createGain();
         osc1.connect(gain1);
-        gain1.connect(audioContext.destination);
+        gain1.connect(GameKit.audio.output);
         osc1.frequency.setValueAtTime(400, audioContext.currentTime);
         osc1.frequency.exponentialRampToValueAtTime(
           600,
@@ -555,7 +553,7 @@
         const osc2 = audioContext.createOscillator();
         const gain2 = audioContext.createGain();
         osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
+        gain2.connect(GameKit.audio.output);
         osc2.frequency.setValueAtTime(300, audioContext.currentTime + 0.15);
         osc2.frequency.exponentialRampToValueAtTime(
           150,
@@ -577,7 +575,7 @@
         const osc1 = audioContext.createOscillator();
         const gain1 = audioContext.createGain();
         osc1.connect(gain1);
-        gain1.connect(audioContext.destination);
+        gain1.connect(GameKit.audio.output);
         osc1.frequency.setValueAtTime(600, audioContext.currentTime);
         osc1.frequency.exponentialRampToValueAtTime(
           200,
@@ -596,7 +594,7 @@
         const osc2 = audioContext.createOscillator();
         const gain2 = audioContext.createGain();
         osc2.connect(gain2);
-        gain2.connect(audioContext.destination);
+        gain2.connect(GameKit.audio.output);
         osc2.frequency.setValueAtTime(100, audioContext.currentTime + 0.1);
         osc2.frequency.exponentialRampToValueAtTime(
           50,

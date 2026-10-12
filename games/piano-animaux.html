@@ -508,7 +508,7 @@
       // ===================== AUDIO =====================
       function initAudio() {
         if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = GameKit.audio.context();
         }
       }
 
@@ -521,7 +521,7 @@
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(GameKit.audio.output);
 
         // Son doux adapte aux enfants
         osc.type = "sine";
@@ -531,7 +531,7 @@
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
+        gain2.connect(GameKit.audio.output);
         osc2.type = "sine";
         osc2.frequency.setValueAtTime(freq * 2, audioCtx.currentTime);
         gain2.gain.setValueAtTime(0.08, audioCtx.currentTime);
@@ -570,7 +570,7 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(GameKit.audio.output);
         osc.type = "sawtooth";
         osc.frequency.setValueAtTime(200, audioCtx.currentTime);
         osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);

@@ -372,7 +372,7 @@
 
       function getAudioCtx() {
         if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = GameKit.audio.context();
         }
         return audioCtx;
       }
@@ -383,7 +383,7 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(GameKit.audio.output);
 
           osc.type = "sine";
           osc.frequency.setValueAtTime(600, ctx.currentTime);
@@ -410,7 +410,7 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(GameKit.audio.output);
 
           osc.type = "square";
           osc.frequency.setValueAtTime(200, ctx.currentTime);
@@ -435,7 +435,7 @@
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.connect(gain);
-            gain.connect(ctx.destination);
+            gain.connect(GameKit.audio.output);
             osc.type = "sine";
             osc.frequency.value = freq;
             gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.12);

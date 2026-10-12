@@ -744,9 +744,7 @@
           }
 
           if (!audioContext) {
-            audioContext = new (
-              window.AudioContext || window.webkitAudioContext
-            )();
+            audioContext = GameKit.audio.context();
           }
 
           if (audioContext.state === "suspended") {
@@ -773,7 +771,7 @@
           gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
           osc.connect(gain);
-          gain.connect(ac.destination);
+          gain.connect(GameKit.audio.output);
 
           osc.start(startTime);
           osc.stop(startTime + duration);

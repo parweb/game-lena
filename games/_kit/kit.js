@@ -167,7 +167,62 @@
     animateConfetti();
   }
 
+  // ============================================
+  // SON
+  // ============================================
+  // Un seul contexte audio par jeu, et une sortie commune qui se coupe
+  // quand le son est coupé dans l'application (même réglage, même clé).
+
+  var SOUND_MUTED_KEY = "game-lena-sound-muted";
+  var audioContext = null;
+  var audioOutput = null;
+
+  function isMuted() {
+    try {
+      return localStorage.getItem(SOUND_MUTED_KEY) === "true";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function applyMute() {
+    if (audioOutput) audioOutput.gain.value = isMuted() ? 0 : 1;
+  }
+
+  // Contexte audio partagé, créé au premier appel
+  function getAudioContext() {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      audioOutput = audioContext.createGain();
+      audioOutput.connect(audioContext.destination);
+      applyMute();
+    }
+    // Créé avant le premier geste de l'utilisateur, un contexte reste suspendu
+    if (audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+    return audioContext;
+  }
+
+  // Le bouton son de l'application écrit dans localStorage : l'iframe en est prévenue
+  window.addEventListener("storage", function (event) {
+    if (event.key === SOUND_MUTED_KEY || event.key === null) applyMute();
+  });
+
+  var audio = {
+    context: getAudioContext,
+    // Nœud où brancher les sons, à la place de context.destination
+    get output() {
+      getAudioContext();
+      return audioOutput;
+    },
+    get muted() {
+      return isMuted();
+    },
+  };
+
   window.GameKit = {
     confetti: confetti,
+    audio: audio,
   };
 })();
