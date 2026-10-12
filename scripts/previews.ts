@@ -4,7 +4,6 @@
 //   bun run previews              les previews manquantes
 //   bun run previews --force      toutes les previews
 //   bun run previews memoire ...  celles des jeux demandés
-import puppeteer from "puppeteer-core";
 import { mkdir } from "fs/promises";
 import { join } from "path";
 import { pathToFileURL } from "url";
@@ -14,11 +13,8 @@ import {
   gameFileName,
   previewFileName,
 } from "../shared/catalog";
+import { ROOT, launchBrowser } from "./lib/browser";
 
-const CHROME_PATH =
-  process.env.CHROME_PATH ??
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const ROOT = join(import.meta.dir, "..");
 const PREVIEWS_DIR = join(ROOT, "public", "previews");
 
 const args = process.argv.slice(2);
@@ -50,10 +46,7 @@ if (targets.length === 0) {
 
 await mkdir(PREVIEWS_DIR, { recursive: true });
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME_PATH,
-  headless: true,
-});
+const browser = await launchBrowser();
 
 try {
   const page = await browser.newPage();
