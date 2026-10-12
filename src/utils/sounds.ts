@@ -1,28 +1,11 @@
-import { STORAGE_KEYS } from "../lib/storageKeys";
+import { soundMutedStore } from "../store/preferences";
 
 // Playful sound effects using Web Audio API
 
 let audioContext: AudioContext | null = null;
 
-export function isSoundMuted(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.soundMuted) === "true";
-  } catch {
-    return false;
-  }
-}
-
-export function setSoundMuted(muted: boolean): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.soundMuted, String(muted));
-    window.dispatchEvent(new Event("soundMutedChanged"));
-  } catch {
-    // ignore
-  }
-}
-
 function getAudioContext(): AudioContext | null {
-  if (isSoundMuted()) return null;
+  if (soundMutedStore.get()) return null;
   if (!audioContext) {
     audioContext = new (window.AudioContext ||
       (window as any).webkitAudioContext)();

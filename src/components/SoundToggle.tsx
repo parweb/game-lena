@@ -1,17 +1,11 @@
-import { useState, useEffect } from "react";
-import { isSoundMuted, setSoundMuted } from "../utils/sounds";
+import { useStore } from "../hooks/useStore";
+import { soundMutedStore } from "../store/preferences";
 
 export function SoundToggle() {
-  const [muted, setMuted] = useState(isSoundMuted);
-
-  useEffect(() => {
-    const handleChange = () => setMuted(isSoundMuted());
-    window.addEventListener("soundMutedChanged", handleChange);
-    return () => window.removeEventListener("soundMutedChanged", handleChange);
-  }, []);
+  const muted = useStore(soundMutedStore);
 
   const toggle = () => {
-    setSoundMuted(!muted);
+    soundMutedStore.set(!muted);
   };
 
   return (
