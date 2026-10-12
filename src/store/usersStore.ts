@@ -2,15 +2,13 @@ import type { User } from "../types";
 import { users as defaultUsers } from "../data";
 import { dateKey } from "../utils/dates";
 import { nextStreak } from "../utils/streak";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
 // ============================================
 // Source unique de vérité pour tous les utilisateurs et leurs points
 // Format: { userId: User }
-
-const USERS_STORE_KEY = "game-lena-users";
-const SELECTED_USER_ID_KEY = "game-lena-selected-user-id";
 
 // Initialiser le store avec les utilisateurs par défaut
 function initializeStore(): Record<string, User> {
@@ -24,7 +22,7 @@ function initializeStore(): Record<string, User> {
 // Charger tous les utilisateurs depuis localStorage
 export function loadAllUsers(): Record<string, User> {
   try {
-    const stored = localStorage.getItem(USERS_STORE_KEY);
+    const stored = localStorage.getItem(STORAGE_KEYS.users);
     if (!stored) {
       // Première utilisation : initialiser avec les valeurs par défaut
       const initialStore = initializeStore();
@@ -41,7 +39,7 @@ export function loadAllUsers(): Record<string, User> {
 // Sauvegarder tous les utilisateurs dans localStorage
 export function saveAllUsers(users: Record<string, User>): void {
   try {
-    localStorage.setItem(USERS_STORE_KEY, JSON.stringify(users));
+    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
     // Notifier les composants du changement
     window.dispatchEvent(new Event("usersStoreUpdated"));
   } catch (error) {
@@ -110,7 +108,7 @@ export function getAllUsersArray(): User[] {
 
 export function getSelectedUserId(): string | null {
   try {
-    return localStorage.getItem(SELECTED_USER_ID_KEY);
+    return localStorage.getItem(STORAGE_KEYS.selectedUserId);
   } catch {
     return null;
   }
@@ -119,9 +117,9 @@ export function getSelectedUserId(): string | null {
 export function setSelectedUserId(userId: string | null): void {
   try {
     if (userId) {
-      localStorage.setItem(SELECTED_USER_ID_KEY, userId);
+      localStorage.setItem(STORAGE_KEYS.selectedUserId, userId);
     } else {
-      localStorage.removeItem(SELECTED_USER_ID_KEY);
+      localStorage.removeItem(STORAGE_KEYS.selectedUserId);
     }
   } catch (error) {
     console.error("Failed to save selected user ID:", error);

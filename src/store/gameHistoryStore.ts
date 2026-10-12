@@ -5,8 +5,8 @@
 // Stocké dans localStorage, limité à 200 entrées max
 
 import { normalizeGameId } from "../../shared/catalog";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
-const GAME_HISTORY_KEY = "game-lena-game-history";
 const MAX_HISTORY_ENTRIES = 200;
 
 export interface GamePlayRecord {
@@ -19,7 +19,7 @@ export interface GamePlayRecord {
 // Charger tout l'historique depuis localStorage
 function loadHistory(): GamePlayRecord[] {
   try {
-    const stored = localStorage.getItem(GAME_HISTORY_KEY);
+    const stored = localStorage.getItem(STORAGE_KEYS.gameHistory);
     if (!stored) return [];
     const records: GamePlayRecord[] = JSON.parse(stored);
     return records.map((record) => ({
@@ -35,7 +35,7 @@ function loadHistory(): GamePlayRecord[] {
 // Sauvegarder l'historique dans localStorage
 function saveHistory(records: GamePlayRecord[]): void {
   try {
-    localStorage.setItem(GAME_HISTORY_KEY, JSON.stringify(records));
+    localStorage.setItem(STORAGE_KEYS.gameHistory, JSON.stringify(records));
   } catch (error) {
     console.error("Erreur lors de la sauvegarde de l'historique:", error);
   }

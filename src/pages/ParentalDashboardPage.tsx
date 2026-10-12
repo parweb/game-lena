@@ -10,13 +10,13 @@ import {
 } from "../store/usersStore";
 import { getBadge } from "../utils/badges";
 import type { User } from "../types";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
-const PIN_STORAGE_KEY = "game-lena-parental-pin";
 const DEFAULT_PIN = "1234";
 
 function getStoredPin(): string {
   try {
-    return localStorage.getItem(PIN_STORAGE_KEY) || DEFAULT_PIN;
+    return localStorage.getItem(STORAGE_KEYS.parentalPin) || DEFAULT_PIN;
   } catch {
     return DEFAULT_PIN;
   }

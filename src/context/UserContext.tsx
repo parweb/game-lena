@@ -14,6 +14,7 @@ import {
   getSelectedUser,
   updateUserActivity,
 } from "../store/usersStore";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
 interface UserContextType {
   selectedUser: User | null;
@@ -25,8 +26,6 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const RETURN_PATH_KEY = "game-lena-return-path";
-
 export function UserProvider({ children }: { children: ReactNode }) {
   const [selectedUser, setSelectedUserState] = useState<User | null>(() => {
     return getSelectedUser();
@@ -34,7 +33,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   const [returnPath, setReturnPath] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(RETURN_PATH_KEY);
+      return localStorage.getItem(STORAGE_KEYS.returnPath);
     } catch {
       return null;
     }
@@ -79,9 +78,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       if (returnPath) {
-        localStorage.setItem(RETURN_PATH_KEY, returnPath);
+        localStorage.setItem(STORAGE_KEYS.returnPath, returnPath);
       } else {
-        localStorage.removeItem(RETURN_PATH_KEY);
+        localStorage.removeItem(STORAGE_KEYS.returnPath);
       }
     } catch (error) {
       console.error("Failed to save return path:", error);
@@ -97,13 +96,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setReturnPath,
       refreshUser,
     }),
-    [
-      selectedUser,
-      setSelectedUser,
-      returnPath,
-      setReturnPath,
-      refreshUser,
-    ],
+    [selectedUser, setSelectedUser, returnPath, setReturnPath, refreshUser],
   );
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

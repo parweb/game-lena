@@ -1,12 +1,12 @@
-// Playful sound effects using Web Audio API
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
-const SOUND_MUTED_KEY = "game-lena-sound-muted";
+// Playful sound effects using Web Audio API
 
 let audioContext: AudioContext | null = null;
 
 export function isSoundMuted(): boolean {
   try {
-    return localStorage.getItem(SOUND_MUTED_KEY) === "true";
+    return localStorage.getItem(STORAGE_KEYS.soundMuted) === "true";
   } catch {
     return false;
   }
@@ -14,7 +14,7 @@ export function isSoundMuted(): boolean {
 
 export function setSoundMuted(muted: boolean): void {
   try {
-    localStorage.setItem(SOUND_MUTED_KEY, String(muted));
+    localStorage.setItem(STORAGE_KEYS.soundMuted, String(muted));
     window.dispatchEvent(new Event("soundMutedChanged"));
   } catch {
     // ignore
@@ -24,9 +24,8 @@ export function setSoundMuted(muted: boolean): void {
 function getAudioContext(): AudioContext | null {
   if (isSoundMuted()) return null;
   if (!audioContext) {
-    audioContext = new (
-      window.AudioContext || (window as any).webkitAudioContext
-    )();
+    audioContext = new (window.AudioContext ||
+      (window as any).webkitAudioContext)();
   }
   if (audioContext.state === "suspended") {
     audioContext.resume();

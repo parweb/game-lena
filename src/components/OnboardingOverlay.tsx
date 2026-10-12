@@ -5,12 +5,11 @@ import {
   playChirpSound,
 } from "../utils/sounds";
 import { useModalBehavior } from "../hooks/useModalBehavior";
-
-const ONBOARDING_DONE_KEY = "game-lena-onboarding-done";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
 export function isOnboardingDone(): boolean {
   try {
-    return localStorage.getItem(ONBOARDING_DONE_KEY) === "true";
+    return localStorage.getItem(STORAGE_KEYS.onboardingDone) === "true";
   } catch {
     return false;
   }
@@ -18,7 +17,7 @@ export function isOnboardingDone(): boolean {
 
 function markOnboardingDone(): void {
   try {
-    localStorage.setItem(ONBOARDING_DONE_KEY, "true");
+    localStorage.setItem(STORAGE_KEYS.onboardingDone, "true");
   } catch {
     // ignore
   }

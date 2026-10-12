@@ -5,6 +5,7 @@
 
 import { normalizeGameId } from "../../shared/catalog";
 import { dateKey, getISOWeek } from "../utils/dates";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 
 export interface ChallengeData {
   weekNumber: number;
@@ -15,10 +16,8 @@ export interface ChallengeData {
   claimedRewards: string[]; // IDs des defis dont la recompense a ete reclamee
 }
 
-const STORE_KEY_PREFIX = "game-lena-challenge-progress-";
-
 function getStoreKey(userId: string): string {
-  return `${STORE_KEY_PREFIX}${userId}`;
+  return `${STORAGE_KEYS.challengeProgressPrefix}${userId}`;
 }
 
 function getCurrentWeekInfo(): { weekNumber: number; year: number } {
