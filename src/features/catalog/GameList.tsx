@@ -1,16 +1,16 @@
-import { games, previewPath } from "../../shared/catalog";
-import type { User, Game } from "../types";
+import { games, previewPath } from "../../../shared/catalog";
+import type { User, Game } from "../../types";
 import {
   playChirpSound,
   playBoingSound,
   playWhooshSound,
   playClickSound,
   playHoverSound,
-} from "../lib/sounds";
+} from "../../lib/sounds";
 import { useEffect, useMemo, useState } from "react";
-import { GameStats } from "../features/progress/GameStats";
-import { WeeklyChallenges } from "../features/progress/WeeklyChallenges";
-import { FloatingEmojis } from "../ui/FloatingEmojis";
+import { GameStats } from "../progress/GameStats";
+import { WeeklyChallenges } from "../progress/WeeklyChallenges";
+import { FloatingEmojis } from "../../ui/FloatingEmojis";
 
 type DifficultyFilter = "all" | "easy" | "medium" | "hard";
 

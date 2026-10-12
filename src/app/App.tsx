@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { UserSelectionPage } from "../features/players/UserSelectionPage";
-import { GameListPage } from "../pages/GameListPage";
+import { GameListPage } from "../features/catalog/GameListPage";
 import { GamePlayerPage } from "../pages/GamePlayerPage";
 import { ProfileEditorPage } from "../features/players/ProfileEditorPage";
 import { ParentalDashboardPage } from "../pages/ParentalDashboardPage";

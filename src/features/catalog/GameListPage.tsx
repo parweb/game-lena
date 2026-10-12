@@ -1,9 +1,9 @@
-import { GameList } from "../components/GameList";
-import { useRequiredUser } from "../app/RequireUser";
-import { returnPathStore, selectUser } from "../features/players/usersStore";
-import { useAppNavigate } from "../app/useAppNavigate";
-import { playWhooshSound } from "../lib/sounds";
-import type { Game } from "../types";
+import { GameList } from "./GameList";
+import { useRequiredUser } from "../../app/RequireUser";
+import { returnPathStore, selectUser } from "../players/usersStore";
+import { useAppNavigate } from "../../app/useAppNavigate";
+import { playWhooshSound } from "../../lib/sounds";
+import type { Game } from "../../types";
 
 export function GameListPage() {
   const go = useAppNavigate();
