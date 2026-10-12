@@ -5,9 +5,18 @@
 // sauvegardes rangées par jeu et par joueur.
 //
 //   bun run check-games [ids de jeux...]
+//   bun run check-games --tablet [ids...]     tablette émulée (iPad en paysage), appuis tactiles
+//   bun run check-games --portrait [ids...]   la même, tenue en portrait
 import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
-import { launchBrowser, sleep, startServer } from "./lib/browser";
+import {
+  TABLET,
+  TABLET_PORTRAIT,
+  launchBrowser,
+  sleep,
+  startServer,
+  tapElement,
+} from "./lib/browser";
 
 const PORT = Number(process.env.CHECK_PORT) || 10197;
 const START_BUTTONS =
@@ -201,7 +210,13 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     ),
 };
 
-const requested = process.argv.slice(2);
+const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--"));
+const device = flags.includes("--portrait")
+  ? TABLET_PORTRAIT
+  : flags.includes("--tablet")
+    ? TABLET
+    : null;
+const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const ids = requested.length > 0 ? requested : games.map((game) => game.id);
 
 async function checkGame(
@@ -212,7 +227,11 @@ async function checkGame(
   const problems: string[] = [];
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
-  await page.setViewport({ width: 1280, height: 720 });
+  if (device) {
+    await page.emulate(device);
+  } else {
+    await page.setViewport({ width: 1280, height: 720 });
+  }
   page.on("pageerror", (error) =>
     problems.push(`erreur JavaScript : ${error}`),
   );
@@ -240,10 +259,53 @@ async function checkGame(
   await page.goto(`${base}/games/${id}.html`, { waitUntil: "networkidle0" });
   await page.mouse.move(400, 300);
   await page.mouse.move(600, 400);
-  await page.evaluate((selector) => {
-    document.querySelector<HTMLElement>(selector)?.click();
-  }, START_BUTTONS);
+  if (device) {
+    // Un doigt : appui réel sur le bouton de démarrage, s'il y en a un
+    if (await page.$(START_BUTTONS)) {
+      const problem = await tapElement(page, page, START_BUTTONS);
+      if (problem) problems.push(problem);
+    } else {
+      await page.touchscreen.tap(400, 300);
+    }
+  } else {
+    await page.evaluate((selector) => {
+      document.querySelector<HTMLElement>(selector)?.click();
+    }, START_BUTTONS);
+  }
   await sleep(1200);
+
+  if (device) {
+    // Sur la tablette, aucun bouton visible ne doit sortir de l'écran
+    const clipped = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>("button, [onclick]"))
+        .filter((element) => {
+          const style = getComputedStyle(element);
+          return (
+            element.getClientRects().length > 0 &&
+            style.visibility !== "hidden" &&
+            Number(style.opacity) > 0.05
+          );
+        })
+        .filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return (
+            rect.left < -2 ||
+            rect.top < -2 ||
+            rect.right > window.innerWidth + 2 ||
+            rect.bottom > window.innerHeight + 2
+          );
+        })
+        .map(
+          (element) =>
+            element.id || element.className || element.innerText.slice(0, 20),
+        ),
+    );
+    if (clipped.length > 0) {
+      problems.push(
+        `boutons hors de l'écran : ${[...new Set(clipped)].join(", ")}`,
+      );
+    }
+  }
 
   const state = await page.evaluate(() => ({
     api: typeof (window as any).GameAPI,
@@ -314,7 +376,8 @@ async function checkGame(
     problems.push("sauvegarde non relue");
   }
 
-  const scenario = SCENARIOS[id];
+  // Les scénarios pilotent le jeu par son code : ils ne dépendent pas de l'écran
+  const scenario = device ? undefined : SCENARIOS[id];
   if (scenario) problems.push(...(await scenario(page)));
 
   await context.close();
