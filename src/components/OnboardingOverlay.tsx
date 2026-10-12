@@ -4,7 +4,7 @@ import {
   playSparkleSound,
   playChirpSound,
 } from "../utils/sounds";
-import { useModalBehavior } from "../hooks/useModalBehavior";
+import { Modal } from "./Modal";
 import { onboardingDoneStore } from "../store/preferences";
 
 interface OnboardingStep {
@@ -50,7 +50,6 @@ interface OnboardingOverlayProps {
 }
 
 export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
-  const modalRef = useModalBehavior(onComplete);
   const [currentStep, setCurrentStep] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [isAnimating, setIsAnimating] = useState(false);
@@ -114,12 +113,9 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
       : "onboarding-slide-in-left";
 
   return (
-    <div
-      ref={modalRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="onboarding-title"
-      tabIndex={-1}
+    <Modal
+      labelledBy="onboarding-title"
+      onClose={onComplete}
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
     >
       {/* Backdrop */}
@@ -318,6 +314,6 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
           animation: onboarding-slide-out-to-right 0.25s ease-in forwards;
         }
       `}</style>
-    </div>
+    </Modal>
   );
 }

@@ -7,7 +7,7 @@ import {
 } from "../utils/sounds";
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from "../constants";
 import { getUserCount } from "../store/usersStore";
-import { useModalBehavior } from "../hooks/useModalBehavior";
+import { Modal } from "./Modal";
 
 interface ProfileEditorProps {
   user: User;
@@ -22,7 +22,6 @@ export function ProfileEditor({
   onCancel,
   onDelete,
 }: ProfileEditorProps) {
-  const modalRef = useModalBehavior(onCancel);
   const [name, setName] = useState(user.name);
   const [avatar, setAvatar] = useState(user.avatar);
   const [color, setColor] = useState(user.color);
@@ -59,12 +58,9 @@ export function ProfileEditor({
   };
 
   return (
-    <div
-      ref={modalRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="edit-profile-title"
-      tabIndex={-1}
+    <Modal
+      labelledBy="edit-profile-title"
+      onClose={onCancel}
       className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in"
     >
       <div
@@ -254,6 +250,6 @@ export function ProfileEditor({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

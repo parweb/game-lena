@@ -5,7 +5,7 @@ import {
   playHoverSound,
 } from "../utils/sounds";
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from "../constants";
-import { useModalBehavior } from "../hooks/useModalBehavior";
+import { Modal } from "./Modal";
 
 interface AddUserModalProps {
   onSave: (name: string, avatar: string, color: string) => void;
@@ -13,7 +13,6 @@ interface AddUserModalProps {
 }
 
 export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
-  const modalRef = useModalBehavior(onCancel);
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("🎮");
   const [color, setColor] = useState("#FF69B4");
@@ -40,12 +39,9 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
   };
 
   return (
-    <div
-      ref={modalRef}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="add-user-title"
-      tabIndex={-1}
+    <Modal
+      labelledBy="add-user-title"
+      onClose={onCancel}
       className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-8 z-50 animate-pop-in"
     >
       <div
@@ -185,6 +181,6 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
