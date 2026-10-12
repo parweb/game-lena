@@ -22,7 +22,8 @@ export async function startServer(
   { production = false } = {},
 ): Promise<{ base: string; stop: () => void }> {
   const base = `http://localhost:${port}`;
-  const server = Bun.spawn(["bun", "server/index.ts"], {
+  // Le même exécutable que ce script : « bun » seul peut désigner autre chose dans le PATH
+  const server = Bun.spawn([process.execPath, "server/index.ts"], {
     cwd: ROOT,
     env: {
       ...process.env,
