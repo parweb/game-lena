@@ -56,14 +56,6 @@ export function useGameMessages(gameId: string) {
             playSparkleSound();
         }
       }
-
-      // Log for debugging
-      console.log(
-        "🎮 Game Event:",
-        message.event,
-        `+${points} points`,
-        message.data,
-      );
     };
 
     window.addEventListener("message", handleMessage);
