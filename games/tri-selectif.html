@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tri Selectif - Sauve la planete !</title>
+    <title>Tri Sélectif - Sauve la planète !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -380,9 +380,9 @@
     <!-- Ecran de demarrage -->
     <div id="startScreen">
       <div class="start-panel">
-        <h1>Tri Selectif</h1>
+        <h1>Tri Sélectif</h1>
         <p class="subtitle">
-          Apprends a trier les dechets et sauve la planete !
+          Apprends à trier les déchets et sauve la planète !
         </p>
         <div class="start-emojis">♻️ 🌍 🌱 🌿 🌳</div>
         <div class="rules">
@@ -489,27 +489,27 @@
         { emoji: "📰", name: "Journal", bin: "papier" },
         { emoji: "🍶", name: "Bouteille en verre", bin: "verre" },
         { emoji: "🧴", name: "Flacon de shampooing", bin: "plastique" },
-        { emoji: "🥚", name: "Coquille d'oeuf", bin: "compost" },
+        { emoji: "🥚", name: "Coquille d'œuf", bin: "compost" },
         { emoji: "📦", name: "Carton", bin: "papier" },
         { emoji: "🍎", name: "Trognon de pomme", bin: "compost" },
         { emoji: "🥤", name: "Gobelet en plastique", bin: "plastique" },
         { emoji: "🫙", name: "Pot de confiture", bin: "verre" },
         { emoji: "📚", name: "Vieux cahier", bin: "papier" },
-        { emoji: "🥕", name: "Epluchures de carotte", bin: "compost" },
+        { emoji: "🥕", name: "Épluchures de carotte", bin: "compost" },
         { emoji: "🧃", name: "Brique de jus", bin: "plastique" },
         { emoji: "🍷", name: "Bouteille de vin", bin: "verre" },
         { emoji: "✉️", name: "Enveloppe", bin: "papier" },
         { emoji: "🌿", name: "Feuilles mortes", bin: "compost" },
-        { emoji: "🪥", name: "Brosse a dents", bin: "plastique" },
+        { emoji: "🪥", name: "Brosse à dents", bin: "plastique" },
         { emoji: "🥃", name: "Bocal en verre", bin: "verre" },
         { emoji: "📄", name: "Feuille de papier", bin: "papier" },
-        { emoji: "🍞", name: "Croute de pain", bin: "compost" },
+        { emoji: "🍞", name: "Croûte de pain", bin: "compost" },
         { emoji: "🧊", name: "Barquette plastique", bin: "plastique" },
-        { emoji: "🫖", name: "Sachet de the", bin: "compost" },
+        { emoji: "🫖", name: "Sachet de thé", bin: "compost" },
         { emoji: "🗞️", name: "Magazine", bin: "papier" },
         { emoji: "🍼", name: "Biberon en verre", bin: "verre" },
         { emoji: "🛍️", name: "Sac plastique", bin: "plastique" },
-        { emoji: "☕", name: "Marc de cafe", bin: "compost" },
+        { emoji: "☕", name: "Marc de café", bin: "compost" },
         { emoji: "🎁", name: "Papier cadeau", bin: "papier" },
         { emoji: "🥜", name: "Coquilles de noix", bin: "compost" },
         { emoji: "💧", name: "Bouteille d'eau", bin: "plastique" },
@@ -530,16 +530,16 @@
       };
 
       const ECO_MESSAGES = [
-        "🌍 En France, on recycle 70% du verre ! Continue comme ca !",
+        "🌍 En France, on recycle 70% du verre ! Continue comme ça !",
         "🌱 Le compost nourrit la terre et fait pousser de belles plantes !",
-        "♻️ Une bouteille en plastique met 450 ans a disparaitre dans la nature.",
+        "♻️ Une bouteille en plastique met 450 ans à disparaître dans la nature.",
         "📰 Recycler le papier sauve des arbres et de l'eau !",
-        "🐢 Les dechets dans l'ocean sont dangereux pour les animaux marins.",
-        "🌳 Chaque geste de tri compte pour proteger notre planete !",
-        "💚 Trier ses dechets, c'est un super pouvoir pour la Terre !",
-        "🦔 En triant bien, on protege la maison des herissons et des oiseaux !",
-        "🌻 Le compost transforme les dechets en nourriture pour le jardin !",
-        "🏔️ Moins de dechets, c'est plus de nature pour tout le monde !",
+        "🐢 Les déchets dans l'océan sont dangereux pour les animaux marins.",
+        "🌳 Chaque geste de tri compte pour protéger notre planète !",
+        "💚 Trier ses déchets, c'est un super pouvoir pour la Terre !",
+        "🦔 En triant bien, on protège la maison des hérissons et des oiseaux !",
+        "🌻 Le compost transforme les déchets en nourriture pour le jardin !",
+        "🏔️ Moins de déchets, c'est plus de nature pour tout le monde !",
       ];
 
       // ===================== CONFIGURATION DES NIVEAUX =====================
@@ -735,7 +735,7 @@
         if (isCorrect) {
           correctCount++;
           score += 10;
-          GameAPI.actionPerformed("tri_correct");
+          GameAPI.actionPerformed("Bien trié");
           showFeedback(
             true,
             "✅ Bravo ! " +
@@ -815,8 +815,8 @@
         document.getElementById("overlayStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("overlayMessage").textContent = isLastLevel
-          ? "Tu es un vrai heros de la planete !"
-          : level.label + " termine ! Pret pour la suite ?";
+          ? "Tu es un vrai héros de la planète !"
+          : level.label + " terminé ! Prêt pour la suite ?";
         document.getElementById("statCorrect").textContent = correctCount;
         document.getElementById("statErrors").textContent = errorCount;
 

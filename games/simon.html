@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Simon des Couleurs - Reproduis la sequence !</title>
+    <title>Simon des Couleurs - Reproduis la séquence !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -342,13 +342,13 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Simon des Couleurs</h1>
-        <p class="subtitle">Reproduis la sequence de couleurs !</p>
+        <p class="subtitle">Reproduis la séquence de couleurs !</p>
         <div class="start-emojis">🔴 🔵 🟢 🟡</div>
         <div class="rules">
-          <p>👀 Regarde bien la sequence de couleurs</p>
-          <p>👆 Appuie sur les boutons dans le meme ordre</p>
-          <p>🧠 La sequence grandit a chaque tour !</p>
-          <p>🏆 Arrive jusqu'a 10 pour gagner !</p>
+          <p>👀 Regarde bien la séquence de couleurs</p>
+          <p>👆 Appuie sur les boutons dans le même ordre</p>
+          <p>🧠 La séquence grandit à chaque tour !</p>
+          <p>🏆 Arrive jusqu'à 10 pour gagner !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
       </div>
@@ -358,7 +358,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">🎵</span>
-        <span id="sequenceLabel">Sequence : 0</span>
+        <span id="sequenceLabel">Séquence : 0</span>
       </div>
       <div class="hud-level" id="levelBadge">Tour 1</div>
       <div class="hud-item">
@@ -580,7 +580,7 @@
             isPlayerTurn = true;
             playerIndex = 0;
             enableButtons();
-            gameMessage.textContent = "A toi !";
+            gameMessage.textContent = "À toi !";
           },
           sequence.length * speed + 300,
         );
@@ -617,7 +617,7 @@
             disableButtons();
             score++;
 
-            GameAPI.actionPerformed("sequence");
+            GameAPI.actionPerformed("Séquence réussie");
             GameAPI.levelCompleted(score);
 
             updateHUD();
@@ -662,7 +662,7 @@
         document.getElementById("resultScore").textContent =
           score + " / " + MAX_SEQUENCE;
         document.getElementById("resultMessage").textContent =
-          "Tu as reproduit toutes les sequences ! Quelle memoire !";
+          "Tu as reproduit toutes les séquences ! Quelle mémoire !";
 
         const buttonsEl = document.getElementById("resultButtons");
         buttonsEl.innerHTML = "";
@@ -697,15 +697,15 @@
         if (score === 0) {
           encouragement = "C'est pas grave, essaie encore !";
         } else if (score < 4) {
-          encouragement = "Bon debut ! Tu peux faire encore mieux !";
+          encouragement = "Bon début ! Tu peux faire encore mieux !";
         } else if (score < 7) {
-          encouragement = "Tres bien ! Continue comme ca !";
+          encouragement = "Très bien ! Continue comme ça !";
         } else {
           encouragement = "Presque parfait ! Encore un effort !";
         }
 
         document.getElementById("resultTitle").textContent =
-          score === 0 ? "Oh non !" : "Bien joue !";
+          score === 0 ? "Oh non !" : "Bien joué !";
         document.getElementById("resultStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("resultScore").textContent =
@@ -749,7 +749,7 @@
 
       // ===================== MISE A JOUR HUD =====================
       function updateHUD() {
-        sequenceLabel.textContent = "Sequence : " + sequence.length;
+        sequenceLabel.textContent = "Séquence : " + sequence.length;
         levelBadge.textContent = "Tour " + (score + 1);
         scoreLabel.textContent = "Score : " + score;
         centerScore.textContent = score;

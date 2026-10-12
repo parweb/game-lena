@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mots Melanges - Jeu de Lettres</title>
+    <title>Mots Mélangés - Jeu de Lettres</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <style>
@@ -551,7 +551,7 @@
 
     <!-- ECRAN TITRE -->
     <div id="titleScreen" class="screen active">
-      <h1>Mots Melanges</h1>
+      <h1>Mots Mélangés</h1>
       <p class="subtitle">Remets les lettres dans le bon ordre !</p>
       <button class="btn" onclick="startGame()">Jouer !</button>
     </div>
@@ -602,8 +602,8 @@
           words: [
             { word: "CHAT", emoji: "🐱", hint: "Petit animal qui ronronne" },
             { word: "LUNE", emoji: "🌙", hint: "Elle brille la nuit" },
-            { word: "FLEUR", emoji: "🌸", hint: "Jolie plante coloree" },
-            { word: "ARBRE", emoji: "🌳", hint: "Grand et vert dans la foret" },
+            { word: "FLEUR", emoji: "🌸", hint: "Jolie plante colorée" },
+            { word: "ARBRE", emoji: "🌳", hint: "Grand et vert dans la forêt" },
             { word: "OURS", emoji: "🐻", hint: "Gros animal poilu" },
             { word: "NEIGE", emoji: "❄️", hint: "Blanche et froide en hiver" },
           ],
@@ -620,7 +620,7 @@
               hint: "Brille dans le ciel la nuit",
             },
             { word: "JARDIN", emoji: "🌻", hint: "Dehors avec des fleurs" },
-            { word: "ORANGE", emoji: "🍊", hint: "Fruit rond et vitamine" },
+            { word: "ORANGE", emoji: "🍊", hint: "Fruit rond et vitaminé" },
           ],
         },
         {
@@ -629,25 +629,25 @@
             {
               word: "PAPILLON",
               emoji: "🦋",
-              hint: "Insecte aux ailes colorees",
+              hint: "Insecte aux ailes colorées",
             },
             {
               word: "DAUPHIN",
               emoji: "🐬",
-              hint: "Animal marin tres intelligent",
+              hint: "Animal marin très intelligent",
             },
-            { word: "GIRAFFE", emoji: "🦒", hint: "Animal au tres long cou" },
+            { word: "GIRAFE", emoji: "🦒", hint: "Animal au très long cou" },
             {
               word: "CHOCOLAT",
               emoji: "🍫",
-              hint: "Gourmandise marron et sucree",
+              hint: "Gourmandise marron et sucrée",
             },
             {
               word: "PRINCESSE",
               emoji: "👸",
-              hint: "Elle vit dans un chateau",
+              hint: "Elle vit dans un château",
             },
-            { word: "DINOSAURE", emoji: "🦕", hint: "Animal geant disparu" },
+            { word: "DINOSAURE", emoji: "🦕", hint: "Animal géant disparu" },
           ],
         },
       ];
@@ -797,7 +797,7 @@
           // Feedback encourageant
           const encouragements = [
             "Super !",
-            "Genial !",
+            "Génial !",
             "Bravo !",
             "Oui !",
             "Top !",
@@ -811,7 +811,7 @@
           score += 5;
           updateScore();
 
-          GameAPI.actionPerformed("lettre placee");
+          GameAPI.actionPerformed("Lettre placée");
 
           // Verifier si mot complet
           if (answerPosition === currentWord.length) {
@@ -825,7 +825,7 @@
           const fb = document.getElementById("feedback");
           const retries = [
             "Essaie une autre !",
-            "Pas celle-la...",
+            "Pas celle-là...",
             "Presque !",
             "Cherche encore !",
           ];
@@ -840,11 +840,11 @@
         updateScore();
 
         const wordData = LEVELS[currentLevel].words[currentWordIndex];
-        GameAPI.itemCollected("mot reconstitue");
+        GameAPI.itemCollected("Mot reconstitué");
 
         // Petite animation de celebration
         const fb = document.getElementById("feedback");
-        fb.textContent = "Mot trouve : " + currentWord + " " + wordData.emoji;
+        fb.textContent = "Mot trouvé : " + currentWord + " " + wordData.emoji;
         fb.className = "feedback";
 
         // Delai avant passage au suivant
@@ -864,9 +864,9 @@
       function showWordCelebration() {
         const celeb = document.getElementById("celebration");
         document.getElementById("celebStars").textContent = "⭐✨⭐";
-        document.getElementById("celebTitle").textContent = "Bien joue !";
+        document.getElementById("celebTitle").textContent = "Bien joué !";
         document.getElementById("celebText").textContent =
-          "Tu as trouve le mot ! Continue...";
+          "Tu as trouvé le mot ! Continue...";
         document.getElementById("celebBtn").textContent = "Mot suivant";
         celeb.classList.add("active");
       }
@@ -882,7 +882,7 @@
 
         if (currentLevel < LEVELS.length - 1) {
           document.getElementById("celebTitle").textContent =
-            "Niveau " + levelNum + " termine !";
+            "Niveau " + levelNum + " terminé !";
           document.getElementById("celebText").textContent =
             "Bravo ! Tu passes au niveau suivant !";
           document.getElementById("celebBtn").textContent = "Niveau suivant";
@@ -922,7 +922,7 @@
           score +
           " points !  " +
           wordsCompleted +
-          " mots trouves !";
+          " mots trouvés !";
         showScreen("winScreen");
       }
 

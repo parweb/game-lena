@@ -750,10 +750,10 @@
         <h1>Calcul Mental</h1>
         <p class="subtitle">Deviens un champion des maths !</p>
         <div class="rules">
-          <span>Niveau 1 : Additions faciles (1 a 10)</span>
-          <span>Niveau 2 : Additions et soustractions (1 a 20)</span>
+          <span>Niveau 1 : Additions faciles (1 à 10)</span>
+          <span>Niveau 2 : Additions et soustractions (1 à 20)</span>
           <span>Niveau 3 : Multiplications (tables de 2, 3, 5)</span>
-          <span>10 questions par niveau, choisis la bonne reponse !</span>
+          <span>10 questions par niveau, choisis la bonne réponse !</span>
         </div>
         <button id="startBtn">C'est parti !</button>
       </div>
@@ -771,7 +771,7 @@
           <strong id="hudScore">0</strong>
         </div>
         <div class="hudItem">
-          <small>Serie</small>
+          <small>Série</small>
           <strong id="hudStreak">0</strong>
         </div>
       </div>
@@ -798,7 +798,7 @@
     <!-- Overlay fin de niveau -->
     <div id="levelCompleteOverlay">
       <div class="levelCompleteCard">
-        <h2 id="levelTitle">Niveau termine !</h2>
+        <h2 id="levelTitle">Niveau terminé !</h2>
         <div class="starsDisplay" id="starsDisplay"></div>
         <div class="scoreText" id="levelScoreText"></div>
         <button class="nextBtn" id="nextLevelBtn">Niveau suivant</button>
@@ -914,11 +914,11 @@
         const CORRECT_MESSAGES = [
           "Bravo !",
           "Super !",
-          "Genial !",
+          "Génial !",
           "Parfait !",
           "Excellent !",
           "Trop fort !",
-          "Bien joue !",
+          "Bien joué !",
           "Ouiii !",
         ];
 
@@ -1105,13 +1105,13 @@
 
             questionCard.classList.add("bounce");
 
-            GameAPI.actionPerformed("bonne reponse");
+            GameAPI.actionPerformed("Bonne réponse");
 
             // Bonus serie de 5
             if (state.streak > 0 && state.streak % 5 === 0) {
               state.score += 20;
               spawnStar();
-              GameAPI.itemCollected("etoile");
+              GameAPI.itemCollected("Étoile");
             }
           } else {
             btn.classList.add("wrong");
@@ -1226,7 +1226,7 @@
           if (ratio >= 0.7) stars = 2;
           if (ratio >= 0.9) stars = 3;
 
-          levelTitle.textContent = "Niveau " + state.level + " termine !";
+          levelTitle.textContent = "Niveau " + state.level + " terminé !";
           starsDisplay.textContent =
             "\u2b50".repeat(stars) + "\u2606".repeat(3 - stars);
           levelScoreText.textContent =
@@ -1236,7 +1236,7 @@
 
           if (state.level >= TOTAL_LEVELS) {
             // Jeu termine
-            nextLevelBtn.textContent = "Voir le resultat final";
+            nextLevelBtn.textContent = "Voir le résultat final";
             nextLevelBtn.onclick = function () {
               levelCompleteOverlay.classList.remove("active");
               showGameComplete();

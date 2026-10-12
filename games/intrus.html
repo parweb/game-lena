@@ -326,7 +326,7 @@
         <p class="subtitle">Quel emoji n'appartient pas au groupe ?</p>
         <div class="start-emojis">🍎 🍊 🍇 ... 🚗 ?</div>
         <div class="rules">
-          <p>🔍 4 emojis sont affiches, 1 est l'intrus</p>
+          <p>🔍 4 emojis sont affichés, 1 est l'intrus</p>
           <p>👆 Clique sur celui qui n'est pas comme les autres</p>
           <p>📈 10 questions de plus en plus difficiles</p>
           <p>🏆 Trouve tous les intrus pour gagner !</p>
@@ -350,7 +350,7 @@
 
     <!-- Zone de jeu -->
     <div id="gameArea">
-      <div id="categoryLabel">Quelle est l'intrus ?</div>
+      <div id="categoryLabel">Quel est l'intrus ?</div>
       <div id="emojiGrid"></div>
       <div id="feedback"></div>
     </div>
@@ -365,7 +365,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="statCorrect">-</div>
-            <div class="stat-label">Bonnes reponses</div>
+            <div class="stat-label">Bonnes réponses</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statErrors">-</div>
@@ -401,36 +401,36 @@
           categoryName: "Animaux de la ferme",
           items: ["🐄", "🐷", "🐔"],
           intrus: "🐙",
-          explanation: "La pieuvre ne vit pas a la ferme !",
+          explanation: "La pieuvre ne vit pas à la ferme !",
         },
         {
           category: "vehicules",
-          categoryName: "Vehicules",
+          categoryName: "Véhicules",
           items: ["🚗", "🚌", "🚲"],
           intrus: "🌸",
-          explanation: "La fleur n'est pas un vehicule !",
+          explanation: "La fleur n'est pas un véhicule !",
         },
         {
           category: "animaux_mer",
           categoryName: "Animaux de la mer",
           items: ["🐟", "🐠", "🦀"],
           intrus: "🐘",
-          explanation: "L'elephant ne vit pas dans la mer !",
+          explanation: "L'éléphant ne vit pas dans la mer !",
         },
         {
           category: "vetements",
-          categoryName: "Vetements",
+          categoryName: "Vêtements",
           items: ["👕", "👗", "🧢"],
           intrus: "🍕",
-          explanation: "La pizza n'est pas un vetement !",
+          explanation: "La pizza n'est pas un vêtement !",
         },
         // --- Moyen (questions 4-7): Same broad domain, different sub-category ---
         {
           category: "legumes",
-          categoryName: "Legumes",
+          categoryName: "Légumes",
           items: ["🥕", "🥦", "🌽"],
           intrus: "🍓",
-          explanation: "La fraise est un fruit, pas un legume !",
+          explanation: "La fraise est un fruit, pas un légume !",
         },
         {
           category: "instruments",
@@ -448,10 +448,10 @@
         },
         {
           category: "meteo",
-          categoryName: "Meteo",
+          categoryName: "Météo",
           items: ["☀️", "🌧️", "❄️"],
           intrus: "🌍",
-          explanation: "La Terre est une planete, pas un phenomene meteo !",
+          explanation: "La Terre est une planète, pas un phénomène météo !",
         },
         {
           category: "sports_ballon",
@@ -463,10 +463,10 @@
         // --- Difficile (questions 8-10): Subtle differences ---
         {
           category: "felins",
-          categoryName: "Felins",
+          categoryName: "Félins",
           items: ["🐱", "🦁", "🐯"],
           intrus: "🐺",
-          explanation: "Le loup n'est pas un felin, c'est un canide !",
+          explanation: "Le loup n'est pas un félin, c'est un canidé !",
         },
         {
           category: "oiseaux",
@@ -474,14 +474,14 @@
           items: ["🦅", "🐦", "🦜"],
           intrus: "🦇",
           explanation:
-            "La chauve-souris n'est pas un oiseau, c'est un mammifere !",
+            "La chauve-souris n'est pas un oiseau, c'est un mammifère !",
         },
         {
           category: "fruits_rouges",
           categoryName: "Fruits rouges",
           items: ["🍓", "🍒", "🫐"],
           intrus: "🍑",
-          explanation: "La peche n'est pas un fruit rouge !",
+          explanation: "La pêche n'est pas un fruit rouge !",
         },
         {
           category: "boissons_chaudes",
@@ -509,7 +509,7 @@
           categoryName: "Arbres",
           items: ["🌳", "🌴", "🎄"],
           intrus: "🌿",
-          explanation: "La fougere n'est pas un arbre !",
+          explanation: "La fougère n'est pas un arbre !",
         },
         {
           category: "desserts",
@@ -541,10 +541,10 @@
         },
         {
           category: "aliments_petit_dejeuner",
-          categoryName: "Petit dejeuner",
+          categoryName: "Petit déjeuner",
           items: ["🥐", "🥣", "🍳"],
           intrus: "🍣",
-          explanation: "Les sushis ne se mangent pas au petit dejeuner !",
+          explanation: "Les sushis ne se mangent pas au petit déjeuner !",
         },
         {
           category: "animaux_domestiques",
@@ -697,9 +697,9 @@
           feedbackEl.className = "visible success";
 
           // Show category
-          categoryLabel.textContent = "Categorie : " + question.categoryName;
+          categoryLabel.textContent = "Catégorie : " + question.categoryName;
 
-          GameAPI.actionPerformed("intrus_trouve");
+          GameAPI.actionPerformed("Intrus trouvé");
 
           // Check level milestones (every 5)
           if (score > 0 && score % 5 === 0) {
@@ -743,17 +743,17 @@
             ? "🏆 Champion ! 🏆"
             : score >= 5
               ? "🎉 Bravo ! 🎉"
-              : "💪 Bien joue ! 💪";
+              : "💪 Bien joué ! 💪";
         document.getElementById("endEmoji").textContent =
           score >= 8 ? "🎖️" : score >= 5 ? "😄" : "👍";
         document.getElementById("endStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("endMessage").textContent =
           score === 10
-            ? "Parfait ! Tu as trouve tous les intrus !"
+            ? "Parfait ! Tu as trouvé tous les intrus !"
             : score >= 7
-              ? "Super, tu as l'oeil !"
-              : "Continue a t'entrainer, tu vas y arriver !";
+              ? "Super, tu as l'œil !"
+              : "Continue à t'entraîner, tu vas y arriver !";
         document.getElementById("statCorrect").textContent =
           score + " / " + TOTAL_QUESTIONS;
         document.getElementById("statErrors").textContent = errors;

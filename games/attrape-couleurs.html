@@ -331,7 +331,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="statScore">-</div>
-            <div class="stat-label">Bulles attrapees</div>
+            <div class="stat-label">Bulles attrapées</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statTime">-</div>
@@ -635,7 +635,7 @@
           score++;
           bubble.el.classList.add("good-catch");
           playSound("good");
-          GameAPI.itemCollected("bonne bulle");
+          GameAPI.itemCollected("Bonne bulle");
 
           // Score popup
           showScorePopup(cx, cy, "+1");
@@ -801,19 +801,19 @@
         if (success) {
           titleEl.textContent = isLastLevel ? "Champion !" : "Bravo !";
         } else {
-          titleEl.textContent = "Temps ecoul\u00e9 !";
+          titleEl.textContent = "Temps écoulé !";
         }
 
         starsEl.textContent =
-          stars > 0 ? "\u2B50".repeat(stars) + "\u2606".repeat(3 - stars) : "";
+          stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "";
 
         if (success) {
           msgEl.textContent = isLastLevel
-            ? "Tu as termin\u00e9 tous les niveaux ! Super !"
-            : level.label + " termin\u00e9 ! Pr\u00eat pour la suite ?";
+            ? "Tu as terminé tous les niveaux ! Super !"
+            : level.label + " terminé ! Prêt pour la suite ?";
         } else {
           msgEl.textContent =
-            "Tu as attrap\u00e9 " +
+            "Tu as attrapé " +
             score +
             " bulles sur " +
             level.goal +

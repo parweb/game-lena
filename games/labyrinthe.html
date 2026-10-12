@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Labyrinthe Magique - Trouve le tresor !</title>
+    <title>Labyrinthe Magique - Trouve le trésor !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -174,11 +174,11 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Labyrinthe Magique</h1>
-        <p class="subtitle">Guide le heros jusqu'au chateau !</p>
+        <p class="subtitle">Guide le héros jusqu'au château !</p>
         <div class="start-emojis">🧙 🏰 ⭐ 🌟 🗝️</div>
         <div class="rules">
           <p>🎯 Clique sur une case voisine pour avancer</p>
-          <p>🧭 Trouve le chemin jusqu'au chateau</p>
+          <p>🧭 Trouve le chemin jusqu'au château</p>
           <p>⭐ 5 niveaux de plus en plus grands</p>
           <p>🏆 Termine tous les niveaux pour gagner !</p>
         </div>
@@ -538,7 +538,7 @@
           if (starCells[i].row === toR && starCells[i].col === toC) {
             starCells.splice(i, 1);
             starsCollected++;
-            GameAPI.itemCollected("etoile");
+            GameAPI.itemCollected("Étoile");
           }
         }
 
@@ -548,7 +548,7 @@
         // Check if reached goal
         if (playerRow === goalRow && playerCol === goalCol) {
           stopTimer();
-          GameAPI.actionPerformed("labyrinthe resolu");
+          GameAPI.actionPerformed("Labyrinthe résolu");
           setTimeout(() => onLevelComplete(), 400);
         }
       }
@@ -670,8 +670,8 @@
         document.getElementById("overlayStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("overlayMessage").textContent = isLastLevel
-          ? "Tu as traverse tous les labyrinthes !"
-          : level.label + " termine ! Pret pour la suite ?";
+          ? "Tu as traversé tous les labyrinthes !"
+          : level.label + " terminé ! Prêt pour la suite ?";
         document.getElementById("statTime").textContent =
           formatTime(timerSeconds);
         document.getElementById("statMoves").textContent = moveCount;

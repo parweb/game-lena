@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bulles Magiques - Eclate les bulles dans l'ordre !</title>
+    <title>Bulles Magiques - Éclate les bulles dans l'ordre !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -325,13 +325,13 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Bulles Magiques</h1>
-        <p class="subtitle">Eclate les bulles dans le bon ordre !</p>
+        <p class="subtitle">Éclate les bulles dans le bon ordre !</p>
         <div class="start-emojis">1 2 3 4 5</div>
         <div class="rules">
           <p>🎯 Clique sur les bulles dans l'ordre croissant</p>
           <p>🔢 Commence par 1, puis 2, puis 3...</p>
           <p>⭐ 5 niveaux avec de plus en plus de bulles</p>
-          <p>🏆 Eclate toutes les bulles pour gagner !</p>
+          <p>🏆 Éclate toutes les bulles pour gagner !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
       </div>
@@ -682,7 +682,7 @@
 
           poppedTotal++;
           nextExpected++;
-          GameAPI.actionPerformed("bulle_eclatee");
+          GameAPI.actionPerformed("Bulle éclatée");
           updateHUD();
 
           // Level complete?
@@ -774,8 +774,8 @@
         document.getElementById("overlayStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("overlayMessage").textContent = isLastLevel
-          ? "Tu as eclate toutes les bulles magiques !"
-          : LEVELS[currentLevel].label + " termine ! Pret pour la suite ?";
+          ? "Tu as éclaté toutes les bulles magiques !"
+          : LEVELS[currentLevel].label + " terminé ! Prêt pour la suite ?";
 
         const buttonsEl = document.getElementById("overlayButtons");
         buttonsEl.innerHTML = "";

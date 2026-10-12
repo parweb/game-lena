@@ -409,11 +409,11 @@
 
       // Encouraging messages
       const PLAYER_WIN_MESSAGES = [
-        "Bien joue !",
+        "Bien joué !",
         "Super !",
         "Bravo !",
         "Tu es trop fort !",
-        "Genial !",
+        "Génial !",
         "Excellent !",
         "Incroyable !",
       ];
@@ -426,9 +426,9 @@
       ];
       const DRAW_MESSAGES = [
         "Match nul !",
-        "Egalite !",
+        "Égalité !",
         "Personne ne gagne !",
-        "Bien defendre !",
+        "Bien défendu !",
       ];
 
       // ===================== ELEMENTS DOM =====================
@@ -530,7 +530,7 @@
 
         // Computer's turn
         gameActive = false;
-        messageEl.textContent = "L'ordinateur reflechit...";
+        messageEl.textContent = "L'ordinateur réfléchit...";
         setTimeout(
           () => {
             const move = computerMove();
@@ -647,7 +647,7 @@
           ];
         messageEl.textContent = msg;
 
-        GameAPI.actionPerformed("victoire");
+        GameAPI.actionPerformed("Victoire");
 
         // Check level milestones
         if (playerScore === 3) {

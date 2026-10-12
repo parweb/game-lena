@@ -379,7 +379,7 @@
       <div id="controls">
         <button class="ctrlBtn" id="soundBtn">🔊 Son ON</button>
         <button class="ctrlBtn" id="resetBtn">🔁 Rejouer</button>
-        <button class="ctrlBtn" id="fullscreenBtn">⛶ Ecran</button>
+        <button class="ctrlBtn" id="fullscreenBtn">⛶ Écran</button>
       </div>
 
       <div id="coachBubble">
@@ -423,15 +423,15 @@
         ];
         const COACH_MESSAGES = [
           "Parfait! Va vers la prochaine porte brillante.",
-          "Ouiiii! Continue, ton monstre adore ca.",
+          "Ouiiii! Continue, ton monstre adore ça.",
           "Magnifique glisse! Encore une porte.",
-          "Top! Tu controles super bien ton trackpad.",
+          "Top! Tu contrôles super bien ton trackpad.",
           "Bravo! Fais zigzag, puis cercle, puis wouhou.",
         ];
         const ROUND_MESSAGES = [
           "Incroyable! Le monstre saute de joie.",
-          "Bravo champion! Une nouvelle choregraphie arrive.",
-          "Parade reussie! Tu gagnes un sticker brillant.",
+          "Bravo champion! Une nouvelle chorégraphie arrive.",
+          "Parade réussie! Tu gagnes un sticker brillant.",
           "Yes! Tout le carnaval applaudit ton doigt magique.",
         ];
 
@@ -664,7 +664,7 @@
 
           missionText.textContent = "Passe dans la porte lumineuse.";
           startHint.classList.remove("hidden");
-          setCoachMessage("Nouvelle parade! Bouge ton doigt pour demarrer.");
+          setCoachMessage("Nouvelle parade! Bouge ton doigt pour démarrer.");
           updateHud();
         }
 
@@ -680,7 +680,7 @@
           playCheckpointSound();
 
           if (state.stepIndex % 2 === 0) {
-            GameAPI.actionPerformed("checkpoint carnaval");
+            GameAPI.actionPerformed("Porte franchie");
           }
 
           state.stepIndex += 1;
@@ -709,7 +709,7 @@
           setCoachMessage(
             ROUND_MESSAGES[Math.floor(Math.random() * ROUND_MESSAGES.length)],
           );
-          missionText.textContent = "Wouhouuu! Parade validee.";
+          missionText.textContent = "Wouhouuu! Parade validée.";
           playRoundSound();
 
           for (let i = 0; i < 7; i++) {

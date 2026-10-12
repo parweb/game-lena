@@ -535,7 +535,7 @@
           selectedObject.classList.remove("selected");
 
           matchedCount++;
-          GameAPI.actionPerformed("match");
+          GameAPI.actionPerformed("Ombre trouvée");
           updateHUD();
 
           selectedObject = null;
@@ -584,8 +584,8 @@
         document.getElementById("overlayStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("overlayMessage").textContent = isLastLevel
-          ? "Tu as retrouve toutes les ombres !"
-          : LEVELS[currentLevel].label + " termine ! Pret pour la suite ?";
+          ? "Tu as retrouvé toutes les ombres !"
+          : LEVELS[currentLevel].label + " terminé ! Prêt pour la suite ?";
         document.getElementById("statTime").textContent =
           formatTime(timerSeconds);
         document.getElementById("statErrors").textContent = errorCount;

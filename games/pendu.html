@@ -338,8 +338,8 @@
         <div class="start-emojis">A _ _ Z</div>
         <div class="rules">
           <p>🔤 Clique sur les lettres pour deviner le mot</p>
-          <p>💡 Un indice te donne la categorie du mot</p>
-          <p>❤️ Tu as le droit a 7 erreurs maximum</p>
+          <p>💡 Un indice te donne la catégorie du mot</p>
+          <p>❤️ Tu as le droit à 7 erreurs maximum</p>
           <p>🏆 Devine 5 mots pour gagner !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
@@ -505,7 +505,7 @@
         <div class="stats-row" id="msgStats">
           <div class="stat">
             <div class="stat-value" id="statWords">0</div>
-            <div class="stat-label">Mots trouves</div>
+            <div class="stat-label">Mots trouvés</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statErrors">0</div>
@@ -751,7 +751,7 @@
         if (currentWord.includes(letter)) {
           // Bonne lettre
           if (keyBtn) keyBtn.classList.add("key-correct");
-          GameAPI.actionPerformed("bonne_lettre");
+          GameAPI.actionPerformed("Bonne lettre");
           renderWord();
 
           // Check win
@@ -805,7 +805,7 @@
           GameAPI.gameCompleted();
           showMessage(
             "🏆 Champion ! 🏆",
-            "Tu as devine " + WORDS_TO_WIN + " mots, bravo !",
+            "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !",
             currentWord,
             true,
           );
@@ -813,7 +813,7 @@
         } else {
           showMessage(
             "🎉 Bravo ! 🎉",
-            "Tu as trouve le mot !",
+            "Tu as trouvé le mot !",
             currentWord,
             false,
           );
@@ -850,7 +850,7 @@
         document.getElementById("msgTitle").textContent = title;
         document.getElementById("msgText").textContent = text;
         document.getElementById("msgWordReveal").textContent =
-          "Le mot etait : " + word;
+          "Le mot était : " + word;
         document.getElementById("statWords").textContent = wordsCompleted;
         document.getElementById("statErrors").textContent = totalErrors;
 

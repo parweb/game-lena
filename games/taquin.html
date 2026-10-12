@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Le Taquin - Remets les pieces en ordre !</title>
+    <title>Le Taquin - Remets les pièces en ordre !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -210,12 +210,12 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Le Taquin</h1>
-        <p class="subtitle">Remets les pieces en ordre !</p>
+        <p class="subtitle">Remets les pièces en ordre !</p>
         <div class="start-emojis">1 2 3 4 5</div>
         <div class="rules">
-          <p>🧩 Deplace les pieces pour reformer le puzzle</p>
-          <p>👆 Clique sur une piece a cote du trou vide</p>
-          <p>🔢 Les numeros doivent aller de 1 jusqu'au dernier</p>
+          <p>🧩 Déplace les pièces pour reformer le puzzle</p>
+          <p>👆 Clique sur une pièce à côté du trou vide</p>
+          <p>🔢 Les numéros doivent aller de 1 jusqu'au dernier</p>
           <p>⭐ 3 niveaux de plus en plus grands !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
@@ -488,7 +488,7 @@
 
         moveCount++;
         updateHUD();
-        GameAPI.actionPerformed("move");
+        GameAPI.actionPerformed("Pièce déplacée");
 
         setTimeout(() => {
           isAnimating = false;
@@ -586,8 +586,8 @@
         document.getElementById("overlayStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("overlayMessage").textContent = isLastLevel
-          ? "Tu as termine tous les niveaux !"
-          : LEVELS[currentLevel].label + " termine ! Pret pour la suite ?";
+          ? "Tu as terminé tous les niveaux !"
+          : LEVELS[currentLevel].label + " terminé ! Prêt pour la suite ?";
         document.getElementById("statTime").textContent =
           formatTime(timerSeconds);
         document.getElementById("statMoves").textContent = moveCount;

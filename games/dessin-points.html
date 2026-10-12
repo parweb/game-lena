@@ -258,13 +258,13 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Dessin par Points</h1>
-        <p class="subtitle">Relie les points pour decouvrir le dessin !</p>
+        <p class="subtitle">Relie les points pour découvrir le dessin !</p>
         <div class="start-emojis">1..2..3..</div>
         <div class="rules">
-          <p>1. Clique sur les points dans l'ordre des numeros</p>
+          <p>1. Clique sur les points dans l'ordre des numéros</p>
           <p>2. Des lignes apparaissent entre les points</p>
-          <p>3. Quand tous les points sont relies, le dessin se revele !</p>
-          <p>6 dessins a decouvrir !</p>
+          <p>3. Quand tous les points sont reliés, le dessin se révèle !</p>
+          <p>6 dessins à découvrir !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
       </div>
@@ -273,12 +273,12 @@
     <!-- HUD -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">&#x270F;&#xFE0F;</span>
+        <span class="hud-icon">✏️</span>
         <span id="drawingProgress">0 / 0</span>
       </div>
       <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
       <div class="hud-item">
-        <span class="hud-icon">&#x2B50;</span>
+        <span class="hud-icon">⭐</span>
         <span id="pointsDisplay">Points : 0</span>
       </div>
     </div>
@@ -308,7 +308,7 @@
       // Chaque dessin : { name, points (coordonnees normalisees 0-1), fillColor, fillPath (indices pour fill) }
       const DRAWINGS = [
         {
-          name: "Etoile",
+          name: "Étoile",
           fillColor: "#ffd700",
           points: [
             { x: 0.5, y: 0.05 },
@@ -394,7 +394,7 @@
           ],
         },
         {
-          name: "Coeur",
+          name: "Cœur",
           fillColor: "#e74c3c",
           points: [
             { x: 0.5, y: 0.3 },
@@ -547,7 +547,7 @@
         }
 
         // Report action
-        GameAPI.actionPerformed("point_relie");
+        GameAPI.actionPerformed("Point relié");
         totalPoints += 2;
         pointsDisplay.textContent = "Points : " + totalPoints;
 
@@ -710,8 +710,8 @@
           ? "Champion !"
           : "Bravo !";
         document.getElementById("overlayMessage").textContent = isLast
-          ? "Tu as termine tous les dessins !"
-          : "Tu as dessine : " + drawing.name + " ! On continue ?";
+          ? "Tu as terminé tous les dessins !"
+          : "Tu as dessiné : " + drawing.name + " ! On continue ?";
 
         var buttonsEl = document.getElementById("overlayButtons");
         buttonsEl.innerHTML = "";

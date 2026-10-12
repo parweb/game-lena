@@ -360,9 +360,9 @@
         <p class="subtitle">Teste tes connaissances sur les animaux !</p>
         <div class="start-emojis">🦁 🐘 🦊 🐬 🦜</div>
         <div class="rules">
-          <p>🎯 Reponds aux questions sur les animaux</p>
-          <p>🧠 4 choix possibles, une seule bonne reponse</p>
-          <p>📖 Decouvre des faits amusants a chaque question</p>
+          <p>🎯 Réponds aux questions sur les animaux</p>
+          <p>🧠 4 choix possibles, une seule bonne réponse</p>
+          <p>📖 Découvre des faits amusants à chaque question</p>
           <p>⭐ 10 questions par partie !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
@@ -390,7 +390,7 @@
 
       <div class="quiz-card">
         <div class="animal-emoji" id="animalEmoji">🦁</div>
-        <div class="question-text" id="questionText">Ou vit le lion ?</div>
+        <div class="question-text" id="questionText">Où vit le lion ?</div>
         <div class="answers-grid" id="answersGrid"></div>
         <div class="feedback" id="feedback"></div>
       </div>
@@ -406,7 +406,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="statCorrect">-</div>
-            <div class="stat-label">Bonnes reponses</div>
+            <div class="stat-label">Bonnes réponses</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statTotal">-</div>
@@ -428,12 +428,12 @@
         // Habitat
         {
           emoji: "🦁",
-          question: "Ou vit le lion ?",
+          question: "Où vit le lion ?",
           answers: [
             "La savane",
             "La banquise",
-            "La foret tropicale",
-            "Le desert",
+            "La forêt tropicale",
+            "Le désert",
           ],
           correct: 0,
           funFact:
@@ -441,33 +441,33 @@
         },
         {
           emoji: "🐧",
-          question: "Ou vivent les pingouins ?",
+          question: "Où vivent les pingouins ?",
           answers: [
             "En Afrique",
-            "Dans les regions froides",
+            "Dans les régions froides",
             "Dans la jungle",
-            "Dans le desert",
+            "Dans le désert",
           ],
           correct: 1,
           funFact:
-            "Les manchots vivent dans des regions tres froides, comme l'Antarctique !",
+            "Les manchots vivent dans des régions très froides, comme l'Antarctique !",
         },
         {
           emoji: "🐠",
-          question: "Ou vit le poisson-clown ?",
+          question: "Où vit le poisson-clown ?",
           answers: [
             "Dans les lacs",
-            "Dans les rivieres",
-            "Dans les anemones de mer",
-            "Dans les etangs",
+            "Dans les rivières",
+            "Dans les anémones de mer",
+            "Dans les étangs",
           ],
           correct: 2,
           funFact:
-            "Le poisson-clown se cache dans les anemones de mer pour se proteger !",
+            "Le poisson-clown se cache dans les anémones de mer pour se protéger !",
         },
         {
           emoji: "🐻‍❄️",
-          question: "Ou vit l'ours polaire ?",
+          question: "Où vit l'ours polaire ?",
           answers: ["En Australie", "En Amazonie", "En Arctique", "En Afrique"],
           correct: 2,
           funFact:
@@ -475,29 +475,29 @@
         },
         {
           emoji: "🐒",
-          question: "Ou vivent la plupart des singes ?",
+          question: "Où vivent la plupart des singes ?",
           answers: [
             "Dans les montagnes",
-            "Dans les forets tropicales",
-            "Dans les deserts",
-            "Dans les oceans",
+            "Dans les forêts tropicales",
+            "Dans les déserts",
+            "Dans les océans",
           ],
           correct: 1,
           funFact:
-            "Les singes adorent les forets tropicales car il y a plein de fruits et d'arbres !",
+            "Les singes adorent les forêts tropicales car il y a plein de fruits et d'arbres !",
         },
         {
           emoji: "🐪",
-          question: "Ou vit le chameau ?",
+          question: "Où vit le chameau ?",
           answers: [
-            "Dans la foret",
-            "Au pole Nord",
-            "Dans le desert",
+            "Dans la forêt",
+            "Au pôle Nord",
+            "Dans le désert",
             "Sous l'eau",
           ],
           correct: 2,
           funFact:
-            "Le chameau peut rester des jours sans boire grace a ses bosses qui stockent la graisse !",
+            "Le chameau peut rester des jours sans boire grâce à ses bosses qui stockent la graisse !",
         },
         // Alimentation
         {
@@ -511,11 +511,11 @@
           ],
           correct: 1,
           funFact:
-            "Le lapin est herbivore, il adore les carottes, le foin et les legumes verts !",
+            "Le lapin est herbivore, il adore les carottes, le foin et les légumes verts !",
         },
         {
           emoji: "🐼",
-          question: "Quelle est la nourriture preferee du panda ?",
+          question: "Quelle est la nourriture préférée du panda ?",
           answers: ["Le bambou", "Les bananes", "Le poisson", "Les noix"],
           correct: 0,
           funFact:
@@ -532,7 +532,7 @@
           ],
           correct: 2,
           funFact:
-            "Le koala ne mange que des feuilles d'eucalyptus et dort jusqu'a 22 heures par jour !",
+            "Le koala ne mange que des feuilles d'eucalyptus et dort jusqu'à 22 heures par jour !",
         },
         {
           emoji: "🦊",
@@ -545,15 +545,15 @@
           ],
           correct: 1,
           funFact:
-            "Le renard est omnivore : il mange des souris, des fruits, des insectes et meme des poubelles !",
+            "Le renard est omnivore : il mange des souris, des fruits, des insectes et même des poubelles !",
         },
         {
           emoji: "🐸",
           question: "Que mangent les grenouilles ?",
-          answers: ["Des legumes", "Des insectes", "Du fromage", "Des graines"],
+          answers: ["Des légumes", "Des insectes", "Du fromage", "Des graines"],
           correct: 1,
           funFact:
-            "Les grenouilles attrapent les insectes avec leur longue langue collante, tres rapide !",
+            "Les grenouilles attrapent les insectes avec leur longue langue collante, très rapide !",
         },
         {
           emoji: "🦅",
@@ -566,24 +566,24 @@
           ],
           correct: 1,
           funFact:
-            "L'aigle a une vue incroyable : il peut voir un lapin a plus de 3 km de distance !",
+            "L'aigle a une vue incroyable : il peut voir un lapin à plus de 3 km de distance !",
         },
         // Cris
         {
           emoji: "🐮",
           question: "Quel cri fait la vache ?",
-          answers: ["Elle miaule", "Elle aboie", "Elle meugit", "Elle rugit"],
+          answers: ["Elle miaule", "Elle aboie", "Elle mugit", "Elle rugit"],
           correct: 2,
           funFact:
-            'La vache meugit ! "Meuh" est le son le plus connu de la ferme !',
+            'La vache mugit ! "Meuh" est le son le plus connu de la ferme !',
         },
         {
           emoji: "🐔",
           question: "Quel cri fait le coq ?",
-          answers: ["Il cocorique", "Il miaule", "Il bele", "Il siffle"],
+          answers: ["Il cocorique", "Il miaule", "Il bêle", "Il siffle"],
           correct: 0,
           funFact:
-            'Le coq chante "Cocorico" le matin pour reveiller tout le monde a la ferme !',
+            'Le coq chante "Cocorico" le matin pour réveiller tout le monde à la ferme !',
         },
         {
           emoji: "🐱",
@@ -599,15 +599,15 @@
           answers: ["Il aboie", "Il miaule", "Il chante", "Il siffle"],
           correct: 0,
           funFact:
-            "Le chien aboie, grogne et gemit. Il communique aussi beaucoup avec sa queue !",
+            "Le chien aboie, grogne et gémit. Il communique aussi beaucoup avec sa queue !",
         },
         {
           emoji: "🐑",
           question: "Quel cri fait le mouton ?",
-          answers: ["Il rugit", "Il bele", "Il aboie", "Il coasse"],
+          answers: ["Il rugit", "Il bêle", "Il aboie", "Il coasse"],
           correct: 1,
           funFact:
-            'Le mouton bele "bee bee" ! Sa laine sert a fabriquer des vetements bien chauds !',
+            'Le mouton bêle "bêê bêê" ! Sa laine sert à fabriquer des vêtements bien chauds !',
         },
         // Caracteristiques
         {
@@ -615,13 +615,13 @@
           question: "Quel est le plus grand animal terrestre ?",
           answers: [
             "La girafe",
-            "L'elephant",
-            "Le rhinoceros",
+            "L'éléphant",
+            "Le rhinocéros",
             "L'hippopotame",
           ],
           correct: 1,
           funFact:
-            "L'elephant peut peser jusqu'a 6 tonnes ! C'est le plus lourd animal sur terre !",
+            "L'éléphant peut peser jusqu'à 6 tonnes ! C'est le plus lourd animal sur terre !",
         },
         {
           emoji: "🦒",
@@ -629,23 +629,23 @@
           answers: ["Le flamant rose", "L'autruche", "La girafe", "Le cygne"],
           correct: 2,
           funFact:
-            "Le cou de la girafe peut mesurer 2 metres ! Elle peut atteindre les feuilles tout en haut des arbres !",
+            "Le cou de la girafe peut mesurer 2 mètres ! Elle peut atteindre les feuilles tout en haut des arbres !",
         },
         {
           emoji: "🐆",
           question: "Quel est l'animal terrestre le plus rapide ?",
-          answers: ["Le lion", "Le cheval", "Le guepard", "Le loup"],
+          answers: ["Le lion", "Le cheval", "Le guépard", "Le loup"],
           correct: 2,
           funFact:
-            "Le guepard peut courir a 120 km/h ! Mais seulement sur de courtes distances.",
+            "Le guépard peut courir à 120 km/h ! Mais seulement sur de courtes distances.",
         },
         {
           emoji: "🐌",
-          question: "Quel animal se deplace tres lentement ?",
+          question: "Quel animal se déplace très lentement ?",
           answers: ["Le lapin", "L'escargot", "Le chat", "Le renard"],
           correct: 1,
           funFact:
-            "L'escargot avance a environ 50 metres par heure. Il transporte sa maison sur son dos !",
+            "L'escargot avance à environ 50 mètres par heure. Il transporte sa maison sur son dos !",
         },
         {
           emoji: "🦜",
@@ -653,20 +653,20 @@
           answers: ["Le chat", "Le chien", "Le perroquet", "Le hamster"],
           correct: 2,
           funFact:
-            "Le perroquet peut apprendre des centaines de mots ! C'est un oiseau tres intelligent.",
+            "Le perroquet peut apprendre des centaines de mots ! C'est un oiseau très intelligent.",
         },
         {
           emoji: "🐬",
           question: "Le dauphin est-il un poisson ?",
           answers: [
             "Oui, c'est un poisson",
-            "Non, c'est un mammifere",
+            "Non, c'est un mammifère",
             "Non, c'est un reptile",
             "Oui, c'est un requin",
           ],
           correct: 1,
           funFact:
-            "Le dauphin est un mammifere marin ! Il respire de l'air et allaite ses petits.",
+            "Le dauphin est un mammifère marin ! Il respire de l'air et allaite ses petits.",
         },
         {
           emoji: "🦇",
@@ -679,15 +679,15 @@
           ],
           correct: 1,
           funFact:
-            "La chauve-souris est le seul mammifere capable de voler ! Elle se repere grace aux sons.",
+            "La chauve-souris est le seul mammifère capable de voler ! Elle se repère grâce aux sons.",
         },
         {
           emoji: "🐢",
-          question: "Combien d'annees peut vivre une tortue ?",
+          question: "Combien d'années peut vivre une tortue ?",
           answers: ["10 ans", "30 ans", "Plus de 100 ans", "5 ans"],
           correct: 2,
           funFact:
-            "Certaines tortues geantes vivent plus de 150 ans ! Ce sont les animaux les plus ages de la planete.",
+            "Certaines tortues géantes vivent plus de 150 ans ! Ce sont les animaux les plus âgés de la planète.",
         },
         {
           emoji: "🦈",
@@ -695,7 +695,7 @@
           answers: ["50", "200", "1 000", "Plus de 20 000"],
           correct: 3,
           funFact:
-            "Les dents du requin repoussent sans arret ! Il peut en avoir plus de 20 000 au cours de sa vie !",
+            "Les dents du requin repoussent sans arrêt ! Il peut en avoir plus de 20 000 au cours de sa vie !",
         },
         {
           emoji: "🐝",
@@ -703,7 +703,7 @@
           answers: ["Du lait", "Du miel", "Du beurre", "Du sucre"],
           correct: 1,
           funFact:
-            "Les abeilles fabriquent du miel a partir du nectar des fleurs. Une abeille visite 5 000 fleurs par jour !",
+            "Les abeilles fabriquent du miel à partir du nectar des fleurs. Une abeille visite 5 000 fleurs par jour !",
         },
         {
           emoji: "🐙",
@@ -711,11 +711,11 @@
           answers: ["6", "8", "10", "12"],
           correct: 1,
           funFact:
-            "La pieuvre a 8 bras et 3 coeurs ! Elle est aussi tres intelligente et peut ouvrir des bocaux !",
+            "La pieuvre a 8 bras et 3 cœurs ! Elle est aussi très intelligente et peut ouvrir des bocaux !",
         },
         {
           emoji: "🦋",
-          question: "Qu'etait le papillon avant de voler ?",
+          question: "Qu'était le papillon avant de voler ?",
           answers: [
             "Un ver de terre",
             "Une chenille",
@@ -724,29 +724,29 @@
           ],
           correct: 1,
           funFact:
-            "Le papillon etait une chenille ! La transformation s'appelle la metamorphose.",
+            "Le papillon était une chenille ! La transformation s'appelle la métamorphose.",
         },
         {
           emoji: "🐊",
           question: "Le crocodile est-il un dinosaure ?",
           answers: [
             "Oui",
-            "Non, mais il existait deja a l'epoque des dinosaures",
-            "Non, il est apparu recemment",
+            "Non, mais il existait déjà à l'époque des dinosaures",
+            "Non, il est apparu récemment",
             "Oui, c'est un T-Rex",
           ],
           correct: 1,
           funFact:
-            "Les crocodiles existent depuis plus de 200 millions d'annees ! Ils ont survecu aux dinosaures !",
+            "Les crocodiles existent depuis plus de 200 millions d'années ! Ils ont survécu aux dinosaures !",
         },
         // More habitat/characteristic questions
         {
           emoji: "🦩",
           question: "Pourquoi le flamant rose est-il rose ?",
           answers: [
-            "Il nait rose",
-            "A cause de ce qu'il mange",
-            "A cause du soleil",
+            "Il naît rose",
+            "À cause de ce qu'il mange",
+            "À cause du soleil",
             "Il se peint en rose",
           ],
           correct: 1,
@@ -759,12 +759,12 @@
           answers: ["1", "2", "4", "6"],
           correct: 2,
           funFact:
-            "La vache a 4 estomacs pour digerer l'herbe. Elle remache sa nourriture : c'est la rumination !",
+            "La vache a 4 estomacs pour digérer l'herbe. Elle remâche sa nourriture : c'est la rumination !",
         },
         {
           emoji: "🐺",
           question: "Comment vivent les loups ?",
-          answers: ["Tout seuls", "A deux", "En meute", "Avec les humains"],
+          answers: ["Tout seuls", "À deux", "En meute", "Avec les humains"],
           correct: 2,
           funFact:
             "Les loups vivent en meute avec un chef. Ils hurlent pour communiquer entre eux !",
@@ -780,23 +780,23 @@
           ],
           correct: 1,
           funFact:
-            'Le serpent utilise sa langue fourchue pour "gouter" l\'air et sentir les odeurs autour de lui !',
+            'Le serpent utilise sa langue fourchue pour "goûter" l\'air et sentir les odeurs autour de lui !',
         },
         {
           emoji: "🦉",
           question: "Quand le hibou est-il actif ?",
-          answers: ["Le matin", "L'apres-midi", "La nuit", "A midi"],
+          answers: ["Le matin", "L'après-midi", "La nuit", "À midi"],
           correct: 2,
           funFact:
             "Le hibou est nocturne : il chasse la nuit ! Ses grands yeux lui permettent de voir dans le noir.",
         },
         {
           emoji: "🐎",
-          question: "Comment appelle-t-on le bebe du cheval ?",
+          question: "Comment appelle-t-on le bébé du cheval ?",
           answers: ["Un chaton", "Un poulain", "Un veau", "Un agneau"],
           correct: 1,
           funFact:
-            "Le bebe du cheval s'appelle un poulain. Il peut marcher quelques heures apres sa naissance !",
+            "Le bébé du cheval s'appelle un poulain. Il peut marcher quelques heures après sa naissance !",
         },
       ];
 
@@ -900,13 +900,13 @@
           buttons[selectedIndex].classList.add("correct");
           feedbackEl.className = "feedback correct";
           feedbackEl.textContent = "✅ Bravo ! " + q.funFact;
-          GameAPI.actionPerformed("bonne_reponse");
+          GameAPI.actionPerformed("Bonne réponse");
         } else {
           buttons[selectedIndex].classList.add("wrong");
           buttons[q.correct].classList.add("reveal");
           feedbackEl.className = "feedback wrong";
           feedbackEl.textContent =
-            "❌ La bonne reponse etait : " +
+            "❌ La bonne réponse était : " +
             q.answers[q.correct] +
             ". " +
             q.funFact;
@@ -963,7 +963,7 @@
           title = "🏆 Champion des animaux ! 🏆";
           emoji = "🦁";
         } else if (ratio >= 0.6) {
-          title = "🎉 Tres bien ! 🎉";
+          title = "🎉 Très bien ! 🎉";
           emoji = "🦊";
         } else {
           title = "💪 Continue d'apprendre !";
@@ -977,10 +977,10 @@
 
         var messages = [];
         if (ratio >= 0.9) messages.push("Tu connais super bien les animaux !");
-        else if (ratio >= 0.6) messages.push("Tu as bien repondu, bravo !");
+        else if (ratio >= 0.6) messages.push("Tu as bien répondu, bravo !");
         else
           messages.push(
-            "Tu as appris plein de choses, rejoue pour t'ameliorer !",
+            "Tu as appris plein de choses, rejoue pour t'améliorer !",
           );
 
         document.getElementById("resultMessage").textContent = messages[0];

@@ -274,8 +274,8 @@
         <div class="rules">
           <p>🎯 Dirige le serpent pour manger les fruits</p>
           <p>🍎 Chaque fruit te fait grandir</p>
-          <p>⚡ Le serpent accelere petit a petit !</p>
-          <p>💥 Attention aux bords et a ta queue !</p>
+          <p>⚡ Le serpent accélère petit à petit !</p>
+          <p>💥 Attention aux bords et à ta queue !</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
       </div>
@@ -312,8 +312,8 @@
     <!-- Ecran game over -->
     <div id="gameOverScreen">
       <div class="gameover-panel">
-        <h2 id="goTitle">Bien joue !</h2>
-        <p class="message" id="goMessage">Tu as bien joue !</p>
+        <h2 id="goTitle">Bien joué !</h2>
+        <p class="message" id="goMessage">Tu as bien joué !</p>
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="goScore">0</div>
@@ -351,9 +351,9 @@
 
       const ENCOURAGEMENTS = [
         "Super essai ! 🌟",
-        "Bravo, continue comme ca ! 💪",
-        "Tu t'ameliores ! 🚀",
-        "Bien joue, champion ! 🏆",
+        "Bravo, continue comme ça ! 💪",
+        "Tu t'améliores ! 🚀",
+        "Bien joué, champion ! 🏆",
         "Encore un coup et tu bats ton record ! ⭐",
       ];
 
@@ -512,7 +512,7 @@
           score += 10;
           fruitsEaten++;
 
-          GameAPI.itemCollected("fruit");
+          GameAPI.itemCollected("Fruit mangé");
 
           // Level milestones
           const newLevel = Math.floor(fruitsEaten / 5);
@@ -675,12 +675,12 @@
         let title, message;
         if (score >= 50) {
           title = "🏆 Champion ! 🏆";
-          message = "Incroyable, tu as mange " + fruitsEaten + " fruits !";
+          message = "Incroyable, tu as mangé " + fruitsEaten + " fruits !";
         } else if (score >= 30) {
           title = "🎉 Super ! 🎉";
           message = "Encore un peu et tu deviens champion !";
         } else {
-          title = "💪 Bien joue !";
+          title = "💪 Bien joué !";
           message =
             ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
         }

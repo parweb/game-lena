@@ -398,14 +398,14 @@
     <div id="startScreen">
       <div class="start-panel">
         <h1>Piano des Animaux</h1>
-        <p class="subtitle">Ecoute et reproduis la melodie !</p>
+        <p class="subtitle">Écoute et reproduis la mélodie !</p>
         <div class="start-emojis">🐶 🐱 🐸 🐷 🐮 🦁 🐵 🐔</div>
         <div class="rules">
-          <p>🎵 Le jeu joue une melodie avec les animaux</p>
+          <p>🎵 Le jeu joue une mélodie avec les animaux</p>
           <p>👀 Regarde bien quel animal s'illumine !</p>
-          <p>👆 Reproduis la melodie dans le bon ordre</p>
-          <p>🔄 Si tu te trompes, la melodie est rejouee</p>
-          <p>⭐ 3 niveaux avec des melodies de plus en plus longues</p>
+          <p>👆 Reproduis la mélodie dans le bon ordre</p>
+          <p>🔄 Si tu te trompes, la mélodie est rejouée</p>
+          <p>⭐ 3 niveaux avec des mélodies de plus en plus longues</p>
         </div>
         <button class="btn btn-play" onclick="startGame()">Jouer !</button>
       </div>
@@ -426,7 +426,7 @@
 
     <!-- Zone de jeu -->
     <div id="gameArea">
-      <div id="statusMessage">Ecoute la melodie...</div>
+      <div id="statusMessage">Écoute la mélodie...</div>
       <div id="sequenceIndicator"></div>
       <div id="pianoContainer"></div>
     </div>
@@ -440,7 +440,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="statSequences">-</div>
-            <div class="stat-label">Melodies reussies</div>
+            <div class="stat-label">Mélodies réussies</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statErrors">-</div>
@@ -458,7 +458,7 @@
       // ===================== ANIMAUX / NOTES =====================
       const ANIMALS = [
         { emoji: "🐶", name: "Chien", note: "Do", freq: 261.63, color: 0 },
-        { emoji: "🐱", name: "Chat", note: "R\u00e9", freq: 293.66, color: 1 },
+        { emoji: "🐱", name: "Chat", note: "Ré", freq: 293.66, color: 1 },
         { emoji: "🐸", name: "Grenouille", note: "Mi", freq: 329.63, color: 2 },
         { emoji: "🐷", name: "Cochon", note: "Fa", freq: 349.23, color: 3 },
         { emoji: "🐮", name: "Vache", note: "Sol", freq: 392.0, color: 4 },
@@ -676,12 +676,12 @@
         currentSequence = generateSequence();
         playerInput = [];
         updateSequenceIndicator();
-        setStatus("\u00c9coute la m\u00e9lodie...", "");
+        setStatus("Écoute la mélodie...", "");
         disableKeys(true);
 
         setTimeout(() => {
           playSequence(currentSequence, () => {
-            setStatus("\u00c0 toi de jouer !", "listening");
+            setStatus("À toi de jouer !", "listening");
             disableKeys(false);
             isListening = true;
           });
@@ -766,7 +766,7 @@
 
         playSuccessSound();
         setStatus("Bravo ! Super !", "success");
-        GameAPI.itemCollected("melodie reussie");
+        GameAPI.itemCollected("Mélodie réussie");
         updateHUD();
 
         if (currentSequenceIndex >= level.totalSequences) {
@@ -785,19 +785,19 @@
         totalErrors++;
         levelErrors++;
         playErrorSound();
-        setStatus("Oups ! R\u00e9\u00e9coute bien...", "error");
+        setStatus("Oups ! Réécoute bien...", "error");
         updateHUD();
 
         // Rejouer la sequence apres un delai
         setTimeout(() => {
           playerInput = [];
           updateSequenceIndicator();
-          setStatus("R\u00e9\u00e9coute la m\u00e9lodie...", "");
+          setStatus("Réécoute la mélodie...", "");
           disableKeys(true);
 
           setTimeout(() => {
             playSequence(currentSequence, () => {
-              setStatus("\u00c0 toi de jouer !", "listening");
+              setStatus("À toi de jouer !", "listening");
               disableKeys(false);
               isListening = true;
             });
@@ -881,12 +881,10 @@
         const buttonsEl = document.getElementById("overlayButtons");
 
         titleEl.textContent = isLastLevel ? "Champion !" : "Bravo !";
-        starsEl.textContent =
-          "\u2B50".repeat(stars) + "\u2606".repeat(3 - stars);
+        starsEl.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
         msgEl.textContent = isLastLevel
-          ? "Tu as termin\u00e9 tous les niveaux ! Tu es un vrai musicien !"
-          : level.label +
-            " termin\u00e9 ! Pr\u00eat pour des m\u00e9lodies plus longues ?";
+          ? "Tu as terminé tous les niveaux ! Tu es un vrai musicien !"
+          : level.label + " terminé ! Prêt pour des mélodies plus longues ?";
 
         statSeqEl.textContent =
           level.totalSequences + " / " + level.totalSequences;

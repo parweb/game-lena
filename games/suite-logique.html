@@ -601,8 +601,8 @@
       <div class="emoji-big">🧩</div>
       <h2>Suites Logiques</h2>
       <p>
-        Trouve l'element manquant dans chaque suite ! Observe bien le motif et
-        choisis la bonne reponse.
+        Trouve l'élément manquant dans chaque suite ! Observe bien le motif et
+        choisis la bonne réponse.
       </p>
       <p style="font-size: clamp(13px, 2vw, 18px); opacity: 0.65">
         3 niveaux - 8 questions par niveau
@@ -629,7 +629,7 @@
       <div id="sequence-area"></div>
 
       <div id="instruction">
-        Quel element remplace le <span style="color: var(--gold)">?</span>
+        Quel élément remplace le <span style="color: var(--gold)">?</span>
       </div>
 
       <div id="choices-area">
@@ -745,13 +745,13 @@
         const correctMessages = [
           "Super !",
           "Bravo !",
-          "Genial !",
+          "Génial !",
           "Excellent !",
           "Parfait !",
           "Top !",
         ];
         const wrongMessages = [
-          "Pas tout a fait...",
+          "Pas tout à fait...",
           "Essaie encore !",
           "Presque !",
           "Courage !",
@@ -1099,10 +1099,10 @@
           levelCorrect++;
           showFeedback(true);
           spawnConfetti(25);
-          GameAPI.actionPerformed("bonne reponse");
+          GameAPI.actionPerformed("Bonne réponse");
 
           if (streak > 0 && streak % 3 === 0) {
-            GameAPI.itemCollected("suite trouvee");
+            GameAPI.itemCollected("Série de 3");
           }
 
           // Reveler la bonne reponse dans la suite
@@ -1159,8 +1159,8 @@
         const trans = document.getElementById("level-transition");
         const emojis = ["🌟", "🚀", "👑"];
         const descs = [
-          "Les suites deviennent plus longues avec des motifs differents !",
-          "Attention, les suites sont maintenant combinees et complexes !",
+          "Les suites deviennent plus longues avec des motifs différents !",
+          "Attention, les suites sont maintenant combinées et complexes !",
         ];
 
         document.getElementById("level-emoji").textContent =
@@ -1201,13 +1201,13 @@
 
         let msg = "";
         if (pct === 100)
-          msg = "Incroyable ! Tu es un genie des suites logiques !";
+          msg = "Incroyable ! Tu es un génie des suites logiques !";
         else if (pct >= 90) msg = "Impressionnant ! Tu es presque parfait !";
-        else if (pct >= 75) msg = "Tres bien ! Tu as un super sens logique !";
-        else if (pct >= 50) msg = "Bien joue ! Continue a t'entrainer !";
+        else if (pct >= 75) msg = "Très bien ! Tu as un super sens logique !";
+        else if (pct >= 50) msg = "Bien joué ! Continue à t'entraîner !";
         else
           msg =
-            "Bon debut ! Les suites n'ont pas fini de livrer leurs secrets !";
+            "Bon début ! Les suites n'ont pas fini de livrer leurs secrets !";
 
         document.getElementById("end-message").textContent =
           msg +
@@ -1215,7 +1215,7 @@
           totalCorrect +
           "/" +
           totalQuestions +
-          " bonnes reponses, meilleure serie : " +
+          " bonnes réponses, meilleure série : " +
           maxStreak +
           ")";
 
