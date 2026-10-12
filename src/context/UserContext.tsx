@@ -8,12 +8,8 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import type { User } from "../types";
-import {
-  getSelectedUserId,
-  setSelectedUserId,
-  getSelectedUser,
-  updateUserActivity,
-} from "../store/usersStore";
+import { selectUser } from "../store/usersStore";
+import { useSelectedUser } from "../hooks/useUsers";
 import { STORAGE_KEYS } from "../lib/storageKeys";
 
 interface UserContextType {
@@ -21,15 +17,12 @@ interface UserContextType {
   setSelectedUser: (user: User | null) => void;
   returnPath: string | null;
   setReturnPath: (path: string | null) => void;
-  refreshUser: () => void;
 }
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [selectedUser, setSelectedUserState] = useState<User | null>(() => {
-    return getSelectedUser();
-  });
+  const selectedUser = useSelectedUser();
 
   const [returnPath, setReturnPath] = useState<string | null>(() => {
     try {
@@ -39,40 +32,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // Rafraîchir l'utilisateur depuis le store
-  const refreshUser = useCallback(() => {
-    const userId = getSelectedUserId();
-    if (userId) {
-      const user = getSelectedUser();
-      setSelectedUserState(user);
-    }
-  }, []);
-
-  // Setter qui sauvegarde aussi l'ID dans le store
   const setSelectedUser = useCallback((user: User | null) => {
-    setSelectedUserState(user);
-    setSelectedUserId(user?.id || null);
-
-    // Mettre à jour la dernière activité
-    if (user?.id) {
-      updateUserActivity(user.id);
-    }
+    selectUser(user?.id ?? null);
   }, []);
-
-  // Écouter les changements du store (ex: autre onglet)
-  useEffect(() => {
-    const handleStoreUpdate = () => {
-      refreshUser();
-    };
-
-    window.addEventListener("usersStoreUpdated", handleStoreUpdate);
-    window.addEventListener("storage", handleStoreUpdate);
-
-    return () => {
-      window.removeEventListener("usersStoreUpdated", handleStoreUpdate);
-      window.removeEventListener("storage", handleStoreUpdate);
-    };
-  }, [refreshUser]);
 
   // Sauvegarder returnPath
   useEffect(() => {
@@ -94,9 +56,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setSelectedUser,
       returnPath,
       setReturnPath,
-      refreshUser,
     }),
-    [selectedUser, setSelectedUser, returnPath, setReturnPath, refreshUser],
+    [selectedUser, setSelectedUser, returnPath, setReturnPath],
   );
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;

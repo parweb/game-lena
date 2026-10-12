@@ -1,8 +1,9 @@
 import type { User } from "../types";
 import { users as defaultUsers } from "../data";
+import { createStore, isRecord, stringCodec } from "../lib/createStore";
+import { STORAGE_KEYS } from "../lib/storageKeys";
 import { dateKey } from "../utils/dates";
 import { nextStreak } from "../utils/streak";
-import { STORAGE_KEYS } from "../lib/storageKeys";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
@@ -10,132 +11,93 @@ import { STORAGE_KEYS } from "../lib/storageKeys";
 // Source unique de vérité pour tous les utilisateurs et leurs points
 // Format: { userId: User }
 
-// Initialiser le store avec les utilisateurs par défaut
-function initializeStore(): Record<string, User> {
-  const store: Record<string, User> = {};
-  defaultUsers.forEach((user) => {
-    store[user.id] = { ...user };
-  });
-  return store;
-}
+type UsersById = Record<string, User>;
 
-// Charger tous les utilisateurs depuis localStorage
-export function loadAllUsers(): Record<string, User> {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEYS.users);
-    if (!stored) {
-      // Première utilisation : initialiser avec les valeurs par défaut
-      const initialStore = initializeStore();
-      saveAllUsers(initialStore);
-      return initialStore;
-    }
-    return JSON.parse(stored);
-  } catch (error) {
-    console.error("Failed to load users from store:", error);
-    return initializeStore();
-  }
-}
+export const usersStore = createStore<UsersById>({
+  key: STORAGE_KEYS.users,
+  // Première utilisation : les utilisateurs par défaut
+  fallback: () =>
+    Object.fromEntries(defaultUsers.map((user) => [user.id, { ...user }])),
+  validate: isRecord,
+});
 
-// Sauvegarder tous les utilisateurs dans localStorage
-export function saveAllUsers(users: Record<string, User>): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-    // Notifier les composants du changement
-    window.dispatchEvent(new Event("usersStoreUpdated"));
-  } catch (error) {
-    console.error("Failed to save users to store:", error);
+export const selectedUserIdStore = createStore<string | null>({
+  key: STORAGE_KEYS.selectedUserId,
+  fallback: () => null,
+  codec: stringCodec,
+});
+
+// Modifier un utilisateur ; retourne sa nouvelle version, ou null s'il n'existe pas
+function updateUser(userId: string, change: (user: User) => User): User | null {
+  const user = usersStore.get()[userId];
+
+  if (!user) {
+    console.error(`User ${userId} not found`);
+    return null;
   }
+
+  const updated = change(user);
+  usersStore.update((users) => ({ ...users, [userId]: updated }));
+  return updated;
 }
 
 // Charger un utilisateur spécifique
 export function loadUser(userId: string): User | null {
-  const users = loadAllUsers();
-  return users[userId] || null;
+  return usersStore.get()[userId] ?? null;
 }
 
-// Mettre à jour la dernière activité d'un utilisateur
-export function updateUserActivity(userId: string): User | null {
-  const users = loadAllUsers();
-  const user = users[userId];
+// Trier les utilisateurs par dernière activité (plus récent en premier)
+export function sortByLastActivity(users: UsersById): User[] {
+  return Object.values(users).sort(
+    (a, b) => (b.lastActivity || 0) - (a.lastActivity || 0),
+  );
+}
 
-  if (!user) {
-    console.error(`User ${userId} not found`);
-    return null;
+// Vérifier s'il reste plus d'un utilisateur
+export function getUserCount(): number {
+  return Object.keys(usersStore.get()).length;
+}
+
+// ============================================
+// UTILISATEUR SÉLECTIONNÉ
+// ============================================
+
+export function getSelectedUser(): User | null {
+  const userId = selectedUserIdStore.get();
+  return userId ? loadUser(userId) : null;
+}
+
+// Sélectionner un utilisateur (null pour désélectionner)
+export function selectUser(userId: string | null): void {
+  selectedUserIdStore.set(userId);
+
+  // Mettre à jour la dernière activité
+  if (userId) {
+    updateUser(userId, (user) => ({ ...user, lastActivity: Date.now() }));
   }
-
-  user.lastActivity = Date.now();
-  saveAllUsers(users);
-
-  return user;
 }
+
+// ============================================
+// MODIFICATIONS
+// ============================================
 
 // Ajouter des points à un utilisateur
 export function addPointsToUser(userId: string, points: number): User | null {
-  const users = loadAllUsers();
-  const user = users[userId];
-
-  if (!user) {
-    console.error(`User ${userId} not found`);
-    return null;
-  }
-
-  user.points = (user.points || 0) + points;
-  user.lastActivity = Date.now();
-
-  // Mettre à jour le streak
-  const todayStr = dateKey();
-  user.streakDays = nextStreak(user.lastPlayDate, user.streakDays, todayStr);
-  user.lastPlayDate = todayStr;
-
-  saveAllUsers(users);
-
-  return user;
-}
-
-// Obtenir tous les utilisateurs sous forme de tableau (triés par dernière activité)
-export function getAllUsersArray(): User[] {
-  const users = loadAllUsers();
-  return Object.values(users).sort((a, b) => {
-    const aActivity = a.lastActivity || 0;
-    const bActivity = b.lastActivity || 0;
-    return bActivity - aActivity; // Plus récent en premier
+  return updateUser(userId, (user) => {
+    const todayStr = dateKey();
+    return {
+      ...user,
+      points: (user.points || 0) + points,
+      lastActivity: Date.now(),
+      // Mettre à jour le streak
+      streakDays: nextStreak(user.lastPlayDate, user.streakDays, todayStr),
+      lastPlayDate: todayStr,
+    };
   });
-}
-
-// ============================================
-// SELECTED USER ID
-// ============================================
-
-export function getSelectedUserId(): string | null {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.selectedUserId);
-  } catch {
-    return null;
-  }
-}
-
-export function setSelectedUserId(userId: string | null): void {
-  try {
-    if (userId) {
-      localStorage.setItem(STORAGE_KEYS.selectedUserId, userId);
-    } else {
-      localStorage.removeItem(STORAGE_KEYS.selectedUserId);
-    }
-  } catch (error) {
-    console.error("Failed to save selected user ID:", error);
-  }
-}
-
-export function getSelectedUser(): User | null {
-  const userId = getSelectedUserId();
-  if (!userId) return null;
-  return loadUser(userId);
 }
 
 // Ajouter un nouvel utilisateur
 export function addUser(name: string, avatar: string, color: string): User {
-  const users = loadAllUsers();
-
   // Forcer le nom en majuscules
   const upperName = name.toUpperCase();
 
@@ -151,8 +113,7 @@ export function addUser(name: string, avatar: string, color: string): User {
     lastActivity: Date.now(),
   };
 
-  users[id] = newUser;
-  saveAllUsers(users);
+  usersStore.update((users) => ({ ...users, [id]: newUser }));
 
   return newUser;
 }
@@ -164,34 +125,18 @@ export function updateUserProfile(
   avatar: string,
   color?: string,
 ): User | null {
-  const users = loadAllUsers();
-  const user = users[userId];
-
-  if (!user) {
-    console.error(`User ${userId} not found`);
-    return null;
-  }
-
-  user.name = name.toUpperCase();
-  user.avatar = avatar;
-  if (color) {
-    user.color = color;
-  }
-  user.lastActivity = Date.now();
-  saveAllUsers(users);
-
-  return user;
-}
-
-// Vérifier s'il reste plus d'un utilisateur
-export function getUserCount(): number {
-  const users = loadAllUsers();
-  return Object.keys(users).length;
+  return updateUser(userId, (user) => ({
+    ...user,
+    name: name.toUpperCase(),
+    avatar,
+    color: color || user.color,
+    lastActivity: Date.now(),
+  }));
 }
 
 // Supprimer un utilisateur
 export function deleteUser(userId: string): boolean {
-  const users = loadAllUsers();
+  const users = usersStore.get();
 
   if (!users[userId]) {
     console.error(`User ${userId} not found`);
@@ -203,22 +148,25 @@ export function deleteUser(userId: string): boolean {
     return false;
   }
 
-  delete users[userId];
-  saveAllUsers(users);
+  const { [userId]: _deleted, ...remaining } = users;
+  usersStore.set(remaining);
 
   // Si c'était l'utilisateur sélectionné, le désélectionner
-  if (getSelectedUserId() === userId) {
-    setSelectedUserId(null);
+  if (selectedUserIdStore.get() === userId) {
+    selectedUserIdStore.set(null);
   }
 
   return true;
 }
 
-// Réinitialiser tous les points (utile pour debug/testing)
-export function resetAllPoints(): void {
-  const users = loadAllUsers();
-  Object.values(users).forEach((user) => {
-    user.points = 0;
-  });
-  saveAllUsers(users);
+// Remettre à zéro les points et les séries de tous les utilisateurs
+export function resetAllProgress(): void {
+  usersStore.update((users) =>
+    Object.fromEntries(
+      Object.entries(users).map(([id, user]) => [
+        id,
+        { ...user, points: 0, streakDays: 0, lastPlayDate: undefined },
+      ]),
+    ),
+  );
 }

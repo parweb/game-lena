@@ -6,7 +6,7 @@ import {
   playHoverSound,
 } from "../utils/sounds";
 import { useEffect, useState, useMemo } from "react";
-import { useUsersWithPoints } from "../hooks/useUsersWithPoints";
+import { useUsers } from "../hooks/useUsers";
 import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
 import { AddUserModal } from "./AddUserModal";
@@ -37,7 +37,7 @@ const floatingEmojis = [
 ];
 
 export function UserSelection({ onSelectUser }: UserSelectionProps) {
-  const users = useUsersWithPoints();
+  const users = useUsers();
   const navigate = useNavigate();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(

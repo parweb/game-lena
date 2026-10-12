@@ -1,15 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { navigateWithTransition } from "../utils/navigation";
 import { playClickSound, playWhooshSound } from "../utils/sounds";
-import {
-  getAllUsersArray,
-  resetAllPoints,
-  loadAllUsers,
-  saveAllUsers,
-} from "../store/usersStore";
+import { resetAllProgress } from "../store/usersStore";
+import { useUsers } from "../hooks/useUsers";
 import { getBadge } from "../utils/badges";
-import type { User } from "../types";
 import { getParentalPin } from "../store/preferences";
 
 function formatRelativeDate(lastActivity?: number): string {
@@ -129,21 +124,8 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
 export function ParentalDashboardPage() {
   const navigate = useNavigate();
   const [authenticated, setAuthenticated] = useState(false);
-  const [users, setUsers] = useState<User[]>([]);
+  const users = useUsers();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-
-  useEffect(() => {
-    if (authenticated) {
-      setUsers(getAllUsersArray());
-    }
-  }, [authenticated]);
-
-  // Ecouter les changements du store
-  useEffect(() => {
-    const handleUpdate = () => setUsers(getAllUsersArray());
-    window.addEventListener("usersStoreUpdated", handleUpdate);
-    return () => window.removeEventListener("usersStoreUpdated", handleUpdate);
-  }, []);
 
   const handleBack = () => {
     playWhooshSound();
@@ -152,15 +134,7 @@ export function ParentalDashboardPage() {
 
   const handleResetPoints = () => {
     playClickSound();
-    resetAllPoints();
-    // Aussi reset les streaks
-    const allUsers = loadAllUsers();
-    Object.values(allUsers).forEach((user) => {
-      user.streakDays = 0;
-      user.lastPlayDate = undefined;
-    });
-    saveAllUsers(allUsers);
-    setUsers(getAllUsersArray());
+    resetAllProgress();
     setShowResetConfirm(false);
   };
 
