@@ -13,7 +13,7 @@ import { mkdir } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { games } from "../shared/catalog";
-import { getISOWeek, dateKey } from "../src/utils/dates";
+import { getISOWeek, dateKey } from "../src/lib/dates";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 
 type Styles = Record<string, string>;

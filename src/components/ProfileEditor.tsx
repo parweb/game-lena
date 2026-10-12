@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { User } from "../types";
-import { playClickSound, playHoverSound } from "../utils/sounds";
+import { playClickSound, playHoverSound } from "../lib/sounds";
 import { getUserCount } from "../store/usersStore";
 import { PlayerForm } from "./PlayerForm";
 

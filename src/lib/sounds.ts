@@ -1,4 +1,4 @@
-import { soundMutedStore } from "../store/preferences";
+import { soundMutedStore } from "./preferences";
 
 // Playful sound effects using Web Audio API
 

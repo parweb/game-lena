@@ -2,7 +2,7 @@ import { GameList } from "../components/GameList";
 import { useRequiredUser } from "../components/RequireUser";
 import { returnPathStore, selectUser } from "../store/usersStore";
 import { useAppNavigate } from "../hooks/useAppNavigate";
-import { playWhooshSound } from "../utils/sounds";
+import { playWhooshSound } from "../lib/sounds";
 import type { Game } from "../types";
 
 export function GameListPage() {

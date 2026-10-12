@@ -4,7 +4,7 @@ import {
   playVictorySound,
   playSparkleSound,
   playBoingSound,
-} from "../utils/sounds";
+} from "../lib/sounds";
 import { awardPoints } from "../store/progress";
 import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
 

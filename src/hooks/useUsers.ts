@@ -5,7 +5,7 @@ import {
   selectedUserIdStore,
   sortByLastActivity,
 } from "../store/usersStore";
-import { useStore } from "./useStore";
+import { useStore } from "../lib/useStore";
 
 // Tous les utilisateurs, triés par dernière activité
 export function useUsers(): User[] {

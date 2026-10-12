@@ -1,5 +1,5 @@
-import { useStore } from "../hooks/useStore";
-import { soundMutedStore } from "../store/preferences";
+import { useStore } from "../lib/useStore";
+import { soundMutedStore } from "../lib/preferences";
 
 export function SoundToggle() {
   const muted = useStore(soundMutedStore);

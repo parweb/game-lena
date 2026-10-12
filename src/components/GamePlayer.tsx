@@ -1,10 +1,6 @@
 import type { Game, User } from "../types";
 import { gamePath } from "../../shared/catalog";
-import {
-  playWhooshSound,
-  playClickSound,
-  playHoverSound,
-} from "../utils/sounds";
+import { playWhooshSound, playClickSound, playHoverSound } from "../lib/sounds";
 import { useEffect, useRef, useMemo } from "react";
 import { useGameMessages } from "../hooks/useGameMessages";
 import { startGameSession } from "../store/progress";

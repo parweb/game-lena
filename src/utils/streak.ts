@@ -1,4 +1,4 @@
-import { previousDateKey } from "./dates";
+import { previousDateKey } from "../lib/dates";
 
 // Série de jours consécutifs d'un joueur après une partie jouée `today`
 export function nextStreak(

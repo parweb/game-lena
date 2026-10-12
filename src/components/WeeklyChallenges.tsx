@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { getWeeklyChallenges, getChallengeProgress } from "../utils/challenges";
 import type { Challenge } from "../utils/challenges";
-import { getISOWeek } from "../utils/dates";
+import { getISOWeek } from "../lib/dates";
 import { claimChallengeReward } from "../store/challengeStore";
 import { useChallengeData } from "../hooks/useChallengeData";
 import { awardPoints } from "../store/progress";
-import { playSparkleSound, playVictorySound } from "../utils/sounds";
+import { playSparkleSound, playVictorySound } from "../lib/sounds";
 
 interface WeeklyChallengesProps {
   userId: string;

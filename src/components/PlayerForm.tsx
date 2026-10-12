@@ -4,7 +4,7 @@ import {
   playClickSound,
   playSparkleSound,
   playHoverSound,
-} from "../utils/sounds";
+} from "../lib/sounds";
 import { EMOJI_OPTIONS, COLOR_OPTIONS } from "../constants";
 import { Modal } from "./Modal";
 

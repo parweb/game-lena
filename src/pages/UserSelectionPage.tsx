@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { UserSelection } from "../components/UserSelection";
 import { useSelectedUser } from "../hooks/useUsers";
-import { useStore } from "../hooks/useStore";
+import { useStore } from "../lib/useStore";
 import { returnPathStore, selectUser } from "../store/usersStore";
 import { useAppNavigate } from "../hooks/useAppNavigate";
 import type { User } from "../types";

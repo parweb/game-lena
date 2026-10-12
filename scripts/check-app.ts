@@ -7,7 +7,7 @@
 import type { Browser, Frame, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
-import { getISOWeek } from "../src/utils/dates";
+import { getISOWeek } from "../src/lib/dates";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 
 const PORT = 10199;

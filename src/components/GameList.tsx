@@ -6,7 +6,7 @@ import {
   playWhooshSound,
   playClickSound,
   playHoverSound,
-} from "../utils/sounds";
+} from "../lib/sounds";
 import { useEffect, useMemo, useState } from "react";
 import { GameStats } from "./GameStats";
 import { WeeklyChallenges } from "./WeeklyChallenges";

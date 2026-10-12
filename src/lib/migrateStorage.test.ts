@@ -1,6 +1,6 @@
 import { test, expect, describe, beforeEach } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
-import { getISOWeek } from "../utils/dates";
+import { getISOWeek } from "./dates";
 import { getChallengeData } from "../store/challengeStore";
 import { getGameHistory, getGameStats } from "../store/gameHistoryStore";
 import { loadUser } from "../store/usersStore";

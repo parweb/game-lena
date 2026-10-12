@@ -1,6 +1,6 @@
 import { test, expect, describe, beforeEach } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
-import { dateKey, previousDateKey } from "../utils/dates";
+import { dateKey, previousDateKey } from "../lib/dates";
 import {
   usersStore,
   loadUser,

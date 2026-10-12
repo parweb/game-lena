@@ -6,7 +6,7 @@
 
 import { createStore, isRecord } from "../lib/createStore";
 import { STORAGE_KEYS } from "../lib/storageKeys";
-import { dateKey, getISOWeek } from "../utils/dates";
+import { dateKey, getISOWeek } from "../lib/dates";
 
 export interface ChallengeData {
   weekNumber: number;

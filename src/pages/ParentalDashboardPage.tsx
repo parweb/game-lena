@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useAppNavigate } from "../hooks/useAppNavigate";
-import { playClickSound, playWhooshSound } from "../utils/sounds";
+import { playClickSound, playWhooshSound } from "../lib/sounds";
 import { resetAllProgress } from "../store/usersStore";
 import { useUsers } from "../hooks/useUsers";
 import { getBadge } from "../utils/badges";
-import { getParentalPin } from "../store/preferences";
+import { getParentalPin } from "../lib/preferences";
 
 function formatRelativeDate(lastActivity?: number): string {
   if (!lastActivity) return "Jamais";

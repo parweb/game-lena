@@ -4,12 +4,12 @@ import {
   playSparkleSound,
   playClickSound,
   playHoverSound,
-} from "../utils/sounds";
+} from "../lib/sounds";
 import { useEffect, useState } from "react";
 import { useUsers } from "../hooks/useUsers";
 import { AddUserModal } from "./AddUserModal";
 import { OnboardingOverlay } from "./OnboardingOverlay";
-import { onboardingDoneStore } from "../store/preferences";
+import { onboardingDoneStore } from "../lib/preferences";
 import { addUser } from "../store/usersStore";
 import {
   getBadge,

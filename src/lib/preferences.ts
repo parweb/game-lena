@@ -1,5 +1,5 @@
-import { createStore, stringCodec } from "../lib/createStore";
-import { STORAGE_KEYS } from "../lib/storageKeys";
+import { createStore, stringCodec } from "./createStore";
+import { STORAGE_KEYS } from "./storageKeys";
 
 // ============================================
 // PRÉFÉRENCES DE L'APPAREIL
