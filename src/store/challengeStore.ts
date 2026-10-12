@@ -113,3 +113,8 @@ export function claimChallengeReward(
   }));
   return true;
 }
+
+// Oublier la progression d'un utilisateur supprime
+export function deleteChallengeData(userId: string): void {
+  challengesStore.update(({ [userId]: _deleted, ...remaining }) => remaining);
+}

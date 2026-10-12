@@ -4,6 +4,8 @@ import { createStore, isRecord, stringCodec } from "../lib/createStore";
 import { STORAGE_KEYS } from "../lib/storageKeys";
 import { dateKey } from "../utils/dates";
 import { nextStreak } from "../utils/streak";
+import { deleteChallengeData } from "./challengeStore";
+import { deleteGameHistory } from "./gameHistoryStore";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
@@ -157,6 +159,10 @@ export function deleteUser(userId: string): boolean {
 
   const { [userId]: _deleted, ...remaining } = users;
   usersStore.set(remaining);
+
+  // Ses défis et son historique partent avec lui
+  deleteChallengeData(userId);
+  deleteGameHistory(userId);
 
   // Si c'était l'utilisateur sélectionné, le désélectionner
   if (selectedUserIdStore.get() === userId) {

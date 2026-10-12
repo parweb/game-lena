@@ -13,6 +13,8 @@ import {
   deleteUser,
   resetAllProgress,
 } from "./usersStore";
+import { recordPointsEarned } from "./challengeStore";
+import { recordGamePlay } from "./gameHistoryStore";
 
 beforeEach(installBrowserEnv);
 
@@ -129,6 +131,19 @@ describe("profils", () => {
     expect(deleteUser("noah")).toBe(true);
     expect(loadUser("noah")).toBeNull();
     expect(getSelectedUser()).toBeNull();
+  });
+
+  test("supprime aussi les défis et l'historique de l'utilisateur", () => {
+    recordPointsEarned("noah", 20);
+    recordGamePlay("noah", "memoire");
+    recordGamePlay("lena", "pendu");
+
+    deleteUser("noah");
+
+    expect(localStorage.getItem("game-lena-challenges")).toBe("{}");
+    expect(
+      Object.keys(JSON.parse(localStorage.getItem("game-lena-history")!)),
+    ).toEqual(["lena"]);
   });
 
   test("refuse de supprimer le dernier utilisateur", () => {

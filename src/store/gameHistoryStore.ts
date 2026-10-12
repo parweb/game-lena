@@ -99,3 +99,8 @@ export function computeGameStats(plays: GamePlayRecord[]): GameStatsSummary {
 export function getGameStats(userId: string): GameStatsSummary {
   return computeGameStats(historyStore.get()[userId] ?? []);
 }
+
+// Oublier l'historique d'un utilisateur supprimé
+export function deleteGameHistory(userId: string): void {
+  historyStore.update(({ [userId]: _deleted, ...remaining }) => remaining);
+}
