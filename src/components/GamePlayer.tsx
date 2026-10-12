@@ -26,7 +26,7 @@ export function GamePlayer({
   useGameMessages(game.id);
 
   const sparklePositions = useMemo(
-    () => [...Array(10)].map((_, i) => ({ top: Math.random() * 100 })),
+    () => [...Array(10)].map(() => ({ top: Math.random() * 100 })),
     [],
   );
 
