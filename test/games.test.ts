@@ -66,6 +66,11 @@ describe("barème dans les jeux", () => {
   test("aucun jeu ne signale une erreur comme une action à payer", () => {
     expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise)/)).toEqual([]);
   });
+
+  test("serpent : un fruit mangé est signalé une fois, pas deux", () => {
+    expect(source("serpent")).not.toContain("actionPerformed");
+    expect(source("serpent")).toContain('itemCollected("fruit")');
+  });
 });
 
 describe("kit", () => {

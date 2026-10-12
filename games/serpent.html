@@ -371,7 +371,6 @@
       let gameLoop = null;
       let gameRunning = false;
       let gameCompletedSent = false;
-      let lastScoreActionAt = 0;
       let levelReached = 0;
 
       // ===================== DOM ELEMENTS =====================
@@ -435,7 +434,6 @@
         fruitsEaten = 0;
         speed = INITIAL_SPEED;
         gameCompletedSent = false;
-        lastScoreActionAt = 0;
         levelReached = 0;
         direction = { x: 1, y: 0 };
         nextDirection = { x: 1, y: 0 };
@@ -514,12 +512,6 @@
           fruitsEaten++;
 
           GameAPI.itemCollected("fruit");
-
-          // Action every 10 points
-          if (Math.floor(score / 10) > lastScoreActionAt) {
-            lastScoreActionAt = Math.floor(score / 10);
-            GameAPI.actionPerformed("score_" + score);
-          }
 
           // Level milestones
           const newLevel = Math.floor(fruitsEaten / 5);
