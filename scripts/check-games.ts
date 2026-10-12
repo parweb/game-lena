@@ -62,6 +62,19 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
+  // Intrus : « Rejouer » réaffiche la grille
+  intrus: async (page) => {
+    await page.evaluate("endGame(); restartGame();");
+    const visible = await page.evaluate(() => {
+      const area = document.getElementById("gameArea")!;
+      return (
+        getComputedStyle(area).display !== "none" &&
+        area.querySelectorAll(".emoji-card").length > 0
+      );
+    });
+    return visible ? [] : ["grille invisible après « Rejouer »"];
+  },
+
   // Koala : chaque mot est un niveau, et le cinquième termine une manche
   "koala-biquette": async (page) => {
     const events = await eventsAfter(

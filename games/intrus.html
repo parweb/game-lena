@@ -600,10 +600,12 @@
 
       function restartGame() {
         endScreen.style.display = "none";
+        gameArea.style.display = "flex";
         currentQuestion = 0;
         score = 0;
         errors = 0;
         questions = pickQuestions();
+        GameAPI.gameStarted();
         showQuestion();
       }
 
