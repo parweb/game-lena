@@ -1,8 +1,15 @@
 import { test, expect, describe } from "bun:test";
 import { join } from "path";
-import { games, findGame, gameFileName, gamePath } from "./catalog";
+import {
+  games,
+  findGame,
+  gameFileName,
+  gamePath,
+  previewFileName,
+} from "./catalog";
 
 const gamesDir = join(import.meta.dir, "..", "games");
+const previewsDir = join(import.meta.dir, "..", "public", "previews");
 
 describe("catalogue", () => {
   test("les ids sont uniques", () => {
@@ -13,6 +20,15 @@ describe("catalogue", () => {
     for (const game of games) {
       const exists = await Bun.file(
         join(gamesDir, gameFileName(game.id)),
+      ).exists();
+      expect(`${game.id}: ${exists}`).toBe(`${game.id}: true`);
+    }
+  });
+
+  test("chaque jeu du catalogue a sa preview (bun run previews)", async () => {
+    for (const game of games) {
+      const exists = await Bun.file(
+        join(previewsDir, previewFileName(game.id)),
       ).exists();
       expect(`${game.id}: ${exists}`).toBe(`${game.id}: true`);
     }
