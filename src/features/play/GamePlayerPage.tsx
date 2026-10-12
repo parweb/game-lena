@@ -1,11 +1,11 @@
 import { useParams } from "react-router-dom";
-import { GamePlayer } from "../components/GamePlayer";
-import { useRequiredUser } from "../app/RequireUser";
-import { returnPathStore } from "../features/players/usersStore";
-import { useAppNavigate } from "../app/useAppNavigate";
-import { playWhooshSound } from "../lib/sounds";
-import { findGame } from "../../shared/catalog";
-import { NotFoundPage } from "../app/NotFoundPage";
+import { GamePlayer } from "./GamePlayer";
+import { useRequiredUser } from "../../app/RequireUser";
+import { returnPathStore } from "../players/usersStore";
+import { useAppNavigate } from "../../app/useAppNavigate";
+import { playWhooshSound } from "../../lib/sounds";
+import { findGame } from "../../../shared/catalog";
+import { NotFoundPage } from "../../app/NotFoundPage";
 
 export function GamePlayerPage() {
   const go = useAppNavigate();

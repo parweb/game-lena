@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
-import { useSelectedUser } from "../features/players/useUsers";
+import { useSelectedUser } from "../players/useUsers";
 import {
   playVictorySound,
   playSparkleSound,
   playBoingSound,
-} from "../lib/sounds";
-import { awardPoints } from "../features/progress/progress";
-import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
+} from "../../lib/sounds";
+import { awardPoints } from "../progress/progress";
+import { EVENT_POINTS, parseGameMessage } from "../../../shared/protocol";
 
 // Minimum interval between same event type (ms)
 const RATE_LIMIT_MS = 500;

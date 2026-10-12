@@ -1,9 +1,13 @@
-import type { Game, User } from "../types";
-import { gamePath } from "../../shared/catalog";
-import { playWhooshSound, playClickSound, playHoverSound } from "../lib/sounds";
+import type { Game, User } from "../../types";
+import { gamePath } from "../../../shared/catalog";
+import {
+  playWhooshSound,
+  playClickSound,
+  playHoverSound,
+} from "../../lib/sounds";
 import { useEffect, useRef, useMemo } from "react";
-import { useGameMessages } from "../hooks/useGameMessages";
-import { startGameSession } from "../features/progress/progress";
+import { useGameMessages } from "./useGameMessages";
+import { startGameSession } from "../progress/progress";
 
 interface GamePlayerProps {
   game: Game;
