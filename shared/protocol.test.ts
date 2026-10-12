@@ -30,7 +30,9 @@ describe("parseGameMessage", () => {
   test("refuse ce qui n'est pas un message de jeu", () => {
     expect(parseGameMessage(null)).toBeNull();
     expect(parseGameMessage("GAME_EVENT")).toBeNull();
-    expect(parseGameMessage({ type: "AUTRE", event: "GAME_STARTED" })).toBeNull();
+    expect(
+      parseGameMessage({ type: "AUTRE", event: "GAME_STARTED" }),
+    ).toBeNull();
     expect(parseGameMessage({ type: "GAME_EVENT" })).toBeNull();
   });
 
