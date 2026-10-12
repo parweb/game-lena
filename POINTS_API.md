@@ -322,7 +322,7 @@ R: Non, le barème est le même pour tous les jeux. Pour le faire évoluer, modi
 
 ## 🚀 Pour aller plus loin
 
-Consultez le fichier `exemple-jeu.html` pour voir une implémentation complète du système.
+Pour une implémentation complète, lisez un jeu existant, par exemple `games/memoire.html`. Un nouveau jeu se déclare dans `shared/catalog.ts` sous l'id de son fichier (`games/<id>.html`), puis `bun run previews` génère sa preview.
 
 ---
 
