@@ -2,7 +2,7 @@ import type { User } from "../types";
 import { START_BONUS } from "../../shared/protocol";
 import { addPointsToUser } from "./usersStore";
 import { recordGamePlayed, recordPointsEarned } from "./challengeStore";
-import { recordGamePlay } from "./gameHistoryStore";
+import { addPointsToLastPlay, recordGamePlay } from "./gameHistoryStore";
 
 // ============================================
 // PROGRESSION DES JOUEURS
@@ -29,6 +29,7 @@ export function awardPoints(
 
   if (gameId) {
     recordPointsEarned(userId, points);
+    addPointsToLastPlay(userId, gameId, points);
   }
 
   // Dispatch event pour les notifications
@@ -43,7 +44,7 @@ export function awardPoints(
 
 // Ouvrir une partie : l'enregistrer et créditer le bonus de lancement
 export function startGameSession(userId: string, gameId: string): void {
-  recordGamePlay(userId, gameId, START_BONUS);
+  recordGamePlay(userId, gameId);
   recordGamePlayed(userId, gameId);
   awardPoints(userId, START_BONUS, { reason: "Lancement du jeu", gameId });
 }

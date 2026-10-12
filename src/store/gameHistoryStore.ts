@@ -42,18 +42,14 @@ function saveHistory(records: GamePlayRecord[]): void {
 }
 
 // Enregistrer une partie jouée
-export function recordGamePlay(
-  userId: string,
-  gameId: string,
-  points: number,
-): void {
+export function recordGamePlay(userId: string, gameId: string): void {
   const history = loadHistory();
 
   const record: GamePlayRecord = {
     userId,
     gameId,
     timestamp: Date.now(),
-    pointsEarned: points,
+    pointsEarned: 0,
   };
 
   history.push(record);
@@ -66,6 +62,24 @@ export function recordGamePlay(
   saveHistory(history);
 
   // Notifier les composants qui écoutent les mises à jour
+  window.dispatchEvent(new Event("gameHistoryUpdated"));
+}
+
+// Ajouter des points à la dernière partie d'un utilisateur sur un jeu
+export function addPointsToLastPlay(
+  userId: string,
+  gameId: string,
+  points: number,
+): void {
+  const history = loadHistory();
+  const record = history.findLast(
+    (r) => r.userId === userId && r.gameId === gameId,
+  );
+  if (!record) return;
+
+  record.pointsEarned += points;
+  saveHistory(history);
+
   window.dispatchEvent(new Event("gameHistoryUpdated"));
 }
 

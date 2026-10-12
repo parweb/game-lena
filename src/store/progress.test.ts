@@ -4,7 +4,7 @@ import { EVENT_POINTS, START_BONUS } from "../../shared/protocol";
 import { awardPoints, startGameSession } from "./progress";
 import { loadUser } from "./usersStore";
 import { getChallengeData } from "./challengeStore";
-import { getGameStats } from "./gameHistoryStore";
+import { getGameHistory, getGameStats } from "./gameHistoryStore";
 
 beforeEach(installBrowserEnv);
 
@@ -51,6 +51,15 @@ describe("startGameSession", () => {
     expect(getGameStats("lena").totalGamesPlayed).toBe(1);
     expect(getChallengeData("lena").gamesPlayed).toEqual(["memoire"]);
     expect(getChallengeData("lena").pointsEarned).toBe(START_BONUS);
+  });
+
+  test("l'historique retient les points réellement gagnés pendant la partie", () => {
+    startGameSession("lena", "memoire");
+    awardPoints("lena", 20, { gameId: "memoire" });
+    awardPoints("lena", 50, { reason: "Défi complété" });
+
+    const [play] = getGameHistory("lena");
+    expect(play?.pointsEarned).toBe(START_BONUS + 20);
   });
 
   test("le GAME_STARTED envoyé ensuite par le jeu ne rapporte rien de plus", () => {

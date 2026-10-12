@@ -14,7 +14,7 @@ test("les parties enregistrées sous un ancien id comptent pour le jeu renommé"
     ]),
   );
 
-  recordGamePlay("lena", "koala-biquette", 5);
+  recordGamePlay("lena", "koala-biquette");
 
   expect(getGameStats("lena")).toEqual({
     totalGamesPlayed: 4,
