@@ -54,9 +54,9 @@ export function GamePlayer({
         background: "linear-gradient(135deg, #FFE5EC 0%, #E5F5FF 100%)",
       }}
     >
-      {/* Magical Top Bar */}
+      {/* En-tête : compact sur tablette, à sa taille pleine à partir de 1280px */}
       <header
-        className="relative px-8 py-5 flex items-center justify-between shadow-2xl z-20 overflow-hidden font-display"
+        className="relative px-4 py-3 xl:px-8 xl:py-5 flex items-center justify-between gap-3 shadow-2xl z-20 overflow-hidden font-display"
         style={{
           background: "linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)",
         }}
@@ -82,7 +82,7 @@ export function GamePlayer({
         <button
           onClick={handleBack}
           onMouseEnter={playHoverSound}
-          className="relative bg-white text-foreground font-black text-2xl py-4 px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-sun"
+          className="relative shrink-0 bg-white text-foreground font-black text-xl py-2 px-5 xl:text-2xl xl:py-4 xl:px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-sun"
         >
           <svg
             className="w-7 h-7"
@@ -101,19 +101,21 @@ export function GamePlayer({
         </button>
 
         {/* Game & User Info */}
-        <div className="relative flex items-center gap-5 bg-white/95 backdrop-blur-sm px-8 py-4 rounded-full shadow-2xl border-4 border-white z-10">
-          <span className="text-6xl animate-bounce-playful">
+        <div className="relative min-w-0 flex items-center gap-3 px-5 py-1 xl:gap-5 xl:px-8 xl:py-4 bg-white/95 backdrop-blur-sm rounded-full shadow-2xl border-4 border-white z-10">
+          <span className="text-4xl xl:text-6xl animate-bounce-playful">
             {game.thumbnail}
           </span>
           <div className="text-left">
-            <p className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+            <p className="text-xs xl:text-sm font-bold text-gray-500 uppercase tracking-wider">
               En cours
             </p>
-            <p className="text-3xl font-black text-foreground">{game.title}</p>
+            <p className="text-xl xl:text-3xl font-black text-foreground">
+              {game.title}
+            </p>
           </div>
           {onUserClick && (
             <>
-              <div className="h-12 w-px bg-gray-300 mx-2"></div>
+              <div className="h-8 xl:h-12 w-px bg-gray-300 xl:mx-2"></div>
               <button
                 onClick={(e) => {
                   e.preventDefault();
@@ -121,20 +123,20 @@ export function GamePlayer({
                   onUserClick();
                 }}
                 onMouseEnter={playHoverSound}
-                className="relative flex items-center gap-3 hover:scale-105 transition-transform cursor-pointer rounded-full px-4 py-2 hover:bg-white/50 z-50"
+                className="relative shrink-0 flex items-center gap-2 px-2 py-1 xl:gap-3 xl:px-4 xl:py-2 hover:scale-105 transition-transform cursor-pointer rounded-full hover:bg-white/50 z-50"
                 style={{ pointerEvents: "auto" }}
               >
-                <span className="text-5xl">{user.avatar}</span>
+                <span className="text-3xl xl:text-5xl">{user.avatar}</span>
                 <div className="text-left">
                   <p
-                    className="text-2xl font-black font-display"
+                    className="text-lg xl:text-2xl font-black font-display"
                     style={{
                       color: user.color,
                     }}
                   >
                     {user.name}
                   </p>
-                  <p className="text-lg font-bold text-gold">
+                  <p className="text-sm xl:text-lg font-bold text-gold whitespace-nowrap">
                     ⭐ {user.points} points
                   </p>
                 </div>
@@ -144,7 +146,7 @@ export function GamePlayer({
         </div>
 
         {/* Son et plein écran : les mêmes commandes pour tous les jeux */}
-        <div className="w-48 flex justify-end">
+        <div className="shrink-0 xl:w-48 flex justify-end">
           <GameControls />
         </div>
       </header>

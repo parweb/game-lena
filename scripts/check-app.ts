@@ -412,6 +412,26 @@ async function run(page: Page): Promise<void> {
     }),
     true,
   );
+  // Tout l'en-tête tient dans la largeur de l'écran, aucun bouton n'en sort
+  const headerFits = () =>
+    page.evaluate(() => {
+      const header = document.querySelector("header")!;
+      return (
+        header.scrollWidth <= header.clientWidth &&
+        Array.from(header.querySelectorAll("button")).every((button) => {
+          const rect = button.getBoundingClientRect();
+          return rect.left >= 0 && rect.right <= window.innerWidth;
+        })
+      );
+    });
+  check("en-tête du jeu : tout tient à l'écran", await headerFits(), true);
+  const viewport = page.viewport()!;
+  await page.setViewport({ ...viewport, width: 768, height: 1024 });
+  await sleep(300);
+  check("en-tête du jeu : tout tient en portrait", await headerFits(), true);
+  await page.setViewport(viewport);
+  await sleep(300);
+
   // Le plein écran exige un vrai geste : clic de souris, ou appui en mode tablette
   const press = async (selector: string) => {
     if (tablet) {
