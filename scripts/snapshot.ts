@@ -425,8 +425,11 @@ function compare(
         );
         continue;
       }
+      // Les variables CSS ne sont pas du rendu : seul leur effet sur les propriétés compte
       const changed = Object.keys({ ...stylesA, ...stylesB }).filter(
-        (property) => !sameValue(stylesA[property], stylesB[property]),
+        (property) =>
+          !property.startsWith("--") &&
+          !sameValue(stylesA[property], stylesB[property]),
       );
       if (changed.length > 0) {
         const detail = changed
