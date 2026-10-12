@@ -412,6 +412,13 @@ async function run(page: Page): Promise<void> {
     `${BASE}/games/koala-biquette.html`,
   );
 
+  // Jeu inconnu : deux redirections s'enchaînent, sans erreur
+  await page.goto(`${BASE}/play/pas-un-jeu`, { waitUntil: "networkidle0" });
+  await waitForPath(page, "/games");
+  check("jeu inconnu → liste des jeux", new URL(page.url()).pathname, "/games");
+  await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
+  await gameFrame(page, "koala-biquette");
+
   // Changer de joueur depuis un jeu ramène à ce jeu
   await clickText(page, "LÉNA");
   await waitForPath(page, "/");
