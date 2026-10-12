@@ -41,6 +41,76 @@ export const EVENT_POINTS: Record<GameEventName, number> = {
   ITEM_COLLECTED: 10,
 };
 
+// ============================================
+// BARÈME PAR MANCHE
+// ============================================
+// Une manche commence à GAME_STARTED et se termine à GAME_COMPLETED.
+// Dans une manche, chaque type d'événement n'est payé qu'un nombre limité
+// de fois : au-delà il ne rapporte plus rien, quel que soit le jeu.
+
+export const MAX_PAID_PER_RUN: Record<GameEventName, number> = {
+  GAME_STARTED: 0,
+  GAME_COMPLETED: 1,
+  LEVEL_COMPLETED: 5,
+  ACHIEVEMENT_UNLOCKED: 2,
+  ACTION_PERFORMED: 15,
+  ITEM_COLLECTED: 5,
+};
+
+export interface RunState {
+  // Nombre d'événements payés, par type
+  paid: Partial<Record<GameEventName, number>>;
+  // Niveaux et succès déjà payés : les rejouer ne rapporte pas deux fois
+  levels: number[];
+  achievements: string[];
+}
+
+export function newRun(): RunState {
+  return { paid: {}, levels: [], achievements: [] };
+}
+
+// Points que rapporte un événement dans la manche en cours, et manche qui en résulte
+export function scoreEvent(
+  run: RunState,
+  message: GameMessage,
+): { points: number; run: RunState } {
+  const { event, data } = message;
+
+  if (event === "GAME_STARTED") {
+    return { points: 0, run: newRun() };
+  }
+
+  if (event === "GAME_COMPLETED") {
+    // Une fin de partie sans rien avoir gagné avant ne rapporte rien
+    const hasProgress = Object.values(run.paid).some((count) => count > 0);
+    return { points: hasProgress ? EVENT_POINTS[event] : 0, run: newRun() };
+  }
+
+  const count = run.paid[event] ?? 0;
+  const level = event === "LEVEL_COMPLETED" ? data?.level : undefined;
+  const achievement =
+    event === "ACHIEVEMENT_UNLOCKED" ? data?.achievement : undefined;
+  const alreadyPaid =
+    (level !== undefined && run.levels.includes(level)) ||
+    (achievement !== undefined && run.achievements.includes(achievement));
+
+  if (alreadyPaid || count >= MAX_PAID_PER_RUN[event]) {
+    return { points: 0, run };
+  }
+
+  return {
+    points: EVENT_POINTS[event],
+    run: {
+      paid: { ...run.paid, [event]: count + 1 },
+      levels: level === undefined ? run.levels : [...run.levels, level],
+      achievements:
+        achievement === undefined
+          ? run.achievements
+          : [...run.achievements, achievement],
+    },
+  };
+}
+
 const EVENT_NAMES: ReadonlySet<string> = new Set(GAME_EVENTS);
 
 function parseEventData(raw: unknown): GameEventData | undefined {

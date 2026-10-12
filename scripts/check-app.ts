@@ -318,6 +318,24 @@ async function run(page: Page): Promise<void> {
     new Set(toastTops).size,
     toastTops.length,
   );
+
+  // Deux événements coup sur coup comptent tous les deux
+  await frame.evaluate(() => {
+    (window as any).GameAPI.itemCollected("étoile");
+    (window as any).GameAPI.itemCollected("étoile");
+  });
+  await sleep(300);
+  expected += 2 * EVENT_POINTS.ITEM_COLLECTED;
+  check(
+    "événements rapprochés tous payés",
+    await points(page, "lena"),
+    expected,
+  );
+
+  // Un niveau déjà payé ne rapporte pas deux fois
+  await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
+  await sleep(300);
+  check("niveau rejoué non repayé", await points(page, "lena"), expected);
   const weekly = JSON.parse(
     (await stored(page, "game-lena-challenges")) ?? "{}",
   );

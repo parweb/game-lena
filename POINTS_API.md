@@ -118,14 +118,16 @@ GameAPI.itemCollected("gemme");
 
 Un jeu signale ce qui s'est passé, il n'envoie pas de points : c'est l'application qui décide de ce que vaut chaque événement. Le barème est défini à un seul endroit, `shared/protocol.ts`.
 
-| Événement              | Points | Usage recommandé                              |
-| ---------------------- | ------ | --------------------------------------------- |
-| `GAME_STARTED`         | 0      | Signal de démarrage (le lancement est payé à part) |
-| `GAME_COMPLETED`       | 50     | Victoire finale                               |
-| `LEVEL_COMPLETED`      | 20     | Fin de niveau                                 |
-| `ACHIEVEMENT_UNLOCKED` | 30     | Succès débloqué                               |
-| `ACTION_PERFORMED`     | 2      | Petites actions répétitives                   |
-| `ITEM_COLLECTED`       | 10     | Collecte d'objets                             |
+| Événement              | Points | Payé au plus, par manche | Usage recommandé                                   |
+| ---------------------- | ------ | ------------------------ | -------------------------------------------------- |
+| `GAME_STARTED`         | 0      | —                        | Début d'une manche (le lancement est payé à part)  |
+| `ACTION_PERFORMED`     | 2      | 15 fois                  | Petites actions répétitives                        |
+| `ITEM_COLLECTED`       | 10     | 5 fois                   | Collecte d'objets                                  |
+| `LEVEL_COMPLETED`      | 20     | 5 niveaux différents     | Fin de niveau                                      |
+| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents      | Succès débloqué                                    |
+| `GAME_COMPLETED`       | 50     | 1 fois                   | Victoire finale                                    |
+
+Une **manche** commence à `GAME_STARTED` et se termine à `GAME_COMPLETED`. Dans une manche, un événement n'est payé que le nombre de fois indiqué : au-delà il est ignoré, sans erreur. Un niveau déjà payé ne l'est pas une seconde fois s'il est rejoué, et une fin de partie ne rapporte rien si la manche n'a rien rapporté d'autre. Une manche vaut donc au plus 230 points, quel que soit le jeu.
 
 L'ouverture d'un jeu rapporte 5 points (`START_BONUS`), crédités une seule fois par l'application.
 
@@ -315,7 +317,7 @@ R: Non, les points peuvent augmenter indéfiniment.
 R: Oui! Les points sont attribués au joueur, peu importe le jeu.
 
 **Q: Que se passe-t-il si j'envoie trop de messages?**
-R: Le système empile les notifications et les affiche une par une.
+R: Rien de grave : au-delà du maximum par manche, les événements ne rapportent plus de points.
 
 **Q: Puis-je personnaliser les points par événement?**
 R: Non, le barème est le même pour tous les jeux. Pour le faire évoluer, modifiez `EVENT_POINTS` dans `shared/protocol.ts`.

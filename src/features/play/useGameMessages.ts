@@ -6,14 +6,12 @@ import {
   playBoingSound,
 } from "../../lib/sounds";
 import { awardPoints } from "../progress/progress";
-import { EVENT_POINTS, parseGameMessage } from "../../../shared/protocol";
-
-// Minimum interval between same event type (ms)
-const RATE_LIMIT_MS = 500;
+import { newRun, parseGameMessage, scoreEvent } from "../../../shared/protocol";
 
 export function useGameMessages(gameId: string) {
   const selectedUser = useSelectedUser();
-  const lastEventTimes = useRef(new Map<string, number>());
+  // Manche en cours : elle repart de zéro à chaque ouverture du jeu
+  const run = useRef(newRun());
   const selectedUserRef = useRef(selectedUser);
   selectedUserRef.current = selectedUser;
 
@@ -30,16 +28,10 @@ export function useGameMessages(gameId: string) {
         return;
       }
 
-      // Rate limiting per event type
-      const now = Date.now();
-      const lastTime = lastEventTimes.current.get(message.event) ?? 0;
-      if (now - lastTime < RATE_LIMIT_MS) {
-        return;
-      }
-      lastEventTimes.current.set(message.event, now);
-
       // The shell decides what an event is worth, whatever the game sends
-      const points = EVENT_POINTS[message.event];
+      const scored = scoreEvent(run.current, message);
+      run.current = scored.run;
+      const points = scored.points;
       const user = selectedUserRef.current;
 
       if (points > 0 && user) {
