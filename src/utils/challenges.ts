@@ -2,7 +2,7 @@
 // SYSTEME DE DEFIS HEBDOMADAIRES
 // ============================================
 
-import { dateKey } from "./dates";
+import { dateKey, getISOWeek } from "./dates";
 import { countConsecutiveDays } from "./streak";
 
 export interface Challenge {
@@ -92,35 +92,13 @@ const ALL_CHALLENGES: Challenge[] = [
 ];
 
 /**
- * Calcule le numero de semaine ISO pour une date donnee.
- * La semaine ISO commence le lundi et la premiere semaine
- * de l'annee est celle qui contient le premier jeudi.
- */
-export function getISOWeekNumber(date: Date = new Date()): number {
-  const d = new Date(
-    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
-  );
-  // Regler au jeudi le plus proche : jour courant + 4 - numero du jour (lundi=1, dimanche=7)
-  const dayNum = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-  // Debut de l'annee
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  // Calcul du numero de semaine
-  const weekNum = Math.ceil(
-    ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7,
-  );
-  return weekNum;
-}
-
-/**
  * Selectionne 3 defis pour la semaine en cours de maniere deterministe.
  * Utilise le numero de semaine ISO + l'annee comme graine.
  */
 export function getWeeklyChallenges(date: Date = new Date()): Challenge[] {
-  const weekNum = getISOWeekNumber(date);
-  const year = date.getFullYear();
+  const { week, year } = getISOWeek(date);
   // Graine deterministe basee sur l'annee et la semaine
-  const seed = year * 100 + weekNum;
+  const seed = year * 100 + week;
 
   // Algorithme de selection pseudo-aleatoire deterministe (LCG simplifie)
   let state = seed;

@@ -3,8 +3,7 @@
 // ============================================
 // Stocke la progression des defis par utilisateur dans localStorage
 
-import { getISOWeekNumber } from "../utils/challenges";
-import { dateKey } from "../utils/dates";
+import { dateKey, getISOWeek } from "../utils/dates";
 
 export interface ChallengeData {
   weekNumber: number;
@@ -22,11 +21,8 @@ function getStoreKey(userId: string): string {
 }
 
 function getCurrentWeekInfo(): { weekNumber: number; year: number } {
-  const now = new Date();
-  return {
-    weekNumber: getISOWeekNumber(now),
-    year: now.getFullYear(),
-  };
+  const { week, year } = getISOWeek();
+  return { weekNumber: week, year };
 }
 
 function createEmptyData(weekNumber: number, year: number): ChallengeData {

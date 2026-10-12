@@ -1,10 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import {
-  getWeeklyChallenges,
-  getChallengeProgress,
-  getISOWeekNumber,
-} from "../utils/challenges";
+import { getWeeklyChallenges, getChallengeProgress } from "../utils/challenges";
 import type { Challenge } from "../utils/challenges";
+import { getISOWeek } from "../utils/dates";
 import {
   getChallengeData,
   claimChallengeReward,
@@ -27,7 +24,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
     new Set(),
   );
   const claimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const weekNum = getISOWeekNumber();
+  const weekNum = getISOWeek().week;
 
   // Rafraichir les donnees quand le store change
   const refreshData = useCallback(() => {
