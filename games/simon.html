@@ -532,6 +532,15 @@
         nextRound();
       }
 
+      function restartGame() {
+        resultOverlay.style.display = "none";
+        sequence = [];
+        score = 0;
+        updateHUD();
+        GameAPI.gameStarted();
+        nextRound();
+      }
+
       // ===================== TOUR SUIVANT =====================
       function nextRound() {
         // Add a new random color
@@ -661,13 +670,7 @@
         const restartBtn = document.createElement("button");
         restartBtn.className = "btn btn-replay";
         restartBtn.textContent = "Rejouer";
-        restartBtn.onclick = () => {
-          resultOverlay.style.display = "none";
-          sequence = [];
-          score = 0;
-          updateHUD();
-          nextRound();
-        };
+        restartBtn.onclick = restartGame;
         buttonsEl.appendChild(restartBtn);
 
         resultOverlay.style.display = "flex";
@@ -715,13 +718,7 @@
         const restartBtn = document.createElement("button");
         restartBtn.className = "btn btn-restart";
         restartBtn.textContent = "Recommencer";
-        restartBtn.onclick = () => {
-          resultOverlay.style.display = "none";
-          sequence = [];
-          score = 0;
-          updateHUD();
-          nextRound();
-        };
+        restartBtn.onclick = restartGame;
         buttonsEl.appendChild(restartBtn);
 
         resultOverlay.style.display = "flex";

@@ -62,6 +62,16 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
+  // Serpent, Simon : rejouer après une défaite ouvre une nouvelle manche
+  serpent: async (page) =>
+    (await eventsAfter(page, "restartGame()")).includes("GAME_STARTED")
+      ? []
+      : ["nouvelle manche non signalée en rejouant"],
+  simon: async (page) =>
+    (await eventsAfter(page, "restartGame()")).includes("GAME_STARTED")
+      ? []
+      : ["nouvelle manche non signalée en rejouant"],
+
   // Dessin par points : l'erreur sur un mauvais point s'efface
   "dessin-points": async (page) => {
     await page.evaluate("dotElements[dotElements.length - 1].click()");
