@@ -2,6 +2,7 @@ import { test, expect, describe, beforeEach } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
 import { getISOWeek } from "../utils/dates";
 import { getChallengeData } from "../store/challengeStore";
+import { getGameHistory, getGameStats } from "../store/gameHistoryStore";
 import { loadUser } from "../store/usersStore";
 import { migrateStorage } from "./migrateStorage";
 
@@ -25,7 +26,7 @@ function weekData(overrides: Record<string, unknown>) {
 describe("migrateStorage", () => {
   test("marque une installation neuve comme à jour", () => {
     migrateStorage();
-    expect(Number(localStorage.getItem(VERSION_KEY))).toBeGreaterThanOrEqual(2);
+    expect(localStorage.getItem(VERSION_KEY)).toBe("3");
   });
 
   test("ne touche pas aux joueurs ni à leurs points", () => {
@@ -96,6 +97,54 @@ describe("migrateStorage", () => {
 
     expect(getChallengeData("noah").pointsEarned).toBe(20);
     expect(getChallengeData("lena").pointsEarned).toBe(0);
+  });
+
+  test("répartit l'historique commun par joueur, du plus ancien au plus récent", () => {
+    localStorage.setItem(
+      "game-lena-game-history",
+      JSON.stringify([
+        { userId: "lena", gameId: "pendu", timestamp: 30, pointsEarned: 5 },
+        { userId: "noah", gameId: "memoire", timestamp: 20, pointsEarned: 5 },
+        {
+          userId: "lena",
+          gameId: "koala-basic",
+          timestamp: 10,
+          pointsEarned: 5,
+        },
+        {
+          userId: "lena",
+          gameId: "koala-biquette",
+          timestamp: 40,
+          pointsEarned: 25,
+        },
+      ]),
+    );
+
+    migrateStorage();
+
+    expect(getGameHistory("lena")).toEqual([
+      { gameId: "koala-biquette", timestamp: 40, pointsEarned: 25 },
+      { gameId: "pendu", timestamp: 30, pointsEarned: 5 },
+      { gameId: "koala-biquette", timestamp: 10, pointsEarned: 5 },
+    ]);
+    expect(getGameStats("lena").favoriteGameId).toBe("koala-biquette");
+    expect(getGameHistory("noah")).toHaveLength(1);
+    expect(localStorage.getItem("game-lena-game-history")).toBeNull();
+  });
+
+  test("reprend à la bonne étape depuis une version intermédiaire", () => {
+    localStorage.setItem(VERSION_KEY, "2");
+    localStorage.setItem(
+      "game-lena-game-history",
+      JSON.stringify([
+        { userId: "lena", gameId: "pendu", timestamp: 30, pointsEarned: 5 },
+      ]),
+    );
+
+    migrateStorage();
+
+    expect(getGameHistory("lena")).toHaveLength(1);
+    expect(localStorage.getItem(VERSION_KEY)).toBe("3");
   });
 
   test("ne rejoue pas une migration déjà faite", () => {

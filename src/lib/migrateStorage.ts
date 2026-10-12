@@ -5,6 +5,7 @@
 // Chaque migration fait passer le stockage à la version suivante.
 
 import { normalizeGameId } from "../../shared/catalog";
+import { MAX_PLAYS_PER_USER } from "../store/gameHistoryStore";
 import { invalidateAllStores } from "./createStore";
 import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from "./storageKeys";
 
@@ -48,8 +49,35 @@ function mergeChallengeKeys(): void {
   legacyKeys.forEach((key) => localStorage.removeItem(key));
 }
 
+// v3 : l'historique passe d'un tableau commun (plafonné tous joueurs
+// confondus) à une liste par joueur
+function splitHistoryByUser(): void {
+  const legacy = readJson(LEGACY_STORAGE_KEYS.gameHistory);
+  if (!Array.isArray(legacy)) return;
+
+  const history: Record<string, unknown[]> = {};
+  const records = legacy
+    .filter(
+      (r) => r && typeof r.userId === "string" && typeof r.gameId === "string",
+    )
+    .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+  for (const { userId, gameId, timestamp, pointsEarned } of records) {
+    (history[userId] ??= []).push({
+      gameId: normalizeGameId(gameId),
+      timestamp: timestamp || 0,
+      pointsEarned: pointsEarned || 0,
+    });
+  }
+  for (const userId of Object.keys(history)) {
+    history[userId] = history[userId]!.slice(-MAX_PLAYS_PER_USER);
+  }
+
+  localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(history));
+  localStorage.removeItem(LEGACY_STORAGE_KEYS.gameHistory);
+}
+
 // MIGRATIONS[n] fait passer de la version n + 1 à la version n + 2
-const MIGRATIONS = [mergeChallengeKeys];
+const MIGRATIONS = [mergeChallengeKeys, splitHistoryByUser];
 
 export function migrateStorage(): void {
   try {

@@ -4,7 +4,7 @@ export const STORAGE_KEYS = {
   selectedUserId: "game-lena-selected-user-id",
   returnPath: "game-lena-return-path",
   challenges: "game-lena-challenges",
-  gameHistory: "game-lena-game-history",
+  history: "game-lena-history",
   soundMuted: "game-lena-sound-muted",
   onboardingDone: "game-lena-onboarding-done",
   parentalPin: "game-lena-parental-pin",
@@ -15,4 +15,6 @@ export const STORAGE_KEYS = {
 export const LEGACY_STORAGE_KEYS = {
   // Une clé par joueur : game-lena-challenge-progress-<userId>
   challengeProgressPrefix: "game-lena-challenge-progress-",
+  // Un seul tableau pour tous les joueurs
+  gameHistory: "game-lena-game-history",
 } as const;

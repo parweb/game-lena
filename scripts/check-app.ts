@@ -155,6 +155,20 @@ async function runWithLegacyData(browser: Browser): Promise<void> {
       localStorage.setItem("game-lena-selected-user-id", "lena");
       localStorage.setItem("game-lena-onboarding-done", "true");
       localStorage.setItem(
+        "game-lena-game-history",
+        JSON.stringify([
+          { userId: "lena", gameId: "pendu", timestamp: 1, pointsEarned: 5 },
+          { userId: "noah", gameId: "memoire", timestamp: 2, pointsEarned: 5 },
+          {
+            userId: "lena",
+            gameId: "koala-basic",
+            timestamp: 3,
+            pointsEarned: 5,
+          },
+          { userId: "lena", gameId: "pendu", timestamp: 4, pointsEarned: 5 },
+        ]),
+      );
+      localStorage.setItem(
         "game-lena-challenge-progress-lena",
         JSON.stringify({
           weekNumber: week,
@@ -189,6 +203,23 @@ async function runWithLegacyData(browser: Browser): Promise<void> {
   check(
     "anciennes données : ancienne clé retirée",
     await stored(page, "game-lena-challenge-progress-lena"),
+    null,
+  );
+
+  const history = JSON.parse((await stored(page, "game-lena-history")) ?? "{}");
+  check("anciennes données : historique par joueur", history.lena?.length, 3);
+  check(
+    "anciennes données : statistiques affichées",
+    await page.evaluate(
+      () =>
+        document.body.innerText.includes("3 parties") &&
+        document.body.innerText.includes("Le Pendu"),
+    ),
+    true,
+  );
+  check(
+    "anciennes données : ancien historique retiré",
+    await stored(page, "game-lena-game-history"),
     null,
   );
 
