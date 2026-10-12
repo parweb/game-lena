@@ -481,8 +481,6 @@
       const movesEl = document.getElementById("moves");
       const levelBadge = document.getElementById("levelBadge");
       const levelOverlay = document.getElementById("levelCompleteOverlay");
-      const confettiCanvas = document.getElementById("confettiCanvas");
-      const confettiCtx = confettiCanvas.getContext("2d");
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
@@ -791,7 +789,17 @@
         buttonsEl.appendChild(restartBtn);
 
         levelOverlay.style.display = "flex";
-        launchConfetti();
+        GameKit.confetti({
+          colors: [
+            "#e74c3c",
+            "#f1c40f",
+            "#2ecc71",
+            "#3498db",
+            "#9b59b6",
+            "#e84393",
+            "#1abc9c",
+          ],
+        });
       }
 
       // ===================== TIMER =====================
@@ -823,88 +831,6 @@
         movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
       }
 
-      // ===================== CONFETTIS =====================
-      let confettiPieces = [];
-      let confettiAnimId = null;
-
-      function launchConfetti() {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-        confettiPieces = [];
-
-        const colors = [
-          "#e74c3c",
-          "#f1c40f",
-          "#2ecc71",
-          "#3498db",
-          "#9b59b6",
-          "#e84393",
-          "#1abc9c",
-        ];
-
-        for (let i = 0; i < 150; i++) {
-          confettiPieces.push({
-            x: Math.random() * confettiCanvas.width,
-            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
-            w: Math.random() * 10 + 5,
-            h: Math.random() * 6 + 3,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            vx: (Math.random() - 0.5) * 4,
-            vy: Math.random() * 3 + 2,
-            rotation: Math.random() * 360,
-            rotSpeed: (Math.random() - 0.5) * 10,
-            opacity: 1,
-          });
-        }
-
-        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-        animateConfetti();
-      }
-
-      function animateConfetti() {
-        confettiCtx.clearRect(
-          0,
-          0,
-          confettiCanvas.width,
-          confettiCanvas.height,
-        );
-        let alive = false;
-
-        confettiPieces.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.05;
-          p.rotation += p.rotSpeed;
-
-          if (p.y > confettiCanvas.height) {
-            p.opacity -= 0.02;
-          }
-
-          if (p.opacity <= 0) return;
-          alive = true;
-
-          confettiCtx.save();
-          confettiCtx.translate(p.x, p.y);
-          confettiCtx.rotate((p.rotation * Math.PI) / 180);
-          confettiCtx.globalAlpha = Math.max(0, p.opacity);
-          confettiCtx.fillStyle = p.color;
-          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          confettiCtx.restore();
-        });
-
-        if (alive) {
-          confettiAnimId = requestAnimationFrame(animateConfetti);
-        } else {
-          confettiCtx.clearRect(
-            0,
-            0,
-            confettiCanvas.width,
-            confettiCanvas.height,
-          );
-          confettiAnimId = null;
-        }
-      }
-
       // ===================== RESIZE =====================
       window.addEventListener("resize", () => {
         if (
@@ -929,11 +855,6 @@
                 (gridSize === 3 ? tileSize * 0.45 : tileSize * 0.4) + "px";
             }
           }
-        }
-
-        if (confettiCanvas) {
-          confettiCanvas.width = window.innerWidth;
-          confettiCanvas.height = window.innerHeight;
         }
       });
     </script>

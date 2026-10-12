@@ -612,8 +612,6 @@
       const resultOverlay = document.getElementById("resultOverlay");
       const winLineOverlay = document.getElementById("winLineOverlay");
       const completedBanner = document.getElementById("completedBanner");
-      const confettiCanvas = document.getElementById("confettiCanvas");
-      const confettiCtx = confettiCanvas.getContext("2d");
 
       // ===================== DEMARRAGE =====================
       function startGame() {
@@ -830,7 +828,18 @@
           completedBanner.style.display = "block";
         }
 
-        launchConfetti();
+        GameKit.confetti({
+          colors: [
+            "#e53935",
+            "#ffd600",
+            "#4caf50",
+            "#1e88e5",
+            "#e040fb",
+            "#7c4dff",
+            "#ff6d00",
+          ],
+          count: 120,
+        });
 
         setTimeout(() => {
           btnReplay.style.display = "inline-block";
@@ -924,88 +933,6 @@
         newRound();
       }
 
-      // ===================== CONFETTIS =====================
-      let confettiPieces = [];
-      let confettiAnimId = null;
-
-      function launchConfetti() {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-        confettiPieces = [];
-
-        const colors = [
-          "#e53935",
-          "#ffd600",
-          "#4caf50",
-          "#1e88e5",
-          "#e040fb",
-          "#7c4dff",
-          "#ff6d00",
-        ];
-
-        for (let i = 0; i < 120; i++) {
-          confettiPieces.push({
-            x: Math.random() * confettiCanvas.width,
-            y: Math.random() * confettiCanvas.height - confettiCanvas.height,
-            w: Math.random() * 10 + 5,
-            h: Math.random() * 6 + 3,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            vx: (Math.random() - 0.5) * 4,
-            vy: Math.random() * 3 + 2,
-            rotation: Math.random() * 360,
-            rotSpeed: (Math.random() - 0.5) * 10,
-            opacity: 1,
-          });
-        }
-
-        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
-        animateConfetti();
-      }
-
-      function animateConfetti() {
-        confettiCtx.clearRect(
-          0,
-          0,
-          confettiCanvas.width,
-          confettiCanvas.height,
-        );
-        let alive = false;
-
-        confettiPieces.forEach((p) => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.05;
-          p.rotation += p.rotSpeed;
-
-          if (p.y > confettiCanvas.height) {
-            p.opacity -= 0.02;
-          }
-
-          if (p.opacity <= 0) return;
-          alive = true;
-
-          confettiCtx.save();
-          confettiCtx.translate(p.x, p.y);
-          confettiCtx.rotate((p.rotation * Math.PI) / 180);
-          confettiCtx.globalAlpha = Math.max(0, p.opacity);
-          confettiCtx.fillStyle = p.color;
-          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          confettiCtx.restore();
-        });
-
-        if (alive) {
-          confettiAnimId = requestAnimationFrame(animateConfetti);
-        } else {
-          confettiCtx.clearRect(
-            0,
-            0,
-            confettiCanvas.width,
-            confettiCanvas.height,
-          );
-          confettiAnimId = null;
-        }
-      }
-
       // ===================== RESIZE =====================
       window.addEventListener("resize", () => {
         if (gameArea.style.display !== "none") {
@@ -1028,11 +955,6 @@
               sym.className = "symbol show " + (val === PLAYER ? "x" : "o");
             }
           });
-        }
-
-        if (confettiCanvas) {
-          confettiCanvas.width = window.innerWidth;
-          confettiCanvas.height = window.innerHeight;
         }
       });
     </script>

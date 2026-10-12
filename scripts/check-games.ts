@@ -57,6 +57,22 @@ async function checkGame(
     );
   }
 
+  // Les confettis du kit se dessinent, que le jeu déclare un canvas ou non
+  const confettiPixels = await page.evaluate(async () => {
+    (window as any).GameKit.confetti();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const canvas =
+      document.querySelector<HTMLCanvasElement>("#confettiCanvas") ??
+      Array.from(document.querySelectorAll("canvas")).at(-1)!;
+    const { data } = canvas
+      .getContext("2d")!
+      .getImageData(0, 0, canvas.width, canvas.height);
+    let painted = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) painted++;
+    return painted;
+  });
+  if (confettiPixels === 0) problems.push("confettis non dessinés");
+
   await context.close();
   return problems;
 }
