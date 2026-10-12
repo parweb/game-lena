@@ -1,6 +1,11 @@
 import { test, expect, describe } from "bun:test";
 import { join } from "path";
-import { GAME_EVENTS, EVENT_POINTS, parseGameMessage } from "./protocol";
+import {
+  GAME_EVENTS,
+  EVENT_POINTS,
+  START_BONUS,
+  parseGameMessage,
+} from "./protocol";
 
 describe("parseGameMessage", () => {
   test("accepte un événement du contrat", () => {
@@ -68,6 +73,11 @@ describe("barème", () => {
     for (const event of GAME_EVENTS) {
       expect(EVENT_POINTS[event]).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  test("ne paie le lancement qu'une fois, par le bonus du shell", () => {
+    expect(START_BONUS).toBe(5);
+    expect(EVENT_POINTS.GAME_STARTED).toBe(0);
   });
 });
 

@@ -28,8 +28,12 @@ export interface GameMessage {
   data?: GameEventData;
 }
 
+// Bonus crédité une seule fois par le shell à l'ouverture d'un jeu
+export const START_BONUS = 5;
+
+// GAME_STARTED ne rapporte rien : le lancement est déjà payé par START_BONUS
 export const EVENT_POINTS: Record<GameEventName, number> = {
-  GAME_STARTED: 5,
+  GAME_STARTED: 0,
   GAME_COMPLETED: 50,
   LEVEL_COMPLETED: 20,
   ACHIEVEMENT_UNLOCKED: 30,

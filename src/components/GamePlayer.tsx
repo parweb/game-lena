@@ -1,5 +1,6 @@
 import type { Game, User } from "../types";
 import { gamePath } from "../../shared/catalog";
+import { START_BONUS } from "../../shared/protocol";
 import {
   playWhooshSound,
   playClickSound,
@@ -42,14 +43,14 @@ export function GamePlayer({
     playClickSound();
 
     // Award points for starting a game
-    addPoints(5, "Lancement du jeu");
+    addPoints(START_BONUS, "Lancement du jeu");
 
     // Enregistrer la partie dans l'historique
     if (user) {
-      recordGamePlay(user.id, game.id, 5);
+      recordGamePlay(user.id, game.id, START_BONUS);
       // Enregistrer pour les defis hebdomadaires
       recordGamePlayed(user.id, game.id);
-      recordPointsEarned(user.id, 5);
+      recordPointsEarned(user.id, START_BONUS);
     }
   }, [addPoints, user, game]);
 

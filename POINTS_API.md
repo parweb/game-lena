@@ -43,8 +43,8 @@ C'est tout! 🎉
 
 Notifie que le jeu a démarré.
 
-- **Points**: 5 (déjà attribués automatiquement)
-- **Quand l'utiliser**: Optionnel, car les points sont déjà donnés au chargement
+- **Points**: 0 (l'application crédite elle-même 5 points de lancement à l'ouverture du jeu)
+- **Quand l'utiliser**: Optionnel, c'est un simple signal
 
 ```javascript
 GameAPI.gameStarted();
@@ -118,14 +118,16 @@ GameAPI.itemCollected("gemme");
 
 Un jeu signale ce qui s'est passé, il n'envoie pas de points : c'est l'application qui décide de ce que vaut chaque événement. Le barème est défini à un seul endroit, `shared/protocol.ts`.
 
-| Événement              | Points | Usage recommandé               |
-| ---------------------- | ------ | ------------------------------ |
-| `GAME_STARTED`         | 5      | Démarrage du jeu (automatique) |
-| `GAME_COMPLETED`       | 50     | Victoire finale                |
-| `LEVEL_COMPLETED`      | 20     | Fin de niveau                  |
-| `ACHIEVEMENT_UNLOCKED` | 30     | Succès débloqué                |
-| `ACTION_PERFORMED`     | 2      | Petites actions répétitives    |
-| `ITEM_COLLECTED`       | 10     | Collecte d'objets              |
+| Événement              | Points | Usage recommandé                              |
+| ---------------------- | ------ | --------------------------------------------- |
+| `GAME_STARTED`         | 0      | Signal de démarrage (le lancement est payé à part) |
+| `GAME_COMPLETED`       | 50     | Victoire finale                               |
+| `LEVEL_COMPLETED`      | 20     | Fin de niveau                                 |
+| `ACHIEVEMENT_UNLOCKED` | 30     | Succès débloqué                               |
+| `ACTION_PERFORMED`     | 2      | Petites actions répétitives                   |
+| `ITEM_COLLECTED`       | 10     | Collecte d'objets                             |
+
+L'ouverture d'un jeu rapporte 5 points (`START_BONUS`), crédités une seule fois par l'application.
 
 ## 💡 Exemples pratiques
 
