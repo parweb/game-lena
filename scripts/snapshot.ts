@@ -1,0 +1,483 @@
+#!/usr/bin/env bun
+// Photographie le rendu de l'application et des jeux, pour vérifier qu'une
+// refonte des styles ne change rien : styles calculés de chaque élément et,
+// pour les jeux, liste des règles CSS.
+//
+//   bun run snapshot save <nom> [--app] [--games] [ids de jeux...]
+//   bun run snapshot compare <nom> [--app] [--games] [ids de jeux...]
+//
+// Sans --app ni --games, les deux sont pris. Les photos vont dans le dossier
+// temporaire du système.
+import type { Browser, Page } from "puppeteer-core";
+import { mkdir } from "fs/promises";
+import { tmpdir } from "os";
+import { join } from "path";
+import { games } from "../shared/catalog";
+import { getISOWeek, dateKey } from "../src/utils/dates";
+import { launchBrowser, sleep, startServer } from "./lib/browser";
+
+type Styles = Record<string, string>;
+interface Shot {
+  elements: Record<string, Styles>;
+  rules: string[];
+}
+
+const PORT = 10198;
+const SNAPSHOT_DIR = join(tmpdir(), "game-lena-snapshots");
+const VIEWPORTS = [
+  { width: 1280, height: 720 },
+  { width: 480, height: 420 },
+];
+
+const [mode, name, ...rest] = process.argv.slice(2);
+if ((mode !== "save" && mode !== "compare") || !name) {
+  console.error(
+    "Usage : bun run snapshot <save|compare> <nom> [--app] [--games] [ids...]",
+  );
+  process.exit(2);
+}
+const gameIds = rest.filter((arg) => !arg.startsWith("--"));
+const explicit =
+  rest.includes("--app") || rest.includes("--games") || gameIds.length > 0;
+const withApp = !explicit || rest.includes("--app");
+const withGames = !explicit || rest.includes("--games") || gameIds.length > 0;
+
+// Rendu reproductible : hasard fixé, animations et minuteries gelées sur demande
+function makeDeterministic(page: Page) {
+  return page.evaluateOnNewDocument(() => {
+    let seed = 42;
+    Math.random = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+  });
+}
+
+const FREEZE_CSS =
+  "*, *::before, *::after { animation: none !important; transition: none !important; }";
+
+// Styles calculés de tous les éléments et règles CSS de la page
+async function capture(page: Page): Promise<Shot> {
+  await page.evaluate(() => document.fonts.ready);
+  return page.evaluate(() => {
+    const pathOf = (element: Element): string => {
+      const parts: string[] = [];
+      for (
+        let node: Element | null = element;
+        node;
+        node = node.parentElement
+      ) {
+        const siblings = node.parentElement
+          ? Array.from(node.parentElement.children)
+          : [node];
+        parts.unshift(
+          `${node.tagName.toLowerCase()}[${siblings.indexOf(node)}]`,
+        );
+      }
+      return parts.join(">");
+    };
+    const stylesOf = (element: Element, pseudo?: string) => {
+      const computed = getComputedStyle(element, pseudo);
+      const styles: Record<string, string> = {};
+      for (let i = 0; i < computed.length; i++) {
+        const property = computed[i]!;
+        styles[property] = computed.getPropertyValue(property);
+      }
+      return styles;
+    };
+
+    const elements: Record<string, Record<string, string>> = {};
+    for (const element of Array.from(document.body.querySelectorAll("*"))) {
+      if (element.tagName === "SCRIPT" || element.tagName === "STYLE") continue;
+      const path = pathOf(element);
+      elements[path] = stylesOf(element);
+      for (const pseudo of ["::before", "::after"]) {
+        const content = getComputedStyle(element, pseudo).content;
+        if (content !== "none" && content !== "normal") {
+          elements[path + pseudo] = stylesOf(element, pseudo);
+        }
+      }
+    }
+    elements["body"] = stylesOf(document.body);
+
+    const rules: string[] = [];
+    const walk = (list: CSSRuleList, context: string) => {
+      for (const rule of Array.from(list)) {
+        if (rule instanceof CSSStyleRule) {
+          rules.push(
+            `${context}${rule.selectorText} { ${rule.style.cssText} }`,
+          );
+        } else if (rule instanceof CSSKeyframesRule) {
+          rules.push(`${context}${rule.cssText.replace(/\s+/g, " ")}`);
+        } else if (rule instanceof CSSMediaRule) {
+          walk(rule.cssRules, `${context}@media ${rule.conditionText} | `);
+        }
+        // @font-face et @import : volontairement ignorés
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        walk(sheet.cssRules, "");
+      } catch {
+        // feuille d'une autre origine
+      }
+    }
+
+    return { elements, rules: rules.sort() };
+  });
+}
+
+// ---------- États de l'application ----------
+
+async function seedStorage(
+  page: Page,
+  base: string,
+  selectedUserId: string | null,
+) {
+  const { week, year } = getISOWeek();
+  await page.goto(`${base}/manifest.json`);
+  await page.evaluate(
+    (selectedUserId, week, year, today) => {
+      const now = Date.now();
+      const day = 86400000;
+      localStorage.clear();
+      localStorage.setItem("game-lena-schema-version", "3");
+      localStorage.setItem("game-lena-onboarding-done", "true");
+      localStorage.setItem(
+        "game-lena-users",
+        JSON.stringify({
+          lena: {
+            id: "lena",
+            name: "LÉNA",
+            avatar: "🦄",
+            color: "#4169E1",
+            points: 730,
+            lastActivity: now,
+            streakDays: 3,
+            lastPlayDate: today,
+          },
+          noah: {
+            id: "noah",
+            name: "NOAH",
+            avatar: "🚀",
+            color: "#e14141",
+            points: 120,
+            lastActivity: now - day,
+            streakDays: 1,
+            lastPlayDate: today,
+          },
+          youenn: {
+            id: "youenn",
+            name: "YOUENN",
+            avatar: "🦖",
+            color: "#32CD32",
+            points: 0,
+          },
+          lucca: {
+            id: "lucca",
+            name: "LUCCA",
+            avatar: "🦁",
+            color: "#FFD700",
+            points: 1000,
+            lastActivity: now - 3 * day,
+          },
+        }),
+      );
+      localStorage.setItem(
+        "game-lena-challenges",
+        JSON.stringify({
+          lena: {
+            weekNumber: week,
+            year,
+            gamesPlayed: [
+              "memoire",
+              "pendu",
+              "simon",
+              "taquin",
+              "ombres",
+              "bulles",
+              "intrus",
+            ],
+            pointsEarned: 310,
+            playDays: [today],
+            claimedRewards: ["play-3-games"],
+          },
+        }),
+      );
+      localStorage.setItem(
+        "game-lena-history",
+        JSON.stringify({
+          lena: [
+            { gameId: "memoire", timestamp: now - day, pointsEarned: 45 },
+            { gameId: "pendu", timestamp: now - 1000, pointsEarned: 25 },
+            { gameId: "memoire", timestamp: now, pointsEarned: 5 },
+          ],
+        }),
+      );
+      if (selectedUserId) {
+        localStorage.setItem("game-lena-selected-user-id", selectedUserId);
+      }
+    },
+    selectedUserId,
+    week,
+    year,
+    dateKey(),
+  );
+}
+
+async function clickByText(page: Page, text: string) {
+  await page.evaluate((text) => {
+    Array.from(document.querySelectorAll<HTMLElement>("button"))
+      .find(
+        (button) =>
+          button.innerText.trim() === text || button.innerText.includes(text),
+      )
+      ?.click();
+  }, text);
+}
+
+const APP_STATES: Record<string, (page: Page, base: string) => Promise<void>> =
+  {
+    "accueil-onboarding": async (page, base) => {
+      await page.goto(`${base}/manifest.json`);
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(`${base}/`, { waitUntil: "networkidle0" });
+    },
+    accueil: async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/`, { waitUntil: "networkidle0" });
+    },
+    "accueil-ajout": async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/`, { waitUntil: "networkidle0" });
+      await clickByText(page, "NOUVEAU JOUEUR");
+      await page.waitForSelector('[aria-labelledby="add-user-title"]');
+    },
+    profil: async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/edit-profile/lena`, {
+        waitUntil: "networkidle0",
+      });
+    },
+    "parents-code": async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/parents`, { waitUntil: "networkidle0" });
+    },
+    parents: async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/parents`, { waitUntil: "networkidle0" });
+      for (const digit of "1234") {
+        await clickByText(page, digit);
+        await sleep(50);
+      }
+      await page.waitForFunction(() =>
+        document.body.innerText.includes("Statistiques Famille"),
+      );
+    },
+    jeux: async (page, base) => {
+      await seedStorage(page, base, "lena");
+      await page.goto(`${base}/games`, { waitUntil: "networkidle0" });
+    },
+    partie: async (page, base) => {
+      await seedStorage(page, base, "lena");
+      await page.goto(`${base}/play/memoire`, { waitUntil: "networkidle0" });
+      // Laisser disparaître la notification du bonus de lancement
+      await sleep(3000);
+    },
+    introuvable: async (page, base) => {
+      await seedStorage(page, base, null);
+      await page.goto(`${base}/pas-une-page`, { waitUntil: "networkidle0" });
+    },
+  };
+
+async function shootApp(
+  browser: Browser,
+  base: string,
+): Promise<Record<string, Shot>> {
+  const shots: Record<string, Shot> = {};
+  for (const viewport of VIEWPORTS) {
+    for (const [state, open] of Object.entries(APP_STATES)) {
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
+      await page.setViewport(viewport);
+      await makeDeterministic(page);
+      await open(page, base);
+      await page.addStyleTag({ content: FREEZE_CSS });
+      await sleep(150);
+      const shot = await capture(page);
+      // Les classes utilitaires changent d'un commit à l'autre : seul le rendu compte
+      shots[`app/${state}@${viewport.width}`] = {
+        elements: shot.elements,
+        rules: [],
+      };
+      await context.close();
+    }
+  }
+  return shots;
+}
+
+// ---------- États des jeux ----------
+
+const START_BUTTONS =
+  ".btn-play, #startBtn, .big-btn, #startScreen button, #start-screen button, #titleScreen button";
+
+async function shootGames(
+  browser: Browser,
+  base: string,
+  ids: string[],
+): Promise<Record<string, Shot>> {
+  const shots: Record<string, Shot> = {};
+  for (const id of ids) {
+    for (const viewport of VIEWPORTS) {
+      const context = await browser.createBrowserContext();
+      const page = await context.newPage();
+      await page.setViewport(viewport);
+      await makeDeterministic(page);
+      await page.goto(`${base}/games/${id}.html`, {
+        waitUntil: "networkidle0",
+      });
+      await page.addStyleTag({ content: FREEZE_CSS });
+      await sleep(150);
+      shots[`games/${id}@${viewport.width}`] = await capture(page);
+
+      // Après « Jouer » : minuteries gelées, seul ce que le démarrage construit est photographié
+      const started = await page.evaluate((selector) => {
+        const noop = () => 0;
+        Object.assign(window, {
+          requestAnimationFrame: noop,
+          setInterval: noop,
+          setTimeout: noop,
+        });
+        const button = document.querySelector<HTMLElement>(selector);
+        button?.click();
+        return Boolean(button);
+      }, START_BUTTONS);
+      if (started) {
+        await sleep(100);
+        const shot = await capture(page);
+        shots[`games/${id}@${viewport.width}/partie`] = {
+          elements: shot.elements,
+          rules: [],
+        };
+      }
+      await context.close();
+    }
+  }
+  return shots;
+}
+
+// ---------- Comparaison ----------
+
+const NUMBER = /-?\d+(?:\.\d+)?/g;
+
+// Deux valeurs sont équivalentes si elles ne diffèrent que par des écarts
+// de mesure inférieurs au pixel (largeur d'un texte, par exemple)
+function sameValue(a: string | undefined, b: string | undefined): boolean {
+  if (a === b) return true;
+  if (a === undefined || b === undefined) return false;
+  if (a.replace(NUMBER, "#") !== b.replace(NUMBER, "#")) return false;
+  const numbersA = a.match(NUMBER) ?? [];
+  const numbersB = b.match(NUMBER) ?? [];
+  return numbersA.every(
+    (value, i) => Math.abs(Number(value) - Number(numbersB[i])) <= 0.6,
+  );
+}
+
+function compare(
+  before: Record<string, Shot>,
+  after: Record<string, Shot>,
+): number {
+  let differences = 0;
+  const report = (line: string) => {
+    differences++;
+    if (differences <= 40) console.log(line);
+  };
+
+  for (const state of Object.keys(after)) {
+    const a = before[state];
+    const b = after[state]!;
+    if (!a) {
+      report(`❌ ${state} : absent de la photo de référence`);
+      continue;
+    }
+    for (const path of new Set([
+      ...Object.keys(a.elements),
+      ...Object.keys(b.elements),
+    ])) {
+      const stylesA = a.elements[path];
+      const stylesB = b.elements[path];
+      if (!stylesA || !stylesB) {
+        report(
+          `❌ ${state} : élément ${stylesA ? "disparu" : "apparu"} ${path}`,
+        );
+        continue;
+      }
+      const changed = Object.keys({ ...stylesA, ...stylesB }).filter(
+        (property) => !sameValue(stylesA[property], stylesB[property]),
+      );
+      if (changed.length > 0) {
+        const detail = changed
+          .slice(0, 4)
+          .map(
+            (property) =>
+              `${property}: ${stylesA[property]} → ${stylesB[property]}`,
+          )
+          .join(" ; ");
+        report(
+          `❌ ${state} : ${path}\n     ${detail}${changed.length > 4 ? ` (+${changed.length - 4})` : ""}`,
+        );
+      }
+    }
+    if (a.rules.length > 0 || b.rules.length > 0) {
+      const rulesB = new Set(b.rules);
+      const rulesA = new Set(a.rules);
+      for (const rule of a.rules.filter((rule) => !rulesB.has(rule))) {
+        report(`❌ ${state} : règle disparue ${rule.slice(0, 160)}`);
+      }
+      for (const rule of b.rules.filter((rule) => !rulesA.has(rule))) {
+        report(`❌ ${state} : règle apparue ${rule.slice(0, 160)}`);
+      }
+      if (a.rules.length !== b.rules.length) {
+        report(
+          `❌ ${state} : ${a.rules.length} règles avant, ${b.rules.length} après`,
+        );
+      }
+    }
+  }
+  if (differences > 40)
+    console.log(`… et ${differences - 40} autres différences`);
+  return differences;
+}
+
+// ---------- Programme ----------
+
+const server = await startServer(PORT);
+const browser = await launchBrowser();
+let shots: Record<string, Shot> = {};
+try {
+  if (withApp) shots = { ...shots, ...(await shootApp(browser, server.base)) };
+  if (withGames) {
+    const ids = gameIds.length > 0 ? gameIds : games.map((game) => game.id);
+    shots = { ...shots, ...(await shootGames(browser, server.base, ids)) };
+  }
+} finally {
+  await browser.close();
+  server.stop();
+}
+
+await mkdir(SNAPSHOT_DIR, { recursive: true });
+const file = join(SNAPSHOT_DIR, `${name}.json`);
+
+if (mode === "save") {
+  await Bun.write(file, JSON.stringify(shots));
+  console.log(`📸 ${Object.keys(shots).length} états photographiés → ${file}`);
+} else {
+  const reference = (await Bun.file(file).json()) as Record<string, Shot>;
+  const differences = compare(reference, shots);
+  console.log(
+    differences === 0
+      ? `✅ ${Object.keys(shots).length} états identiques à la photo « ${name} »`
+      : `❌ ${differences} différence(s) avec la photo « ${name} »`,
+  );
+  process.exit(differences === 0 ? 0 : 1);
+}

@@ -8,7 +8,8 @@
     "start": "NODE_ENV=production bun server/index.ts",
     "test": "bun test",
     "previews": "bun scripts/previews.ts",
-    "check-app": "bun scripts/check-app.ts"
+    "check-app": "bun scripts/check-app.ts",
+    "snapshot": "bun scripts/snapshot.ts"
   },
   "dependencies": {
     "bun-plugin-tailwind": "^0.1.2",
