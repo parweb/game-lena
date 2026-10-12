@@ -6,15 +6,10 @@
 //   bun run previews memoire ...  celles des jeux demandés
 import { mkdir } from "fs/promises";
 import { join } from "path";
-import { pathToFileURL } from "url";
-import {
-  games,
-  findGame,
-  gameFileName,
-  previewFileName,
-} from "../shared/catalog";
-import { ROOT, launchBrowser } from "./lib/browser";
+import { games, findGame, gamePath, previewFileName } from "../shared/catalog";
+import { ROOT, launchBrowser, sleep, startServer } from "./lib/browser";
 
+const PORT = Number(process.env.CHECK_PORT) || 10196;
 const PREVIEWS_DIR = join(ROOT, "public", "previews");
 
 const args = process.argv.slice(2);
@@ -46,6 +41,9 @@ if (targets.length === 0) {
 
 await mkdir(PREVIEWS_DIR, { recursive: true });
 
+// Les jeux sont ouverts sur le serveur de l'application : en file://, ils ne
+// chargeraient pas leurs polices
+const server = await startServer(PORT);
 const browser = await launchBrowser();
 
 try {
@@ -54,11 +52,10 @@ try {
 
   for (const id of targets) {
     console.log(`📸 ${id}...`);
-    const gameUrl = pathToFileURL(join(ROOT, "games", gameFileName(id))).href;
-    await page.goto(gameUrl, { waitUntil: "networkidle0" });
+    await page.goto(server.base + gamePath(id), { waitUntil: "networkidle0" });
 
     // Laisser les animations d'entrée se terminer
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await sleep(2000);
 
     await page.screenshot({
       path: join(PREVIEWS_DIR, previewFileName(id)) as `${string}.png`,
@@ -67,6 +64,7 @@ try {
   }
 } finally {
   await browser.close();
+  server.stop();
 }
 
 console.log(
