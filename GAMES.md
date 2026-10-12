@@ -102,6 +102,8 @@ gain.connect(GameKit.audio.output); // et non context.destination
 
 `GameKit.audio.output` se coupe quand le son est coupé dans l'application : le bouton son vaut pour tous les jeux. Un jeu ne crée pas son propre `AudioContext`.
 
+Le bouton son et le bouton plein écran sont dans l'en-tête de l'application, au même endroit pour tous les jeux. Un jeu n'a ni l'un ni l'autre, et pas de réglage de son à lui : il n'aurait pas la permission de passer en plein écran, et l'enfant aurait deux réglages à couper.
+
 ### Sauvegardes
 
 ```js
@@ -156,6 +158,7 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 - il ne dépend d'aucun serveur extérieur ;
 - il n'enveloppe pas et ne garde pas ses appels à `GameAPI` ;
 - il ne recopie pas les confettis, ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
+- il n'a pas son propre bouton de son ou de plein écran ;
 - il ne signale pas une erreur comme une action à payer.
 
 `bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre sans erreur, signale son début de manche, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
