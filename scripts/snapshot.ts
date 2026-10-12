@@ -76,12 +76,25 @@ async function capture(page: Page): Promise<Shot> {
       }
       return parts.join(">");
     };
+    // Une même couleur peut être notée lab(), oklab(), color()... : tout ramener en RGBA
+    const pixel = document.createElement("canvas").getContext("2d", {
+      willReadFrequently: true,
+    })!;
+    const toRgba = (color: string) => {
+      pixel.clearRect(0, 0, 1, 1);
+      pixel.fillStyle = color;
+      pixel.fillRect(0, 0, 1, 1);
+      return `rgba(${Array.from(pixel.getImageData(0, 0, 1, 1).data).join(", ")})`;
+    };
+    const WIDE_COLOR = /\b(?:ok)?l(?:ab|ch)\([^()]*\)|\bcolor\([^()]*\)/g;
     const stylesOf = (element: Element, pseudo?: string) => {
       const computed = getComputedStyle(element, pseudo);
       const styles: Record<string, string> = {};
       for (let i = 0; i < computed.length; i++) {
         const property = computed[i]!;
-        styles[property] = computed.getPropertyValue(property);
+        styles[property] = computed
+          .getPropertyValue(property)
+          .replace(WIDE_COLOR, toRgba);
       }
       return styles;
     };
