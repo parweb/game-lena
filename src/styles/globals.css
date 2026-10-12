@@ -29,7 +29,7 @@
 
   body {
     font-family: var(--font-body);
-    background: url("../public/background.jpeg") center/cover fixed;
+    background: url("../../public/background.jpeg") center/cover fixed;
     color: var(--foreground);
     overflow-x: hidden;
     position: relative;
