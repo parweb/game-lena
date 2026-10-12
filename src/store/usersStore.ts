@@ -1,5 +1,7 @@
 import type { User } from "../types";
 import { users as defaultUsers } from "../data";
+import { dateKey } from "../utils/dates";
+import { nextStreak } from "../utils/streak";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
@@ -83,21 +85,9 @@ export function addPointsToUser(userId: string, points: number): User | null {
   user.lastActivity = Date.now();
 
   // Mettre à jour le streak
-  const today = new Date();
-  const todayStr = today.toISOString().split("T")[0]!;
-
-  if (user.lastPlayDate !== todayStr) {
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split("T")[0]!;
-
-    if (user.lastPlayDate === yesterdayStr) {
-      user.streakDays = (user.streakDays || 1) + 1;
-    } else {
-      user.streakDays = 1;
-    }
-    user.lastPlayDate = todayStr;
-  }
+  const todayStr = dateKey();
+  user.streakDays = nextStreak(user.lastPlayDate, user.streakDays, todayStr);
+  user.lastPlayDate = todayStr;
 
   saveAllUsers(users);
 

@@ -2,6 +2,9 @@
 // SYSTEME DE DEFIS HEBDOMADAIRES
 // ============================================
 
+import { dateKey } from "./dates";
+import { countConsecutiveDays } from "./streak";
+
 export interface Challenge {
   id: string;
   title: string;
@@ -152,6 +155,7 @@ export function getChallengeProgress(
     playDays: string[];
   },
   challenge: Challenge,
+  today: Date = new Date(),
 ): number {
   switch (challenge.type) {
     case "play_games":
@@ -159,50 +163,8 @@ export function getChallengeProgress(
     case "earn_points":
       return challengeData.pointsEarned;
     case "play_streak":
-      return getConsecutiveDays(challengeData.playDays);
+      return countConsecutiveDays(challengeData.playDays, dateKey(today));
     default:
       return 0;
   }
-}
-
-/**
- * Calcule le nombre de jours consecutifs depuis aujourd'hui en remontant.
- */
-function getConsecutiveDays(playDays: string[]): number {
-  if (playDays.length === 0) return 0;
-
-  // Trier les dates et supprimer les doublons
-  const uniqueDays = [...new Set(playDays)].sort().reverse();
-
-  const today = new Date();
-  const todayStr = today.toISOString().split("T")[0]!;
-
-  // Verifier si le joueur a joue aujourd'hui ou hier (pour la tolerance)
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().split("T")[0]!;
-
-  let streak = 0;
-  let checkDate: string;
-
-  if (uniqueDays[0] === todayStr) {
-    checkDate = todayStr;
-  } else if (uniqueDays[0] === yesterdayStr) {
-    checkDate = yesterdayStr;
-  } else {
-    return 0;
-  }
-
-  for (const day of uniqueDays) {
-    if (day === checkDate) {
-      streak++;
-      const prev = new Date(checkDate);
-      prev.setDate(prev.getDate() - 1);
-      checkDate = prev.toISOString().split("T")[0]!;
-    } else if (day < checkDate) {
-      break;
-    }
-  }
-
-  return streak;
 }
