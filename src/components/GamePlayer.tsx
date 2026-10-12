@@ -1,6 +1,5 @@
 import type { Game, User } from "../types";
 import { gamePath } from "../../shared/catalog";
-import { START_BONUS } from "../../shared/protocol";
 import {
   playWhooshSound,
   playClickSound,
@@ -8,9 +7,7 @@ import {
 } from "../utils/sounds";
 import { useEffect, useRef, useMemo } from "react";
 import { useGameMessages } from "../hooks/useGameMessages";
-import { useUser } from "../context/UserContext";
-import { recordGamePlay } from "../store/gameHistoryStore";
-import { recordGamePlayed, recordPointsEarned } from "../store/challengeStore";
+import { startGameSession } from "../store/progress";
 
 interface GamePlayerProps {
   game: Game;
@@ -25,10 +22,8 @@ export function GamePlayer({
   onBack,
   onUserClick,
 }: GamePlayerProps) {
-  const { addPoints } = useUser();
-
   // Listen to game messages
-  useGameMessages();
+  useGameMessages(game.id);
 
   const sparklePositions = useMemo(
     () => [...Array(10)].map((_, i) => ({ top: Math.random() * 100 })),
@@ -42,17 +37,11 @@ export function GamePlayer({
     hasStarted.current = true;
     playClickSound();
 
-    // Award points for starting a game
-    addPoints(START_BONUS, "Lancement du jeu");
-
-    // Enregistrer la partie dans l'historique
+    // Record the play and award points for starting a game
     if (user) {
-      recordGamePlay(user.id, game.id, START_BONUS);
-      // Enregistrer pour les defis hebdomadaires
-      recordGamePlayed(user.id, game.id);
-      recordPointsEarned(user.id, START_BONUS);
+      startGameSession(user.id, game.id);
     }
-  }, [addPoints, user, game]);
+  }, [user, game]);
 
   const handleBack = () => {
     playWhooshSound();

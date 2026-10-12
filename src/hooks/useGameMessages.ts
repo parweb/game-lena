@@ -5,14 +5,14 @@ import {
   playSparkleSound,
   playBoingSound,
 } from "../utils/sounds";
-import { recordPointsEarned } from "../store/challengeStore";
+import { awardPoints } from "../store/progress";
 import { EVENT_POINTS, parseGameMessage } from "../../shared/protocol";
 
 // Minimum interval between same event type (ms)
 const RATE_LIMIT_MS = 500;
 
-export function useGameMessages() {
-  const { addPoints, selectedUser } = useUser();
+export function useGameMessages(gameId: string) {
+  const { selectedUser } = useUser();
   const lastEventTimes = useRef(new Map<string, number>());
   const selectedUserRef = useRef(selectedUser);
   selectedUserRef.current = selectedUser;
@@ -40,18 +40,13 @@ export function useGameMessages() {
 
       // The shell decides what an event is worth, whatever the game sends
       const points = EVENT_POINTS[message.event];
+      const user = selectedUserRef.current;
 
-      if (points > 0) {
+      if (points > 0 && user) {
         // Add points with reason
         const reason =
           message.data?.achievement || message.data?.action || message.event;
-        addPoints(points, reason);
-
-        // Enregistrer les points pour les defis hebdomadaires
-        const user = selectedUserRef.current;
-        if (user?.id) {
-          recordPointsEarned(user.id, points);
-        }
+        awardPoints(user.id, points, { reason, gameId });
 
         // Play sound based on event type
         switch (message.event) {
@@ -85,5 +80,5 @@ export function useGameMessages() {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, [addPoints]);
+  }, [gameId]);
 }

@@ -6,7 +6,7 @@ import {
   getChallengeData,
   claimChallengeReward,
 } from "../store/challengeStore";
-import { useUser } from "../context/UserContext";
+import { awardPoints } from "../store/progress";
 import { playSparkleSound, playVictorySound } from "../utils/sounds";
 
 interface WeeklyChallengesProps {
@@ -15,7 +15,6 @@ interface WeeklyChallengesProps {
 }
 
 export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
-  const { addPoints } = useUser();
   const [challenges] = useState<Challenge[]>(() => getWeeklyChallenges());
   const [challengeData, setChallengeData] = useState(() =>
     getChallengeData(userId),
@@ -44,7 +43,9 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   const handleClaimReward = (challenge: Challenge) => {
     const success = claimChallengeReward(userId, challenge.id);
     if (success) {
-      addPoints(challenge.reward, `Defi complete: ${challenge.title}`);
+      awardPoints(userId, challenge.reward, {
+        reason: `Defi complete: ${challenge.title}`,
+      });
       playVictorySound();
 
       // Animation de reclamation

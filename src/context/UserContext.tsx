@@ -3,7 +3,6 @@ import {
   useContext,
   useState,
   useEffect,
-  useRef,
   useCallback,
   useMemo,
 } from "react";
@@ -13,7 +12,6 @@ import {
   getSelectedUserId,
   setSelectedUserId,
   getSelectedUser,
-  addPointsToUser,
   updateUserActivity,
 } from "../store/usersStore";
 
@@ -22,7 +20,6 @@ interface UserContextType {
   setSelectedUser: (user: User | null) => void;
   returnPath: string | null;
   setReturnPath: (path: string | null) => void;
-  addPoints: (points: number, reason?: string) => void;
   refreshUser: () => void;
 }
 
@@ -43,10 +40,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // Ref pour accéder à selectedUser sans le capturer dans les deps
-  const selectedUserRef = useRef(selectedUser);
-  selectedUserRef.current = selectedUser;
-
   // Rafraîchir l'utilisateur depuis le store
   const refreshUser = useCallback(() => {
     const userId = getSelectedUserId();
@@ -64,27 +57,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
     // Mettre à jour la dernière activité
     if (user?.id) {
       updateUserActivity(user.id);
-    }
-  }, []);
-
-  // Ajouter des points — identité stable grâce au ref
-  const addPoints = useCallback((points: number, reason?: string) => {
-    const user = selectedUserRef.current;
-    if (!user) return;
-
-    // Mettre à jour dans le store
-    const updatedUser = addPointsToUser(user.id, points);
-
-    if (updatedUser) {
-      // Mettre à jour le state local
-      setSelectedUserState(updatedUser);
-
-      // Dispatch event pour les notifications
-      window.dispatchEvent(
-        new CustomEvent("pointsEarned", {
-          detail: { points, reason, totalPoints: updatedUser.points },
-        }),
-      );
     }
   }, []);
 
@@ -123,7 +95,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setSelectedUser,
       returnPath,
       setReturnPath,
-      addPoints,
       refreshUser,
     }),
     [
@@ -131,7 +102,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
       setSelectedUser,
       returnPath,
       setReturnPath,
-      addPoints,
       refreshUser,
     ],
   );
