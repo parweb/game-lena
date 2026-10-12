@@ -736,7 +736,6 @@
 
         highlightKey(index);
         playNote(ANIMALS[index].freq, 0.3);
-        GameAPI.actionPerformed("note jouee");
 
         playerInput.push(index);
         const pos = playerInput.length - 1;
@@ -787,7 +786,6 @@
         levelErrors++;
         playErrorSound();
         setStatus("Oups ! R\u00e9\u00e9coute bien...", "error");
-        GameAPI.actionPerformed("erreur melodie");
         updateHUD();
 
         // Rejouer la sequence apres un delai

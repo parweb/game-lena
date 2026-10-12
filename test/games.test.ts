@@ -62,6 +62,10 @@ describe("barème dans les jeux", () => {
     expect(source("memoire")).not.toContain("itemCollected");
     expect(source("memoire")).toContain('actionPerformed("paire trouvée")');
   });
+
+  test("aucun jeu ne signale une erreur comme une action à payer", () => {
+    expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise)/)).toEqual([]);
+  });
 });
 
 describe("kit", () => {
