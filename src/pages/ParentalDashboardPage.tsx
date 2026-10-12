@@ -10,17 +10,7 @@ import {
 } from "../store/usersStore";
 import { getBadge } from "../utils/badges";
 import type { User } from "../types";
-import { STORAGE_KEYS } from "../lib/storageKeys";
-
-const DEFAULT_PIN = "1234";
-
-function getStoredPin(): string {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.parentalPin) || DEFAULT_PIN;
-  } catch {
-    return DEFAULT_PIN;
-  }
-}
+import { getParentalPin } from "../store/preferences";
 
 function formatRelativeDate(lastActivity?: number): string {
   if (!lastActivity) return "Jamais";
@@ -46,7 +36,7 @@ function PinEntry({ onSuccess }: { onSuccess: () => void }) {
       setError(false);
 
       if (newPin.length === 4) {
-        if (newPin === getStoredPin()) {
+        if (newPin === getParentalPin()) {
           onSuccess();
         } else {
           setError(true);
