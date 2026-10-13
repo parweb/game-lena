@@ -356,18 +356,6 @@
       const winLineOverlay = document.getElementById("winLineOverlay");
       const completedBanner = document.getElementById("completedBanner");
 
-      // ===================== DEMARRAGE =====================
-      function startGame() {
-        playerScore = 0;
-        computerScore = 0;
-        drawCount = 0;
-        gameCompleted = false;
-        updateScores();
-        GameKit.start();
-        buildGrid();
-        newRound();
-      }
-
       // ===================== CONSTRUIRE LA GRILLE =====================
       function buildGrid() {
         gridEl.innerHTML = "";
@@ -555,12 +543,13 @@
 
         // Battre l'ordinateur, c'est gagner une manche entière : chacune vaut
         // un niveau, pas une simple étoile
-        GameKit.levelDone(playerScore);
+        GameKit.levelDone();
 
         // Check game completed
         if (playerScore === 5 && !gameCompleted) {
           gameCompleted = true;
-          GameKit.win();
+          // La partie est gagnée, et l'on peut continuer : une autre commence
+          GameKit.runDone();
           completedBanner.style.display = "block";
           // Laisser voir la ligne gagnante avant le bilan
           setTimeout(showResultOverlay, 1200);
@@ -658,20 +647,9 @@
           confetti: false,
           buttons: [
             { label: "Continuer", kind: "next", action: newRound },
-            { label: "Recommencer", kind: "again", action: resetAll },
+            { label: "Recommencer", kind: "again", action: GameKit.restart },
           ],
         });
-      }
-
-      function resetAll() {
-        playerScore = 0;
-        computerScore = 0;
-        drawCount = 0;
-        gameCompleted = false;
-        completedBanner.style.display = "none";
-        updateScores();
-        GameKit.start();
-        newRound();
       }
 
       // ===================== RESIZE =====================
@@ -697,8 +675,21 @@
         });
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      buildGrid();
+
+      // Le kit tient la partie : il lance la première manche, et remet tout à
+      // zéro quand on recommence
+      GameKit.game({
+        reset() {
+          playerScore = 0;
+          computerScore = 0;
+          drawCount = 0;
+          gameCompleted = false;
+          completedBanner.style.display = "none";
+          updateScores();
+        },
+        load: newRound,
+      });
     </script>
   </body>
 </html>
