@@ -92,7 +92,7 @@
     <div id="gameContainer">
       <canvas id="gameCanvas" width="800" height="600"></canvas>
       <div id="ui">
-        <div id="score">⭐ 0</div>
+        <div id="score">⭐ <span data-kit="stars">0</span></div>
         <div id="highScore">Record : 0</div>
         <div id="wave"></div>
         <div id="instructions">
@@ -122,16 +122,14 @@
     <script>
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
-      const scoreEl = document.getElementById("score");
       const highScoreEl = document.getElementById("highScore");
       const waveEl = document.getElementById("wave");
 
       // Game state
       let gameState = "playing";
-      // Le score est celui de l'application : les étoiles qu'elle a créditées
-      // depuis le début de la partie, les mêmes que ceux qui montent dans son
-      // en-tête. Le jeu n'en compte pas d'autres.
-      let starsEarned = 0;
+      // Le score est celui que tient le kit : les étoiles créditées depuis le
+      // début de la partie, les mêmes que celles qui montent dans l'en-tête de
+      // l'application. Le jeu n'en compte pas d'autres.
       let best = GameKit.storage.get("bestStars", 0);
       // Une vague se termine à la quinzième étoile. Chaque étoile est payée :
       // on reste sous le garde-fou du barème (shared/protocol.ts)
@@ -443,32 +441,28 @@
         starsCaught++;
         GameKit.star("Étoile attrapée");
         if (starsCaught === STARS_PER_WAVE) {
-          GameKit.win();
+          // La vague est gagnée, la suivante commence aussitôt
+          GameKit.runDone();
           GameKit.confetti({ count: 80 });
           wave++;
           starsCaught = 0;
-          GameKit.start();
         }
         updateHud();
       }
 
       function updateHud() {
-        scoreEl.textContent = `⭐ ${starsEarned}`;
-        // Le record suit le score dès qu'il est battu, sans attendre la fin de
+        // Le record suit les étoiles dès qu'il est battu, sans attendre la fin de
         // la partie : il est gardé même si on quitte le jeu en cours de route
-        if (starsEarned > best) {
-          best = starsEarned;
+        if (GameKit.stars > best) {
+          best = GameKit.stars;
           GameKit.storage.set("bestStars", best);
         }
         highScoreEl.textContent = `Record : ${best}`;
         waveEl.textContent = `Vague ${wave} · ⭐ ${starsCaught} / ${STARS_PER_WAVE}`;
       }
 
-      // Les étoiles arrivent de l'application, au moment où elle les crédite
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateHud();
-      });
+      // À chaque étoile créditée, le record suit
+      GameKit.onStars(updateHud);
 
       // Game over
       function gameOver() {
@@ -477,15 +471,13 @@
         // gagnée. Ses vagues l'ont été en route.
         GameKit.gameEnd({
           title: "Perdu !",
-          score: `⭐ ${starsEarned}`,
-          replay: restart,
+          score: `⭐ ${GameKit.stars}`,
         });
       }
 
       // Restart
       function restart() {
         gameState = "playing";
-        starsEarned = 0;
         wave = 1;
         starsCaught = 0;
         progress = 0;
@@ -495,8 +487,6 @@
         particles.length = 0;
         player.x = canvas.width / 2;
         updateHud();
-
-        GameKit.start();
       }
 
       // Un pas de jeu : toutes les vitesses sont réglées pour 60 pas par seconde
@@ -562,9 +552,8 @@
         requestAnimationFrame(gameLoop);
       }
 
-      // Initialize
-      updateHud();
-      GameKit.start();
+      // Le kit tient la partie : il la lance, et la relance quand on rejoue
+      GameKit.game({ load: restart });
       requestAnimationFrame(gameLoop);
     </script>
   </body>

@@ -195,7 +195,7 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   "falling-cube": async (page) => {
     const problems: string[] = [];
     // Le record suit le score pendant la partie, et il est enregistré aussitôt
-    await page.evaluate("restart()");
+    await page.evaluate("GameKit.restart()");
     await page.evaluate(
       (message) => window.postMessage(message, location.origin),
       gameStars(12),
@@ -213,7 +213,7 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     // La vitesse suit le temps écoulé, pas le nombre d'images : 50 ms font
     // 3 pas de jeu, et une longue attente n'en rattrape que 5
     const steps = (await page.evaluate(`
-      restart();
+      GameKit.restart();
       (() => {
         const start = frameCount;
         advance(lastTime + 50);
