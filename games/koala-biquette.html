@@ -1166,11 +1166,10 @@
 
         // Chaque mot complété est un niveau ; une manche se termine tous les 5 mots
         wordsCompleted++;
-        GameKit.levelDone(wordsCompleted);
+        GameKit.levelDone();
         if (wordsCompleted % 5 === 0) {
           // La manche se termine, la suivante commence avec le mot suivant
-          GameKit.win();
-          GameKit.start();
+          GameKit.runDone();
         }
 
         // Incrémenter le compteur de victoires!
@@ -2591,8 +2590,8 @@
 
       // ========== FIN EVENT LISTENERS ==========
 
-      // Signaler le démarrage du jeu
-      GameKit.start();
+      // Le kit tient la partie : un jeu sans fin, qu'il lui suffit d'ouvrir
+      GameKit.game({});
 
       // Démarrer le jeu
       gameLoop();
