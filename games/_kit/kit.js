@@ -436,7 +436,7 @@
       score: options.score,
       note: options.note,
       stats: options.stats,
-      confetti: defaults.celebrate ? options.confetti : false,
+      confetti: defaults.confetti,
       buttons: defaults.buttons,
     };
   }
@@ -492,7 +492,8 @@
           : last
             ? "Tu as terminé tous les niveaux !"
             : "Niveau " + options.level + " terminé ! Prêt pour la suite ?",
-        celebrate: !options.lost,
+        // Un niveau raté ne se fête pas
+        confetti: options.lost ? false : options.confetti,
         buttons: buttons,
       }),
     );
@@ -507,7 +508,8 @@
       resultOptions(options, {
         title: options.won ? "🏆 Champion ! 🏆" : "Bien joué !",
         message: "",
-        celebrate: Boolean(options.won),
+        // Une partie non gagnée ne se fête que si le jeu le demande
+        confetti: options.won ? options.confetti : options.confetti || false,
         buttons: [
           {
             label: "Rejouer",
