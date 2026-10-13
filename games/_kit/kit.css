@@ -146,6 +146,16 @@ body {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
+/*
+ * Le bouton qui a le clavier : l'aide le prend en s'ouvrant, pour qu'Entrée et
+ * Échap la referment. Un contour blanc, plutôt que le trait bleu du navigateur.
+ */
+.help-panel button:focus-visible,
+.kit-result-buttons button:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.95);
+  outline-offset: 3px;
+}
+
 /* Pendant la pause, les animations du jeu s'arrêtent ; celles de l'aide continuent */
 .kit-paused *:not(#help, #help *),
 .kit-paused *:not(#help, #help *)::before,
