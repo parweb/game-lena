@@ -133,8 +133,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // Dix intrus trouvés du premier coup, deux paliers de cinq, la victoire.
-  // Trouvés après une erreur, ils ne rapportent rien
+  // Dix intrus trouvés, deux paliers de cinq, la victoire. Trouvés après une
+  // erreur, ils rapportent autant : on a le droit d'essayer
   intrus: {
     successes: 10,
     levels: 2,
@@ -165,6 +165,9 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await until(() => getComputedStyle(endScreen).display !== "none", "écran de fin");
       }`,
+      successes: 10,
+      levels: 2,
+      win: true,
     },
   },
 

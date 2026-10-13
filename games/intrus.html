@@ -568,8 +568,9 @@
       let currentQuestion = 0;
       let score = 0;
       let errors = 0;
-      // Intrus trouvés du premier coup : seuls ceux-là comptent. On peut toujours
-      // finir une question en essayant toutes les cartes, ce n'est pas réussir.
+      // Intrus trouvés du premier coup : ils font le nombre d'étoiles du bilan.
+      // L'étoile du jeu, elle, est donnée dès que l'intrus est trouvé, même
+      // après des essais : à cet âge on apprend en essayant.
       let firstTry = 0;
       let missed = false;
       let lockBoard = false;
@@ -703,14 +704,11 @@
           // Show category
           categoryLabel.textContent = "Catégorie : " + question.categoryName;
 
-          if (!missed) {
-            firstTry++;
-            GameKit.star("Intrus trouvé du premier coup");
-          }
+          if (!missed) firstTry++;
+          GameKit.star("Intrus trouvé");
 
-          // Un palier toutes les cinq questions, si la moitié au moins a été
-          // trouvée du premier coup
-          if (score % 5 === 0 && firstTry * 2 >= score) {
+          // Un palier toutes les cinq questions
+          if (score % 5 === 0) {
             GameKit.levelDone(Math.floor(score / 5));
           }
 
@@ -769,10 +767,7 @@
 
         endScreen.style.display = "flex";
 
-        // La partie n'est gagnée qu'avec la moitié des intrus trouvés du premier coup
-        if (firstTry * 2 >= TOTAL_QUESTIONS) {
-          GameKit.win();
-        }
+        GameKit.win();
 
         if (firstTry >= 5) {
           GameKit.confetti();
