@@ -54,7 +54,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   ombres: {
     successes: 25,
     levels: 5,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
           () => objectsRow.children.length === LEVELS[level].count && matchedCount === 0 && !lockBoard,
@@ -65,8 +65,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           object.click();
           [...shadowsRow.children].find((shadow) => shadow.dataset.emoji === object.dataset.emoji).click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     }`,
   },
