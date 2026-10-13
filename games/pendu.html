@@ -51,17 +51,13 @@
         --kit-rules-bg: rgba(124, 77, 255, 0.08);
         --kit-play-bg: linear-gradient(135deg, #7c4dff, #b47cff);
         --kit-hud-bg: rgba(255, 255, 255, 0.85);
+        --kit-accent: var(--accent);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      .btn-next {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
       }
 
       /* ===================== HUD ===================== */
@@ -227,71 +223,14 @@
         cursor: default;
       }
 
-      /* ===================== MESSAGE DE FIN ===================== */
-      .message-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
+      /* ===================== BILAN DU MOT ===================== */
 
-      .message-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .message-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .message-panel p {
-        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-        margin: 8px 0;
-      }
-
-      .message-panel .word-reveal {
+      /* « Le mot était : … » */
+      .kit-result-panel .kit-result-note {
         font-family: "Chewy", cursive;
         font-size: clamp(1.3rem, 4vw, 1.8rem);
         color: var(--accent);
-        margin: 10px 0;
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--accent);
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
+        opacity: 1;
       }
 
       /* ===================== CONFETTIS ===================== */
@@ -496,26 +435,6 @@
       <div class="keyboard" id="keyboard"></div>
     </div>
 
-    <!-- Overlay message -->
-    <div class="message-overlay" id="messageOverlay">
-      <div class="message-panel">
-        <h2 id="msgTitle">Bravo !</h2>
-        <p id="msgText"></p>
-        <div class="word-reveal" id="msgWordReveal"></div>
-        <div class="stats-row" id="msgStats">
-          <div class="stat">
-            <div class="stat-value" id="statWords">0</div>
-            <div class="stat-label">Mots trouvés</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="statErrors">0</div>
-            <div class="stat-label">Erreurs totales</div>
-          </div>
-        </div>
-        <div class="buttons-row" id="msgButtons"></div>
-      </div>
-    </div>
-
     <!-- Canvas confettis -->
     <canvas id="confettiCanvas"></canvas>
 
@@ -641,7 +560,6 @@
       const livesDisplay = document.getElementById("livesDisplay");
       const categoryBadge = document.getElementById("categoryBadge");
       const wordsFoundEl = document.getElementById("wordsFound");
-      const messageOverlay = document.getElementById("messageOverlay");
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
@@ -760,7 +678,6 @@
             roundOver = true;
             wordsCompleted++;
             updateHUD();
-            GameKit.levelDone(wordsCompleted);
             setTimeout(() => showWordComplete(), 500);
           }
         } else {
@@ -793,35 +710,35 @@
 
       // ===================== MOT TROUVE =====================
       function showWordComplete() {
-        // Reveal all letters with success style
         wordDisplay.querySelectorAll(".letter-slot").forEach((slot) => {
           slot.classList.add("revealed");
         });
 
-        if (wordsCompleted >= WORDS_TO_WIN) {
-          // Game completed!
-          GameKit.win();
-          showMessage(
-            "🏆 Champion ! 🏆",
-            "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !",
-            currentWord,
-            true,
-          );
-          GameKit.confetti({ count: 120 });
-        } else {
-          showMessage(
-            "🎉 Bravo ! 🎉",
-            "Tu as trouvé le mot !",
-            currentWord,
-            false,
-          );
-          GameKit.confetti({ count: 120 });
-        }
+        // Un mot trouvé est un niveau, le cinquième gagne la partie
+        GameKit.levelEnd({
+          level: wordsCompleted,
+          of: WORDS_TO_WIN,
+          message:
+            wordsCompleted >= WORDS_TO_WIN
+              ? "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !"
+              : "Tu as trouvé le mot !",
+          note: "Le mot était : " + currentWord,
+          stats: wordStats(),
+          nextLabel: "Mot suivant",
+          confetti: { count: 120 },
+          next: nextWord,
+          replay: () => {
+            wordsCompleted = 0;
+            totalErrors = 0;
+            usedWords.clear();
+            updateHUD();
+            nextWord();
+          },
+        });
       }
 
       // ===================== MOT RATE =====================
       function showWordFailed() {
-        // Reveal the word with lost style
         wordDisplay.innerHTML = "";
         for (let i = 0; i < currentWord.length; i++) {
           const slot = document.createElement("div");
@@ -835,53 +752,23 @@
           wordDisplay.appendChild(slot);
         }
 
-        showMessage(
-          "Pas grave !",
-          "Essaie encore, tu vas y arriver !",
-          currentWord,
-          false,
-        );
+        // Un mot manqué ne coûte rien : on passe au suivant
+        GameKit.result({
+          title: "Pas grave !",
+          message: "Essaie encore, tu vas y arriver !",
+          note: "Le mot était : " + currentWord,
+          stats: wordStats(),
+          confetti: false,
+          buttons: [{ label: "Mot suivant", kind: "next", action: nextWord }],
+        });
       }
 
-      // ===================== AFFICHER LE MESSAGE =====================
-      function showMessage(title, text, word, isGameComplete) {
-        document.getElementById("msgTitle").textContent = title;
-        document.getElementById("msgText").textContent = text;
-        document.getElementById("msgWordReveal").textContent =
-          "Le mot était : " + word;
-        document.getElementById("statWords").textContent = wordsCompleted;
-        document.getElementById("statErrors").textContent = totalErrors;
-
-        const buttonsEl = document.getElementById("msgButtons");
-        buttonsEl.innerHTML = "";
-
-        if (isGameComplete) {
-          const restartBtn = document.createElement("button");
-          restartBtn.className = "btn btn-restart";
-          restartBtn.textContent = "Rejouer";
-          restartBtn.onclick = () => {
-            messageOverlay.style.display = "none";
-            wordsCompleted = 0;
-            totalErrors = 0;
-            usedWords.clear();
-            updateHUD();
-            // Rejouer après la victoire : une nouvelle manche
-            GameKit.start();
-            nextWord();
-          };
-          buttonsEl.appendChild(restartBtn);
-        } else {
-          const nextBtn = document.createElement("button");
-          nextBtn.className = "btn btn-next";
-          nextBtn.textContent = "Mot suivant";
-          nextBtn.onclick = () => {
-            messageOverlay.style.display = "none";
-            nextWord();
-          };
-          buttonsEl.appendChild(nextBtn);
-        }
-
-        messageOverlay.style.display = "flex";
+      // ===================== LES CHIFFRES DU BILAN =====================
+      function wordStats() {
+        return [
+          [wordsCompleted, "Mots trouvés"],
+          [totalErrors, "Erreurs totales"],
+        ];
       }
 
       // ===================== MISE A JOUR DU HUD =====================
@@ -892,7 +779,6 @@
 
       // ===================== CLAVIER PHYSIQUE =====================
       document.addEventListener("keydown", (e) => {
-        if (messageOverlay.style.display === "flex") return;
         const letter = e.key.toUpperCase();
         if (/^[A-Z]$/.test(letter)) {
           guessLetter(letter);

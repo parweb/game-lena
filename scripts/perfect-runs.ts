@@ -93,12 +93,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   pendu: {
     successes: [15, 60],
     levels: 5,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let word = 1; word <= WORDS_TO_WIN; word++) {
         await until(() => !roundOver && guessedLetters.size === 0, "mot " + word);
         for (const letter of new Set(currentWord)) guessLetter(letter);
-        await until(() => getComputedStyle(messageOverlay).display !== "none", "message du mot");
-        if (word < WORDS_TO_WIN) document.querySelector("#msgButtons button").click();
+        const bilan = await result("message du mot");
+        if (word < WORDS_TO_WIN) bilan.querySelector(".kit-next").click();
       }
     }`,
   },
