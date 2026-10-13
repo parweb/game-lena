@@ -22,10 +22,12 @@
  * LE BILAN
  *   GameKit.levelEnd({ level, of, next, retry, replay })  un niveau est fini
  *   GameKit.gameEnd({ won, replay })                      la partie est finie
+ *   GameKit.result({ title, buttons })                    le même panneau, autrement
  *
- *   Le même panneau dans tous les jeux. Le kit paie le niveau et la partie,
- *   montre le bilan, et relance une manche quand on rejoue : un jeu qui passe
- *   par lui n'appelle ni levelDone() ni win(), et start() seulement en ouvrant.
+ *   Le même panneau dans tous les jeux. levelEnd() paie le niveau, et la partie
+ *   au dernier ; gameEnd() paie la partie gagnée ; tous deux relancent une
+ *   manche quand on rejoue. levelDone() et win() restent pour ce qui se gagne
+ *   sans bilan : une manche de morpion, une vague de cubes, cinq fruits.
  *
  * L'AIDE ET LA PAUSE
  *   L'explication du jeu est son élément #help. Le bouton « Aide » de

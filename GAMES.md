@@ -165,7 +165,7 @@ Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pi
 - la manche se termine par une victoire payée ;
 - elle compte le nombre de réussites et de niveaux noté pour ce jeu, qui est sa référence : le changer se décide, il ne dérive pas ;
 - si le jeu affiche des étoiles, ce sont celles de l'application, à l'unité près ;
-- le bouton « Rejouer » ouvre une nouvelle manche ;
+- « Rejouer » ouvre une nouvelle manche, y compris depuis une manche entamée et après une défaite : l'application n'a alors plus rien en compte ;
 - la même manche **jouée autrement** rapporte ce qui est prévu : rien si l'on n'a rien réussi, autant que la manche parfaite si l'on a seulement tâtonné.
 
 ```ts
@@ -274,11 +274,12 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 - il ne recopie pas les confettis, ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
 - il n'a pas son propre bouton de son ou de plein écran ;
 - il n'affiche pas de « points », et une étoile dans sa barre de score compte celles de l'application ;
-- chaque animation qu'il utilise est définie ;
+- chaque animation qu'il utilise est définie, chaque variante de bouton (`btn-…`) a son style ;
+- s'il passe par le bilan du kit, il ne garde rien d'un panneau de fin à lui ;
 - il a son aide (`#help`), pas d'écran de démarrage, et ne l'ouvre pas lui-même ;
 - il ne donne pas d'étoile pour une erreur.
 
-`bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
+`bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, encaisse au clavier les touches qu'un jeu peut écouter (aucune erreur, et plus rien n'atteint le jeu derrière le bilan), ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
 
 `bun run check-points` joue une manche parfaite de chaque jeu, et une jouée autrement (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
 
