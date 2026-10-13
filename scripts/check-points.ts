@@ -6,7 +6,7 @@
 //   - la manche se termine par une victoire payée ;
 //   - elle rapporte ce qui est prévu pour ce jeu (scripts/perfect-runs.ts) ;
 //   - si le jeu affiche des points, ce sont ceux de l'application ;
-//   - « Rejouer » ouvre une nouvelle manche ;
+//   - « Rejouer » ouvre une nouvelle manche : l'application repart de zéro ;
 //   - la même manche mal jouée ne rapporte rien.
 //
 //   bun run check-points [ids de jeux...]
@@ -245,15 +245,25 @@ async function checkPoints(
     }
   }
 
-  // Rejouer ouvre une nouvelle manche : le bouton de fin de partie, s'il y en
-  // a un, la signale à l'application. On prend celui qu'un doigt atteindrait,
-  // pas un bouton resté dessous (« manche suivante » du morpion, par exemple).
-  const tryReplay = async (): Promise<boolean> => {
-    const before = bank.paid.length;
-    const pressed = await page.evaluate(() => {
+  // Rejouer ouvre une nouvelle manche : après le bouton de fin de partie, s'il
+  // y en a un, l'application n'a plus rien en compte (sinon un niveau déjà
+  // payé ne le serait plus en le rejouant). On prend le bouton qu'un doigt
+  // atteindrait, pas un bouton resté dessous (« manche suivante » du morpion,
+  // par exemple).
+  const tryReplay = async (
+    labels: string,
+    midRun = false,
+  ): Promise<boolean> => {
+    // Une manche entamée (une étoile vient d'y être payée) : seul un début de
+    // manche signalé par le jeu remet alors l'application à zéro
+    if (midRun) {
+      await page.evaluate(() => (window as any).GameKit.star("Manche entamée"));
+      await sleep(50);
+    }
+    const pressed = await page.evaluate((labels) => {
       const button = Array.from(document.querySelectorAll("button")).find(
         (candidate) => {
-          if (!/rejouer|recommencer/i.test(candidate.innerText)) return false;
+          if (!new RegExp(labels, "i").test(candidate.innerText)) return false;
           const rect = candidate.getBoundingClientRect();
           if (rect.width === 0) return false;
           const top = document.elementFromPoint(
@@ -265,20 +275,18 @@ async function checkPoints(
       );
       button?.click();
       return Boolean(button);
-    });
+    }, labels);
     if (!pressed) return false;
     // Un jeu peut attendre le premier geste pour repartir : on le fait
     await page.mouse.move(640, 360);
     await page.mouse.move(660, 380);
     await sleep(300);
-    if (
-      !bank.paid.slice(before).some((entry) => entry.event === "GAME_STARTED")
-    ) {
-      problems.push("« Rejouer » ne signale pas de nouvelle manche");
+    if (JSON.stringify(bank.run) !== JSON.stringify(newRun())) {
+      problems.push("« Rejouer » n'ouvre pas de nouvelle manche");
     }
     return true;
   };
-  let replayed = await tryReplay();
+  let replayed = await tryReplay("rejouer|recommencer", true);
 
   // Mal jouée, la manche ne rapporte rien : seule la réussite est payée
   if (perfect.poor) {
@@ -320,8 +328,10 @@ async function checkPoints(
     }
   }
 
-  // Un jeu sans fin n'a son bouton « Rejouer » qu'après une défaite
-  if (!replayed && perfect.poor) replayed = await tryReplay();
+  // Après une défaite aussi, « Rejouer » ouvre une nouvelle manche (un jeu
+  // sans fin n'a d'ailleurs ce bouton qu'à ce moment-là). « Recommencer » un
+  // niveau raté, lui, continue la manche.
+  if (perfect.poor && (await tryReplay("rejouer"))) replayed = true;
 
   page.off("pageerror", onError);
   await page.evaluate(() => localStorage.clear());

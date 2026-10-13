@@ -316,7 +316,11 @@
   // LA PARTIE : CE QUE LE JEU DIT À L'APPLICATION
   // ============================================
 
+  // Une manche vient de s'ouvrir et rien ne s'y est encore passé
+  var runIsNew = false;
+
   function send(event, data) {
+    runIsNew = event === "GAME_STARTED";
     try {
       window.parent.postMessage(
         { type: "GAME_EVENT", event: event, data: data || {} },
@@ -327,8 +331,10 @@
     }
   }
 
-  // Une partie commence, y compris quand on rejoue
+  // Une partie commence, y compris quand on rejoue. Appelé deux fois de suite
+  // (par le bilan du kit, puis par le jeu qui redémarre), il n'ouvre qu'une manche.
   function start() {
+    if (runIsNew) return;
     send("GAME_STARTED");
   }
 
