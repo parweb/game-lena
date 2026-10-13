@@ -560,8 +560,14 @@
         if (!gameRunning) return;
 
         const level = LEVELS[currentLevel];
+        // Une bulle sur deux est de la couleur demandée. Tirée au hasard parmi
+        // six couleurs, il n'en passait pas assez pour atteindre l'objectif :
+        // même sans en rater une, le niveau 3 ne pouvait pas être gagné.
+        const others = availableColors.filter((c) => c !== targetColor);
         const color =
-          availableColors[Math.floor(Math.random() * availableColors.length)];
+          others.length === 0 || Math.random() < 0.5
+            ? targetColor
+            : others[Math.floor(Math.random() * others.length)];
         const size = 50 + Math.random() * 30;
         const areaWidth = window.innerWidth;
         const x = size / 2 + Math.random() * (areaWidth - size);
@@ -633,7 +639,7 @@
           score++;
           bubble.el.classList.add("good-catch");
           playSound("good");
-          GameAPI.itemCollected("Bonne bulle");
+          GameAPI.actionPerformed("Bonne bulle");
 
           // Score popup
           showScorePopup(cx, cy, "+1");
@@ -846,7 +852,9 @@
         restartBtn.onclick = () => {
           levelOverlay.style.display = "none";
           if (success && isLastLevel) {
+            // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
+            GameAPI.gameStarted();
           }
           loadLevel(currentLevel);
         };

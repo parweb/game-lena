@@ -191,4 +191,31 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // 10, 15 puis 20 bulles de la bonne couleur, trois niveaux, la victoire
+  "attrape-couleurs": {
+    points: 45 * 2 + 3 * 20 + 50,
+    play: `async ({ until, wait }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(() => currentLevel === level && gameRunning, "niveau " + (level + 1));
+        while (gameRunning && score < LEVELS[level].goal) {
+          const bubble = bubbles.find((candidate) => candidate.alive && candidate.color === targetColor);
+          if (bubble) onBubbleClick({}, bubble);
+          else await wait(100);
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+    poor: {
+      play: `async ({ until, wait }) => {
+        await until(() => gameRunning, "début");
+        while (gameRunning) {
+          const bubble = bubbles.find((candidate) => candidate.alive && candidate.color !== targetColor);
+          if (bubble) onBubbleClick({}, bubble);
+          await wait(200);
+        }
+      }`,
+    },
+  },
 };
