@@ -62,4 +62,22 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }
     }`,
   },
+
+  // 5, 7, 10, 15 puis 20 bulles à éclater dans l'ordre, cinq niveaux, la victoire
+  bulles: {
+    points: 57 * 2 + 5 * 20 + 50,
+    play: `async ({ until }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () => bubbles.length === LEVELS[level].count && poppedTotal === 0,
+          "bulles du niveau " + (level + 1),
+        );
+        for (let num = 1; num <= LEVELS[level].count; num++) {
+          bubbles.find((bubble) => bubble.num === num).el.click();
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+  },
 };
