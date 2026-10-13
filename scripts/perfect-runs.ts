@@ -513,4 +513,54 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Trois niveaux de dix calculs : chaque bonne réponse, une étoile toutes les
+  // cinq bonnes réponses d'affilée, chaque niveau, la victoire. Le pilote lit
+  // le calcul affiché, comme un joueur. Le jeu affiche les points de l'application
+  "calcul-mental": {
+    points: 30 * 2 + 6 * 10 + 3 * 20 + 50,
+    score: "#hudScore",
+    play: `async ({ until }) => {
+      const active = (id) => document.getElementById(id).classList.contains("active");
+      const solve = () => {
+        const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
+        const a = Number(left);
+        const b = Number(right);
+        return sign === "+" ? a + b : sign === "-" || sign === "−" ? a - b : a * b;
+      };
+      for (let level = 1; level <= 3; level++) {
+        for (let question = 1; question <= 10; question++) {
+          await until(
+            () => progressLabel.textContent.startsWith("Question " + question + " ") &&
+              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length > 0,
+            "question " + question + " du niveau " + level,
+          );
+          [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) === solve()).click();
+        }
+        await until(() => active("levelCompleteOverlay"), "bilan du niveau");
+        nextLevelBtn.click();
+      }
+      await until(() => active("gameCompleteOverlay"), "bilan final");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        const active = (id) => document.getElementById(id).classList.contains("active");
+        const solve = () => {
+          const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
+          const a = Number(left);
+          const b = Number(right);
+          return sign === "+" ? a + b : sign === "-" || sign === "−" ? a - b : a * b;
+        };
+        for (let question = 1; question <= 10; question++) {
+          await until(
+            () => progressLabel.textContent.startsWith("Question " + question + " ") &&
+              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length > 0,
+            "question " + question,
+          );
+          [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) !== solve()).click();
+        }
+        await until(() => active("levelCompleteOverlay"), "bilan du niveau");
+      }`,
+    },
+  },
 };

@@ -743,7 +743,7 @@
           <strong id="hudLevel">1</strong>
         </div>
         <div class="hudItem">
-          <small>Score</small>
+          <small>Points</small>
           <strong id="hudScore">0</strong>
         </div>
         <div class="hudItem">
@@ -906,14 +906,22 @@
         let state = {
           level: 1,
           questionIndex: 0,
-          score: 0,
+          points: 0,
           streak: 0,
           bestStreak: 0,
-          levelScore: 0,
+          levelCorrect: 0,
           correctAnswers: 0,
           currentQuestion: null,
           isAnswering: false,
         };
+
+        // Les points sont ceux que l'application crédite : le jeu n'a pas de
+        // barème à lui (il comptait 10 par bonne réponse et 20 par série)
+        GameKit.onPoints(function (earned) {
+          state.points += earned;
+          updateHud();
+          renderFinalScore();
+        });
 
         // === Generation de questions ===
         function randInt(min, max) {
@@ -1015,7 +1023,7 @@
         // === Mise a jour de l'interface ===
         function updateHud() {
           hudLevel.textContent = state.level;
-          hudScore.textContent = state.score;
+          hudScore.textContent = state.points;
           hudStreak.textContent = state.streak;
           progressLabel.textContent =
             "Question " +
@@ -1066,9 +1074,8 @@
 
           if (isCorrect) {
             btn.classList.add("correct");
-            state.score += 10;
             state.streak += 1;
-            state.levelScore += 10;
+            state.levelCorrect += 1;
             state.correctAnswers++;
             if (state.streak > state.bestStreak)
               state.bestStreak = state.streak;
@@ -1083,7 +1090,6 @@
 
             // Bonus serie de 5
             if (state.streak > 0 && state.streak % 5 === 0) {
-              state.score += 20;
               spawnStar();
               GameAPI.itemCollected("Étoile");
             }
@@ -1190,12 +1196,12 @@
         function completeLevel() {
           playLevelSound();
           // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
-          if (state.levelScore * 2 >= QUESTIONS_PER_LEVEL * 10) {
+          if (state.levelCorrect * 2 >= QUESTIONS_PER_LEVEL) {
             GameAPI.levelCompleted(state.level);
           }
 
           // Calculer les etoiles (sur 3)
-          const ratio = state.levelScore / (QUESTIONS_PER_LEVEL * 10);
+          const ratio = state.levelCorrect / QUESTIONS_PER_LEVEL;
           let stars = 1;
           if (ratio >= 0.7) stars = 2;
           if (ratio >= 0.9) stars = 3;
@@ -1204,7 +1210,10 @@
           starsDisplay.textContent =
             "\u2b50".repeat(stars) + "\u2606".repeat(3 - stars);
           levelScoreText.textContent =
-            state.levelScore + " / " + QUESTIONS_PER_LEVEL * 10 + " points";
+            state.levelCorrect +
+            " / " +
+            QUESTIONS_PER_LEVEL +
+            " bonnes réponses";
 
           spawnMassConfetti();
 
@@ -1221,12 +1230,24 @@
               levelCompleteOverlay.classList.remove("active");
               state.level += 1;
               state.questionIndex = 0;
-              state.levelScore = 0;
+              state.levelCorrect = 0;
               showQuestion();
             };
           }
 
           levelCompleteOverlay.classList.add("active");
+        }
+
+        // Bilan : les bonnes réponses, et les points gagnés. Remis à jour quand
+        // les points de la victoire arrivent, juste après l'affichage.
+        function renderFinalScore() {
+          finalScoreText.textContent =
+            state.correctAnswers +
+            " / " +
+            TOTAL_LEVELS * QUESTIONS_PER_LEVEL +
+            " bonnes réponses · ⭐ " +
+            state.points +
+            " points";
         }
 
         // === Fin de jeu ===
@@ -1236,14 +1257,13 @@
             GameAPI.gameCompleted();
           }
 
-          const totalPossible = TOTAL_LEVELS * QUESTIONS_PER_LEVEL * 10;
-          const ratio = state.score / totalPossible;
+          const ratio =
+            state.correctAnswers / (TOTAL_LEVELS * QUESTIONS_PER_LEVEL);
           let finalStars = 1;
           if (ratio >= 0.6) finalStars = 2;
           if (ratio >= 0.85) finalStars = 3;
 
-          finalScoreText.textContent =
-            "Score final : " + state.score + " / " + totalPossible + " points";
+          renderFinalScore();
           finalStarsDisplay.textContent =
             "\u2b50".repeat(finalStars) + "\u2606".repeat(3 - finalStars);
 
@@ -1302,10 +1322,10 @@
           state = {
             level: 1,
             questionIndex: 0,
-            score: 0,
+            points: 0,
             streak: 0,
             bestStreak: 0,
-            levelScore: 0,
+            levelCorrect: 0,
             correctAnswers: 0,
             currentQuestion: null,
             isAnswering: false,
