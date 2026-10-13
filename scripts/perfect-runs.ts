@@ -1,0 +1,45 @@
+// Une manche parfaite de chaque jeu, jouée par son code.
+//
+// `play` s'exécute dans la page du jeu, dont les variables globales sont
+// accessibles ; il reçoit de quoi attendre (en temps de jeu, accéléré) :
+//   wait(ms)                 laisser passer du temps
+//   until(test, quoi)        attendre qu'une condition soit vraie, ou échouer
+// Il rend la main quand la manche est gagnée.
+//
+// `points` est ce que cette manche rapporte au barème : un nombre, ou une
+// fourchette quand le hasard du jeu fait varier le compte (longueur des mots).
+// C'est la valeur de référence du jeu : la changer se décide, elle ne dérive pas.
+//
+// `score` désigne l'élément où le jeu affiche des points, s'il en affiche :
+// ce sont alors ceux de l'application, au point près.
+export interface PerfectRun {
+  play: string;
+  points: number | [number, number];
+  score?: string;
+}
+
+export const PERFECT_RUNS: Record<string, PerfectRun> = {
+  // 6, 8 puis 10 paires, trois niveaux, la victoire
+  memoire: {
+    points: 24 * 2 + 3 * 20 + 50,
+    play: `async ({ until }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () => grid.querySelectorAll(".card").length === LEVELS[level].pairs * 2 && !lockBoard,
+          "cartes du niveau " + (level + 1),
+        );
+        const pairs = {};
+        for (const card of grid.querySelectorAll(".card")) {
+          (pairs[card.dataset.emoji] ??= []).push(card);
+        }
+        for (const [first, second] of Object.values(pairs)) {
+          await until(() => !lockBoard && flippedCards.length === 0, "plateau libre");
+          first.click();
+          second.click();
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+  },
+};

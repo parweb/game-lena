@@ -1,0 +1,301 @@
+#!/usr/bin/env bun
+// Le système de points, jeu par jeu : un pilote joue une manche parfaite (en
+// temps accéléré), ses événements sont payés par le vrai barème, et l'on vérifie
+// que
+//   - tout ce que le jeu signale est payé (aucun garde-fou atteint) ;
+//   - la manche se termine par une victoire payée ;
+//   - elle rapporte ce qui est prévu pour ce jeu (scripts/perfect-runs.ts) ;
+//   - si le jeu affiche des points, ce sont ceux de l'application.
+//
+//   bun run check-points [ids de jeux...]
+import type { Page } from "puppeteer-core";
+import { games } from "../shared/catalog";
+import {
+  gamePoints,
+  newRun,
+  parseGameMessage,
+  scoreEvent,
+} from "../shared/protocol";
+import type { GameEventName } from "../shared/protocol";
+import { launchBrowser, sleep, startServer } from "./lib/browser";
+import { PERFECT_RUNS } from "./perfect-runs";
+
+const PORT = Number(process.env.CHECK_PORT) || 10195;
+// Le temps du jeu passe tant de fois plus vite que le temps réel
+const SPEED = Number(process.env.CHECK_SPEED) || 20;
+const JOBS = Number(process.env.CHECK_JOBS) || 3;
+
+interface Paid {
+  event: GameEventName;
+  points: number;
+}
+
+// Ce que l'application ferait d'un jeu : payer ses événements au barème
+interface Bank {
+  run: ReturnType<typeof newRun>;
+  paid: Paid[];
+}
+
+async function openPage(
+  browser: Awaited<ReturnType<typeof launchBrowser>>,
+  bank: () => Bank,
+): Promise<Page> {
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  await page.setViewport({ width: 1280, height: 720 });
+
+  await page.exposeFunction("__appScore", (raw: unknown) => {
+    const message = parseGameMessage(raw);
+    if (!message) return 0;
+    const scored = scoreEvent(bank().run, message);
+    bank().run = scored.run;
+    bank().paid.push({ event: message.event, points: scored.points });
+    return scored.points;
+  });
+
+  await page.evaluateOnNewDocument(
+    (speed: number, pointsType: string) => {
+      // --- Temps accéléré : installé avant le kit, qui s'appuie dessus ---
+      const realSetTimeout = window.setTimeout.bind(window);
+      const realSetInterval = window.setInterval.bind(window);
+      const realNow = performance.now.bind(performance);
+      const realDateNow = Date.now.bind(Date);
+      const startNow = realNow();
+      const startDate = realDateNow();
+      window.setTimeout = ((
+        handler: TimerHandler,
+        delay?: number,
+        ...args: unknown[]
+      ) =>
+        realSetTimeout(
+          handler,
+          (Number(delay) || 0) / speed,
+          ...args,
+        )) as typeof window.setTimeout;
+      window.setInterval = ((
+        handler: TimerHandler,
+        delay?: number,
+        ...args: unknown[]
+      ) =>
+        realSetInterval(
+          handler,
+          Math.max(1, (Number(delay) || 0) / speed),
+          ...args,
+        )) as typeof window.setInterval;
+      performance.now = () => startNow + (realNow() - startNow) * speed;
+      Date.now = () =>
+        Math.round(startDate + (realDateNow() - startDate) * speed);
+      // Une image toutes les 4 ms : un jeu animé avance aussi vite que possible
+      const frames = new Map<number, number>();
+      let frameId = 0;
+      window.requestAnimationFrame = (callback) => {
+        const id = ++frameId;
+        frames.set(
+          id,
+          realSetTimeout(() => {
+            frames.delete(id);
+            callback(performance.now());
+          }, 4),
+        );
+        return id;
+      };
+      window.cancelAnimationFrame = (id) => {
+        clearTimeout(frames.get(id));
+        frames.delete(id);
+      };
+      // Les animations CSS ne font pas attendre non plus
+      document.addEventListener("DOMContentLoaded", () => {
+        const style = document.createElement("style");
+        style.textContent =
+          "*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important}";
+        document.head.appendChild(style);
+      });
+
+      // --- L'application : chaque événement est payé au barème, et le jeu en est informé ---
+      window.addEventListener("message", (event) => {
+        if (event.data?.type !== "GAME_EVENT") return;
+        (window as any).__appScore(event.data).then((points: number) => {
+          if (points > 0) {
+            window.postMessage({ type: pointsType, points }, location.origin);
+          }
+        });
+      });
+
+      // --- De quoi écrire un pilote ---
+      const wait = (ms: number) =>
+        new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+      (window as any).__play = {
+        wait,
+        async until(test: () => unknown, what: string, timeout = 60000) {
+          const started = performance.now();
+          while (!test()) {
+            if (performance.now() - started > timeout) {
+              throw new Error("attendu en vain : " + what);
+            }
+            await wait(40);
+          }
+        },
+      };
+    },
+    SPEED,
+    gamePoints(0).type,
+  );
+  return page;
+}
+
+interface Result {
+  id: string;
+  problems: string[];
+  counts: Partial<Record<GameEventName, number>>;
+  points: number;
+  shown?: string;
+  seconds: number;
+}
+
+async function checkPoints(
+  page: Page,
+  base: string,
+  id: string,
+  bank: Bank,
+): Promise<Result> {
+  const started = Date.now();
+  const problems: string[] = [];
+  const perfect = PERFECT_RUNS[id]!;
+  const onError = (error: unknown) => {
+    problems.push(`erreur JavaScript : ${error}`);
+  };
+  page.on("pageerror", onError);
+
+  await page.goto(`${base}/games/${id}.html`, { waitUntil: "load" });
+  try {
+    await Promise.race([
+      page.evaluate(`(${perfect.play})(window.__play)`),
+      sleep(60000).then(() => {
+        throw new Error("manche non terminée en 60 s");
+      }),
+    ]);
+  } catch (error) {
+    problems.push(`pilote interrompu : ${String(error).split("\n")[0]}`);
+  }
+  // Les derniers événements finissent d'être payés
+  await sleep(200);
+
+  const paid = bank.paid;
+  const counts: Partial<Record<GameEventName, number>> = {};
+  for (const { event } of paid) counts[event] = (counts[event] ?? 0) + 1;
+  const points = paid.reduce((sum, entry) => sum + entry.points, 0);
+
+  // Tout ce que le jeu signale est payé
+  const unpaid = paid.filter(
+    (entry) => entry.event !== "GAME_STARTED" && entry.points === 0,
+  );
+  if (unpaid.length > 0) {
+    const names = [...new Set(unpaid.map((entry) => entry.event))].join(", ");
+    problems.push(
+      `${unpaid.length} événement(s) signalé(s) mais non payé(s) : ${names}`,
+    );
+  }
+  // La manche se termine par une victoire payée
+  if (
+    !paid.some((entry) => entry.event === "GAME_COMPLETED" && entry.points > 0)
+  ) {
+    problems.push("la manche ne se termine pas par une victoire payée");
+  }
+  // Elle rapporte ce qui est prévu pour ce jeu
+  const [min, max] = Array.isArray(perfect.points)
+    ? perfect.points
+    : [perfect.points, perfect.points];
+  if (points < min || points > max) {
+    problems.push(
+      `la manche rapporte ${points} points, ${min === max ? min : `${min} à ${max}`} attendus`,
+    );
+  }
+  // Si le jeu affiche des points, ce sont ceux de l'application
+  let shown: string | undefined;
+  if (perfect.score) {
+    shown = await page.evaluate(
+      (selector) => document.querySelector(selector)?.textContent ?? "(absent)",
+      perfect.score,
+    );
+    const number = Number(shown.replace(/[^\d]/g, ""));
+    if (number !== points) {
+      problems.push(
+        `le jeu affiche « ${shown.trim()} » pour ${points} points crédités`,
+      );
+    }
+  }
+
+  page.off("pageerror", onError);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${base}/manifest.json`);
+  return {
+    id,
+    problems,
+    counts,
+    points,
+    shown,
+    seconds: (Date.now() - started) / 1000,
+  };
+}
+
+const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
+const ids = (
+  requested.length > 0 ? requested : games.map((game) => game.id)
+).filter((id) => PERFECT_RUNS[id]);
+const missing = (
+  requested.length > 0 ? requested : games.map((game) => game.id)
+).filter((id) => !PERFECT_RUNS[id]);
+
+const started = Date.now();
+const server = await startServer(PORT);
+const browser = await launchBrowser();
+const results: Result[] = [];
+try {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(JOBS, ids.length) }, async () => {
+      let bank: Bank = { run: newRun(), paid: [] };
+      const page = await openPage(browser, () => bank);
+      while (next < ids.length) {
+        const id = ids[next++]!;
+        bank = { run: newRun(), paid: [] };
+        results.push(
+          await checkPoints(page, server.base, id, bank).catch((error) => ({
+            id,
+            problems: [`vérification interrompue : ${error}`],
+            counts: {},
+            points: 0,
+            seconds: 0,
+          })),
+        );
+      }
+    }),
+  );
+} finally {
+  await browser.close();
+  server.stop();
+}
+
+results.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+const pad = (text: string | number, width: number) =>
+  String(text).padEnd(width);
+console.log(
+  `${pad("", 2)} ${pad("jeu", 18)} ${pad("actions", 8)} ${pad("objets", 7)} ${pad("niveaux", 8)} ${pad("succès", 7)} ${pad("points", 7)} ${pad("s", 5)}`,
+);
+for (const result of results) {
+  const { counts } = result;
+  console.log(
+    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 8)} ${pad(counts.ITEM_COLLECTED ?? 0, 7)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(counts.ACHIEVEMENT_UNLOCKED ?? 0, 7)} ${pad(result.points, 7)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
+  );
+}
+const failures = results.filter((result) => result.problems.length > 0).length;
+const seconds = ((Date.now() - started) / 1000).toFixed(1);
+if (missing.length > 0) {
+  console.log(`\n❌ sans manche parfaite : ${missing.join(", ")}`);
+}
+console.log(
+  failures === 0 && missing.length === 0
+    ? `\n✅ ${results.length} manches parfaites entièrement payées, en ${seconds} s`
+    : `\n❌ ${failures} jeu(x) en échec, ${missing.length} sans pilote, en ${seconds} s`,
+);
+process.exit(failures === 0 && missing.length === 0 ? 0 : 1);
