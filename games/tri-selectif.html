@@ -73,7 +73,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -396,9 +396,6 @@
       </div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== BANQUE D'OBJETS =====================
       const OBJECTS = [
@@ -510,8 +507,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentLevel = 0;
         starsEarned = 0;
         GameKit.start();

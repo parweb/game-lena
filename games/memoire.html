@@ -68,7 +68,7 @@
 
       /* ===================== GRILLE DE CARTES ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -253,9 +253,6 @@
       <div id="grid"></div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
@@ -304,8 +301,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentLevel = 0;
         GameKit.start();
         loadLevel(currentLevel);
@@ -479,7 +474,7 @@
 
       // ===================== RESIZE =====================
       window.addEventListener("resize", () => {
-        if (gameArea.style.display !== "none" && cards.length > 0) {
+        if (cards.length > 0) {
           // Recalculate card sizes on resize
           const level = LEVELS[currentLevel];
           const vw = window.innerWidth;
@@ -502,8 +497,6 @@
             card.style.height = cardSize + "px";
           });
         }
-
-        // Resize confetti canvas
       });
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

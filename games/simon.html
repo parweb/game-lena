@@ -80,7 +80,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -343,9 +343,6 @@
     <!-- Feedback flash -->
     <div id="feedbackFlash"></div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== AUDIO (Web Audio API) =====================
       let audioCtx = null;
@@ -467,9 +464,6 @@
 
       // ===================== DEMARRAGE =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
-
         sequence = [];
         score = 0;
         starsEarned = 0;

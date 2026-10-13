@@ -665,16 +665,13 @@
     confettiCanvas.height = window.innerHeight;
   }
 
-  // Le canvas du jeu s'il en déclare un (#confettiCanvas), sinon un canvas plein écran
+  // Un canvas plein écran, par-dessus le jeu et son bilan : aucun jeu n'a à le déclarer
   function prepareConfettiCanvas() {
     if (confettiCanvas) return;
-    confettiCanvas = document.getElementById("confettiCanvas");
-    if (!confettiCanvas) {
-      confettiCanvas = document.createElement("canvas");
-      confettiCanvas.style.cssText =
-        "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300";
-      document.body.appendChild(confettiCanvas);
-    }
+    confettiCanvas = document.createElement("canvas");
+    confettiCanvas.style.cssText =
+      "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300";
+    document.body.appendChild(confettiCanvas);
     confettiContext = confettiCanvas.getContext("2d");
     window.addEventListener("resize", sizeConfettiCanvas);
   }

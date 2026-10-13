@@ -73,7 +73,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: block;
         position: fixed;
         inset: 0;
         top: 50px;
@@ -310,9 +310,6 @@
     <!-- Zone de jeu -->
     <div id="gameArea"></div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== WEB AUDIO =====================
       let audioCtx = null;
@@ -441,8 +438,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "block";
         currentLevel = 0;
         GameKit.start();
         loadLevel(currentLevel);

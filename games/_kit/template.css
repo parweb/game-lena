@@ -1,7 +1,7 @@
 /*
  * Game Lena - Kit de jeu : gabarit des jeux à écrans
  *
- * Barre de score, boutons et confettis des jeux bâtis
+ * Page, barre de score et boutons des jeux bâtis
  * sur le même gabarit. À inclure après kit.css, avant la feuille du jeu :
  *   <link rel="stylesheet" href="_kit/template.css" />
  *
@@ -81,7 +81,7 @@ body {
   left: 0;
   right: 0;
   z-index: 50;
-  display: none;
+  display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 20px;
@@ -108,11 +108,4 @@ body {
   justify-content: center;
   margin-top: var(--kit-buttons-margin, 15px);
   flex-wrap: wrap;
-}
-
-#confettiCanvas {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
 }

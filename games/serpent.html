@@ -76,7 +76,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -251,9 +251,6 @@
       </div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== CONSTANTS =====================
       const GRID_SIZE = 20;
@@ -327,8 +324,6 @@
 
       // ===================== START GAME =====================
       function startGame() {
-        hudEl.style.display = "flex";
-        gameArea.style.display = "flex";
         if (window.matchMedia("(pointer: coarse)").matches) {
           controlsEl.style.display = "grid";
         }

@@ -105,7 +105,7 @@
         left: 0;
         right: 0;
         z-index: 40;
-        display: none;
+        display: flex;
         justify-content: center;
         align-items: center;
         padding: 15px 20px;
@@ -268,7 +268,7 @@
         left: 50%;
         transform: translateX(-50%);
         z-index: 45;
-        display: none;
+        display: flex;
         gap: 8px;
         justify-content: center;
       }
@@ -344,9 +344,6 @@
 
     <!-- Zone des vies -->
     <div id="livesArea"></div>
-
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
 
     <script>
       // ===================== BANQUE DE MOTS =====================
@@ -453,10 +450,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        targetWordArea.style.display = "flex";
-        livesArea.style.display = "flex";
-
         currentWordIndex = 0;
         totalLettersCaught = 0;
         wordsCompleted = 0;

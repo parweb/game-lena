@@ -80,7 +80,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -295,9 +295,6 @@
     <!-- Completed banner -->
     <div id="completedBanner">🏆 Champion ! 5 victoires !</div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== WINNING COMBINATIONS =====================
       const WIN_COMBOS = [
@@ -361,13 +358,10 @@
 
       // ===================== DEMARRAGE =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         playerScore = 0;
         computerScore = 0;
         drawCount = 0;
         gameCompleted = false;
-        completedBanner.style.display = "none";
         updateScores();
         GameKit.start();
         buildGrid();
@@ -682,27 +676,25 @@
 
       // ===================== RESIZE =====================
       window.addEventListener("resize", () => {
-        if (gameArea.style.display !== "none") {
-          // Save state
-          const savedBoard = [...board];
-          const savedActive = gameActive;
+        // Save state
+        const savedBoard = [...board];
+        const savedActive = gameActive;
 
-          buildGrid();
+        buildGrid();
 
-          // Restore state
-          board = savedBoard;
-          gameActive = savedActive;
+        // Restore state
+        board = savedBoard;
+        gameActive = savedActive;
 
-          board.forEach((val, i) => {
-            if (val !== null) {
-              const cell = gridEl.children[i];
-              cell.classList.add("taken");
-              const sym = cell.querySelector(".symbol");
-              sym.textContent = val === PLAYER ? "❌" : "⭕";
-              sym.className = "symbol show " + (val === PLAYER ? "x" : "o");
-            }
-          });
-        }
+        board.forEach((val, i) => {
+          if (val !== null) {
+            const cell = gridEl.children[i];
+            cell.classList.add("taken");
+            const sym = cell.querySelector(".symbol");
+            sym.textContent = val === PLAYER ? "❌" : "⭕";
+            sym.className = "symbol show " + (val === PLAYER ? "x" : "o");
+          }
+        });
       });
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

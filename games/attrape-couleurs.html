@@ -60,7 +60,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: block;
         position: fixed;
         inset: 0;
         padding-top: 55px;
@@ -258,9 +258,6 @@
     <!-- Zone de jeu -->
     <div id="gameArea"></div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== COULEURS =====================
       const COLORS = [
@@ -401,9 +398,6 @@
       // ===================== DEMARRAGE =====================
       function startGame() {
         initAudio();
-        hud.style.display = "flex";
-        gameArea.style.display = "block";
-        colorWord.style.display = "block";
         currentLevel = 0;
         GameKit.start();
         loadLevel(currentLevel);

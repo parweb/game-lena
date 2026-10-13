@@ -69,7 +69,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -140,9 +140,6 @@
       <canvas id="mazeCanvas"></canvas>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== CONFIGURATION DES NIVEAUX =====================
       // Each level: rows x cols for the maze grid
@@ -187,8 +184,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentLevel = 0;
         GameKit.start();
         loadLevel(currentLevel);
@@ -487,8 +482,6 @@
 
       // ===================== GESTION DU CLAVIER =====================
       document.addEventListener("keydown", function (e) {
-        if (gameArea.style.display === "none") return;
-
         let toR = playerRow;
         let toC = playerCol;
 
@@ -619,7 +612,7 @@
 
       // ===================== RESIZE =====================
       window.addEventListener("resize", function () {
-        if (gameArea.style.display !== "none" && maze.length > 0) {
+        if (maze.length > 0) {
           sizeMaze();
           drawMaze();
         }

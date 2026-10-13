@@ -72,7 +72,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -435,9 +435,6 @@
       <div class="keyboard" id="keyboard"></div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== BANQUE DE MOTS =====================
       const WORD_BANK = [
@@ -563,8 +560,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         wordsCompleted = 0;
         totalErrors = 0;
         usedWords.clear();

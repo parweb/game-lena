@@ -58,6 +58,15 @@ describe("conventions des jeux", () => {
     // jeux en avaient sous un autre nom (spawnConfetti, .confetti)
     expect(offenders(/function \w*confetti/i)).toEqual([]);
     expect(offenders(/^\s*\.confetti\b[^{};]*\{/m)).toEqual([]);
+    // Ni canvas : celui des confettis est créé par le kit
+    expect(offenders(/confettiCanvas/)).toEqual([]);
+  });
+
+  test("aucun jeu ne montre lui-même sa barre de score", () => {
+    // Le jeu démarre à l'ouverture : la barre du gabarit est là d'emblée
+    expect(offenders(/hud(?:El)?\.style\.display = "flex"/)).toEqual([
+      "quiz-animaux",
+    ]);
   });
 
   test("aucun jeu ne réécrit les petits outils du kit", () => {

@@ -67,7 +67,7 @@
 
       /* ===================== GRILLE DU TAQUIN ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -176,9 +176,6 @@
       <div id="gridContainer"></div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== COULEURS DES PIECES =====================
       const TILE_COLORS = [
@@ -231,8 +228,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentLevel = 0;
         GameKit.start();
         loadLevel(currentLevel);
@@ -557,10 +552,7 @@
 
       // ===================== RESIZE =====================
       window.addEventListener("resize", () => {
-        if (
-          gameArea.style.display !== "none" &&
-          Object.keys(tiles).length > 0
-        ) {
+        if (Object.keys(tiles).length > 0) {
           computeTileSize();
           const containerSize = tileSize * gridSize + gap * (gridSize + 1);
           gridContainer.style.width = containerSize + "px";

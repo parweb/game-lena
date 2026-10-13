@@ -82,7 +82,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -367,9 +367,6 @@
       <div id="pianoContainer"></div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== ANIMAUX / NOTES =====================
       const ANIMALS = [
@@ -542,8 +539,6 @@
       // ===================== DEMARRAGE =====================
       function startGame() {
         initAudio();
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentLevel = 0;
         starsEarned = 0;
         totalErrors = 0;

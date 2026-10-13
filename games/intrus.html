@@ -69,7 +69,7 @@
 
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -291,9 +291,6 @@
       <div id="feedback"></div>
     </div>
 
-    <!-- Canvas confettis -->
-    <canvas id="confettiCanvas"></canvas>
-
     <script>
       // ===================== QUESTIONS =====================
       // Each question: { category, categoryName, items (3 correct), intrus, explanation }
@@ -498,8 +495,6 @@
 
       // ===================== START GAME =====================
       function startGame() {
-        hud.style.display = "flex";
-        gameArea.style.display = "flex";
         currentQuestion = 0;
         score = 0;
         errors = 0;
