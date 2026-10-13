@@ -439,8 +439,6 @@
           "Yes! Tout le carnaval applaudit ton doigt magique.",
         ];
 
-        let audioContext = null;
-
         const state = {
           width: window.innerWidth,
           height: window.innerHeight,
@@ -711,7 +709,7 @@
             ROUND_MESSAGES[Math.floor(Math.random() * ROUND_MESSAGES.length)],
           );
           missionText.textContent = "Wouhouuu! Parade validée.";
-          playRoundSound();
+          GameKit.audio.level();
 
           for (let i = 0; i < 7; i++) {
             createBurst(
@@ -735,50 +733,17 @@
           }, 1150);
         }
 
-        function ensureAudioContext() {
-          if (!audioContext) {
-            audioContext = GameKit.audio.context();
-          }
-
-          if (audioContext.state === "suspended") {
-            audioContext.resume();
-          }
-
-          return audioContext;
-        }
-
-        function playTone(frequency, duration, type, volume, when = 0) {
-          const ac = ensureAudioContext();
-          if (!ac) {
-            return;
-          }
-
-          const startTime = ac.currentTime + when;
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-
-          osc.type = type;
-          osc.frequency.setValueAtTime(frequency, startTime);
-
-          gain.gain.setValueAtTime(volume, startTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-          osc.connect(gain);
-          gain.connect(GameKit.audio.output);
-
-          osc.start(startTime);
-          osc.stop(startTime + duration);
-        }
-
+        // Un point de passage : deux notes brèves
         function playCheckpointSound() {
-          playTone(620, 0.08, "triangle", 0.12);
-          playTone(880, 0.12, "sine", 0.09, 0.07);
-        }
-
-        function playRoundSound() {
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((freq, index) => {
-            playTone(freq, 0.14, "sine", 0.09, index * 0.08);
+          GameKit.audio.tone(620, {
+            type: "triangle",
+            duration: 0.08,
+            volume: 0.12,
+          });
+          GameKit.audio.tone(880, {
+            delay: 0.07,
+            duration: 0.12,
+            volume: 0.09,
           });
         }
 
@@ -1262,14 +1227,9 @@
         window.addEventListener("pointermove", onPointerMove, {
           passive: true,
         });
-        window.addEventListener(
-          "pointerdown",
-          (event) => {
-            ensureAudioContext();
-            onPointerMove(event);
-          },
-          { passive: true },
-        );
+        window.addEventListener("pointerdown", onPointerMove, {
+          passive: true,
+        });
         window.addEventListener("resize", () => {
           resizeCanvas();
           initFloaters();
