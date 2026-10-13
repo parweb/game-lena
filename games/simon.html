@@ -68,11 +68,6 @@
         color: #2d1b4e;
       }
 
-      .btn-replay {
-        background: linear-gradient(135deg, #3742fa, #5352ed);
-        color: white;
-      }
-
       /* ===================== HUD ===================== */
 
       .hud-level {
@@ -234,57 +229,6 @@
         pointer-events: none;
       }
 
-      /* ===================== OVERLAYS ===================== */
-      #resultOverlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .result-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-        color: #2d1b4e;
-      }
-
-      .result-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-      }
-
-      .result-panel p {
-        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-        line-height: 1.5;
-        margin: 8px 0;
-      }
-
-      .result-score {
-        font-family: "Chewy", cursive;
-        font-size: clamp(2rem, 6vw, 3rem);
-        color: #3742fa;
-        margin: 10px 0;
-      }
-
-      .result-stars {
-        font-size: 2rem;
-        margin: 10px 0;
-      }
-
       /* ===================== FEEDBACK FLASH ===================== */
       #feedbackFlash {
         position: fixed;
@@ -399,17 +343,6 @@
     <!-- Feedback flash -->
     <div id="feedbackFlash"></div>
 
-    <!-- Overlay resultat -->
-    <div id="resultOverlay">
-      <div class="result-panel">
-        <h2 id="resultTitle">Bravo !</h2>
-        <div class="result-stars" id="resultStars"></div>
-        <div class="result-score" id="resultScore">0</div>
-        <p id="resultMessage"></p>
-        <div class="buttons-row" id="resultButtons"></div>
-      </div>
-    </div>
-
     <!-- Canvas confettis -->
     <canvas id="confettiCanvas"></canvas>
 
@@ -499,6 +432,16 @@
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu. `score` compte les séquences réussies.
       let points = 0;
+      // La palette des confettis du jeu
+      const CONFETTI = [
+        "#ff4757",
+        "#ffa502",
+        "#2ed573",
+        "#3742fa",
+        "#ff6bd6",
+        "#5352ed",
+        "#ffcc5c",
+      ];
       GameKit.onStars((earned) => {
         points += earned;
         updateHUD();
@@ -516,7 +459,6 @@
       const scoreLabel = document.getElementById("scoreLabel");
       const centerScore = document.getElementById("centerScore");
       const feedbackFlash = document.getElementById("feedbackFlash");
-      const resultOverlay = document.getElementById("resultOverlay");
 
       const buttons = {};
       COLORS.forEach((c) => {
@@ -539,7 +481,6 @@
       }
 
       function restartGame() {
-        resultOverlay.style.display = "none";
         sequence = [];
         score = 0;
         points = 0;
@@ -663,44 +604,18 @@
       // ===================== VICTOIRE =====================
       function onGameWon() {
         playVictoryMelody();
-        GameKit.win();
-
-        document.getElementById("resultTitle").textContent = "Champion !";
-        document.getElementById("resultStars").textContent = "⭐⭐⭐";
-        document.getElementById("resultScore").textContent =
-          score + " / " + MAX_SEQUENCE;
-        document.getElementById("resultMessage").textContent =
-          "Tu as reproduit toutes les séquences ! Quelle mémoire !";
-
-        const buttonsEl = document.getElementById("resultButtons");
-        buttonsEl.innerHTML = "";
-
-        const restartBtn = document.createElement("button");
-        restartBtn.className = "btn btn-replay";
-        restartBtn.textContent = "Rejouer";
-        restartBtn.onclick = restartGame;
-        buttonsEl.appendChild(restartBtn);
-
-        resultOverlay.style.display = "flex";
-        GameKit.confetti({
-          colors: [
-            "#ff4757",
-            "#ffa502",
-            "#2ed573",
-            "#3742fa",
-            "#ff6bd6",
-            "#5352ed",
-            "#ffcc5c",
-          ],
+        GameKit.gameEnd({
+          won: true,
+          message: "Tu as reproduit toutes les séquences ! Quelle mémoire !",
+          rating: 3,
+          score: score + " / " + MAX_SEQUENCE,
+          confetti: { colors: CONFETTI },
+          replay: restartGame,
         });
       }
 
       // ===================== GAME OVER =====================
       function onGameOver() {
-        let stars = 1;
-        if (score >= 7) stars = 3;
-        else if (score >= 4) stars = 2;
-
         let encouragement;
         if (score === 0) {
           encouragement = "C'est pas grave, essaie encore !";
@@ -712,38 +627,15 @@
           encouragement = "Presque parfait ! Encore un effort !";
         }
 
-        document.getElementById("resultTitle").textContent =
-          score === 0 ? "Oh non !" : "Bien joué !";
-        document.getElementById("resultStars").textContent =
-          "⭐".repeat(stars) + "☆".repeat(3 - stars);
-        document.getElementById("resultScore").textContent =
-          score + " / " + MAX_SEQUENCE;
-        document.getElementById("resultMessage").textContent = encouragement;
-
-        const buttonsEl = document.getElementById("resultButtons");
-        buttonsEl.innerHTML = "";
-
-        const restartBtn = document.createElement("button");
-        restartBtn.className = "btn btn-restart";
-        restartBtn.textContent = "Recommencer";
-        restartBtn.onclick = restartGame;
-        buttonsEl.appendChild(restartBtn);
-
-        resultOverlay.style.display = "flex";
-
-        if (score >= 4) {
-          GameKit.confetti({
-            colors: [
-              "#ff4757",
-              "#ffa502",
-              "#2ed573",
-              "#3742fa",
-              "#ff6bd6",
-              "#5352ed",
-              "#ffcc5c",
-            ],
-          });
-        }
+        GameKit.gameEnd({
+          title: score === 0 ? "Oh non !" : "Bien joué !",
+          message: encouragement,
+          // Les étoiles du bilan : plus la séquence était longue, plus il y en a
+          rating: score >= 7 ? 3 : score >= 4 ? 2 : 1,
+          score: score + " / " + MAX_SEQUENCE,
+          confetti: score >= 4 && { colors: CONFETTI },
+          replay: restartGame,
+        });
       }
 
       // ===================== ENABLE / DISABLE =====================

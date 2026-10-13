@@ -300,18 +300,18 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 10,
     levels: 2,
     score: "#scoreLabel",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let round = 1; round <= MAX_SEQUENCE; round++) {
         await until(() => isPlayerTurn && sequence.length === round, "tour " + round);
         for (const color of [...sequence]) playerPress(color);
       }
-      await until(() => getComputedStyle(resultOverlay).display !== "none", "résultat");
+      await result("résultat");
     }`,
     poor: {
-      play: `async ({ until }) => {
+      play: `async ({ until, result }) => {
         await until(() => isPlayerTurn, "tour du joueur");
         playerPress(COLORS.find((color) => color !== sequence[0]));
-        await until(() => getComputedStyle(resultOverlay).display !== "none", "résultat");
+        await result("résultat");
       }`,
     },
   },
