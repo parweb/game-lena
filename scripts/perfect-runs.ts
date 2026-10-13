@@ -227,7 +227,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         for (let index = 0; index < LEVELS[level].count; index++) {
           await until(
             () =>
-              currentLevel === level &&
+              GameKit.level - 1 === level &&
               currentObjectIndex === index &&
               !lockBoard &&
               currentObjects.length === LEVELS[level].count,
@@ -239,7 +239,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
         await until(
-          () => level === LEVELS.length - 1 || currentLevel === level + 1,
+          () => level === LEVELS.length - 1 || GameKit.level - 1 === level + 1,
           "niveau suivant",
         );
       }
@@ -267,7 +267,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     play: async ({ until, wait, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
-          () => currentLevel === level && gameRunning,
+          () => GameKit.level - 1 === level && gameRunning,
           "niveau " + (level + 1),
         );
         while (gameRunning && score < LEVELS[level].goal) {
@@ -352,7 +352,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
           await until(
             () =>
-              currentLevel === level &&
+              GameKit.level - 1 === level &&
               currentSequenceIndex === melody &&
               isListening &&
               !isPlaying,
@@ -362,7 +362,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
         await until(
-          () => level === LEVELS.length - 1 || currentLevel === level + 1,
+          () => level === LEVELS.length - 1 || GameKit.level - 1 === level + 1,
           "niveau suivant",
         );
       }
@@ -550,7 +550,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
           () =>
-            currentLevel === level &&
+            GameKit.level - 1 === level &&
             maze.length === LEVELS[level].rows &&
             playerRow === 0 &&
             playerCol === 0 &&
@@ -603,7 +603,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         if (level === 0) loadLevel(0);
         await until(
           () =>
-            currentLevel === level &&
+            GameKit.level - 1 === level &&
             gridSize === LEVELS[level].size &&
             moveCount === 0,
           "puzzle " + (level + 1),

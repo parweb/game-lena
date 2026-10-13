@@ -128,7 +128,7 @@
         <span class="hud-icon">⏱️</span>
         <span id="timer">0:00</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">👣</span>
         <span id="moves">0 pas</span>
@@ -156,7 +156,6 @@
       const STAR_EMOJI = "⭐";
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let maze = []; // 2D array of cell objects
       let playerRow = 0;
       let playerCol = 0;
@@ -180,14 +179,6 @@
       const ctx = mazeCanvas.getContext("2d");
       const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
-      const levelBadge = document.getElementById("levelBadge");
-
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentLevel = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
 
       // ===================== GENERATION DU LABYRINTHE (DFS) =====================
       function generateMaze(rows, cols) {
@@ -289,7 +280,6 @@
         starCells = placeStars(level.rows, level.cols, starCount);
         starsCollected = 0;
 
-        levelBadge.textContent = level.label;
         updateHUD();
         sizeMaze();
         drawMaze();
@@ -298,7 +288,7 @@
 
       // ===================== DIMENSIONNEMENT DU CANVAS =====================
       function sizeMaze() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         const vw = window.innerWidth;
         const vh = window.innerHeight - 70; // minus HUD
         const padding = 30;
@@ -325,7 +315,7 @@
 
       // ===================== DESSIN DU LABYRINTHE =====================
       function drawMaze() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         const rows = level.rows;
         const cols = level.cols;
 
@@ -416,7 +406,7 @@
 
       // ===================== MOUVEMENT DU JOUEUR =====================
       function canMove(fromR, fromC, toR, toC) {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         if (toR < 0 || toR >= level.rows || toC < 0 || toC >= level.cols)
           return false;
 
@@ -554,15 +544,13 @@
 
       // ===================== NIVEAU TERMINE =====================
       function onLevelComplete() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         // Les étoiles du bilan : plus le chemin est direct, plus il y en a. Le plus
         // court fait à peu près une largeur et une hauteur de labyrinthe.
         const ratio = (level.rows + level.cols) / moveCount;
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           message:
-            currentLevel + 1 === LEVELS.length
+            GameKit.level === LEVELS.length
               ? "Tu as traversé tous les labyrinthes !"
               : undefined,
           rating: ratio >= 0.7 ? 3 : ratio >= 0.4 ? 2 : 1,
@@ -581,9 +569,6 @@
               "#ff914d",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => loadLevel((currentLevel = 0)),
         });
       }
 
@@ -618,8 +603,12 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

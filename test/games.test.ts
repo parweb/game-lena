@@ -46,9 +46,15 @@ describe("conventions des jeux", () => {
     expect(offenders(/safeGameEvent|typeof GameKit|window\.GameKit/)).toEqual(
       [],
     );
+    // Chaque jeu se déclare au kit, qui tient la partie (ou, le temps de les
+    // faire passer tous, ouvre lui-même sa manche)
     expect(
       sources
-        .filter(({ html }) => !html.includes("GameKit.start()"))
+        .filter(
+          ({ html }) =>
+            !html.includes("GameKit.game({") &&
+            !html.includes("GameKit.start()"),
+        )
         .map(({ id }) => id),
     ).toEqual([]);
   });

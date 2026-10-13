@@ -294,7 +294,7 @@
         <span class="hud-icon">⏱️</span>
         <span id="timer">0:00</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">✅</span>
         <span id="pairsFound">0 / 3</span>
@@ -337,7 +337,6 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let selectedObject = null;
       let matchedCount = 0;
       let totalCount = 0;
@@ -355,14 +354,6 @@
       const timerEl = document.getElementById("timer");
       const pairsFoundEl = document.getElementById("pairsFound");
       const errorsEl = document.getElementById("errors");
-      const levelBadge = document.getElementById("levelBadge");
-
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentLevel = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
@@ -385,7 +376,6 @@
         const shuffledShadows = GameKit.shuffle([...levelEmojis]);
 
         // Update HUD
-        levelBadge.textContent = level.label;
         updateHUD();
 
         // Build objects row
@@ -477,10 +467,8 @@
       // ===================== NIVEAU TERMINE =====================
       function onLevelComplete() {
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           message:
-            currentLevel + 1 === LEVELS.length
+            GameKit.level === LEVELS.length
               ? "Tu as retrouvé toutes les ombres !"
               : undefined,
           // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
@@ -500,9 +488,6 @@
               "#ff914d",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => loadLevel((currentLevel = 0)),
         });
       }
 
@@ -530,8 +515,12 @@
         errorsEl.textContent = errorCount;
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

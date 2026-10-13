@@ -353,7 +353,7 @@
         <span class="hud-icon">🎵</span>
         <span id="sequenceNum">1 / 5</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span id="score">0</span>
@@ -393,7 +393,6 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let currentSequenceIndex = 0;
       let currentSequence = [];
       let playerInput = [];
@@ -418,7 +417,6 @@
       const statusMessage = document.getElementById("statusMessage");
       const sequenceIndicator = document.getElementById("sequenceIndicator");
       const pianoContainer = document.getElementById("pianoContainer");
-      const levelBadge = document.getElementById("levelBadge");
       const sequenceNumEl = document.getElementById("sequenceNum");
       const scoreEl = document.getElementById("score");
 
@@ -536,17 +534,6 @@
         });
       }
 
-      // ===================== DEMARRAGE =====================
-      function startGame() {
-        initAudio();
-        currentLevel = 0;
-        starsEarned = 0;
-        totalErrors = 0;
-        buildPiano();
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
-
       // ===================== CHARGEMENT NIVEAU =====================
       function loadLevel(levelIndex) {
         clearSequenceTimers();
@@ -554,7 +541,6 @@
         currentSequenceIndex = 0;
         levelErrors = 0;
 
-        levelBadge.textContent = level.label;
         updateHUD();
 
         // Generer et jouer la premiere sequence
@@ -563,7 +549,7 @@
 
       // ===================== GENERATION DE SEQUENCE =====================
       function generateSequence() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         let length;
         if (level.seqLength) {
           length = level.seqLength;
@@ -675,7 +661,7 @@
       // ===================== SEQUENCE REUSSIE =====================
       function onSequenceComplete() {
         currentSequenceIndex++;
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
 
         playSuccessSound();
         setStatus("Bravo ! Super !", "success");
@@ -757,7 +743,7 @@
 
       // ===================== HUD =====================
       function updateHUD() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         sequenceNumEl.textContent =
           Math.min(currentSequenceIndex + 1, level.totalSequences) +
           " / " +
@@ -770,8 +756,8 @@
         isListening = false;
         disableKeys(true);
 
-        const level = LEVELS[currentLevel];
-        const last = currentLevel + 1 === LEVELS.length;
+        const level = LEVELS[GameKit.level - 1];
+        const last = GameKit.level === LEVELS.length;
         if (last) {
           playWinSound();
         } else {
@@ -779,8 +765,6 @@
         }
 
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           message: last
             ? "Tu as terminé tous les niveaux ! Tu es un vrai musicien !"
             : level.label + " terminé ! Prêt pour des mélodies plus longues ?",
@@ -805,18 +789,22 @@
               "#FF6BD6",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => {
-            starsEarned = 0;
-            totalErrors = 0;
-            loadLevel((currentLevel = 0));
-          },
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      initAudio();
+      buildPiano();
+
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        reset() {
+          starsEarned = 0;
+          totalErrors = 0;
+        },
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

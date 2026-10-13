@@ -479,7 +479,6 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let currentObjects = [];
       let currentObjectIndex = 0;
       // Points crédités par l'application depuis le début de la partie : le jeu
@@ -504,14 +503,6 @@
       const scoreEl = document.getElementById("score");
       const progressEl = document.getElementById("progress");
       const levelBadge = document.getElementById("levelBadge");
-
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentLevel = 0;
-        starsEarned = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
 
       GameKit.onStars((earned) => {
         starsEarned += earned;
@@ -565,7 +556,7 @@
         updateHUD();
 
         // Start timer if timed level
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         if (level.timePerItem > 0) {
           startItemTimer(level.timePerItem);
         }
@@ -707,12 +698,10 @@
       // ===================== NIVEAU TERMINE =====================
       function onLevelComplete() {
         clearItemTimer();
-        const last = currentLevel + 1 === LEVELS.length;
+        const last = GameKit.level === LEVELS.length;
         const total = currentObjects.length;
         const ratio = correctCount / total;
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           // Un niveau n'est réussi qu'avec au moins la moitié des objets bien triés
           unpaid: correctCount * 2 < total,
           title: last
@@ -720,7 +709,8 @@
             : "🎉 Super trieur ! 🎉",
           message: last
             ? "Tu es un vrai héros de la planète !"
-            : LEVELS[currentLevel].label + " terminé ! Prêt pour la suite ?",
+            : LEVELS[GameKit.level - 1].label +
+              " terminé ! Prêt pour la suite ?",
           note: ECO_MESSAGES[Math.floor(Math.random() * ECO_MESSAGES.length)],
           rating: ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1,
           stats: [
@@ -738,17 +728,18 @@
               "#ffd700",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => {
-            starsEarned = 0;
-            loadLevel((currentLevel = 0));
-          },
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        reset() {
+          starsEarned = 0;
+        },
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

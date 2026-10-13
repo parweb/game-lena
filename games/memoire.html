@@ -237,7 +237,7 @@
         <span class="hud-icon">⏱️</span>
         <span id="timer">0:00</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">👆</span>
         <span id="moves">0 coups</span>
@@ -280,7 +280,6 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let cards = [];
       let flippedCards = [];
       let matchedPairs = 0;
@@ -297,14 +296,6 @@
       const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
       const pairsFoundEl = document.getElementById("pairsFound");
-      const levelBadge = document.getElementById("levelBadge");
-
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentLevel = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
@@ -319,7 +310,6 @@
         lockBoard = false;
 
         // Update HUD
-        levelBadge.textContent = level.label;
         updateHUD();
 
         // Pick emojis
@@ -435,16 +425,11 @@
         // Les étoiles du bilan : moins il a fallu de coups, plus il y en a
         const ratio = totalPairs / moveCount;
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           rating: ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1,
           stats: [
             [GameKit.formatTime(timerSeconds), "Temps"],
             [moveCount, "Coups"],
           ],
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => loadLevel((currentLevel = 0)),
         });
       }
 
@@ -476,7 +461,7 @@
       window.addEventListener("resize", () => {
         if (cards.length > 0) {
           // Recalculate card sizes on resize
-          const level = LEVELS[currentLevel];
+          const level = LEVELS[GameKit.level - 1];
           const vw = window.innerWidth;
           const vh = window.innerHeight - 70;
           const maxCardW = Math.min(
@@ -499,8 +484,12 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

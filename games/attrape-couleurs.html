@@ -245,7 +245,7 @@
         <span class="hud-icon">⏱️</span>
         <span id="timer">0:45</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">🎯</span>
         <span id="score">0 / 10</span>
@@ -297,7 +297,6 @@
       const LEVEL_TIME = 45;
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let score = 0;
       let timeLeft = LEVEL_TIME;
       let timerInterval = null;
@@ -314,7 +313,6 @@
       const colorWord = document.getElementById("colorWord");
       const timerEl = document.getElementById("timer");
       const scoreEl = document.getElementById("score");
-      const levelBadge = document.getElementById("levelBadge");
 
       // ===================== AUDIO =====================
       function initAudio() {
@@ -395,14 +393,6 @@
         }
       }
 
-      // ===================== DEMARRAGE =====================
-      function startGame() {
-        initAudio();
-        currentLevel = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
-
       // ===================== CHARGEMENT NIVEAU =====================
       function loadLevel(levelIndex) {
         const level = LEVELS[levelIndex];
@@ -418,7 +408,6 @@
         pickNewTarget();
 
         // HUD
-        levelBadge.textContent = level.label;
         updateHUD();
 
         // Nettoyer les bulles precedentes
@@ -468,7 +457,7 @@
       function spawnBubble() {
         if (!gameRunning) return;
 
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         // Une bulle sur deux est de la couleur demandée. Tirée au hasard parmi
         // six couleurs, il n'en passait pas assez pour atteindre l'objectif :
         // même sans en rater une, le niveau 3 ne pouvait pas être gagné.
@@ -556,7 +545,7 @@
           updateHUD();
 
           // Verifier objectif
-          const level = LEVELS[currentLevel];
+          const level = LEVELS[GameKit.level - 1];
           if (score >= level.goal) {
             onLevelComplete(true);
           } else if (score % 5 === 0) {
@@ -636,7 +625,7 @@
 
           if (timeLeft <= 0) {
             // Temps ecoule
-            const level = LEVELS[currentLevel];
+            const level = LEVELS[GameKit.level - 1];
             if (score >= level.goal) {
               onLevelComplete(true);
             } else {
@@ -668,7 +657,7 @@
 
       // ===================== HUD =====================
       function updateHUD() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         scoreEl.textContent = score + " / " + level.goal;
         timerEl.textContent = GameKit.formatTime(timeLeft);
       }
@@ -677,13 +666,11 @@
       function onLevelComplete(success) {
         stopGame();
 
-        const level = LEVELS[currentLevel];
-        const last = currentLevel + 1 === LEVELS.length;
+        const level = LEVELS[GameKit.level - 1];
+        const last = GameKit.level === LEVELS.length;
         if (success) playSound(last ? "win" : "levelup");
 
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           // Le temps est écoulé avant le compte : le niveau est à refaire
           lost: !success,
           title: success ? undefined : "Temps écoulé !",
@@ -713,14 +700,17 @@
               "#FF6BD6",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => loadLevel((currentLevel = 0)),
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      initAudio();
+
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>

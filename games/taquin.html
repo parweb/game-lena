@@ -164,7 +164,7 @@
         <span class="hud-icon">⏱️</span>
         <span id="timer">0:00</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">👆</span>
         <span id="moves">0 coups</span>
@@ -205,7 +205,6 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentLevel = 0;
       let gridSize = 3;
       let board = []; // board[row][col] = tile number (0 = empty)
       let emptyRow = 0;
@@ -224,14 +223,6 @@
       const gridContainer = document.getElementById("gridContainer");
       const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
-      const levelBadge = document.getElementById("levelBadge");
-
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentLevel = 0;
-        GameKit.start();
-        loadLevel(currentLevel);
-      }
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
@@ -242,7 +233,6 @@
         isAnimating = false;
         tiles = {};
 
-        levelBadge.textContent = level.label;
         updateHUD();
 
         // Initialize solved board
@@ -501,10 +491,9 @@
       // ===================== NIVEAU TERMINE =====================
       function onLevelComplete() {
         // Les étoiles du bilan : moins il a fallu de coups, plus il y en a
-        const ratio = (LEVELS[currentLevel].shuffleMoves * 0.3) / moveCount;
+        const ratio =
+          (LEVELS[GameKit.level - 1].shuffleMoves * 0.3) / moveCount;
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           rating: ratio >= 0.6 ? 3 : ratio >= 0.35 ? 2 : 1,
           stats: [
             [GameKit.formatTime(timerSeconds), "Temps"],
@@ -521,9 +510,6 @@
               "#1abc9c",
             ],
           },
-          next: () => loadLevel(++currentLevel),
-          retry: () => loadLevel(currentLevel),
-          replay: () => loadLevel((currentLevel = 0)),
         });
       }
 
@@ -574,8 +560,12 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({
+        levels: LEVELS.length,
+        load: (level) => loadLevel(level - 1),
+      });
     </script>
   </body>
 </html>
