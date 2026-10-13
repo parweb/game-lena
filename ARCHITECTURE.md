@@ -1,11 +1,11 @@
 # Architecture
 
-Game Léna réunit deux choses : une application React, qui gère les joueurs, leurs points et la liste des jeux, et des jeux HTML autonomes qu'elle affiche dans une iframe. Un contrat partagé les relie.
+Game Léna réunit deux choses : une application React, qui gère les joueurs, leurs étoiles et la liste des jeux, et des jeux HTML autonomes qu'elle affiche dans une iframe. Un contrat partagé les relie.
 
 ```
 application (src/)                           jeu (games/<id>.html + games/_kit/)
 ┌──────────────────────────────┐            ┌─────────────────────────────┐
-│ GamePlayer                   │   iframe   │ GameAPI.levelCompleted(2)   │
+│ GamePlayer                   │   iframe   │ GameKit.levelDone(2)        │
 │   useGameMessages ◄──────────┼────────────┼── postMessage GAME_EVENT    │
 │     scoreEvent (barème)      │            │                             │
 │     awardPoints              │            │ GameKit.audio / storage     │
@@ -16,21 +16,21 @@ application (src/)                           jeu (games/<id>.html + games/_kit/)
 
 ## Dossiers
 
-| Dossier    | Contenu                                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------------- |
-| `shared/`  | Le contrat : catalogue des jeux et barème des points. Importé par l'application et les scripts |
-| `src/`     | L'application React                                                                            |
-| `games/`   | Un fichier HTML par jeu, et le kit commun dans `games/_kit/`                                   |
-| `server/`  | Le serveur Bun                                                                                 |
-| `scripts/` | Previews des jeux et vérifications dans Chrome                                                 |
-| `test/`    | Tests transverses et faux environnement navigateur pour tester les stores                      |
-| `public/`  | Previews, manifest, service worker                                                             |
+| Dossier    | Contenu                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `shared/`  | Le contrat : catalogue des jeux et barème des étoiles. Importé par l'application et les scripts |
+| `src/`     | L'application React                                                                             |
+| `games/`   | Un fichier HTML par jeu, et le kit commun dans `games/_kit/`                                    |
+| `server/`  | Le serveur Bun                                                                                  |
+| `scripts/` | Previews des jeux et vérifications dans Chrome                                                  |
+| `test/`    | Tests transverses et faux environnement navigateur pour tester les stores                       |
+| `public/`  | Previews, manifest, service worker                                                              |
 
 ## Le contrat (`shared/`)
 
 **`catalog.ts`** est le seul registre des jeux. L'id d'un jeu donne tout le reste : son fichier `games/<id>.html`, sa preview `public/previews/<id>.png`, sa route `/play/<id>`. Un id renommé garde son ancien nom dans `LEGACY_GAME_IDS`, pour que les anciens liens fonctionnent.
 
-**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu (`SHOW_HELP`, ouvrir son aide), et elle répond à chaque événement payé par les points crédités (`GAME_POINTS`) : un jeu qui affiche un score affiche ceux-là. Le détail est dans [GAMES.md](GAMES.md).
+**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS` : une partie commence, une réussite, un niveau terminé, une partie finie), valide les messages reçus (`parseGameMessage`) et contient le barème. Il est fait pour des enfants de 3 à 6 ans : une réussite donne une étoile, un niveau trois, une partie finie cinq, et rien n'est jamais retiré (`EVENT_POINTS`, `START_BONUS`, `scoreEvent` et ses garde-fous). Un jeu n'envoie pas de nombre ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu (`SHOW_HELP`, ouvrir son aide), et elle répond à chaque événement payé par les étoiles créditées (`GAME_POINTS`) : le kit les montre dans le jeu, et un jeu qui affiche un compte affiche celui-là. Le détail est dans [GAMES.md](GAMES.md).
 
 ## L'application (`src/`)
 
@@ -41,8 +41,8 @@ src/
   features/
     players/                   joueurs : store, choix du joueur, formulaire, badges
     catalog/                   liste des jeux
-    play/                      lecteur de jeu et son en-tête (aide, son, plein écran), écoute des messages, notifications de points
-    progress/                  points, défis de la semaine, séries, historique
+    play/                      lecteur de jeu et son en-tête (aide, son, plein écran), écoute des messages, notifications d'étoiles
+    progress/                  étoiles, défis de la semaine, séries, historique
     parents/                   espace parents
     onboarding/                premier lancement
   lib/                         createStore, migration, dates, sons, préférences
@@ -61,18 +61,18 @@ Tout l'état persistant passe par **`lib/createStore.ts`** : un store lie une cl
 - Un contenu illisible, ou de la mauvaise forme (`validate`), est copié sous `<clé>.corrupted` avant de repartir de la valeur par défaut : rien n'est écrasé sans trace.
 - `lib/useStore.ts` branche un store sur React avec `useSyncExternalStore`.
 
-| Clé `localStorage`                    | Contenu                                       | Module                                  |
-| ------------------------------------- | --------------------------------------------- | --------------------------------------- |
-| `game-lena-users`                     | `{ userId: User }`, points compris            | `features/players/usersStore.ts`        |
-| `game-lena-selected-user-id`          | id du joueur sélectionné                      | `features/players/usersStore.ts`        |
-| `game-lena-return-path`               | page où revenir après un changement de joueur | `features/players/usersStore.ts`        |
-| `game-lena-challenges`                | `{ userId: défis de la semaine }`             | `features/progress/challengeStore.ts`   |
-| `game-lena-history`                   | `{ userId: parties }`, 100 par joueur         | `features/progress/gameHistoryStore.ts` |
-| `game-lena-sound-muted`               | son coupé, lu aussi par le kit des jeux       | `lib/preferences.ts`                    |
-| `game-lena-onboarding-done`           | premier lancement déjà vu                     | `lib/preferences.ts`                    |
-| `game-lena-parental-pin`              | code de l'espace parents (1234 par défaut)    | `lib/preferences.ts`                    |
-| `game-lena-schema-version`            | version du format des données                 | `lib/migrateStorage.ts`                 |
-| `game-lena-game:<jeu>:<joueur>:<nom>` | sauvegardes des jeux                          | `games/_kit/kit.js`                     |
+| Clé `localStorage`                    | Contenu                                          | Module                                  |
+| ------------------------------------- | ------------------------------------------------ | --------------------------------------- |
+| `game-lena-users`                     | `{ userId: User }`, étoiles comprises (`points`) | `features/players/usersStore.ts`        |
+| `game-lena-selected-user-id`          | id du joueur sélectionné                         | `features/players/usersStore.ts`        |
+| `game-lena-return-path`               | page où revenir après un changement de joueur    | `features/players/usersStore.ts`        |
+| `game-lena-challenges`                | `{ userId: défis de la semaine }`                | `features/progress/challengeStore.ts`   |
+| `game-lena-history`                   | `{ userId: parties }`, 100 par joueur            | `features/progress/gameHistoryStore.ts` |
+| `game-lena-sound-muted`               | son coupé, lu aussi par le kit des jeux          | `lib/preferences.ts`                    |
+| `game-lena-onboarding-done`           | premier lancement déjà vu                        | `lib/preferences.ts`                    |
+| `game-lena-parental-pin`              | code de l'espace parents (1234 par défaut)       | `lib/preferences.ts`                    |
+| `game-lena-schema-version`            | version du format des données                    | `lib/migrateStorage.ts`                 |
+| `game-lena-game:<jeu>:<joueur>:<nom>` | sauvegardes des jeux                             | `games/_kit/kit.js`                     |
 
 Toutes les clés sont déclarées dans `lib/storageKeys.ts`.
 
@@ -80,7 +80,7 @@ Règles :
 
 - **Les écritures sont immuables.** Un store ne modifie jamais l'objet qu'il a rendu : il en produit un nouveau, sans quoi React ne verrait pas le changement.
 - **Les composants lisent par hooks** (`useUsers`, `useSelectedUser`, `useChallengeData`, `useGameStats`) et appellent les fonctions des stores pour écrire. Aucun composant ne touche à `localStorage`.
-- **Les points n'ont qu'une porte d'entrée**, `features/progress/progress.ts` : `awardPoints` crédite le joueur, alimente les défis et l'historique quand les points viennent d'un jeu, et émet l'événement `pointsEarned` que les notifications écoutent. `startGameSession` enregistre une partie et crédite le bonus de lancement.
+- **Les étoiles (`points` dans le code) n'ont qu'une porte d'entrée**, `features/progress/progress.ts` : `awardPoints` crédite le joueur, alimente les défis et l'historique quand les points viennent d'un jeu, et émet l'événement `pointsEarned` que les notifications écoutent. `startGameSession` enregistre une partie et crédite le bonus de lancement.
 - **Supprimer un joueur supprime tout ce qui lui appartient** : défis, historique, sauvegardes de jeux.
 
 ### Migration des données
@@ -103,13 +103,13 @@ Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`,
 
 Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil de build. Ce qu'ils ont en commun vit dans `games/_kit/` :
 
-| Fichier        | Rôle                                                                                                 |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| `kit.js`       | `GameAPI` (événements), aide et pause du jeu, `GameKit.confetti`, `GameKit.audio`, `GameKit.storage` |
-| `kit.css`      | Remise à zéro commune, polices locales, et `help.css`                                                |
-| `help.css`     | Habillage de l'aide et arrêt des animations pendant la pause                                         |
-| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                         |
-| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                                |
+| Fichier        | Rôle                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| `kit.js`       | `GameKit` : la partie et ses étoiles, l'aide et la pause, les confettis, le son, les sauvegardes |
+| `kit.css`      | Remise à zéro commune, polices locales, et `help.css`                                            |
+| `help.css`     | Habillage de l'aide, arrêt des animations pendant la pause, étoile gagnée                        |
+| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                     |
+| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                            |
 
 Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : l'aide, le son et le plein écran. Un jeu s'ouvre directement sur la partie ; son explication est son élément `#help`, que le bouton d'aide fait ouvrir par le kit (`SHOW_HELP`). Pendant ce temps le kit suspend le jeu : il fournit lui-même `requestAnimationFrame`, les minuteries et les horloges, si bien qu'aucun jeu n'a de pause à écrire. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
 
@@ -127,11 +127,11 @@ Le jeu et l'application sont de la même origine. Le kit en profite pour lire de
 
 | Commande               | Ce qu'elle vérifie                                                                                         |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `bun run check`        | `verify`, les jeux dans leurs trois modes, leurs points et l'application dans les siens : deux minutes     |
+| `bun run check`        | `verify`, les jeux dans leurs trois modes, leurs étoiles et l'application dans les siens : deux minutes    |
 | `bun run verify`       | Typage, format, tests unitaires                                                                            |
 | `bun run check-app`    | Le parcours complet de l'application dans Chrome, y compris la reprise de données d'une version précédente |
 | `bun run check-games`  | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, utilise le kit ; `--all` pour les trois modes |
-| `bun run check-points` | Une manche parfaite et une manche ratée de chaque jeu, payées au vrai barème                               |
+| `bun run check-points` | Une manche parfaite de chaque jeu, et une jouée autrement, payées au vrai barème                           |
 | `bun run snapshot`     | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                          |
 | `bun run previews`     | Génère les previews manquantes                                                                             |
 

@@ -1,6 +1,8 @@
-# Écrire un jeu
+# Écrire un jeu avec le kit (GameKit)
 
-Un jeu est un fichier HTML autonome, `games/<id>.html`, affiché par l'application dans une iframe. Il charge le **kit** (`games/_kit/`), qui fournit ce que tous les jeux ont en commun : l'envoi des événements à l'application, l'aide et la pause, les confettis, le son, les sauvegardes, les polices et le gabarit visuel.
+Un jeu est un fichier HTML autonome, `games/<id>.html`, affiché par l'application dans une iframe. Il charge le **kit**, `GameKit` (`games/_kit/`), qui porte pour tous les jeux ce qui doit être pareil partout : la partie et ses étoiles, l'aide et la pause, les confettis, le son, les sauvegardes, les polices et le gabarit visuel.
+
+**Les joueurs ont de 3 à 6 ans.** Ils ne lisent pas, ou à peine, et comptent jusqu'à dix ou vingt. Le kit est fait pour eux, et un jeu écrit avec lui n'a pas à y penser : une réussite donne une étoile, se tromper ne coûte rien, finir est toujours fêté.
 
 ## Ajouter un jeu
 
@@ -45,7 +47,7 @@ L'id sert à tout : nom du fichier, de la preview, URL `/play/<id>`, clés de sa
 
     <script>
       function startGame() {
-        GameAPI.gameStarted();
+        GameKit.start();
         // ...
       }
 
@@ -66,82 +68,69 @@ L'id sert à tout : nom du fichier, de la preview, URL `/play/<id>`, clés de sa
 
 **Rien ne se perd avant le premier geste.** Le jeu démarre sans que le joueur ait touché l'écran. Si attendre peut faire perdre (un serpent qui avance vers le mur), le jeu reste immobile jusqu'au premier appui ou à la première touche, comme le fait Serpent.
 
-## Signaler ce qui se passe : `GameAPI`
+## La partie et ses étoiles
 
-Le jeu dit ce qui s'est passé, l'application décide de ce que ça vaut. Un jeu n'envoie jamais de points.
+Le jeu dit ce qui s'est passé, l'application compte. Un jeu n'a pas de barème et n'envoie jamais de nombre.
 
-| Appel                                | Quand                                                    |
-| ------------------------------------ | -------------------------------------------------------- |
-| `GameAPI.gameStarted()`              | Au début de chaque partie, y compris en rejouant         |
-| `GameAPI.actionPerformed("nom")`     | Une petite action réussie (bonne réponse, paire trouvée) |
-| `GameAPI.itemCollected("nom")`       | Un objet attrapé, une étape plus rare qu'une action      |
-| `GameAPI.levelCompleted(numéro)`     | Un niveau réussi, avec son numéro                        |
-| `GameAPI.achievementUnlocked("nom")` | Un succès exceptionnel                                   |
-| `GameAPI.gameCompleted()`            | La victoire. Jamais une défaite ni un abandon            |
+| Appel                             | Quand                                       | Étoiles |
+| --------------------------------- | ------------------------------------------- | ------- |
+| `GameKit.start()`                 | Une partie commence, y compris en rejouant  | —       |
+| `GameKit.star("Paire trouvée")`   | L'enfant a réussi quelque chose             | 1       |
+| `GameKit.levelDone(numéro)`       | Un niveau est terminé                       | 3       |
+| `GameKit.win()`                   | La partie est menée au bout                 | 5       |
+| `GameKit.onStars((n) => { ... })` | L'application vient de créditer `n` étoiles |         |
 
-Ces appels sont toujours sûrs : hors de l'application (jeu ouvert seul), ils ne font rien.
+Ces appels sont toujours sûrs : hors de l'application (jeu ouvert seul), ils ne font rien. Ouvrir un jeu donne aussi une étoile, créditée par l'application.
 
-### Le barème
+### Pour des enfants de 3 à 6 ans
 
-Le barème est défini une seule fois, dans `shared/protocol.ts`, et il est le même pour tous les jeux.
+- **Une réussite, une étoile.** Pas de valeurs à retenir : une paire trouvée, une lettre posée, une bulle éclatée, c'est une étoile. Le mot dit en argument (« Paire trouvée ») sert aux notifications.
+- **Se tromper ne coûte rien.** On ne retire jamais rien, et une erreur n'annule pas la réussite qui suit. Si le jeu laisse réessayer jusqu'à trouver, l'étoile est donnée quand c'est trouvé, même au quatrième essai : à cet âge on apprend en essayant.
+- **Finir est toujours fêté.** Un niveau terminé donne ses trois étoiles et une partie menée au bout ses cinq, quel que soit le nombre de bonnes réponses.
+- **L'étoile va à ce qui est réussi, pas au geste.** Une pièce de puzzle amenée à sa place, pas chaque déplacement ; la paire trouvée, pas chaque carte retournée. Un geste qu'on peut répéter sans avancer ne donne rien.
+- **Ne donnez pas d'étoile pour une erreur**, même pour encourager : les messages du jeu sont là pour ça.
 
-| Événement              | Points | Garde-fou                        |
-| ---------------------- | ------ | -------------------------------- |
-| Ouverture du jeu       | 5      | une fois, par l'application      |
-| `GAME_STARTED`         | 0      | —                                |
-| `ACTION_PERFORMED`     | 2      | 30 par niveau                    |
-| `ITEM_COLLECTED`       | 10     | 10 par niveau                    |
-| `LEVEL_COMPLETED`      | 20     | 10 niveaux différents par manche |
-| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents par manche   |
-| `GAME_COMPLETED`       | 50     | une fois par manche              |
+### L'étoile gagnée
 
-Une **manche** commence à `gameStarted()` et se termine à `gameCompleted()` ; un **niveau** se termine à `levelCompleted()`, et les actions et objets se comptent à neuf dans le suivant.
+Le jeu n'a rien à dessiner. Quand l'application crédite une étoile, le kit la montre là où l'enfant vient d'agir : elle apparaît sous son doigt, s'élève et s'efface. Trois pour un niveau, cinq pour une partie finie. C'est la même dans tous les jeux.
 
-Les garde-fous ne règlent pas ce que rapporte un jeu : ils arrêtent un jeu qui s'emballerait. **Une partie normale ne doit jamais les atteindre**, sinon les points s'arrêtent sans explication pour l'enfant.
-
-- un niveau déjà payé ne l'est pas une seconde fois s'il est rejoué ;
-- la victoire ne rapporte rien si la manche n'a rien rapporté d'autre.
-
-### Règles à suivre
-
-- **Ne signalez que la réussite.** Une erreur, une mauvaise bulle ou une fausse note ne sont pas des actions.
-- **Un niveau réussi demande d'avoir réussi.** Dans un jeu à questions, ne signalez le niveau que si au moins la moitié des réponses sont bonnes.
-- **Numérotez les niveaux.** `levelCompleted(1)` répété ne paie qu'une fois par manche.
-- **Rejouer, c'est une nouvelle manche.** Appelez `gameStarted()` à chaque nouvelle partie, y compris depuis le bouton « Rejouer » de fin de partie.
-- **Payez le résultat, pas le geste.** Un mot reconstitué, pas chaque lettre posée ; une pièce de puzzle amenée à sa place, pas chaque déplacement. Un geste qu'on peut répéter sans avancer ne doit rien rapporter.
-- **Quand on peut réessayer jusqu'à trouver, ne payez que ce qui est trouvé du premier coup** (ou presque). Sinon essayer toutes les réponses rapporte autant que savoir : c'est le cas dans Intrus, Mots Mélangés et Dessin par points.
-- **Une petite réussite fréquente est une action, une réussite plus rare un objet.** Une bonne réponse, une bulle, une lettre, une mélodie : action. Un mot entier, une étoile du labyrinthe, une manche gagnée contre l'ordinateur, une série de bonnes réponses : objet.
-- **Dans un jeu sans fin**, terminez une manche de temps en temps (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe). Passé les plafonds d'une manche, plus rien n'est payé : pour l'enfant, les points s'arrêtent.
-
-### Afficher les points
-
-Un jeu n'a pas de score en points à lui. S'il en affiche un, ce sont les points que l'application vient de créditer, les mêmes que ceux de son en-tête :
+Un jeu peut en plus afficher le compte de la partie. Ce sont alors les étoiles que l'application vient de créditer, les mêmes que celles de son en-tête :
 
 ```js
-let points = 0;
-GameKit.onPoints((earned) => {
-  // appelé chaque fois qu'un événement du jeu est payé
-  points += earned;
-  scoreEl.textContent = `⭐ ${points}`;
+let stars = 0;
+GameKit.onStars((earned) => {
+  stars += earned;
+  scoreEl.textContent = stars; // à côté d'une icône ⭐
 });
 ```
 
-Le jeu peut afficher ce qui lui appartient (coups joués, temps, mots trouvés), mais pas un nombre de points calculé avec son propre barème : l'enfant verrait deux comptes qui ne s'accordent pas. **L'étoile ⭐ est réservée aux points** : dans la barre de score d'un jeu, elle affiche ceux de l'application ; un autre compteur prend une autre icône (🎯, 🏆, 🍎). Ouvert hors de l'application, un jeu ne reçoit rien et son score reste à zéro.
+**L'étoile ⭐ est réservée à ce compte.** Un autre compteur (coups joués, objectif du niveau, mots trouvés) prend une autre icône (🎯, 🏆, 🍎), et aucun jeu n'affiche de « points » : l'enfant verrait deux comptes qui ne s'accordent pas.
 
-### Vérifier les points d'un jeu
+### Manches et niveaux
+
+Une **manche** commence à `GameKit.start()` et se termine à `GameKit.win()` ; un **niveau** se termine à `GameKit.levelDone()`.
+
+- **Rejouer, c'est une nouvelle manche.** Appelez `GameKit.start()` à chaque nouvelle partie, y compris depuis le bouton « Rejouer » de fin de partie.
+- **Numérotez les niveaux.** `levelDone(1)` répété ne donne ses étoiles qu'une fois par manche.
+- **Dans un jeu sans fin**, terminez une manche de temps en temps et commencez la suivante (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe).
+
+Le barème est dans `shared/protocol.ts`, avec deux garde-fous qui arrêtent un jeu qui s'emballerait : 60 réussites par niveau, 10 niveaux par manche. **Une partie normale ne doit jamais les atteindre**, sinon les étoiles s'arrêtent sans explication.
+
+### Vérifier les étoiles d'un jeu
 
 Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pilote qui joue une manche entière par le code du jeu, sans une erreur. `bun run check-points` le lance en temps accéléré (trois niveaux de Mémoire en une seconde), paie ses événements au vrai barème et vérifie que :
 
 - tout ce que le jeu signale est payé : aucun garde-fou n'est atteint ;
 - la manche se termine par une victoire payée ;
-- elle rapporte la valeur notée pour ce jeu, qui est sa valeur de référence : la changer se décide, elle ne dérive pas ;
-- si le jeu affiche des points, ce sont ceux de l'application, au point près ;
+- elle compte le nombre de réussites et de niveaux noté pour ce jeu, qui est sa référence : le changer se décide, il ne dérive pas ;
+- si le jeu affiche des étoiles, ce sont celles de l'application, à l'unité près ;
 - le bouton « Rejouer » ouvre une nouvelle manche ;
-- la même manche **mal jouée** (mauvaises réponses, essais au hasard) ne rapporte rien.
+- la même manche **jouée autrement** rapporte ce qui est prévu : rien si l'on n'a rien réussi, autant que la manche parfaite si l'on a seulement tâtonné.
 
 ```ts
 memoire: {
-  points: 24 * 2 + 3 * 20 + 50, // 24 paires, 3 niveaux, la victoire
+  successes: 24, // les paires des trois niveaux
+  levels: 3,
   play: `async ({ until }) => {
     // les variables globales du jeu sont accessibles
     await until(() => !lockBoard, "plateau libre");
@@ -238,14 +227,16 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 
 - il charge le kit ;
 - il ne dépend d'aucun serveur extérieur ;
-- il n'enveloppe pas et ne garde pas ses appels à `GameAPI` ;
+- il parle à l'application par `GameKit`, sans enveloppe ni garde ;
 - il ne recopie pas les confettis, ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
 - il n'a pas son propre bouton de son ou de plein écran ;
+- il n'affiche pas de « points », et une étoile dans sa barre de score compte celles de l'application ;
+- chaque animation qu'il utilise est définie ;
 - il a son aide (`#help`), pas d'écran de démarrage, et ne l'ouvre pas lui-même ;
-- il ne signale pas une erreur comme une action à payer.
+- il ne donne pas d'étoile pour une erreur.
 
 `bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
 
-`bun run check-points` joue une manche parfaite et une manche ratée de chaque jeu (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
+`bun run check-points` joue une manche parfaite de chaque jeu, et une jouée autrement (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
 
 Avant de toucher au kit ou au gabarit, `bun run snapshot save avant --games` puis, après, `bun run snapshot compare avant --games` : la comparaison relève les styles calculés de chaque élément de chaque jeu et dit si le rendu a changé.

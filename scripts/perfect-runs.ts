@@ -270,7 +270,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Cinq mélodies par niveau, trois niveaux, la victoire. L'étoile du jeu
-  // affiche les points de l'application
+  // affiche les étoiles de l'application
   "piano-animaux": {
     successes: 15,
     levels: 3,
@@ -300,7 +300,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Dix séquences de plus en plus longues, un palier à cinq et à dix, la
-  // victoire. L'étoile du jeu affiche les points de l'application
+  // victoire. L'étoile du jeu affiche les étoiles de l'application
   simon: {
     successes: 10,
     levels: 2,
@@ -539,7 +539,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
 
   // Trois niveaux de dix calculs : chaque bonne réponse, une étoile toutes les
   // cinq bonnes réponses d'affilée, chaque niveau, la victoire. Le pilote lit
-  // le calcul affiché, comme un joueur. Le jeu affiche les points de l'application
+  // le calcul affiché, comme un joueur. Le jeu affiche les étoiles de l'application
   "calcul-mental": {
     successes: 36,
     levels: 3,
