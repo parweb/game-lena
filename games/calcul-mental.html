@@ -446,49 +446,6 @@
         const answersGrid = document.getElementById("answersGrid");
         const feedback = document.getElementById("feedback");
 
-        // === Audio ===
-        let audioCtx = null;
-
-        function ensureAudio() {
-          if (!audioCtx) {
-            audioCtx = GameKit.audio.context();
-          }
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-          }
-          return audioCtx;
-        }
-
-        function playTone(freq, dur, type, vol, delay) {
-          try {
-            const ac = ensureAudio();
-            const t = ac.currentTime + (delay || 0);
-            const osc = ac.createOscillator();
-            const gain = ac.createGain();
-            osc.type = type || "sine";
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(vol || 0.1, t);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-            osc.connect(gain);
-            gain.connect(GameKit.audio.output);
-            osc.start(t);
-            osc.stop(t + dur);
-          } catch (e) {
-            /* silence */
-          }
-        }
-
-        function playCorrectSound() {
-          playTone(523, 0.08, "triangle", 0.12);
-          playTone(659, 0.08, "triangle", 0.1, 0.07);
-          playTone(784, 0.12, "sine", 0.09, 0.14);
-        }
-
-        function playWrongSound() {
-          playTone(220, 0.15, "square", 0.06);
-          playTone(180, 0.2, "square", 0.05, 0.12);
-        }
-
         // === Etat du jeu ===
         const QUESTIONS_PER_LEVEL = 10;
         const TOTAL_LEVELS = 3;
@@ -685,7 +642,7 @@
             if (state.streak > state.bestStreak)
               state.bestStreak = state.streak;
 
-            playCorrectSound();
+            GameKit.audio.success();
             showFeedback(true);
             GameKit.confetti({ count: 12 });
 
@@ -709,7 +666,7 @@
               }
             });
 
-            playWrongSound();
+            GameKit.audio.error();
             showFeedback(false);
 
             questionCard.classList.add("shake");
@@ -832,7 +789,6 @@
         }
 
         // === Init ===
-        ensureAudio();
         createFloatingShapes();
 
         // Le kit tient la partie : trois niveaux de dix questions
