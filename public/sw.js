@@ -1,7 +1,8 @@
 // Service Worker for Game Léna PWA
 //
-// CACHE_VERSION et GAME_URLS sont déclarés en tête de ce fichier par le serveur
-// (server/serviceWorker.ts) : la version change dès qu'un jeu change.
+// CACHE_VERSION, GAME_URLS et DEVELOPMENT sont déclarés en tête de ce fichier
+// par le serveur (server/serviceWorker.ts) : la version change dès qu'un jeu
+// change.
 const CACHE_NAME = "game-lena-" + CACHE_VERSION;
 const OFFLINE_URL = "/offline.html";
 
@@ -37,6 +38,11 @@ self.addEventListener("activate", (event) => {
 });
 
 // ---- FETCH ----
+// Jeux et fichiers statiques viennent du cache d'abord. Sauf en développement :
+// le cache d'abord y montrait encore l'ancien jeu au premier rechargement après
+// une modification, le temps que le nouveau service worker s'installe.
+const staticFile = DEVELOPMENT ? networkFirst : cacheFirst;
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -54,13 +60,13 @@ self.addEventListener("fetch", (event) => {
 
   // Cache-first for static assets (images, fonts, CSS, JS)
   if (isStaticAsset(url.pathname)) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(staticFile(request));
     return;
   }
 
   // Cache-first for game pages (they are static HTML)
   if (url.pathname.startsWith("/games/")) {
-    event.respondWith(cacheFirst(request));
+    event.respondWith(staticFile(request));
     return;
   }
 

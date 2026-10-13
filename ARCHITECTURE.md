@@ -123,6 +123,8 @@ Le jeu et l'application sont de la même origine. Le kit en profite pour lire de
 
 `serviceWorker.ts` construit `/sw.js` à chaque requête : il place devant `public/sw.js` une version de cache calculée à partir du contenu des jeux et du kit, et la liste de ces fichiers. Modifier un jeu change donc la version, ce qui fait installer le nouveau service worker et purger l'ancien cache ; et tous les jeux sont mis en cache à l'installation. Polices comprises, rien n'est chargé depuis Internet.
 
+Les jeux et les fichiers statiques sont servis depuis ce cache d'abord : après une mise en ligne, un appareil montre donc encore l'ancienne version à sa première visite, et la nouvelle à la suivante. En développement (`bun run dev`), le service worker demande au contraire le serveur d'abord, pour qu'un jeu modifié se voie dès le rechargement ; le cache n'y sert que hors ligne.
+
 ## Vérifier un changement
 
 | Commande               | Ce qu'elle vérifie                                                                                         |

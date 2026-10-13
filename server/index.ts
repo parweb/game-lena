@@ -23,7 +23,8 @@ const server = serve({
 
     // Serve Service Worker (must be at root scope)
     "/sw.js": async () => {
-      return new Response(await buildServiceWorker(), {
+      const development = process.env.NODE_ENV !== "production";
+      return new Response(await buildServiceWorker({ development }), {
         headers: {
           "Content-Type": "application/javascript",
           "Cache-Control": "no-cache",

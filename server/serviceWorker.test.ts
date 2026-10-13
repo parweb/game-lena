@@ -39,6 +39,18 @@ describe("buildServiceWorker", () => {
     }
   });
 
+  test("ne demande le réseau d'abord qu'en développement", async () => {
+    expect(constant<boolean>(await buildServiceWorker(), "DEVELOPMENT")).toBe(
+      false,
+    );
+    expect(
+      constant<boolean>(
+        await buildServiceWorker({ development: true }),
+        "DEVELOPMENT",
+      ),
+    ).toBe(true);
+  });
+
   test("garde le code du service worker à la suite", async () => {
     expect(await buildServiceWorker()).toContain('addEventListener("fetch"');
   });

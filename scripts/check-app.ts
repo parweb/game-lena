@@ -858,6 +858,30 @@ try {
     true,
   );
   check("jeux précachés pour le hors-ligne", offline.game && offline.kit, true);
+  // Un jeu modifié depuis sa mise en cache : en développement la page reçoit
+  // celui du disque dès le rechargement, en production celui du cache jusqu'à
+  // la version suivante. Le cache reçoit un faux jeu, pour voir lequel arrive.
+  const served = await page.evaluate(async () => {
+    const [name] = await caches.keys();
+    const cache = await caches.open(name!);
+    const url = "/games/taquin.html";
+    const cached = await cache.match(url);
+    await cache.put(url, new Response("ancienne version"));
+    const body = await (await fetch(url)).text();
+    await cache.put(url, cached!);
+    return {
+      controlled: navigator.serviceWorker.controller !== null,
+      fromCache: body === "ancienne version",
+    };
+  });
+  check("page servie par le service worker", served.controlled, true);
+  check(
+    production
+      ? "en production, un jeu vient du cache"
+      : "en développement, un jeu vient du disque",
+    served.fromCache,
+    production,
+  );
 
   check("erreurs JavaScript", errors.join(" | "), "");
   if (tablet) {
