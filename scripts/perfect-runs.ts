@@ -321,11 +321,11 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // Cinq manches gagnées contre l'ordinateur (les nulles et les défaites ne
-  // rapportent rien), un palier à la troisième, la victoire à la cinquième
+  // Cinq manches gagnées contre l'ordinateur, chacune un niveau, la victoire
+  // à la cinquième. Les nulles et les défaites ne rapportent rien
   morpion: {
-    successes: 5,
-    levels: 1,
+    successes: 0,
+    levels: 5,
     play: `async ({ until, wait }) => {
       const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       // La case qui termine une ligne de ce symbole, s'il y en a une

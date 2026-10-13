@@ -645,12 +645,9 @@
           ];
         messageEl.textContent = msg;
 
-        GameKit.star("Manche gagnée");
-
-        // Check level milestones
-        if (playerScore === 3) {
-          GameKit.levelDone(1);
-        }
+        // Battre l'ordinateur, c'est gagner une manche entière : chacune vaut
+        // un niveau, pas une simple étoile
+        GameKit.levelDone(playerScore);
 
         // Check game completed
         if (playerScore === 5 && !gameCompleted) {
