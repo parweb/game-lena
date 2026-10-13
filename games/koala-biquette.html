@@ -4,7 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jeu du Koala et de la Biquette - Version Avancée</title>
+    <link rel="stylesheet" href="_kit/help.css" />
     <style>
+      :root {
+        --kit-help-bg: linear-gradient(180deg, #87ceeb 0%, #4682b4 100%);
+        --kit-play-bg: linear-gradient(135deg, #ff69b4, #ff8c42);
+      }
+
       body {
         margin: 0;
         padding: 0;
@@ -271,6 +277,23 @@
     </div>
 
     <canvas id="gameCanvas"></canvas>
+
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Koala et Biquette</h1>
+        <p class="subtitle">Trouve les lettres pour former le mot !</p>
+        <div class="help-emojis">🐨 🔤 🐐</div>
+        <div class="rules">
+          <p>✨ Le mot à former s'affiche en haut</p>
+          <p>👆 Touche ses lettres quand elles passent sur le tapis</p>
+          <p>🧺 Elles s'envolent dans le panier</p>
+          <p>💥 Touche le panier pour le vider et recommencer</p>
+          <p>⭐ Chaque mot trouvé te donne une étoile</p>
+        </div>
+        <button>Jouer !</button>
+      </div>
+    </div>
 
     <!-- API de points pour l'application principale -->
     <script src="_kit/kit.js"></script>

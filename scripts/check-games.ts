@@ -135,11 +135,15 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
         rect.top <= 0 &&
         rect.right >= window.innerWidth &&
         rect.bottom >= window.innerHeight,
-      onTop:
-        document.elementFromPoint(5, 5)?.closest("#help") !== null &&
-        document
-          .elementFromPoint(window.innerWidth - 5, window.innerHeight - 5)
-          ?.closest("#help") !== null,
+      // Rien du jeu ne passe devant : sondé sur une grille de 5 × 5 points
+      onTop: [0.02, 0.25, 0.5, 0.75, 0.98].every((x) =>
+        [0.02, 0.25, 0.5, 0.75, 0.98].every(
+          (y) =>
+            document
+              .elementFromPoint(window.innerWidth * x, window.innerHeight * y)
+              ?.closest("#help") !== null,
+        ),
+      ),
       text: element.innerText.trim().length,
       buttons: element.querySelectorAll("button").length,
     };
