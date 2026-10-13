@@ -381,6 +381,9 @@
   //     load(level) { … },  // lancer un niveau (1, 2, 3…), ou la partie
   //   });
   //
+  // Tout est facultatif : un jeu sans fin, qui se prépare en s'ouvrant, se
+  // déclare par GameKit.game({}).
+  //
   // Le kit ouvre la manche et appelle load(1). C'est lui qui passe au niveau
   // suivant, refait un niveau ou relance tout quand on rejoue : le jeu ne tient
   // ni le numéro du niveau, ni le compte de ses étoiles, ni son chronomètre.
@@ -434,7 +437,7 @@
     level = number;
     timer.reset();
     show("level", level);
-    game.load(level);
+    if (game.load) game.load(level);
   }
 
   // (Re)commencer la partie : une nouvelle manche, au premier niveau
