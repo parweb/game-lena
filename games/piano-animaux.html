@@ -400,7 +400,6 @@
       let levelErrors = 0;
       let isPlaying = false;
       let isListening = false;
-      let audioCtx = null;
       let keyElements = [];
       let sequenceTimers = [];
 
@@ -413,14 +412,10 @@
       const sequenceNumEl = document.getElementById("sequenceNum");
 
       // ===================== AUDIO =====================
-      function initAudio() {
-        if (!audioCtx) {
-          audioCtx = GameKit.audio.context();
-        }
-      }
-
+      // La note d'une touche : l'instrument du jeu, que les sons du kit ne
+      // savent pas faire (un filtre, une harmonique, une attaque douce)
       function playNote(freq, duration) {
-        if (!audioCtx) return;
+        const audioCtx = GameKit.audio.context();
 
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -462,32 +457,6 @@
         osc.stop(audioCtx.currentTime + duration);
         osc2.start(audioCtx.currentTime);
         osc2.stop(audioCtx.currentTime + duration);
-      }
-
-      function playSuccessSound() {
-        if (!audioCtx) return;
-        const notes = [523, 659, 784];
-        notes.forEach((freq, i) => {
-          setTimeout(() => playNote(freq, 0.2), i * 120);
-        });
-      }
-
-      function playErrorSound() {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(GameKit.audio.output);
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
-        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(
-          0.001,
-          audioCtx.currentTime + 0.3,
-        );
-        osc.start(audioCtx.currentTime);
-        osc.stop(audioCtx.currentTime + 0.3);
       }
 
       // ===================== CREATION DU PIANO =====================
@@ -647,7 +616,7 @@
         currentSequenceIndex++;
         const level = LEVELS[GameKit.level - 1];
 
-        playSuccessSound();
+        GameKit.audio.success();
         setStatus("Bravo ! Super !", "success");
         GameKit.star("Mélodie réussie");
         updateHUD();
@@ -667,7 +636,7 @@
       function onSequenceError() {
         totalErrors++;
         levelErrors++;
-        playErrorSound();
+        GameKit.audio.error();
         setStatus("Oups ! Réécoute bien...", "error");
         updateHUD();
 
@@ -770,7 +739,6 @@
         });
       }
 
-      initAudio();
       buildPiano();
 
       // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
