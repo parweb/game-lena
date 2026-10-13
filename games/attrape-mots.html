@@ -52,6 +52,7 @@
         --kit-play-bg: linear-gradient(135deg, #7c4dff, #b47cff);
         --kit-hud-bg: rgba(26, 26, 78, 0.85);
         --kit-hud-border: 3px solid rgba(124, 77, 255, 0.5);
+        --kit-accent: var(--purple);
       }
 
       /* ===================== ETOILES DE FOND ===================== */
@@ -282,71 +283,6 @@
         transform: scale(0.8);
       }
 
-      /* ===================== OVERLAY VICTOIRE / DEFAITE ===================== */
-      #overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.5);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .overlay-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-        color: var(--ink-dark);
-      }
-
-      .overlay-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-      }
-
-      .overlay-panel p {
-        font-size: clamp(0.95rem, 2.5vw, 1.1rem);
-        margin: 8px 0;
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--purple);
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
-      .stars {
-        font-size: 2rem;
-        margin: 10px 0;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
@@ -408,26 +344,6 @@
 
     <!-- Zone des vies -->
     <div id="livesArea"></div>
-
-    <!-- Overlay victoire/defaite -->
-    <div id="overlay">
-      <div class="overlay-panel">
-        <h2 id="overlayTitle">Bravo !</h2>
-        <div class="stars" id="overlayStars"></div>
-        <p id="overlayMessage"></p>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-value" id="statWords">-</div>
-            <div class="stat-label">Mots</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="statLetters">-</div>
-            <div class="stat-label">Lettres</div>
-          </div>
-        </div>
-        <div class="buttons-row" id="overlayButtons"></div>
-      </div>
-    </div>
 
     <!-- Canvas confettis -->
     <canvas id="confettiCanvas"></canvas>
@@ -516,7 +432,6 @@
       const livesArea = document.getElementById("livesArea");
       const wordCountEl = document.getElementById("wordCount");
       const scoreEl = document.getElementById("score");
-      const overlay = document.getElementById("overlay");
 
       // ===================== ETOILES DE FOND =====================
       function createStars() {
@@ -758,20 +673,17 @@
         stopSpawning();
         clearFallingLetters();
 
-        GameKit.win();
-
-        // Calculate stars based on remaining lives
-        let stars = 1;
-        if (lives >= 4) stars = 3;
-        else if (lives >= 2) stars = 2;
-
-        showOverlay(
-          "🏆 Champion ! 🏆",
-          "Tu as formé les 5 mots, félicitations !",
-          stars,
-          true,
-        );
-        GameKit.confetti();
+        GameKit.gameEnd({
+          won: true,
+          message: "Tu as formé les 5 mots, félicitations !",
+          // Les étoiles du bilan : plus il reste de vies, plus il y en a
+          rating: lives >= 4 ? 3 : lives >= 2 ? 2 : 1,
+          stats: [
+            [wordsCompleted, "Mots"],
+            [totalLettersCaught, "Lettres"],
+          ],
+          replay: startGame,
+        });
       }
 
       // ===================== GAME OVER =====================
@@ -780,40 +692,20 @@
         stopSpawning();
         clearFallingLetters();
 
-        showOverlay(
-          "💪 Bien essayé !",
-          "Tu as formé " +
+        GameKit.gameEnd({
+          title: "💪 Bien essayé !",
+          message:
+            "Tu as formé " +
             wordsCompleted +
             " mot" +
             (wordsCompleted > 1 ? "s" : "") +
             ". Réessaye !",
-          0,
-          false,
-        );
-      }
-
-      // ===================== OVERLAY =====================
-      function showOverlay(title, message, stars, isWin) {
-        document.getElementById("overlayTitle").textContent = title;
-        document.getElementById("overlayMessage").textContent = message;
-        document.getElementById("overlayStars").textContent =
-          stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "";
-        document.getElementById("statWords").textContent = wordsCompleted;
-        document.getElementById("statLetters").textContent = totalLettersCaught;
-
-        const buttonsEl = document.getElementById("overlayButtons");
-        buttonsEl.innerHTML = "";
-
-        const restartBtn = document.createElement("button");
-        restartBtn.className = "btn btn-restart";
-        restartBtn.textContent = "Rejouer";
-        restartBtn.onclick = () => {
-          overlay.style.display = "none";
-          startGame();
-        };
-        buttonsEl.appendChild(restartBtn);
-
-        overlay.style.display = "flex";
+          stats: [
+            [wordsCompleted, "Mots"],
+            [totalLettersCaught, "Lettres"],
+          ],
+          replay: startGame,
+        });
       }
 
       // ===================== FEEDBACK VISUEL =====================
