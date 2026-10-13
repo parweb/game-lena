@@ -6,6 +6,7 @@
     <title>Calcul Mental - Jeu de Maths</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
         --bg-rose: #ff7fce;
@@ -18,144 +19,33 @@
         --rouge: #fb7185;
         --jaune: #fbbf24;
 
+        /* Thème du gabarit */
+        --kit-page-bg:
+          radial-gradient(
+            circle at 15% 20%,
+            rgba(255, 255, 255, 0.35),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at 85% 80%,
+            rgba(255, 255, 255, 0.25),
+            transparent 35%
+          ),
+          linear-gradient(
+            135deg,
+            var(--bg-rose) 0%,
+            var(--bg-violet) 50%,
+            var(--bg-bleu) 100%
+          );
+        --kit-help-bg: var(--kit-page-bg);
+        --kit-play-bg: linear-gradient(135deg, #a855f7, #6366f1);
+        --kit-rules-bg: rgba(168, 85, 247, 0.08);
+        --kit-panel-shadow: 0 20px 50px rgba(80, 20, 100, 0.25);
+
         /* Le bilan du kit, aux couleurs du jeu */
         --kit-accent: #a855f7;
         --kit-next-bg: linear-gradient(135deg, #a855f7, #6366f1);
         --kit-restart-bg: linear-gradient(135deg, #f472b6, #ec4899);
-      }
-
-      body {
-        font-family: "Baloo 2", cursive;
-        background:
-          radial-gradient(
-            circle at 15% 20%,
-            rgba(255, 255, 255, 0.35),
-            transparent 40%
-          ),
-          radial-gradient(
-            circle at 85% 80%,
-            rgba(255, 255, 255, 0.25),
-            transparent 35%
-          ),
-          linear-gradient(
-            135deg,
-            var(--bg-rose) 0%,
-            var(--bg-violet) 50%,
-            var(--bg-bleu) 100%
-          );
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: var(--ink);
-      }
-
-      /* ===== Aide ===== */
-      #help {
-        position: fixed;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 100;
-        padding: 24px;
-        background:
-          radial-gradient(
-            circle at 15% 20%,
-            rgba(255, 255, 255, 0.35),
-            transparent 40%
-          ),
-          radial-gradient(
-            circle at 85% 80%,
-            rgba(255, 255, 255, 0.25),
-            transparent 35%
-          ),
-          linear-gradient(
-            135deg,
-            var(--bg-rose) 0%,
-            var(--bg-violet) 50%,
-            var(--bg-bleu) 100%
-          );
-      }
-
-      .startCard {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        padding: 32px 40px;
-        max-width: 520px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 20px 50px rgba(80, 20, 100, 0.25);
-        backdrop-filter: blur(10px);
-      }
-
-      .startCard h1 {
-        font-family: "Rubik Bubbles", cursive;
-        font-size: clamp(28px, 5vw, 48px);
-        margin: 0 0 8px;
-        line-height: 1.1;
-      }
-
-      .startCard .subtitle {
-        font-size: clamp(16px, 2.5vw, 22px);
-        font-weight: 700;
-        margin: 0 0 20px;
-        opacity: 0.85;
-        line-height: 1.3;
-      }
-
-      .startCard .rules {
-        text-align: left;
-        font-size: clamp(14px, 2vw, 18px);
-        font-weight: 600;
-        line-height: 1.6;
-        margin: 0 0 24px;
-        padding: 16px 20px;
-        background: rgba(168, 85, 247, 0.08);
-        border-radius: 18px;
-        border: 2px solid rgba(168, 85, 247, 0.15);
-      }
-
-      .startCard .rules span {
-        display: block;
-        padding-left: 8px;
-      }
-
-      #helpBtn {
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(22px, 3vw, 30px);
-        font-weight: 800;
-        padding: 14px 48px;
-        border: 4px solid rgba(255, 255, 255, 0.9);
-        border-radius: 999px;
-        background: linear-gradient(135deg, #a855f7, #6366f1);
-        color: #fff;
-        cursor: pointer;
-        box-shadow: 0 8px 24px rgba(100, 30, 160, 0.35);
-        transition:
-          transform 180ms ease,
-          box-shadow 180ms ease;
-        animation: pulseBtn 1.8s ease-in-out infinite;
-      }
-
-      #helpBtn:hover {
-        transform: scale(1.06);
-        box-shadow: 0 12px 32px rgba(100, 30, 160, 0.45);
-      }
-
-      #helpBtn:active {
-        transform: scale(0.96);
-      }
-
-      @keyframes pulseBtn {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.04);
-        }
       }
 
       /* ===== Ecran de jeu ===== */
@@ -165,51 +55,17 @@
         display: none;
         flex-direction: column;
         align-items: center;
-        padding: 16px;
+        /* sous la barre de score */
+        padding: 64px 16px 16px;
         overflow-y: auto;
+      }
+
+      #hud {
+        display: flex;
       }
 
       #gameScreen.active {
         display: flex;
-      }
-
-      /* HUD superieur */
-      .hud {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        max-width: 650px;
-        gap: 10px;
-        margin-bottom: 10px;
-        flex-shrink: 0;
-      }
-
-      .hudItem {
-        background: var(--panel);
-        border: 3px solid var(--panel-border);
-        border-radius: 20px;
-        padding: 6px 14px;
-        text-align: center;
-        box-shadow: 0 6px 16px rgba(80, 20, 100, 0.15);
-        backdrop-filter: blur(8px);
-        flex: 1;
-      }
-
-      .hudItem small {
-        display: block;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        opacity: 0.7;
-        line-height: 1;
-      }
-
-      .hudItem strong {
-        display: block;
-        font-size: clamp(18px, 3vw, 28px);
-        font-weight: 800;
-        line-height: 1.1;
       }
 
       /* Barre de progression */
@@ -452,28 +308,6 @@
         }
       }
 
-      /* Confettis */
-      .confetti {
-        position: fixed;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        pointer-events: none;
-        z-index: 60;
-        animation: confettiFall 1.2s ease forwards;
-      }
-
-      @keyframes confettiFall {
-        0% {
-          opacity: 1;
-          transform: translateY(0) rotate(0deg) scale(1);
-        }
-        100% {
-          opacity: 0;
-          transform: translateY(120vh) rotate(720deg) scale(0.3);
-        }
-      }
-
       /* Etoile bonus */
       .starBurst {
         position: fixed;
@@ -525,16 +359,6 @@
 
       /* Responsive */
       @media (max-width: 520px) {
-        .hud {
-          gap: 6px;
-        }
-        .hudItem {
-          padding: 4px 8px;
-          border-radius: 14px;
-        }
-        .hudItem small {
-          font-size: 9px;
-        }
         .questionCard {
           padding: 20px 20px;
           border-radius: 24px;
@@ -545,10 +369,6 @@
         .answerBtn {
           padding: 12px 8px;
           border-radius: 16px;
-        }
-        .startCard {
-          padding: 24px 20px;
-          border-radius: 24px;
         }
       }
 
@@ -571,36 +391,32 @@
 
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
-      <div class="startCard">
+      <div class="help-panel">
         <h1>Calcul Mental</h1>
         <p class="subtitle">Deviens un champion des maths !</p>
+        <div class="help-emojis">➕ ➖ ✖️</div>
         <div class="rules">
-          <span>Niveau 1 : Additions faciles (1 à 10)</span>
-          <span>Niveau 2 : Additions et soustractions (1 à 20)</span>
-          <span>Niveau 3 : Multiplications (tables de 2, 3, 5)</span>
-          <span>10 questions par niveau, choisis la bonne réponse !</span>
+          <p>1️⃣ Niveau 1 : additions faciles (1 à 10)</p>
+          <p>2️⃣ Niveau 2 : additions et soustractions (1 à 20)</p>
+          <p>3️⃣ Niveau 3 : multiplications (tables de 2, 3, 5)</p>
+          <p>👆 10 questions par niveau, choisis la bonne réponse !</p>
         </div>
-        <button id="helpBtn">C'est parti !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
+    </div>
+
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="hud-item">Niveau <span id="hudLevel">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span id="hudScore">0</span>
+      </div>
+      <div class="hud-item">Série <span id="hudStreak">0</span></div>
     </div>
 
     <!-- Ecran de jeu -->
     <div id="gameScreen">
-      <div class="hud">
-        <div class="hudItem">
-          <small>Niveau</small>
-          <strong id="hudLevel">1</strong>
-        </div>
-        <div class="hudItem">
-          <small>Étoiles</small>
-          <strong id="hudScore">0</strong>
-        </div>
-        <div class="hudItem">
-          <small>Série</small>
-          <strong id="hudStreak">0</strong>
-        </div>
-      </div>
-
       <div class="progressContainer">
         <div class="progressLabel" id="progressLabel">Question 1 / 10</div>
         <div class="progressTrack">
@@ -896,7 +712,7 @@
 
             playCorrectSound();
             showFeedback(true);
-            spawnConfetti(12);
+            GameKit.confetti({ count: 12 });
 
             questionCard.classList.add("bounce");
 
@@ -955,34 +771,6 @@
               WRONG_MESSAGES[randInt(0, WRONG_MESSAGES.length - 1)];
             void feedback.offsetWidth;
             feedback.classList.add("showWrong");
-          }
-        }
-
-        function spawnConfetti(count) {
-          const colors = [
-            "#f472b6",
-            "#60a5fa",
-            "#a78bfa",
-            "#34d399",
-            "#fbbf24",
-            "#fb923c",
-            "#f87171",
-          ];
-          for (let i = 0; i < count; i++) {
-            const el = document.createElement("div");
-            el.className = "confetti";
-            el.style.left = randInt(10, 90) + "vw";
-            el.style.top = randInt(-10, 30) + "vh";
-            el.style.width = randInt(8, 14) + "px";
-            el.style.height = randInt(8, 14) + "px";
-            el.style.backgroundColor = colors[randInt(0, colors.length - 1)];
-            el.style.animationDuration = 0.8 + Math.random() * 0.8 + "s";
-            el.style.animationDelay = Math.random() * 0.3 + "s";
-            el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
-            document.body.appendChild(el);
-            setTimeout(function () {
-              el.remove();
-            }, 2200);
           }
         }
 
