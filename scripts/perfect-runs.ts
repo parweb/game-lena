@@ -252,4 +252,33 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Cinq mélodies par niveau, trois niveaux, la victoire. L'étoile du jeu
+  // affiche les points de l'application
+  "piano-animaux": {
+    points: 15 * 2 + 3 * 20 + 50,
+    score: "#score",
+    play: `async ({ until }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
+          await until(
+            () => currentLevel === level && currentSequenceIndex === melody && isListening && !isPlaying,
+            "mélodie " + (melody + 1) + " du niveau " + (level + 1),
+          );
+          for (const note of [...currentSequence]) onKeyPress(note);
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+        await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
+      }
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          await until(() => isListening && !isPlaying, "tour du joueur");
+          onKeyPress((currentSequence[0] + 1) % ANIMALS.length);
+        }
+      }`,
+    },
+  },
 };

@@ -484,7 +484,13 @@
       let currentSequenceIndex = 0;
       let currentSequence = [];
       let playerInput = [];
-      let totalScore = 0;
+      // Points crédités par l'application depuis le début de la partie : c'est
+      // ce qu'affiche l'étoile du jeu, comme celle de l'en-tête
+      let points = 0;
+      GameKit.onPoints((earned) => {
+        points += earned;
+        updateHUD();
+      });
       let totalErrors = 0;
       let levelErrors = 0;
       let isPlaying = false;
@@ -624,7 +630,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        totalScore = 0;
+        points = 0;
         totalErrors = 0;
         buildPiano();
         GameAPI.gameStarted();
@@ -758,13 +764,12 @@
 
       // ===================== SEQUENCE REUSSIE =====================
       function onSequenceComplete() {
-        totalScore++;
         currentSequenceIndex++;
         const level = LEVELS[currentLevel];
 
         playSuccessSound();
         setStatus("Bravo ! Super !", "success");
-        GameAPI.itemCollected("Mélodie réussie");
+        GameAPI.actionPerformed("Mélodie réussie");
         updateHUD();
 
         if (currentSequenceIndex >= level.totalSequences) {
@@ -847,7 +852,7 @@
           Math.min(currentSequenceIndex + 1, level.totalSequences) +
           " / " +
           level.totalSequences;
-        scoreEl.textContent = totalScore;
+        scoreEl.textContent = points;
       }
 
       // ===================== NIVEAU TERMINE =====================
@@ -910,9 +915,11 @@
         restartBtn.onclick = () => {
           levelOverlay.style.display = "none";
           if (isLastLevel) {
+            // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            totalScore = 0;
+            points = 0;
             totalErrors = 0;
+            GameAPI.gameStarted();
           }
           loadLevel(currentLevel);
         };
