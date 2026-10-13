@@ -12,10 +12,14 @@
 //
 // `score` désigne l'élément où le jeu affiche des points, s'il en affiche :
 // ce sont alors ceux de l'application, au point près.
+//
+// `poor` joue la même manche mal (mauvaises réponses, essais au hasard) : elle
+// ne rapporte rien, sauf `poor.points` si le jeu paie légitimement autre chose.
 export interface PerfectRun {
   play: string;
   points: number | [number, number];
   score?: string;
+  poor?: { play: string; points?: number };
 }
 
 export const PERFECT_RUNS: Record<string, PerfectRun> = {
@@ -93,5 +97,32 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         if (word < WORDS_TO_WIN) document.querySelector("#msgButtons button").click();
       }
     }`,
+  },
+
+  // Dix questions : chaque bonne réponse, deux paliers de cinq, la victoire
+  "quiz-animaux": {
+    points: 10 * 2 + 2 * 20 + 50,
+    play: `async ({ until }) => {
+      for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
+        await until(
+          () => currentQuestion === question && !answered && answersGrid.children.length > 0,
+          "question " + (question + 1),
+        );
+        answersGrid.children[questions[question].correct].click();
+      }
+      await until(() => hud.style.display === "none", "résultats");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
+          await until(
+            () => currentQuestion === question && !answered && answersGrid.children.length > 0,
+            "question " + (question + 1),
+          );
+          answersGrid.children[(questions[question].correct + 1) % answersGrid.children.length].click();
+        }
+        await until(() => hud.style.display === "none", "résultats");
+      }`,
+    },
   },
 };

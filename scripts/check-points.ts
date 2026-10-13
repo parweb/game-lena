@@ -5,7 +5,9 @@
 //   - tout ce que le jeu signale est payé (aucun garde-fou atteint) ;
 //   - la manche se termine par une victoire payée ;
 //   - elle rapporte ce qui est prévu pour ce jeu (scripts/perfect-runs.ts) ;
-//   - si le jeu affiche des points, ce sont ceux de l'application.
+//   - si le jeu affiche des points, ce sont ceux de l'application ;
+//   - « Rejouer » ouvre une nouvelle manche ;
+//   - la même manche mal jouée ne rapporte rien.
 //
 //   bun run check-points [ids de jeux...]
 import type { Page } from "puppeteer-core";
@@ -243,6 +245,42 @@ async function checkPoints(
       !bank.paid.slice(before).some((entry) => entry.event === "GAME_STARTED")
     ) {
       problems.push("« Rejouer » ne signale pas de nouvelle manche");
+    }
+  }
+
+  // Mal jouée, la manche ne rapporte rien : seule la réussite est payée
+  if (perfect.poor) {
+    const from = bank.paid.length;
+    bank.run = newRun();
+    await page.goto(`${base}/games/${id}.html`, { waitUntil: "load" });
+    try {
+      await Promise.race([
+        page.evaluate(`(${perfect.poor.play})(window.__play)`),
+        sleep(60000).then(() => {
+          throw new Error("manche non terminée en 60 s");
+        }),
+      ]);
+    } catch (error) {
+      problems.push(
+        `mauvais joueur interrompu : ${String(error).split("\n")[0]}`,
+      );
+    }
+    await sleep(200);
+    const earned = bank.paid
+      .slice(from)
+      .reduce((sum, entry) => sum + entry.points, 0);
+    if (earned !== (perfect.poor.points ?? 0)) {
+      const events = [
+        ...new Set(
+          bank.paid
+            .slice(from)
+            .filter((entry) => entry.points > 0)
+            .map((entry) => entry.event),
+        ),
+      ].join(", ");
+      problems.push(
+        `mal jouée, la manche rapporte ${earned} points (${events}) au lieu de ${perfect.poor.points ?? 0}`,
+      );
     }
   }
 
