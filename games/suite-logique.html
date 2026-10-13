@@ -979,8 +979,8 @@
       let points = 0;
       GameKit.onStars((earned) => {
         points += earned;
-        document.getElementById("score-badge").textContent = points + " pts";
-        document.getElementById("final-score").textContent = points + " points";
+        document.getElementById("score-badge").textContent = "⭐ " + points;
+        document.getElementById("final-score").textContent = "⭐ " + points;
       });
       let streak = 0;
       let maxStreak = 0;
@@ -1023,7 +1023,7 @@
       function updateUI() {
         document.getElementById("level-badge").textContent =
           "Niveau " + currentLevel;
-        document.getElementById("score-badge").textContent = points + " pts";
+        document.getElementById("score-badge").textContent = "⭐ " + points;
         document.getElementById("streak-badge").textContent = streak + "x";
         const totalInLevel = questions.length;
         const progress = (currentQuestionIndex / totalInLevel) * 100;
@@ -1138,10 +1138,7 @@
       }
 
       function endLevel() {
-        // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
-        if (levelCorrect * 2 >= questions.length) {
-          GameKit.levelDone(currentLevel);
-        }
+        GameKit.levelDone(currentLevel);
 
         if (currentLevel >= 3) {
           endGame();
@@ -1173,9 +1170,7 @@
       }
 
       function endGame() {
-        if (totalCorrect * 2 >= totalQuestions) {
-          GameKit.win();
-        }
+        GameKit.win();
         document.getElementById("game-container").style.display = "none";
 
         const pct =
@@ -1190,7 +1185,7 @@
 
         const starsStr = "⭐".repeat(starsCount) + "☆".repeat(5 - starsCount);
         document.getElementById("stars-result").textContent = starsStr;
-        document.getElementById("final-score").textContent = points + " points";
+        document.getElementById("final-score").textContent = "⭐ " + points;
 
         let msg = "";
         if (pct === 100)
