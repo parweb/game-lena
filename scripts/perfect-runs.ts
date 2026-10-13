@@ -4,6 +4,7 @@
 // accessibles ; il reçoit de quoi attendre (en temps de jeu, accéléré) :
 //   wait(ms)                 laisser passer du temps
 //   until(test, quoi)        attendre qu'une condition soit vraie, ou échouer
+//   result(quoi)             attendre le bilan du kit, et le recevoir
 // Il rend la main quand la manche est gagnée.
 //
 // `successes` et `levels` disent ce que cette manche fait gagner : le nombre
@@ -29,7 +30,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   memoire: {
     successes: 24,
     levels: 3,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
           () => grid.querySelectorAll(".card").length === LEVELS[level].pairs * 2 && !lockBoard,
@@ -44,8 +45,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           first.click();
           second.click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     }`,
   },
