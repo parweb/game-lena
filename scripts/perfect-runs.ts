@@ -680,4 +680,17 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       points: 2,
     },
   },
+
+  // Cinq mots : chaque lettre trouvée, chaque mot, puis la manche se termine
+  // et une autre commence. Le nombre de lettres dépend des mots tirés
+  "koala-biquette": {
+    points: [5 * 2 * 2 + 5 * 20 + 50, 5 * 8 * 2 + 5 * 20 + 50],
+    play: `async ({ until }) => {
+      for (let word = 1; word <= 5; word++) {
+        await until(() => !wonGame && currentTargetWord.length > 0, "mot " + word, 600000);
+        for (const letter of currentTargetWord) updateFoundLetters(letter);
+        celebrateWin();
+      }
+    }`,
+  },
 };
