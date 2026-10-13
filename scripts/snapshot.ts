@@ -4,11 +4,12 @@
 // pour les jeux, liste des règles CSS.
 //
 //   bun run snapshot save <nom> [--app] [--games] [ids de jeux...]
-//   bun run snapshot compare <nom> [--app] [--games] [--styles-only] [ids de jeux...]
+//   bun run snapshot compare <nom> [--app] [--games] [--styles-only] [--ignore=a,b] [ids de jeux...]
 //
 // Sans --app ni --games, les deux sont pris. --styles-only ne compare que le rendu,
 // pas la liste des règles (quand une refonte réécrit volontairement les règles). Les photos vont dans le dossier
-// temporaire du système.
+// temporaire du système. --ignore écarte des propriétés dont le changement est voulu
+// (box-sizing quand on ajoute une remise à zéro, par exemple), pour ne voir que ses effets.
 import type { Browser, Page } from "puppeteer-core";
 import { mkdir } from "fs/promises";
 import { tmpdir } from "os";
@@ -42,6 +43,12 @@ const explicit =
   rest.includes("--app") || rest.includes("--games") || gameIds.length > 0;
 const withApp = !explicit || rest.includes("--app");
 const stylesOnly = rest.includes("--styles-only");
+const ignored = new Set(
+  rest
+    .find((arg) => arg.startsWith("--ignore="))
+    ?.slice("--ignore=".length)
+    .split(",") ?? [],
+);
 const withGames = !explicit || rest.includes("--games") || gameIds.length > 0;
 
 // Rendu reproductible : hasard fixé, animations et minuteries gelées sur demande
@@ -431,6 +438,7 @@ function compare(
       const changed = Object.keys({ ...stylesA, ...stylesB }).filter(
         (property) =>
           !property.startsWith("--") &&
+          !ignored.has(property) &&
           !sameValue(stylesA[property], stylesB[property]),
       );
       if (changed.length > 0) {
