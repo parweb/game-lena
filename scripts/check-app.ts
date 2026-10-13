@@ -700,9 +700,33 @@ async function run(page: Page): Promise<void> {
   );
   check("joueur supprimé", await playerCards(page), 4);
 
-  // Ancien lien d'un jeu renommé
   await clickSelector(page, 'button[aria-label="Choisir LÉNA"]');
   await waitForPath(page, "/games");
+
+  // Un jeu qui affiche un score affiche les points de l'application : dans Cube
+  // qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
+  // s'arrêtent pas de monter d'une vague d'étoiles à la suivante
+  await page.goto(`${BASE}/play/falling-cube`, { waitUntil: "networkidle0" });
+  const cube = await gameFrame(page, "falling-cube");
+  await sleep(1200);
+  const beforeCube = await points(page, "lena");
+  await cube.evaluate(
+    "for (let i = 0; i < STARS_PER_WAVE + 3; i++) catchStar();",
+  );
+  await sleep(500);
+  const earnedInCube = (await points(page, "lena")) - beforeCube;
+  check(
+    "cube : chaque étoile payée, la vague aussi",
+    earnedInCube,
+    18 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED,
+  );
+  check(
+    "cube : le score du jeu est celui de l'application",
+    await cube.evaluate(() => document.getElementById("score")!.textContent),
+    `⭐ ${earnedInCube}`,
+  );
+
+  // Ancien lien d'un jeu renommé
   await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
   const koala = await gameFrame(page, "koala-biquette");
   check(

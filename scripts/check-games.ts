@@ -10,7 +10,14 @@
 //   bun run check-games --portrait [ids...]   la même, tenue en portrait
 import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
-import { gameCommand } from "../shared/protocol";
+import {
+  EVENT_POINTS,
+  gameCommand,
+  gamePoints,
+  newRun,
+  parseGameMessage,
+  scoreEvent,
+} from "../shared/protocol";
 import {
   TABLET,
   TABLET_PORTRAIT,
@@ -205,12 +212,39 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     if (lost.includes("GAME_COMPLETED")) {
       problems.push("perdre signale une victoire");
     }
-    const milestone = await eventsAfter(
+    // Deux vagues de 15 étoiles : au barème de l'application, chaque étoile est
+    // payée et chaque vague terminée aussi. Les points ne s'arrêtent jamais.
+    const waves = await eventsAfter(
       page,
-      "restart(); score = 1040; updateScore(); updateScore();",
+      "restart(); for (let i = 0; i < 2 * STARS_PER_WAVE; i++) catchStar();",
     );
-    if (count(milestone, "LEVEL_COMPLETED") !== 1) {
-      problems.push("palier de score non signalé une fois");
+    let run = newRun();
+    let paid = 0;
+    for (const event of waves) {
+      const scored = scoreEvent(
+        run,
+        parseGameMessage({ type: "GAME_EVENT", event })!,
+      );
+      run = scored.run;
+      paid += scored.points;
+    }
+    const expected =
+      2 * (15 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED);
+    if (paid !== expected) {
+      problems.push(`deux vagues paient ${paid} points au lieu de ${expected}`);
+    }
+    // Le score affiché est celui que l'application crédite, rien d'autre
+    await page.evaluate("restart()");
+    await page.evaluate(
+      (message) => window.postMessage(message, location.origin),
+      gamePoints(12),
+    );
+    await sleep(100);
+    const shown = await page.evaluate(
+      () => document.getElementById("score")!.textContent,
+    );
+    if (shown !== "⭐ 12") {
+      problems.push(`score affiché « ${shown} » après 12 points crédités`);
     }
     // La vitesse suit le temps écoulé, pas le nombre d'images : 50 ms font
     // 3 pas de jeu, et une longue attente n'en rattrape que 5

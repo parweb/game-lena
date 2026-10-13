@@ -143,7 +143,7 @@
         opacity: 0.6;
       }
 
-      #streak {
+      #wave {
         position: absolute;
         top: 20px;
         right: 20px;
@@ -157,12 +157,12 @@
     <div id="gameContainer">
       <canvas id="gameCanvas" width="800" height="600"></canvas>
       <div id="ui">
-        <div id="score">0</div>
-        <div id="highScore">Record: 0</div>
-        <div id="streak"></div>
+        <div id="score">⭐ 0</div>
+        <div id="highScore">Record : 0</div>
+        <div id="wave"></div>
         <div id="gameOver">
           <h1>PERDU!</h1>
-          <p id="finalScore">Score: 0</p>
+          <p id="finalScore">⭐ 0 points</p>
           <button id="restartBtn">REJOUER</button>
         </div>
         <div id="instructions">
@@ -181,7 +181,8 @@
         <div class="rules">
           <p>👆 Bouge avec la souris, le doigt ou les flèches ← →</p>
           <p>🟥 Esquive les cubes rouges qui tombent</p>
-          <p>⭐ Attrape les étoiles jaunes</p>
+          <p>⭐ Chaque étoile jaune attrapée donne des points</p>
+          <p>🎉 15 étoiles terminent la vague : gros bonus !</p>
           <p>🏆 Essaie de battre ton record</p>
         </div>
         <button>Jouer !</button>
@@ -196,14 +197,22 @@
       const gameOverEl = document.getElementById("gameOver");
       const finalScoreEl = document.getElementById("finalScore");
       const restartBtn = document.getElementById("restartBtn");
-      const streakEl = document.getElementById("streak");
+      const waveEl = document.getElementById("wave");
 
       // Game state
       let gameState = "playing";
-      let score = 0;
-      let levelReached = 0;
-      let highScore = GameKit.storage.get("highScore", 0);
-      let streak = 0;
+      // Le score est celui de l'application : les points qu'elle a crédités
+      // depuis le début de la partie, les mêmes que ceux qui montent dans son
+      // en-tête. Le jeu n'en compte pas d'autres.
+      let points = 0;
+      let best = GameKit.storage.get("bestPoints", 0);
+      // Une vague se termine à la quinzième étoile : c'est le nombre d'actions
+      // que le barème paie par manche (shared/protocol.ts), chaque étoile compte
+      const STARS_PER_WAVE = 15;
+      let wave = 1;
+      let starsCaught = 0;
+      // Ce qui rend le jeu plus dur : cubes esquivés et étoiles attrapées
+      let progress = 0;
       let frameCount = 0;
 
       // Player
@@ -311,7 +320,7 @@
           y: -size,
           width: size,
           height: size,
-          speed: obstacleSpeed + score / 2000,
+          speed: obstacleSpeed + progress / 2000,
           rotation: Math.random() * Math.PI * 2,
           rotationSpeed: (Math.random() - 0.5) * 0.1,
         });
@@ -383,9 +392,7 @@
           // Remove if off screen
           if (obs.y > canvas.height) {
             obstacles.splice(i, 1);
-            score += 10;
-            streak++;
-            updateScore();
+            progress += 10;
           }
         }
       }
@@ -408,16 +415,14 @@
             })
           ) {
             stars.splice(i, 1);
-            score += 50;
-            streak += 5;
-            GameAPI.itemCollected("étoile");
             createParticles(
               star.x + star.size / 2,
               star.y + star.size / 2,
               "#ffd93d",
               20,
             );
-            updateScore();
+            catchStar();
+            continue;
           }
 
           // Remove if off screen
@@ -511,49 +516,62 @@
         });
       }
 
-      // Update score display
-      function updateScore() {
-        scoreEl.textContent = score;
-
-        // Palier franchi tous les 500 points
-        const level = Math.floor(score / 500);
-        if (level > levelReached) {
-          levelReached = level;
-          GameAPI.levelCompleted(level);
+      // Une étoile attrapée : l'application la paie, et la dernière de la vague
+      // termine la manche. La suivante commence aussitôt, pour que chaque
+      // étoile continue de rapporter.
+      function catchStar() {
+        progress += 50;
+        starsCaught++;
+        GameAPI.actionPerformed("Étoile attrapée");
+        if (starsCaught === STARS_PER_WAVE) {
+          GameAPI.gameCompleted();
+          GameKit.confetti({ count: 80 });
+          wave++;
+          starsCaught = 0;
+          GameAPI.gameStarted();
         }
-        if (streak > 5) {
-          streakEl.textContent = `🔥 ${streak}x`;
-        } else {
-          streakEl.textContent = "";
-        }
+        updateHud();
       }
+
+      function updateHud() {
+        scoreEl.textContent = `⭐ ${points}`;
+        highScoreEl.textContent = `Record : ${best}`;
+        waveEl.textContent = `Vague ${wave} · ⭐ ${starsCaught} / ${STARS_PER_WAVE}`;
+      }
+
+      // Les points arrivent de l'application, au moment où elle les crédite
+      GameKit.onPoints((earned) => {
+        points += earned;
+        updateHud();
+      });
 
       // Game over
       function gameOver() {
         gameState = "gameOver";
         gameOverEl.classList.add("show");
-        finalScoreEl.textContent = `Score: ${score}`;
+        finalScoreEl.textContent = `⭐ ${points} points`;
 
-        if (score > highScore) {
-          highScore = score;
-          GameKit.storage.set("highScore", highScore);
-          highScoreEl.textContent = `Record: ${highScore}`;
+        if (points > best) {
+          best = points;
+          GameKit.storage.set("bestPoints", best);
+          updateHud();
         }
       }
 
       // Restart
       function restart() {
         gameState = "playing";
-        score = 0;
-        levelReached = 0;
-        streak = 0;
+        points = 0;
+        wave = 1;
+        starsCaught = 0;
+        progress = 0;
         frameCount = 0;
         obstacles.length = 0;
         stars.length = 0;
         particles.length = 0;
         player.x = canvas.width / 2;
         gameOverEl.classList.remove("show");
-        updateScore();
+        updateHud();
 
         GameAPI.gameStarted();
       }
@@ -566,7 +584,7 @@
         // Spawn obstacles
         if (
           frameCount %
-            Math.max(70, obstacleSpawnRate - Math.floor(score / 500)) ===
+            Math.max(70, obstacleSpawnRate - Math.floor(progress / 500)) ===
           0
         ) {
           spawnObstacle();
@@ -622,7 +640,7 @@
       }
 
       // Initialize
-      highScoreEl.textContent = `Record: ${highScore}`;
+      updateHud();
       GameAPI.gameStarted();
       requestAnimationFrame(gameLoop);
     </script>

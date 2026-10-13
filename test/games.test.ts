@@ -4,7 +4,12 @@ import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import { games, gameFileName } from "../shared/catalog";
 import { STORAGE_KEYS } from "../src/lib/storageKeys";
-import { GAME_COMMANDS, gameCommand, gamePoints } from "../shared/protocol";
+import {
+  GAME_COMMANDS,
+  MAX_PAID_PER_RUN,
+  gameCommand,
+  gamePoints,
+} from "../shared/protocol";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -97,6 +102,15 @@ describe("barème dans les jeux", () => {
 
   test("aucun jeu ne signale une erreur comme une action à payer", () => {
     expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise|fausse)/i)).toEqual([]);
+  });
+
+  test("falling-cube : une vague compte autant d'étoiles que le barème paie d'actions", () => {
+    // Une étoile de plus par vague ne rapporterait rien : le score s'arrêterait de monter
+    expect(source("falling-cube")).toContain(
+      `const STARS_PER_WAVE = ${MAX_PAID_PER_RUN.ACTION_PERFORMED};`,
+    );
+    expect(source("falling-cube")).not.toContain("itemCollected");
+    expect(source("falling-cube")).not.toContain("levelCompleted");
   });
 
   test("serpent : un fruit mangé est signalé une fois, pas deux", () => {
