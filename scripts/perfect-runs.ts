@@ -626,7 +626,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   serpent: {
     successes: 25,
     levels: 5,
-    score: "#scoreDisplay",
+    score: '[data-kit="stars"]',
     play: async ({ until }) => {
       const MOVES = [
         { x: 1, y: 0 },

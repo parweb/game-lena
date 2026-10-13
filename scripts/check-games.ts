@@ -234,7 +234,7 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   // Serpent : il attend le premier geste pour partir, dessiné sur son plateau
   serpent: async (page) => {
     const problems: string[] = [];
-    await page.evaluate("GameKit.start(); initGame();");
+    await page.evaluate("GameKit.restart()");
     const head = () => page.evaluate("snake[0].x + ',' + snake[0].y");
     const drawn = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>("#gameCanvas")!;

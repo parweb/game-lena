@@ -227,7 +227,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="scoreDisplay">0</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-best" id="bestDisplay">Meilleur : 0</div>
       <div class="hud-item">
@@ -275,13 +275,8 @@
       let nextDirection = { x: 1, y: 0 };
       let fruit = null;
       let fruitEmoji = "🍎";
-      // Points crédités par l'application depuis le début de la partie : c'est
-      // ce qu'affiche l'étoile du jeu, et ce que retient le record
-      let starsEarned = 0;
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateHUD();
-      });
+      // Les étoiles gagnées dans la partie sont tenues par le kit : c'est ce
+      // qu'affiche l'étoile de la barre de score, et ce que retient le record
       let fruitsEaten = 0;
       let bestScore = 0;
       let speed = INITIAL_SPEED;
@@ -295,7 +290,6 @@
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const controlsEl = document.getElementById("controls");
-      const scoreDisplay = document.getElementById("scoreDisplay");
       const bestDisplay = document.getElementById("bestDisplay");
       const lengthDisplay = document.getElementById("lengthDisplay");
 
@@ -322,21 +316,10 @@
         canvas.height = rows * GRID_SIZE;
       }
 
-      // ===================== START GAME =====================
-      function startGame() {
-        if (window.matchMedia("(pointer: coarse)").matches) {
-          controlsEl.style.display = "grid";
-        }
-        bestDisplay.textContent = "Meilleur : " + bestScore;
-        GameKit.start();
-        initGame();
-      }
-
       function initGame() {
         sizeCanvas();
 
         // Reset state
-        starsEarned = 0;
         fruitsEaten = 0;
         fruitsInRun = 0;
         speed = INITIAL_SPEED;
@@ -435,11 +418,10 @@
           // termine et une autre commence : le serpent continue, et ses fruits
           // continuent de rapporter.
           if (fruitsInRun % 5 === 0) {
-            GameKit.levelDone(fruitsInRun / 5);
+            GameKit.levelDone();
             if (fruitsInRun === 25) {
               fruitsInRun = 0;
-              GameKit.win();
-              GameKit.start();
+              GameKit.runDone();
             }
           }
 
@@ -568,7 +550,6 @@
 
       // ===================== HUD =====================
       function updateHUD() {
-        scoreDisplay.textContent = starsEarned;
         lengthDisplay.textContent = snake.length;
         bestDisplay.textContent = "Meilleur : " + bestScore;
       }
@@ -581,9 +562,9 @@
           gameLoop = null;
         }
 
-        const isNewRecord = starsEarned > bestScore;
+        const isNewRecord = GameKit.stars > bestScore;
         if (isNewRecord) {
-          bestScore = starsEarned;
+          bestScore = GameKit.stars;
           GameKit.storage.set("bestStars", bestScore);
         }
         updateHUD();
@@ -607,16 +588,15 @@
           title: title,
           message: message,
           note:
-            isNewRecord && starsEarned > 0
+            isNewRecord && GameKit.stars > 0
               ? "Nouveau record : " + bestScore + " !"
               : undefined,
           stats: [
-            [starsEarned, "Étoiles"],
+            [GameKit.stars, "Étoiles"],
             [snake.length, "Longueur"],
             [fruitsEaten, "Fruits"],
           ],
           confetti: fruitsEaten >= 5,
-          replay: initGame,
         });
       }
 
@@ -724,8 +704,12 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      if (window.matchMedia("(pointer: coarse)").matches) {
+        controlsEl.style.display = "grid";
+      }
+
+      // Le kit tient la partie : il la lance, et la relance quand on rejoue
+      GameKit.game({ load: initGame });
     </script>
   </body>
 </html>
