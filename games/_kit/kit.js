@@ -840,7 +840,7 @@
         );
       }
       gain.gain.setValueAtTime(options.volume || 0.2, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + duration);
       oscillator.connect(gain);
       gain.connect(audioOutput);
       oscillator.start(start);
