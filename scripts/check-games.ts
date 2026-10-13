@@ -449,18 +449,20 @@ async function checkGame(
   problems.push(...(await checkHelp(page, device !== null)));
   mark("aide");
 
-  // Les confettis du kit se dessinent, que le jeu déclare un canvas ou non
+  // Les confettis du kit se dessinent
+  // (son canvas est le dernier de la page). On attend la première image
+  // dessinée plutôt qu'un délai fixe, trop court sur une machine chargée.
   const confettiPixels = await page.evaluate(async () => {
     (window as any).GameKit.confetti();
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    const canvas =
-      document.querySelector<HTMLCanvasElement>("#confettiCanvas") ??
-      Array.from(document.querySelectorAll("canvas")).at(-1)!;
-    const { data } = canvas
-      .getContext("2d")!
-      .getImageData(0, 0, canvas.width, canvas.height);
     let painted = 0;
-    for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) painted++;
+    for (let attempt = 0; attempt < 60 && painted === 0; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const canvas = Array.from(document.querySelectorAll("canvas")).at(-1)!;
+      const { data } = canvas
+        .getContext("2d")!
+        .getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) painted++;
+    }
     return painted;
   });
   if (confettiPixels === 0) problems.push("confettis non dessinés");

@@ -238,14 +238,21 @@ async function checkStars(
   // Si le jeu affiche des étoiles, ce sont celles de l'application
   let shown: string | undefined;
   if (perfect.score) {
-    shown = await page.evaluate(
-      (selector) => document.querySelector(selector)?.textContent ?? "(absent)",
-      perfect.score,
-    );
-    const number = Number(shown.replace(/[^\d]/g, ""));
+    // Le dernier crédit met un instant à revenir au jeu : on attend qu'il
+    // s'affiche plutôt qu'un délai fixe, trop court sur une machine chargée
+    let number = NaN;
+    for (let attempt = 0; attempt < 60 && number !== stars; attempt++) {
+      if (attempt > 0) await sleep(50);
+      shown = await page.evaluate(
+        (selector) =>
+          document.querySelector(selector)?.textContent ?? "(absent)",
+        perfect.score,
+      );
+      number = Number(shown.replace(/[^\d]/g, ""));
+    }
     if (number !== stars) {
       problems.push(
-        `le jeu affiche « ${shown.trim()} » pour ${stars} étoiles créditées`,
+        `le jeu affiche « ${shown?.trim()} » pour ${stars} étoiles créditées`,
       );
     }
   }
