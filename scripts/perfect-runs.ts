@@ -622,9 +622,9 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 110,
     levels: 3,
     score: "#scoreDisplay",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
-      const celebrating = () => document.getElementById("celebration").classList.contains("active");
+      const celebrating = () => document.querySelector("#kit-result.open") !== null;
       for (let word = 0; word < total; word++) {
         await until(
           () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
@@ -636,14 +636,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             .find((bubble) => bubble.dataset.letter === letter)
             .click();
         }
-        await until(celebrating, "mot terminé");
-        nextStep();
+        (await result("mot terminé")).querySelector(".kit-next")?.click();
       }
-      await until(() => document.getElementById("winScreen").classList.contains("active"), "écran de victoire");
     }`,
     poor: {
-      play: `async ({ until }) => {
-        const celebrating = () => document.getElementById("celebration").classList.contains("active");
+      play: `async ({ until, result }) => {
+        const celebrating = () => document.querySelector("#kit-result.open") !== null;
         for (let word = 0; word < LEVELS[0].words.length; word++) {
           await until(
             () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
@@ -655,8 +653,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             free.find((bubble) => bubble.dataset.letter !== letter)?.click();
             free.find((bubble) => bubble.dataset.letter === letter).click();
           }
-          await until(celebrating, "mot terminé");
-          if (word < LEVELS[0].words.length - 1) nextStep();
+          const bilan = await result("mot terminé");
+          if (word < LEVELS[0].words.length - 1) bilan.querySelector(".kit-next").click();
         }
       }`,
       successes: 27,
