@@ -138,7 +138,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   intrus: {
     successes: 10,
     levels: 2,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let question = 0; question < TOTAL_QUESTIONS; question++) {
         await until(
           () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
@@ -148,10 +148,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           .find((card) => card.textContent.trim() === questions[question].intrus)
           .click();
       }
-      await until(() => getComputedStyle(endScreen).display !== "none", "écran de fin");
+      await result("écran de fin");
     }`,
     poor: {
-      play: `async ({ until }) => {
+      play: `async ({ until, result }) => {
         for (let question = 0; question < TOTAL_QUESTIONS; question++) {
           await until(
             () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
@@ -163,7 +163,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           await until(() => !lockBoard, "nouvel essai");
           right.click();
         }
-        await until(() => getComputedStyle(endScreen).display !== "none", "écran de fin");
+        await result("écran de fin");
       }`,
       successes: 10,
       levels: 2,

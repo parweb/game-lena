@@ -48,6 +48,7 @@
         --kit-panel-shadow: 0 16px 40px rgba(77, 26, 90, 0.25);
         --kit-rules-bg: rgba(124, 77, 255, 0.08);
         --kit-play-bg: linear-gradient(135deg, #7c4dff, #b47cff);
+        --kit-accent: var(--purple);
       }
 
       /* ===================== AIDE ===================== */
@@ -228,71 +229,6 @@
         color: #c62828;
       }
 
-      /* ===================== ECRAN DE FIN ===================== */
-      #endScreen {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .end-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .end-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .end-panel .end-emoji {
-        font-size: 3rem;
-        margin: 10px 0;
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--purple);
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
-      .stars {
-        font-size: 2rem;
-        margin: 10px 0;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
@@ -353,31 +289,6 @@
       <div id="categoryLabel">Quel est l'intrus ?</div>
       <div id="emojiGrid"></div>
       <div id="feedback"></div>
-    </div>
-
-    <!-- Ecran de fin -->
-    <div id="endScreen">
-      <div class="end-panel">
-        <h2 id="endTitle">Bravo !</h2>
-        <div class="end-emoji" id="endEmoji">🏆</div>
-        <div class="stars" id="endStars"></div>
-        <p id="endMessage"></p>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-value" id="statCorrect">-</div>
-            <div class="stat-label">Du premier coup</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="statErrors">-</div>
-            <div class="stat-label">Erreurs</div>
-          </div>
-        </div>
-        <div class="buttons-row">
-          <button class="btn btn-restart" onclick="restartGame()">
-            Rejouer
-          </button>
-        </div>
-      </div>
     </div>
 
     <!-- Canvas confettis -->
@@ -584,7 +495,6 @@
       const questionNumEl = document.getElementById("questionNum");
       const scoreDisplayEl = document.getElementById("scoreDisplay");
       const levelBadgeEl = document.getElementById("levelBadge");
-      const endScreen = document.getElementById("endScreen");
 
       // ===================== START GAME =====================
       function startGame() {
@@ -602,7 +512,6 @@
       }
 
       function restartGame() {
-        endScreen.style.display = "none";
         gameArea.style.display = "flex";
         currentQuestion = 0;
         score = 0;
@@ -740,38 +649,31 @@
       function endGame() {
         gameArea.style.display = "none";
 
-        // Calculate stars
-        var stars = 1;
-        if (firstTry >= 10) stars = 3;
-        else if (firstTry >= 7) stars = 2;
-
-        document.getElementById("endTitle").textContent =
-          firstTry >= 8
-            ? "🏆 Champion ! 🏆"
-            : firstTry >= 5
-              ? "🎉 Bravo ! 🎉"
-              : "💪 Bien joué ! 💪";
-        document.getElementById("endEmoji").textContent =
-          firstTry >= 8 ? "🎖️" : firstTry >= 5 ? "😄" : "👍";
-        document.getElementById("endStars").textContent =
-          "⭐".repeat(stars) + "☆".repeat(3 - stars);
-        document.getElementById("endMessage").textContent =
-          firstTry === 10
-            ? "Parfait ! Tu as trouvé tous les intrus du premier coup !"
-            : firstTry >= 7
-              ? "Super, tu as l'œil !"
-              : "Continue à t'entraîner, tu vas y arriver !";
-        document.getElementById("statCorrect").textContent =
-          firstTry + " / " + TOTAL_QUESTIONS;
-        document.getElementById("statErrors").textContent = errors;
-
-        endScreen.style.display = "flex";
-
-        GameKit.win();
-
-        if (firstTry >= 5) {
-          GameKit.confetti();
-        }
+        // Aller au bout des dix questions, c'est finir : la partie est payée. Le
+        // bilan, lui, suit les intrus trouvés du premier coup.
+        GameKit.gameEnd({
+          won: true,
+          title:
+            firstTry >= 8
+              ? "🏆 Champion ! 🏆"
+              : firstTry >= 5
+                ? "🎉 Bravo ! 🎉"
+                : "💪 Bien joué ! 💪",
+          score: firstTry >= 8 ? "🎖️" : firstTry >= 5 ? "😄" : "👍",
+          message:
+            firstTry === 10
+              ? "Parfait ! Tu as trouvé tous les intrus du premier coup !"
+              : firstTry >= 7
+                ? "Super, tu as l'œil !"
+                : "Continue à t'entraîner, tu vas y arriver !",
+          rating: firstTry >= 10 ? 3 : firstTry >= 7 ? 2 : 1,
+          stats: [
+            [firstTry + " / " + TOTAL_QUESTIONS, "Du premier coup"],
+            [errors, "Erreurs"],
+          ],
+          confetti: firstTry >= 5,
+          replay: restartGame,
+        });
       }
 
       // ===================== SHUFFLE (Fisher-Yates) =====================

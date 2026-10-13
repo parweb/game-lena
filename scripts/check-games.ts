@@ -279,7 +279,9 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
 
   // Intrus : « Rejouer » réaffiche la grille
   intrus: async (page) => {
-    await page.evaluate("endGame(); restartGame();");
+    await page.evaluate(
+      'endGame(); document.querySelector("#kit-result .kit-again").click();',
+    );
     const visible = await page.evaluate(() => {
       const area = document.getElementById("gameArea")!;
       return (
