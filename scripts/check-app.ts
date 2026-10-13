@@ -423,16 +423,54 @@ async function run(page: Page): Promise<void> {
   });
   check("rien ne prend les appuis du jeu", covering, "");
 
-  // Son et plein écran : dans l'en-tête du jeu, une seule fois, pour tous les jeux
+  // Aide, son et plein écran : dans l'en-tête du jeu, une seule fois, pour tous les jeux
   check(
-    "son et plein écran dans l'en-tête",
+    "aide, son et plein écran dans l'en-tête",
     await page.evaluate(() => {
       const inHeader = (label: string) =>
         document.querySelectorAll(`header button[aria-label="${label}"]`)
           .length === 1 &&
         document.querySelectorAll(`button[aria-label="${label}"]`).length === 1;
-      return inHeader("Couper le son") && inHeader("Plein écran");
+      return (
+        inHeader("Aide") && inHeader("Couper le son") && inHeader("Plein écran")
+      );
     }),
+    true,
+  );
+
+  // Un vrai geste : clic de souris, ou appui en mode tablette (le plein écran l'exige)
+  const press = async (selector: string) => {
+    if (tablet) {
+      const problem = await tapElement(page, page, selector);
+      if (problem) tapProblems.push(problem);
+    } else {
+      await page.click(selector);
+    }
+  };
+
+  // Le bouton d'aide ouvre l'explication du jeu, qui attend derrière ; son bouton la referme
+  const helpState = () =>
+    frame.evaluate(() => ({
+      open:
+        getComputedStyle(document.getElementById("help")!).display !== "none",
+      paused: document.documentElement.classList.contains("kit-paused"),
+    }));
+  await press('button[aria-label="Aide"]');
+  await frame.waitForSelector("#help.open");
+  const helpOpened = await helpState();
+  check("aide du jeu ouverte depuis l'en-tête", helpOpened.open, true);
+  check("jeu en pause pendant l'aide", helpOpened.paused, true);
+  if (tablet) {
+    const problem = await tapElement(page, frame, "#help button");
+    if (problem) tapProblems.push(problem);
+  } else {
+    await frame.$eval("#help button", (el) => (el as HTMLElement).click());
+  }
+  await sleep(300);
+  const helpClosed = await helpState();
+  check(
+    "aide refermée, le jeu reprend",
+    !helpClosed.open && !helpClosed.paused,
     true,
   );
   // Tout l'en-tête tient dans la largeur de l'écran, aucun bouton n'en sort
@@ -455,15 +493,6 @@ async function run(page: Page): Promise<void> {
   await page.setViewport(viewport);
   await sleep(300);
 
-  // Le plein écran exige un vrai geste : clic de souris, ou appui en mode tablette
-  const press = async (selector: string) => {
-    if (tablet) {
-      const problem = await tapElement(page, page, selector);
-      if (problem) tapProblems.push(problem);
-    } else {
-      await page.click(selector);
-    }
-  };
   await frame.evaluate(() => ((window as any).partieEnCours = true));
   await press('button[aria-label="Plein écran"]');
   await page.waitForSelector('button[aria-label="Quitter le plein écran"]');

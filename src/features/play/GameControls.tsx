@@ -7,15 +7,28 @@ const CONTROL_CLASS =
 
 interface GameControlsProps {
   fullscreen: Fullscreen;
+  // Ouvrir l'explication du jeu en cours
+  onHelp: () => void;
 }
 
 /**
- * Commandes communes à tous les jeux, dans l'en-tête : le son et le plein
- * écran. Les jeux n'ont pas à les proposer eux-mêmes.
+ * Commandes communes à tous les jeux, dans l'en-tête : l'aide, le son et le
+ * plein écran. Les jeux n'ont pas à les proposer eux-mêmes.
  */
-export function GameControls({ fullscreen }: GameControlsProps) {
+export function GameControls({ fullscreen, onHelp }: GameControlsProps) {
   return (
     <div className="flex items-center gap-2 xl:gap-3">
+      <button
+        onClick={() => {
+          playClickSound();
+          onHelp();
+        }}
+        aria-label="Aide"
+        title="Aide"
+        className={CONTROL_CLASS}
+      >
+        <span aria-hidden="true">❓</span>
+      </button>
       <SoundToggle className={CONTROL_CLASS} />
       {fullscreen.supported && (
         <button

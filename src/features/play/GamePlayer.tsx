@@ -1,5 +1,6 @@
 import type { Game, User } from "../../types";
 import { gamePath } from "../../../shared/catalog";
+import { gameCommand } from "../../../shared/protocol";
 import {
   playWhooshSound,
   playClickSound,
@@ -35,6 +36,15 @@ export function GamePlayer({
   const hasStarted = useRef(false);
   // En plein écran, il ne reste que le jeu : l'en-tête et le cadre s'effacent
   const fullscreen = useFullscreen();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Le kit du jeu ouvre son explication et met la partie en pause
+  const showHelp = () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      gameCommand("SHOW_HELP"),
+      window.location.origin,
+    );
+  };
 
   useEffect(() => {
     if (hasStarted.current) return;
@@ -150,9 +160,9 @@ export function GamePlayer({
             )}
           </div>
 
-          {/* Son et plein écran : les mêmes commandes pour tous les jeux */}
-          <div className="shrink-0 xl:w-48 flex justify-end">
-            <GameControls fullscreen={fullscreen} />
+          {/* Aide, son et plein écran : les mêmes commandes pour tous les jeux */}
+          <div className="shrink-0 flex justify-end">
+            <GameControls fullscreen={fullscreen} onHelp={showHelp} />
           </div>
         </header>
       )}
@@ -199,6 +209,7 @@ export function GamePlayer({
 
           {/* The actual game */}
           <iframe
+            ref={iframeRef}
             src={gamePath(game.id)}
             sandbox="allow-scripts allow-same-origin"
             className={`relative w-full h-full border-0 bg-white ${fullscreen.active ? "" : "rounded-2xl"}`}
