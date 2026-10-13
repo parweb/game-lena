@@ -5,7 +5,7 @@ import { GamePlayerPage } from "../features/play/GamePlayerPage";
 import { ProfileEditorPage } from "../features/players/ProfileEditorPage";
 import { ParentalDashboardPage } from "../features/parents/ParentalDashboardPage";
 import { NotFoundPage } from "./NotFoundPage";
-import { PointsNotificationManager } from "../features/play/PointsNotificationManager";
+import { StarsNotificationManager } from "../features/play/StarsNotificationManager";
 import { SoundToggle } from "../ui/SoundToggle";
 import { RequireUser } from "./RequireUser";
 import "../index.css";
@@ -19,7 +19,7 @@ function FloatingSoundToggle() {
 export function App() {
   return (
     <BrowserRouter>
-      <PointsNotificationManager />
+      <StarsNotificationManager />
       <FloatingSoundToggle />
       <Routes>
         <Route path="/" element={<UserSelectionPage />} />

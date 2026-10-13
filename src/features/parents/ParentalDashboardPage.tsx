@@ -33,7 +33,7 @@ export function ParentalDashboardPage() {
     go("/", { delay: 100 });
   };
 
-  const handleResetPoints = () => {
+  const handleResetStars = () => {
     playClickSound();
     resetAllProgress();
     setShowResetConfirm(false);
@@ -106,11 +106,11 @@ export function ParentalDashboardPage() {
     );
   }
 
-  const totalPoints = users.reduce((sum, u) => sum + (u.points || 0), 0);
+  const totalStars = users.reduce((sum, u) => sum + (u.stars || 0), 0);
   const mostActive =
     users.length > 0
       ? users.reduce(
-          (best, u) => ((u.points || 0) > (best.points || 0) ? u : best),
+          (best, u) => ((u.stars || 0) > (best.stars || 0) ? u : best),
           users[0]!,
         )
       : null;
@@ -144,10 +144,10 @@ export function ParentalDashboardPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-gradient-to-br from-yellow-100 to-orange-100 rounded-2xl p-4 text-center">
               <p className="text-sm text-gray-600 mb-1 font-body">
-                Points totaux
+                Étoiles au total
               </p>
               <p className="text-3xl font-black text-gold font-display">
-                ⭐ {totalPoints}
+                ⭐ {totalStars}
               </p>
             </div>
             <div className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl p-4 text-center">
@@ -180,7 +180,7 @@ export function ParentalDashboardPage() {
           </h2>
 
           {users.map((user) => {
-            const badge = getBadge(user.points);
+            const badge = getBadge(user.stars);
             return (
               <div
                 key={user.id}
@@ -210,7 +210,7 @@ export function ParentalDashboardPage() {
                       {badge.emoji} {badge.label}
                     </span>
                     <span className="text-sm font-bold text-gold font-body">
-                      ⭐ {user.points}
+                      ⭐ {user.stars}
                     </span>
                     {(user.streakDays ?? 0) > 0 && (
                       <span className="inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-0.5 px-2 text-xs font-bold">
@@ -286,7 +286,7 @@ export function ParentalDashboardPage() {
                   Annuler
                 </button>
                 <button
-                  onClick={handleResetPoints}
+                  onClick={handleResetStars}
                   className="px-8 py-3 rounded-full bg-red-500 text-white font-black hover:bg-red-600 transition-all active:scale-95 font-display"
                 >
                   Confirmer

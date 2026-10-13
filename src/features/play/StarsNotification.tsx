@@ -1,18 +1,18 @@
 import { useEffect, useState, useRef } from "react";
 
-interface PointsNotificationProps {
+interface StarsNotificationProps {
   id: string;
-  points: number;
+  stars: number;
   reason?: string;
   onComplete: (id: string) => void;
 }
 
-export function PointsNotification({
+export function StarsNotification({
   id,
-  points,
+  stars,
   reason,
   onComplete,
-}: PointsNotificationProps) {
+}: StarsNotificationProps) {
   const [isVisible, setIsVisible] = useState(true);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -42,9 +42,9 @@ export function PointsNotification({
             ne lit pas « +3 ». Au-delà de cinq, leur nombre. */}
         <p
           className="text-5xl font-black text-sun animate-bounce-playful"
-          aria-label={`${points} étoile${points > 1 ? "s" : ""}`}
+          aria-label={`${stars} étoile${stars > 1 ? "s" : ""}`}
         >
-          {points <= 5 ? "⭐".repeat(points) : `⭐ × ${points}`}
+          {stars <= 5 ? "⭐".repeat(stars) : `⭐ × ${stars}`}
         </p>
         {reason && (
           <p className="text-lg font-bold text-gray-600 mt-1">{reason}</p>

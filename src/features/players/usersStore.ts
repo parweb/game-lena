@@ -10,7 +10,7 @@ import { deleteGameHistory } from "../progress/gameHistoryStore";
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
 // ============================================
-// Source unique de vérité pour tous les utilisateurs et leurs points
+// Source unique de vérité pour tous les utilisateurs et leurs étoiles
 // Format: { userId: User }
 
 type UsersById = Record<string, User>;
@@ -90,13 +90,13 @@ export function selectUser(userId: string | null): void {
 // MODIFICATIONS
 // ============================================
 
-// Ajouter des points à un utilisateur
-export function addPointsToUser(userId: string, points: number): User | null {
+// Ajouter des étoiles à un utilisateur
+export function addStarsToUser(userId: string, stars: number): User | null {
   return updateUser(userId, (user) => {
     const todayStr = dateKey();
     return {
       ...user,
-      points: (user.points || 0) + points,
+      stars: (user.stars || 0) + stars,
       lastActivity: Date.now(),
       // Mettre à jour le streak
       streakDays: nextStreak(user.lastPlayDate, user.streakDays, todayStr),
@@ -118,7 +118,7 @@ export function addUser(name: string, avatar: string, color: string): User {
     name: upperName,
     avatar,
     color,
-    points: 0,
+    stars: 0,
     lastActivity: Date.now(),
   };
 
@@ -186,13 +186,13 @@ export function deleteUser(userId: string): boolean {
   return true;
 }
 
-// Remettre à zéro les points et les séries de tous les utilisateurs
+// Remettre à zéro les étoiles et les séries de tous les utilisateurs
 export function resetAllProgress(): void {
   usersStore.update((users) =>
     Object.fromEntries(
       Object.entries(users).map(([id, user]) => [
         id,
-        { ...user, points: 0, streakDays: 0, lastPlayDate: undefined },
+        { ...user, stars: 0, streakDays: 0, lastPlayDate: undefined },
       ]),
     ),
   );

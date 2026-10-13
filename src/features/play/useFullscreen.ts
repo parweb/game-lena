@@ -10,7 +10,7 @@ export interface Fullscreen {
 /**
  * Plein écran de toute l'application, pas de l'iframe du jeu : la page du jeu
  * choisit ce qu'elle y montre, et ce que l'application affiche par-dessus le
- * jeu (les points gagnés) reste visible.
+ * jeu (les étoiles gagnées) reste visible.
  */
 export function useFullscreen(): Fullscreen {
   const [active, setActive] = useState(

@@ -10,7 +10,7 @@
 //   CHECK_PROFILE=1 bun run check-app   le temps passé dans chaque étape
 import type { Browser, Frame, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
-import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
+import { EVENT_STARS, START_BONUS } from "../shared/protocol";
 import { getISOWeek } from "../src/lib/dates";
 import {
   TABLET,
@@ -116,23 +116,23 @@ async function waitForPath(page: Page, path: string): Promise<void> {
 const stored = (page: Page, key: string) =>
   page.evaluate((key) => localStorage.getItem(key), key);
 
-async function points(page: Page, userId: string): Promise<number> {
+async function starsOf(page: Page, userId: string): Promise<number> {
   const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
-  return users[userId]?.points ?? 0;
+  return users[userId]?.stars ?? 0;
 }
 
-// Les points du joueur dès qu'ils atteignent la valeur attendue, sinon ceux
+// Les étoiles du joueur dès qu'elles atteignent la valeur attendue, sinon celles
 // qu'il a au bout de l'attente : on n'attend pas plus qu'il ne faut
-async function pointsWhen(
+async function starsWhen(
   page: Page,
   userId: string,
   expected: number,
 ): Promise<number> {
   for (let attempt = 0; attempt < 60; attempt++) {
-    if ((await points(page, userId)) === expected) return expected;
+    if ((await starsOf(page, userId)) === expected) return expected;
     await sleep(50);
   }
-  return points(page, userId);
+  return starsOf(page, userId);
 }
 
 async function gameFrame(page: Page, gameId: string): Promise<Frame> {
@@ -240,7 +240,13 @@ async function legacyData(browser: Browser): Promise<void> {
   const challenges = JSON.parse(
     (await stored(page, "game-lena-challenges")) ?? "{}",
   );
-  check("anciennes données : défis repris", challenges.lena?.pointsEarned, 60);
+  check("anciennes données : défis repris", challenges.lena?.starsEarned, 60);
+  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  check(
+    "anciennes données : les points sont devenus des étoiles",
+    JSON.stringify([users.lena?.stars, users.lena?.points, users.noah?.stars]),
+    "[730,null,12]",
+  );
   check(
     "anciennes données : id de jeu traduit",
     JSON.stringify(challenges.lena?.gamesPlayed),
@@ -394,13 +400,13 @@ async function gameList(page: Page): Promise<void> {
 async function stars(page: Page): Promise<void> {
   if (currentPath(page) !== "/games") await visit(page, "/games");
   await page.waitForSelector(GAME_CARDS);
-  let expected = (await points(page, "lena")) + START_BONUS;
+  let expected = (await starsOf(page, "lena")) + START_BONUS;
   await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
   await waitForPath(page, "/play/memoire");
   const frame = await gameFrame(page, "memoire");
   check(
     "bonus de lancement",
-    await pointsWhen(page, "lena", expected),
+    await starsWhen(page, "lena", expected),
     expected,
   );
 
@@ -415,32 +421,32 @@ async function stars(page: Page): Promise<void> {
     }),
     true,
   );
-  expected += EVENT_POINTS.GAME_STARTED;
+  expected += EVENT_STARS.GAME_STARTED;
   check(
     "démarrage du jeu sans second bonus",
-    await points(page, "lena"),
+    await starsOf(page, "lena"),
     expected,
   );
 
   // L'application dit au jeu ce que chaque événement lui a rapporté
   await frame.evaluate(() => {
     const game = window as any;
-    game.pointsRecus = 0;
+    game.starsReceived = 0;
     game.GameKit.onStars((earned: number) => {
-      game.pointsRecus += earned;
+      game.starsReceived += earned;
     });
   });
   await frame.evaluate(() => (window as any).GameKit.levelDone(1));
-  expected += EVENT_POINTS.LEVEL_COMPLETED;
-  check("niveau terminé", await pointsWhen(page, "lena", expected), expected);
+  expected += EVENT_STARS.LEVEL_COMPLETED;
+  check("niveau terminé", await starsWhen(page, "lena", expected), expected);
   check(
-    "le jeu reçoit les points crédités",
-    await frame.evaluate(() => (window as any).pointsRecus),
-    EVENT_POINTS.LEVEL_COMPLETED,
+    "le jeu reçoit les étoiles créditées",
+    await frame.evaluate(() => (window as any).starsReceived),
+    EVENT_STARS.LEVEL_COMPLETED,
   );
   check(
-    "notification de points",
-    await shows(page, "⭐".repeat(EVENT_POINTS.LEVEL_COMPLETED)),
+    "notification d'étoiles",
+    await shows(page, "⭐".repeat(EVENT_STARS.LEVEL_COMPLETED)),
     true,
   );
   check("notification en français", await shows(page, "Niveau terminé"), true);
@@ -451,15 +457,15 @@ async function stars(page: Page): Promise<void> {
         type: "GAME_EVENT",
         event: "LEVEL_COMPLETED",
         data: { level: 2 },
-        points: 9999,
+        stars: 9999,
       },
       location.origin,
     ),
   );
-  expected += EVENT_POINTS.LEVEL_COMPLETED;
+  expected += EVENT_STARS.LEVEL_COMPLETED;
   check(
     "points annoncés par un jeu ignorés",
-    await pointsWhen(page, "lena", expected),
+    await starsWhen(page, "lena", expected),
     expected,
   );
   const toastTops = await page.$$eval('[role="status"]', (toasts) =>
@@ -490,21 +496,21 @@ async function stars(page: Page): Promise<void> {
     await page.$$eval('[role="status"]', (toasts) => toasts.length),
     0,
   );
-  expected += 2 * EVENT_POINTS.ACTION_PERFORMED;
+  expected += 2 * EVENT_STARS.ACTION_PERFORMED;
   check(
     "événements rapprochés tous payés",
-    await pointsWhen(page, "lena", expected),
+    await starsWhen(page, "lena", expected),
     expected,
   );
 
   // Un niveau déjà payé ne rapporte pas deux fois
   await frame.evaluate(() => (window as any).GameKit.levelDone(1));
   await sleep(300);
-  check("niveau rejoué non repayé", await points(page, "lena"), expected);
+  check("niveau rejoué non repayé", await starsOf(page, "lena"), expected);
   const weekly = JSON.parse(
     (await stored(page, "game-lena-challenges")) ?? "{}",
   );
-  check("défis de la semaine alimentés", weekly.lena?.pointsEarned, expected);
+  check("défis de la semaine alimentés", weekly.lena?.starsEarned, expected);
 }
 
 // Ce que l'application pose autour du jeu : ses boutons, et rien par-dessus lui
@@ -655,7 +661,7 @@ async function fullscreen(page: Page): Promise<void> {
   await frame.evaluate(() => (window as any).GameKit.levelDone(3));
   await sleep(300);
   check(
-    "plein écran : les points gagnés restent affichés",
+    "plein écran : les étoiles gagnées restent affichées",
     await page.evaluate(() => {
       const toast = document.querySelector('[role="status"]');
       return toast !== null && document.fullscreenElement!.contains(toast);
@@ -696,13 +702,13 @@ async function fullscreen(page: Page): Promise<void> {
     true,
   );
   // Y revenir relance le jeu, avec son bonus de lancement
-  const before = await points(page, "lena");
+  const before = await starsOf(page, "lena");
   await page.goForward();
   await waitForPath(page, "/play/memoire");
   await gameFrame(page, "memoire");
   check(
     "jeu relancé",
-    await pointsWhen(page, "lena", before + START_BONUS),
+    await starsWhen(page, "lena", before + START_BONUS),
     before + START_BONUS,
   );
 }
@@ -715,7 +721,7 @@ async function backToList(page: Page): Promise<void> {
   await page.waitForSelector(GAME_CARDS);
   check(
     "total affiché dans la liste",
-    await shows(page, `⭐ ${await points(page, "lena")}`),
+    await shows(page, `⭐ ${await starsOf(page, "lena")}`),
     true,
   );
 
@@ -734,8 +740,8 @@ async function backToList(page: Page): Promise<void> {
 async function parents(page: Page): Promise<void> {
   await visit(page, "/parents");
   const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
-  const family = Object.values<{ points?: number }>(users).reduce(
-    (sum, user) => sum + (user.points ?? 0),
+  const family = Object.values<{ stars?: number }>(users).reduce(
+    (sum, user) => sum + (user.stars ?? 0),
     0,
   );
   await typeCode(page, "1234");
@@ -744,7 +750,7 @@ async function parents(page: Page): Promise<void> {
   await clickText(page, "initialiser toutes les étoiles");
   await clickText(page, "Confirmer", { exact: true });
   await sleep(200);
-  check("remise à zéro des points", await points(page, "lena"), 0);
+  check("remise à zéro des étoiles", await starsOf(page, "lena"), 0);
 
   // Changer le code : saisie, confirmation, puis l'ancien est refusé
   await clickText(page, "Changer le code");
@@ -820,18 +826,18 @@ async function players(page: Page): Promise<void> {
 // qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
 // s'arrêtent pas de monter d'une vague d'étoiles à la suivante
 async function gameScore(page: Page): Promise<void> {
-  const beforeLaunch = await points(page, "lena");
+  const beforeLaunch = await starsOf(page, "lena");
   await visit(page, "/play/falling-cube");
   const cube = await gameFrame(page, "falling-cube");
   await cube.waitForFunction("typeof catchStar === 'function'");
-  const beforeCube = await pointsWhen(page, "lena", beforeLaunch + START_BONUS);
+  const beforeCube = await starsWhen(page, "lena", beforeLaunch + START_BONUS);
   await cube.evaluate(
     "for (let i = 0; i < STARS_PER_WAVE + 3; i++) catchStar();",
   );
-  const wave = 18 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED;
+  const wave = 18 * EVENT_STARS.ACTION_PERFORMED + EVENT_STARS.GAME_COMPLETED;
   const earnedInCube =
-    (await pointsWhen(page, "lena", beforeCube + wave)) - beforeCube;
-  // Le dernier message de points finit d'arriver au jeu
+    (await starsWhen(page, "lena", beforeCube + wave)) - beforeCube;
+  // Le dernier message d'étoiles finit d'arriver au jeu
   await sleep(100);
   check("cube : chaque étoile payée, la vague aussi", earnedInCube, wave);
   check(

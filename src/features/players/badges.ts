@@ -3,7 +3,7 @@ export interface Badge {
   label: string;
   emoji: string;
   color: string;
-  minPoints: number;
+  minStars: number;
 }
 
 export const BADGES: Badge[] = [
@@ -12,36 +12,36 @@ export const BADGES: Badge[] = [
     label: "Bronze",
     emoji: "🥉",
     color: "#CD7F32",
-    minPoints: 0,
+    minStars: 0,
   },
   {
     id: "argent",
     label: "Argent",
     emoji: "🥈",
     color: "#C0C0C0",
-    minPoints: 100,
+    minStars: 100,
   },
-  { id: "or", label: "Or", emoji: "🥇", color: "#FFD700", minPoints: 500 },
+  { id: "or", label: "Or", emoji: "🥇", color: "#FFD700", minStars: 500 },
   {
     id: "diamant",
     label: "Diamant",
     emoji: "💎",
     color: "#B9F2FF",
-    minPoints: 1000,
+    minStars: 1000,
   },
 ];
 
-export function getBadge(points: number): Badge {
+export function getBadge(stars: number): Badge {
   for (let i = BADGES.length - 1; i >= 0; i--) {
-    if (points >= BADGES[i]!.minPoints) {
+    if (stars >= BADGES[i]!.minStars) {
       return BADGES[i]!;
     }
   }
   return BADGES[0]!;
 }
 
-export function getNextBadge(points: number): Badge | null {
-  const current = getBadge(points);
+export function getNextBadge(stars: number): Badge | null {
+  const current = getBadge(stars);
   const currentIndex = BADGES.indexOf(current);
   if (currentIndex < BADGES.length - 1) {
     return BADGES[currentIndex + 1]!;
@@ -49,11 +49,11 @@ export function getNextBadge(points: number): Badge | null {
   return null;
 }
 
-export function getProgressToNextBadge(points: number): number {
-  const current = getBadge(points);
-  const next = getNextBadge(points);
+export function getProgressToNextBadge(stars: number): number {
+  const current = getBadge(stars);
+  const next = getNextBadge(stars);
   if (!next) return 100;
-  const range = next.minPoints - current.minPoints;
-  const progress = points - current.minPoints;
+  const range = next.minStars - current.minStars;
+  const progress = stars - current.minStars;
   return Math.round((progress / range) * 100);
 }

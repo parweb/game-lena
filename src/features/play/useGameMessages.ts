@@ -5,10 +5,10 @@ import {
   playSparkleSound,
   playBoingSound,
 } from "../../lib/sounds";
-import { awardPoints } from "../progress/progress";
+import { awardStars } from "../progress/progress";
 import { eventLabel } from "./eventLabel";
 import {
-  gamePoints,
+  gameStars,
   newRun,
   parseGameMessage,
   scoreEvent,
@@ -37,17 +37,17 @@ export function useGameMessages(gameId: string) {
       // The shell decides what an event is worth, whatever the game sends
       const scored = scoreEvent(run.current, message);
       run.current = scored.run;
-      const points = scored.points;
+      const stars = scored.stars;
       const user = selectedUserRef.current;
 
-      if (points > 0 && user) {
-        // Add points with reason
-        awardPoints(user.id, points, { reason: eventLabel(message), gameId });
+      if (stars > 0 && user) {
+        // Add stars with reason
+        awardStars(user.id, stars, { reason: eventLabel(message), gameId });
 
         // Le jeu apprend ce que son événement a rapporté : s'il affiche un
         // score, c'est celui-là, le même que dans l'en-tête
         (event.source as Window | null)?.postMessage(
-          gamePoints(points),
+          gameStars(stars),
           window.location.origin,
         );
 

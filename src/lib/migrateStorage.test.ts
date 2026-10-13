@@ -29,25 +29,135 @@ function weekData(overrides: Record<string, unknown>) {
 describe("migrateStorage", () => {
   test("marque une installation neuve comme à jour", () => {
     migrateStorage();
-    expect(localStorage.getItem(VERSION_KEY)).toBe("3");
+    expect(localStorage.getItem(VERSION_KEY)).toBe("4");
   });
 
-  test("ne touche pas aux joueurs ni à leurs points", () => {
-    const users = JSON.stringify({
-      lena: {
-        id: "lena",
-        name: "LÉNA",
-        avatar: "🦄",
-        color: "#4169E1",
-        points: 730,
-      },
-    });
-    localStorage.setItem("game-lena-users", users);
+  test("les points des joueurs deviennent des étoiles, sans changer de valeur", () => {
+    localStorage.setItem(
+      "game-lena-users",
+      JSON.stringify({
+        lena: {
+          id: "lena",
+          name: "LÉNA",
+          avatar: "🦄",
+          color: "#4169E1",
+          points: 730,
+          streakDays: 3,
+        },
+        noah: { id: "noah", name: "NOAH", avatar: "🚀", color: "#e14141" },
+      }),
+    );
 
     migrateStorage();
 
-    expect(localStorage.getItem("game-lena-users")).toBe(users);
-    expect(loadUser("lena")?.points).toBe(730);
+    // Le champ change de nom à la même place, le reste ne bouge pas
+    expect(localStorage.getItem("game-lena-users")).toBe(
+      JSON.stringify({
+        lena: {
+          id: "lena",
+          name: "LÉNA",
+          avatar: "🦄",
+          color: "#4169E1",
+          stars: 730,
+          streakDays: 3,
+        },
+        noah: { id: "noah", name: "NOAH", avatar: "🚀", color: "#e14141" },
+      }),
+    );
+    expect(loadUser("lena")?.stars).toBe(730);
+  });
+
+  test("les données de la version 3 passent aux étoiles : défis, historique, records", () => {
+    localStorage.setItem(VERSION_KEY, "3");
+    localStorage.setItem(
+      "game-lena-challenges",
+      JSON.stringify({ lena: weekData({ pointsEarned: 42 }) }),
+    );
+    localStorage.setItem(
+      "game-lena-history",
+      JSON.stringify({
+        lena: [
+          { gameId: "pendu", timestamp: 10, pointsEarned: 5 },
+          { gameId: "memoire", timestamp: 20, pointsEarned: 38 },
+        ],
+      }),
+    );
+    localStorage.setItem("game-lena-game:serpent:lena:bestPoints", "45");
+    localStorage.setItem("game-lena-game:koala-biquette:lena:stickers", "[1]");
+
+    migrateStorage();
+
+    expect(getChallengeData("lena").starsEarned).toBe(42);
+    expect(getGameHistory("lena")).toEqual([
+      { gameId: "memoire", timestamp: 20, starsEarned: 38 },
+      { gameId: "pendu", timestamp: 10, starsEarned: 5 },
+    ]);
+    expect(localStorage.getItem("game-lena-game:serpent:lena:bestStars")).toBe(
+      "45",
+    );
+    expect(
+      localStorage.getItem("game-lena-game:serpent:lena:bestPoints"),
+    ).toBeNull();
+    // Les autres sauvegardes des jeux ne sont pas touchées
+    expect(
+      localStorage.getItem("game-lena-game:koala-biquette:lena:stickers"),
+    ).toBe("[1]");
+    expect(localStorage.getItem(VERSION_KEY)).toBe("4");
+  });
+
+  test("reprise après une interruption : rien n'est perdu ni compté deux fois", () => {
+    // La migration s'est arrêtée après les joueurs : ils ont déjà leurs
+    // étoiles, le reste a encore ses points, et la version n'a pas changé
+    localStorage.setItem(VERSION_KEY, "3");
+    localStorage.setItem(
+      "game-lena-users",
+      JSON.stringify({
+        lena: {
+          id: "lena",
+          name: "LÉNA",
+          avatar: "🦄",
+          color: "#4169E1",
+          stars: 730,
+        },
+        // Un joueur à moitié réécrit garde ses étoiles, pas ses anciens points
+        noah: {
+          id: "noah",
+          name: "NOAH",
+          avatar: "🚀",
+          color: "#e14141",
+          points: 5,
+          stars: 12,
+        },
+      }),
+    );
+    localStorage.setItem(
+      "game-lena-challenges",
+      JSON.stringify({ lena: weekData({ pointsEarned: 42 }) }),
+    );
+    localStorage.setItem("game-lena-game:serpent:lena:bestPoints", "45");
+    localStorage.setItem("game-lena-game:serpent:lena:bestStars", "50");
+
+    migrateStorage();
+
+    expect(loadUser("lena")?.stars).toBe(730);
+    expect(loadUser("noah")?.stars).toBe(12);
+    expect(localStorage.getItem("game-lena-users")).not.toContain("points");
+    expect(getChallengeData("lena").starsEarned).toBe(42);
+    expect(localStorage.getItem("game-lena-game:serpent:lena:bestStars")).toBe(
+      "50",
+    );
+  });
+
+  test("des données illisibles sont laissées telles quelles", () => {
+    localStorage.setItem(VERSION_KEY, "3");
+    localStorage.setItem("game-lena-users", "{cassé");
+    localStorage.setItem("game-lena-history", JSON.stringify(["pas un objet"]));
+
+    migrateStorage();
+
+    expect(localStorage.getItem("game-lena-users")).toBe("{cassé");
+    expect(localStorage.getItem("game-lena-history")).toBe('["pas un objet"]');
+    expect(localStorage.getItem(VERSION_KEY)).toBe("4");
   });
 
   test("regroupe les défis de chaque joueur sous une seule clé", () => {
@@ -62,9 +172,9 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getChallengeData("lena").pointsEarned).toBe(140);
+    expect(getChallengeData("lena").starsEarned).toBe(140);
     expect(getChallengeData("lena").gamesPlayed).toEqual(["memoire"]);
-    expect(getChallengeData("noah-1700000000000").pointsEarned).toBe(20);
+    expect(getChallengeData("noah-1700000000000").starsEarned).toBe(20);
     expect(
       localStorage.getItem("game-lena-challenge-progress-lena"),
     ).toBeNull();
@@ -98,8 +208,8 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getChallengeData("noah").pointsEarned).toBe(20);
-    expect(getChallengeData("lena").pointsEarned).toBe(0);
+    expect(getChallengeData("noah").starsEarned).toBe(20);
+    expect(getChallengeData("lena").starsEarned).toBe(0);
   });
 
   test("répartit l'historique commun par joueur, du plus ancien au plus récent", () => {
@@ -126,9 +236,9 @@ describe("migrateStorage", () => {
     migrateStorage();
 
     expect(getGameHistory("lena")).toEqual([
-      { gameId: "koala-biquette", timestamp: 40, pointsEarned: 25 },
-      { gameId: "pendu", timestamp: 30, pointsEarned: 5 },
-      { gameId: "koala-biquette", timestamp: 10, pointsEarned: 5 },
+      { gameId: "koala-biquette", timestamp: 40, starsEarned: 25 },
+      { gameId: "pendu", timestamp: 30, starsEarned: 5 },
+      { gameId: "koala-biquette", timestamp: 10, starsEarned: 5 },
     ]);
     expect(getGameStats("lena").favoriteGameId).toBe("koala-biquette");
     expect(getGameHistory("noah")).toHaveLength(1);
@@ -146,8 +256,10 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getGameHistory("lena")).toHaveLength(1);
-    expect(localStorage.getItem(VERSION_KEY)).toBe("3");
+    expect(getGameHistory("lena")).toEqual([
+      { gameId: "pendu", timestamp: 30, starsEarned: 5 },
+    ]);
+    expect(localStorage.getItem(VERSION_KEY)).toBe("4");
   });
 
   test("ne rejoue pas une migration déjà faite", () => {
@@ -159,7 +271,7 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getChallengeData("lena").pointsEarned).toBe(0);
+    expect(getChallengeData("lena").starsEarned).toBe(0);
     expect(
       localStorage.getItem("game-lena-challenge-progress-lena"),
     ).not.toBeNull();

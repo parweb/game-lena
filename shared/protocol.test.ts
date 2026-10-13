@@ -2,7 +2,7 @@ import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import {
   GAME_EVENTS,
-  EVENT_POINTS,
+  EVENT_STARS,
   START_BONUS,
   MAX_LEVELS_PER_RUN,
   MAX_STARS_PER_LEVEL,
@@ -43,7 +43,7 @@ describe("parseGameMessage", () => {
 
   test("refuse un événement hors contrat", () => {
     expect(
-      parseGameMessage({ type: "GAME_EVENT", event: "POINTS_GRATUITS" }),
+      parseGameMessage({ type: "GAME_EVENT", event: "ETOILES_GRATUITES" }),
     ).toBeNull();
     // Les objets et les succès de l'ancien barème n'existent plus
     expect(
@@ -51,11 +51,11 @@ describe("parseGameMessage", () => {
     ).toBeNull();
   });
 
-  test("ne retient pas les points annoncés par le jeu", () => {
+  test("ne retient pas les étoiles annoncées par le jeu", () => {
     const message = parseGameMessage({
       type: "GAME_EVENT",
       event: "ACTION_PERFORMED",
-      points: 9999,
+      stars: 9999,
     });
     expect(message).toEqual({
       type: "GAME_EVENT",
@@ -77,20 +77,20 @@ describe("parseGameMessage", () => {
 describe("barème", () => {
   test("donne une valeur positive ou nulle à chaque événement", () => {
     for (const event of GAME_EVENTS) {
-      expect(EVENT_POINTS[event]).toBeGreaterThanOrEqual(0);
+      expect(EVENT_STARS[event]).toBeGreaterThanOrEqual(0);
     }
   });
 
   test("tient dans ce qu'un enfant de 3 à 6 ans peut compter", () => {
     // Une réussite, une étoile ; les grands moments en donnent quelques-unes
-    expect(EVENT_POINTS.ACTION_PERFORMED).toBe(1);
-    expect(EVENT_POINTS.LEVEL_COMPLETED).toBeLessThanOrEqual(5);
-    expect(EVENT_POINTS.GAME_COMPLETED).toBeLessThanOrEqual(5);
+    expect(EVENT_STARS.ACTION_PERFORMED).toBe(1);
+    expect(EVENT_STARS.LEVEL_COMPLETED).toBeLessThanOrEqual(5);
+    expect(EVENT_STARS.GAME_COMPLETED).toBeLessThanOrEqual(5);
   });
 
   test("ne paie le lancement qu'une fois, par le bonus du shell", () => {
     expect(START_BONUS).toBe(1);
-    expect(EVENT_POINTS.GAME_STARTED).toBe(0);
+    expect(EVENT_STARS.GAME_STARTED).toBe(0);
   });
 });
 
@@ -116,12 +116,12 @@ describe("barème d'une manche", () => {
     return events.map(([event, data]) => {
       const result = scoreEvent(run, { type: "GAME_EVENT", event, data });
       run = result.run;
-      return result.points;
+      return result.stars;
     });
   }
   const repeat = (event: GameEventName, times: number) =>
     Array.from({ length: times }, (): [GameEventName] => [event]);
-  const sum = (points: number[]) => points.reduce((a, b) => a + b, 0);
+  const sum = (stars: number[]) => stars.reduce((a, b) => a + b, 0);
 
   test("une réussite, une étoile ; trois pour un niveau, cinq pour finir", () => {
     expect(
@@ -184,7 +184,7 @@ describe("barème d'une manche", () => {
 
   test("le garde-fou des réussites se compte par niveau", () => {
     const full = MAX_STARS_PER_LEVEL;
-    const points = play([
+    const stars = play([
       ...repeat("ACTION_PERFORMED", full + 20),
       ["LEVEL_COMPLETED", { level: 1 }],
       ...repeat("ACTION_PERFORMED", full),
@@ -192,7 +192,7 @@ describe("barème d'une manche", () => {
       ["LEVEL_COMPLETED", { level: 1 }],
       ["ACTION_PERFORMED"],
     ]);
-    expect(sum(points)).toBe(full + 3 + full);
+    expect(sum(stars)).toBe(full + 3 + full);
   });
 
   test("borne ce qu'une manche peut rapporter, quoi qu'envoie le jeu", () => {

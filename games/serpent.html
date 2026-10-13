@@ -303,7 +303,7 @@
       const lengthDisplay = document.getElementById("lengthDisplay");
 
       // ===================== LOAD BEST SCORE =====================
-      bestScore = GameKit.storage.get("bestPoints", 0);
+      bestScore = GameKit.storage.get("bestStars", 0);
 
       // ===================== CANVAS SIZING =====================
       function sizeCanvas() {
@@ -589,7 +589,7 @@
         const isNewRecord = points > bestScore;
         if (isNewRecord) {
           bestScore = points;
-          GameKit.storage.set("bestPoints", bestScore);
+          GameKit.storage.set("bestStars", bestScore);
         }
         updateHUD();
 

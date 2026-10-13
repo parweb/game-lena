@@ -5,7 +5,7 @@
 //   - tout ce que le jeu signale est payé (aucun garde-fou atteint) ;
 //   - la manche se termine par une victoire payée ;
 //   - elle rapporte ce qui est prévu pour ce jeu (scripts/perfect-runs.ts) ;
-//   - si le jeu affiche des points, ce sont ceux de l'application ;
+//   - si le jeu affiche des étoiles, ce sont celles de l'application ;
 //   - « Rejouer » ouvre une nouvelle manche : l'application repart de zéro ;
 //   - la même manche mal jouée ne rapporte rien.
 //
@@ -13,8 +13,8 @@
 import type { Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import {
-  EVENT_POINTS,
-  gamePoints,
+  EVENT_STARS,
+  gameStars,
   newRun,
   parseGameMessage,
   scoreEvent,
@@ -31,7 +31,7 @@ const JOBS = Number(process.env.CHECK_JOBS) || 3;
 
 interface Paid {
   event: GameEventName;
-  points: number;
+  stars: number;
 }
 
 // Ce que l'application ferait d'un jeu : payer ses événements au barème
@@ -53,12 +53,12 @@ async function openPage(
     if (!message) return 0;
     const scored = scoreEvent(bank().run, message);
     bank().run = scored.run;
-    bank().paid.push({ event: message.event, points: scored.points });
-    return scored.points;
+    bank().paid.push({ event: message.event, stars: scored.stars });
+    return scored.stars;
   });
 
   await page.evaluateOnNewDocument(
-    (speed: number, pointsType: string) => {
+    (speed: number, starsType: string) => {
       // --- Temps accéléré : installé avant le kit, qui s'appuie dessus ---
       const realSetTimeout = window.setTimeout.bind(window);
       const realSetInterval = window.setInterval.bind(window);
@@ -118,9 +118,9 @@ async function openPage(
       // --- L'application : chaque événement est payé au barème, et le jeu en est informé ---
       window.addEventListener("message", (event) => {
         if (event.data?.type !== "GAME_EVENT") return;
-        (window as any).__appScore(event.data).then((points: number) => {
-          if (points > 0) {
-            window.postMessage({ type: pointsType, points }, location.origin);
+        (window as any).__appScore(event.data).then((stars: number) => {
+          if (stars > 0) {
+            window.postMessage({ type: starsType, stars }, location.origin);
           }
         });
       });
@@ -150,7 +150,7 @@ async function openPage(
       (window as any).__play = { wait, until, result };
     },
     SPEED,
-    gamePoints(0).type,
+    gameStars(0).type,
   );
   return page;
 }
@@ -163,14 +163,14 @@ interface Result {
   id: string;
   problems: string[];
   counts: Partial<Record<GameEventName, number>>;
-  points: number;
+  stars: number;
   shown?: string;
   // Le jeu a un bouton « Rejouer » en fin de manche, et il a été essayé
   replayed: boolean;
   seconds: number;
 }
 
-async function checkPoints(
+async function checkStars(
   page: Page,
   base: string,
   id: string,
@@ -201,11 +201,11 @@ async function checkPoints(
   const paid = bank.paid;
   const counts: Partial<Record<GameEventName, number>> = {};
   for (const { event } of paid) counts[event] = (counts[event] ?? 0) + 1;
-  const points = paid.reduce((sum, entry) => sum + entry.points, 0);
+  const stars = paid.reduce((sum, entry) => sum + entry.stars, 0);
 
   // Tout ce que le jeu signale est payé
   const unpaid = paid.filter(
-    (entry) => entry.event !== "GAME_STARTED" && entry.points === 0,
+    (entry) => entry.event !== "GAME_STARTED" && entry.stars === 0,
   );
   if (unpaid.length > 0) {
     const names = [...new Set(unpaid.map((entry) => entry.event))].join(", ");
@@ -215,7 +215,7 @@ async function checkPoints(
   }
   // La manche se termine par une victoire payée
   if (
-    !paid.some((entry) => entry.event === "GAME_COMPLETED" && entry.points > 0)
+    !paid.some((entry) => entry.event === "GAME_COMPLETED" && entry.stars > 0)
   ) {
     problems.push("la manche ne se termine pas par une victoire payée");
   }
@@ -235,7 +235,7 @@ async function checkPoints(
       `${levels} niveaux dans la manche, ${perfect.levels} attendus`,
     );
   }
-  // Si le jeu affiche des points, ce sont ceux de l'application
+  // Si le jeu affiche des étoiles, ce sont celles de l'application
   let shown: string | undefined;
   if (perfect.score) {
     shown = await page.evaluate(
@@ -243,9 +243,9 @@ async function checkPoints(
       perfect.score,
     );
     const number = Number(shown.replace(/[^\d]/g, ""));
-    if (number !== points) {
+    if (number !== stars) {
       problems.push(
-        `le jeu affiche « ${shown.trim()} » pour ${points} étoiles créditées`,
+        `le jeu affiche « ${shown.trim()} » pour ${stars} étoiles créditées`,
       );
     }
   }
@@ -313,17 +313,17 @@ async function checkPoints(
     await sleep(200);
     const earned = bank.paid
       .slice(from)
-      .reduce((sum, entry) => sum + entry.points, 0);
+      .reduce((sum, entry) => sum + entry.stars, 0);
     const expected =
-      (perfect.poor.successes ?? 0) * EVENT_POINTS.ACTION_PERFORMED +
-      (perfect.poor.levels ?? 0) * EVENT_POINTS.LEVEL_COMPLETED +
-      (perfect.poor.win ? EVENT_POINTS.GAME_COMPLETED : 0);
+      (perfect.poor.successes ?? 0) * EVENT_STARS.ACTION_PERFORMED +
+      (perfect.poor.levels ?? 0) * EVENT_STARS.LEVEL_COMPLETED +
+      (perfect.poor.win ? EVENT_STARS.GAME_COMPLETED : 0);
     if (earned !== expected) {
       const events = [
         ...new Set(
           bank.paid
             .slice(from)
-            .filter((entry) => entry.points > 0)
+            .filter((entry) => entry.stars > 0)
             .map((entry) => entry.event),
         ),
       ].join(", ");
@@ -345,7 +345,7 @@ async function checkPoints(
     id,
     problems,
     counts,
-    points,
+    stars,
     shown,
     replayed,
     seconds: (Date.now() - started) / 1000,
@@ -374,11 +374,11 @@ try {
         const id = ids[next++]!;
         bank = { run: newRun(), paid: [] };
         results.push(
-          await checkPoints(page, server.base, id, bank).catch((error) => ({
+          await checkStars(page, server.base, id, bank).catch((error) => ({
             id,
             problems: [`vérification interrompue : ${error}`],
             counts: {},
-            points: 0,
+            stars: 0,
             replayed: false,
             seconds: 0,
           })),
@@ -400,7 +400,7 @@ console.log(
 for (const result of results) {
   const { counts } = result;
   console.log(
-    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 10)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(result.points, 8)} ${pad(result.replayed ? "oui" : "—", 8)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
+    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 10)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(result.stars, 8)} ${pad(result.replayed ? "oui" : "—", 8)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
   );
 }
 const failures = results.filter((result) => result.problems.length > 0).length;

@@ -14,7 +14,7 @@
 // CHECK_PROFILE=1 affiche où passe le temps de chaque vérification.
 import type { Browser, Device, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
-import { gameCommand, gamePoints } from "../shared/protocol";
+import { gameCommand, gameStars } from "../shared/protocol";
 import {
   TABLET,
   TABLET_PORTRAIT,
@@ -188,7 +188,7 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
 }
 
 // Vérifications propres à un jeu : chacune retourne la liste de ses problèmes.
-// Ce qui touche aux points (manche parfaite, manche ratée, score affiché,
+// Ce qui touche aux étoiles (manche parfaite, manche ratée, score affiché,
 // « Rejouer ») est vérifié pour tous les jeux par check-points : il ne reste
 // ici que ce qui est particulier à un jeu.
 const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
@@ -198,16 +198,16 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     await page.evaluate("restart()");
     await page.evaluate(
       (message) => window.postMessage(message, location.origin),
-      gamePoints(12),
+      gameStars(12),
     );
     await sleep(100);
     const record = await page.evaluate(() => ({
       shown: document.getElementById("highScore")!.textContent,
-      saved: (window as any).GameKit.storage.get("bestPoints", 0) as number,
+      saved: (window as any).GameKit.storage.get("bestStars", 0) as number,
     }));
     if (record.shown !== "Record : 12" || record.saved !== 12) {
       problems.push(
-        `record « ${record.shown} », enregistré ${record.saved}, après 12 points`,
+        `record « ${record.shown} », enregistré ${record.saved}, après 12 étoiles`,
       );
     }
     // La vitesse suit le temps écoulé, pas le nombre d'images : 50 ms font
@@ -494,7 +494,7 @@ async function checkGame(
         Math.abs(parseFloat(stars[1].style.top) - y) < 1,
       animated: stars[0] ? getComputedStyle(stars[0]).animationName : "",
     };
-  }, gamePoints(3));
+  }, gameStars(3));
   if (
     starAt.count !== 3 ||
     !starAt.onGesture ||

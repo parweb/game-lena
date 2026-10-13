@@ -3,7 +3,7 @@ import { installBrowserEnv } from "../../../test/browser-env";
 import {
   MAX_PLAYS_PER_USER,
   recordGamePlay,
-  addPointsToLastPlay,
+  addStarsToLastPlay,
   getGameHistory,
   getGameStats,
   computeGameStats,
@@ -36,21 +36,21 @@ describe("historique", () => {
     expect(getGameHistory("noah")).toHaveLength(1);
   });
 
-  test("ajoute les points à la dernière partie du jeu concerné", () => {
+  test("ajoute les étoiles à la dernière partie du jeu concerné", () => {
     recordGamePlay("lena", "memoire");
     recordGamePlay("lena", "pendu");
     recordGamePlay("lena", "memoire");
 
-    addPointsToLastPlay("lena", "memoire", 20);
-    addPointsToLastPlay("lena", "memoire", 5);
+    addStarsToLastPlay("lena", "memoire", 20);
+    addStarsToLastPlay("lena", "memoire", 5);
 
-    expect(getGameHistory("lena").map((play) => play.pointsEarned)).toEqual([
+    expect(getGameHistory("lena").map((play) => play.starsEarned)).toEqual([
       25, 0, 0,
     ]);
   });
 
-  test("ignore des points pour un jeu sans partie enregistrée", () => {
-    addPointsToLastPlay("lena", "memoire", 20);
+  test("ignore des étoiles pour un jeu sans partie enregistrée", () => {
+    addStarsToLastPlay("lena", "memoire", 20);
     expect(getGameHistory("lena")).toEqual([]);
   });
 });
@@ -78,8 +78,8 @@ describe("statistiques", () => {
 
   test("à égalité, le favori est le jeu joué le plus récemment", () => {
     const stats = computeGameStats([
-      { gameId: "memoire", timestamp: 1, pointsEarned: 0 },
-      { gameId: "pendu", timestamp: 2, pointsEarned: 0 },
+      { gameId: "memoire", timestamp: 1, starsEarned: 0 },
+      { gameId: "pendu", timestamp: 2, starsEarned: 0 },
     ]);
     expect(stats.favoriteGameId).toBe("pendu");
   });

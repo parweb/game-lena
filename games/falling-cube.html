@@ -132,7 +132,7 @@
       // depuis le début de la partie, les mêmes que ceux qui montent dans son
       // en-tête. Le jeu n'en compte pas d'autres.
       let points = 0;
-      let best = GameKit.storage.get("bestPoints", 0);
+      let best = GameKit.storage.get("bestStars", 0);
       // Une vague se termine à la quinzième étoile. Chaque étoile est payée :
       // on reste sous le garde-fou du barème (shared/protocol.ts)
       const STARS_PER_WAVE = 15;
@@ -458,7 +458,7 @@
         // la partie : il est gardé même si on quitte le jeu en cours de route
         if (points > best) {
           best = points;
-          GameKit.storage.set("bestPoints", best);
+          GameKit.storage.set("bestStars", best);
         }
         highScoreEl.textContent = `Record : ${best}`;
         waveEl.textContent = `Vague ${wave} · ⭐ ${starsCaught} / ${STARS_PER_WAVE}`;

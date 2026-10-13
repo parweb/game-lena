@@ -620,7 +620,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // 25 fruits : chaque fruit, un palier tous les cinq, puis la manche se
-  // termine et une autre commence. L'étoile du jeu affiche les points de
+  // termine et une autre commence. L'étoile du jeu affiche les étoiles de
   // l'application. Le pilote dirige le serpent avant chaque pas, par le plus
   // court chemin vers le fruit qui évite son corps.
   serpent: {
@@ -764,7 +764,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Trois niveaux de huit suites : chaque bonne réponse, une série toutes les
-  // trois d'affilée, chaque niveau, la victoire. Le jeu affiche les points de
+  // trois d'affilée, chaque niveau, la victoire. Le jeu affiche les étoiles de
   // l'application
   "suite-logique": {
     successes: 32,

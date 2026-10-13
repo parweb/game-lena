@@ -8,7 +8,7 @@ application (src/)                           jeu (games/<id>.html + games/_kit/)
 │ GamePlayer                   │   iframe   │ GameKit.levelDone(2)        │
 │   useGameMessages ◄──────────┼────────────┼── postMessage GAME_EVENT    │
 │     scoreEvent (barème)      │            │                             │
-│     awardPoints              │            │ GameKit.audio / storage     │
+│     awardStars               │            │ GameKit.audio / storage     │
 │       stores ─► localStorage ┼────────────┼─► lit le réglage du son,    │
 └──────────────────────────────┘            │   range ses sauvegardes     │
                                             └─────────────────────────────┘
@@ -30,7 +30,7 @@ application (src/)                           jeu (games/<id>.html + games/_kit/)
 
 **`catalog.ts`** est le seul registre des jeux. L'id d'un jeu donne tout le reste : son fichier `games/<id>.html`, sa preview `public/previews/<id>.png`, sa route `/play/<id>`. Un id renommé garde son ancien nom dans `LEGACY_GAME_IDS`, pour que les anciens liens fonctionnent.
 
-**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS` : une partie commence, une réussite, un niveau terminé, une partie finie), valide les messages reçus (`parseGameMessage`) et contient le barème. Il est fait pour des enfants de 3 à 6 ans : une réussite donne une étoile, un niveau trois, une partie finie cinq, et rien n'est jamais retiré (`EVENT_POINTS`, `START_BONUS`, `scoreEvent` et ses garde-fous). Un jeu n'envoie pas de nombre ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu (`SHOW_HELP`, ouvrir son aide), et elle répond à chaque événement payé par les étoiles créditées (`GAME_POINTS`) : le kit les montre dans le jeu, et un jeu qui affiche un compte affiche celui-là. Le détail est dans [GAMES.md](GAMES.md).
+**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS` : une partie commence, une réussite, un niveau terminé, une partie finie), valide les messages reçus (`parseGameMessage`) et contient le barème. Il est fait pour des enfants de 3 à 6 ans : une réussite donne une étoile, un niveau trois, une partie finie cinq, et rien n'est jamais retiré (`EVENT_STARS`, `START_BONUS`, `scoreEvent` et ses garde-fous). Un jeu n'envoie pas de nombre ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu (`SHOW_HELP`, ouvrir son aide), et elle répond à chaque événement payé par les étoiles créditées (`GAME_STARS`) : le kit les montre dans le jeu, et un jeu qui affiche un compte affiche celui-là. Le détail est dans [GAMES.md](GAMES.md).
 
 ## L'application (`src/`)
 
@@ -61,18 +61,18 @@ Tout l'état persistant passe par **`lib/createStore.ts`** : un store lie une cl
 - Un contenu illisible, ou de la mauvaise forme (`validate`), est copié sous `<clé>.corrupted` avant de repartir de la valeur par défaut : rien n'est écrasé sans trace.
 - `lib/useStore.ts` branche un store sur React avec `useSyncExternalStore`.
 
-| Clé `localStorage`                    | Contenu                                          | Module                                  |
-| ------------------------------------- | ------------------------------------------------ | --------------------------------------- |
-| `game-lena-users`                     | `{ userId: User }`, étoiles comprises (`points`) | `features/players/usersStore.ts`        |
-| `game-lena-selected-user-id`          | id du joueur sélectionné                         | `features/players/usersStore.ts`        |
-| `game-lena-return-path`               | page où revenir après un changement de joueur    | `features/players/usersStore.ts`        |
-| `game-lena-challenges`                | `{ userId: défis de la semaine }`                | `features/progress/challengeStore.ts`   |
-| `game-lena-history`                   | `{ userId: parties }`, 100 par joueur            | `features/progress/gameHistoryStore.ts` |
-| `game-lena-sound-muted`               | son coupé, lu aussi par le kit des jeux          | `lib/preferences.ts`                    |
-| `game-lena-onboarding-done`           | premier lancement déjà vu                        | `lib/preferences.ts`                    |
-| `game-lena-parental-pin`              | code de l'espace parents (1234 par défaut)       | `lib/preferences.ts`                    |
-| `game-lena-schema-version`            | version du format des données                    | `lib/migrateStorage.ts`                 |
-| `game-lena-game:<jeu>:<joueur>:<nom>` | sauvegardes des jeux                             | `games/_kit/kit.js`                     |
+| Clé `localStorage`                    | Contenu                                         | Module                                  |
+| ------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `game-lena-users`                     | `{ userId: User }`, étoiles comprises (`stars`) | `features/players/usersStore.ts`        |
+| `game-lena-selected-user-id`          | id du joueur sélectionné                        | `features/players/usersStore.ts`        |
+| `game-lena-return-path`               | page où revenir après un changement de joueur   | `features/players/usersStore.ts`        |
+| `game-lena-challenges`                | `{ userId: défis de la semaine }`               | `features/progress/challengeStore.ts`   |
+| `game-lena-history`                   | `{ userId: parties }`, 100 par joueur           | `features/progress/gameHistoryStore.ts` |
+| `game-lena-sound-muted`               | son coupé, lu aussi par le kit des jeux         | `lib/preferences.ts`                    |
+| `game-lena-onboarding-done`           | premier lancement déjà vu                       | `lib/preferences.ts`                    |
+| `game-lena-parental-pin`              | code de l'espace parents (1234 par défaut)      | `lib/preferences.ts`                    |
+| `game-lena-schema-version`            | version du format des données                   | `lib/migrateStorage.ts`                 |
+| `game-lena-game:<jeu>:<joueur>:<nom>` | sauvegardes des jeux                            | `games/_kit/kit.js`                     |
 
 Toutes les clés sont déclarées dans `lib/storageKeys.ts`.
 
@@ -80,12 +80,12 @@ Règles :
 
 - **Les écritures sont immuables.** Un store ne modifie jamais l'objet qu'il a rendu : il en produit un nouveau, sans quoi React ne verrait pas le changement.
 - **Les composants lisent par hooks** (`useUsers`, `useSelectedUser`, `useChallengeData`, `useGameStats`) et appellent les fonctions des stores pour écrire. Aucun composant ne touche à `localStorage`.
-- **Les étoiles (`points` dans le code) n'ont qu'une porte d'entrée**, `features/progress/progress.ts` : `awardPoints` crédite le joueur, alimente les défis et l'historique quand les points viennent d'un jeu, et émet l'événement `pointsEarned` que les notifications écoutent. `startGameSession` enregistre une partie et crédite le bonus de lancement.
+- **Les étoiles n'ont qu'une porte d'entrée**, `features/progress/progress.ts` : `awardStars` crédite le joueur, alimente les défis et l'historique quand les étoiles viennent d'un jeu, et émet l'événement `starsEarned` que les notifications écoutent. `startGameSession` enregistre une partie et crédite le bonus de lancement.
 - **Supprimer un joueur supprime tout ce qui lui appartient** : défis, historique, sauvegardes de jeux.
 
 ### Migration des données
 
-`lib/migrateStorage.ts` s'exécute au démarrage, avant toute lecture. `game-lena-schema-version` dit où en sont les données ; chaque entrée de `MIGRATIONS` fait passer à la version suivante. Une migration écrit le nouveau format avant de retirer l'ancien, et n'avance la version qu'en cas de succès. La clé `game-lena-users` n'a jamais changé de format.
+`lib/migrateStorage.ts` s'exécute au démarrage, avant toute lecture. `game-lena-schema-version` dit où en sont les données ; chaque entrée de `MIGRATIONS` fait passer à la version suivante. Une migration écrit le nouveau format avant de retirer l'ancien, et n'avance la version qu'en cas de succès : interrompue, elle est reprise au démarrage suivant sans rien perdre ni compter deux fois. La version 4 a renommé les points en étoiles dans tout ce qui est enregistré (`points` → `stars` chez les joueurs, `pointsEarned` → `starsEarned` dans les défis et l'historique, `bestPoints` → `bestStars` dans les records des jeux), sans changer aucune valeur.
 
 Pour changer la forme d'une donnée : ajouter une migration à la fin de la liste, avec son test.
 

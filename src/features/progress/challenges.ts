@@ -10,7 +10,7 @@ export interface Challenge {
   title: string;
   description: string;
   emoji: string;
-  type: "play_games" | "earn_points" | "play_streak";
+  type: "play_games" | "earn_stars" | "play_streak";
   target: number;
   reward: number;
 }
@@ -33,7 +33,7 @@ const ALL_CHALLENGES: Challenge[] = [
     title: "Chasseur d'étoiles",
     description: "Gagne 30 étoiles",
     emoji: "💰",
-    type: "earn_points",
+    type: "earn_stars",
     target: 30,
     reward: 5,
   },
@@ -60,7 +60,7 @@ const ALL_CHALLENGES: Challenge[] = [
     title: "Trésor doré",
     description: "Gagne 60 étoiles",
     emoji: "✨",
-    type: "earn_points",
+    type: "earn_stars",
     target: 60,
     reward: 6,
   },
@@ -87,7 +87,7 @@ const ALL_CHALLENGES: Challenge[] = [
     title: "Pluie d'étoiles",
     description: "Gagne 100 étoiles",
     emoji: "💎",
-    type: "earn_points",
+    type: "earn_stars",
     target: 100,
     reward: 8,
   },
@@ -131,7 +131,7 @@ export function getWeeklyChallenges(date: Date = new Date()): Challenge[] {
 export function getChallengeProgress(
   challengeData: {
     gamesPlayed: string[];
-    pointsEarned: number;
+    starsEarned: number;
     playDays: string[];
   },
   challenge: Challenge,
@@ -140,8 +140,8 @@ export function getChallengeProgress(
   switch (challenge.type) {
     case "play_games":
       return challengeData.gamesPlayed.length;
-    case "earn_points":
-      return challengeData.pointsEarned;
+    case "earn_stars":
+      return challengeData.starsEarned;
     case "play_streak":
       return countConsecutiveDays(challengeData.playDays, dateKey(today));
     default:

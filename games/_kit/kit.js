@@ -308,10 +308,10 @@
     if (message.type === "GAME_COMMAND" && message.command === "SHOW_HELP") {
       openHelp();
     }
-    if (message.type === "GAME_POINTS" && typeof message.points === "number") {
-      showStars(message.points);
+    if (message.type === "GAME_STARS" && typeof message.stars === "number") {
+      showStars(message.stars);
       starsListeners.forEach(function (listener) {
-        listener(message.points);
+        listener(message.stars);
       });
     }
   });

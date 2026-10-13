@@ -3,7 +3,7 @@
 //   bun run check
 //
 // Typage, format et tests d'abord (2 s) : inutile de lancer Chrome s'ils échouent.
-// Puis les jeux dans leurs trois modes, leurs points, et le parcours de
+// Puis les jeux dans leurs trois modes, leurs étoiles, et le parcours de
 // l'application dans ses modes, l'un après l'autre : lancés ensemble, plusieurs Chrome se gênent, tout
 // ralentit et des vérifications échouent à tort (mesuré : 146 s et 4 faux
 // échecs en parallèle, contre 2 minutes à la suite). Chaque étape affiche sa

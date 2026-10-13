@@ -76,8 +76,66 @@ function splitHistoryByUser(): void {
   localStorage.removeItem(LEGACY_STORAGE_KEYS.gameHistory);
 }
 
+// Le même objet, un champ renommé à la même place. Si le nouveau nom est déjà
+// là (migration reprise après une interruption), l'ancien est simplement retiré.
+function renameField(record: unknown, from: string, to: string): unknown {
+  if (!record || typeof record !== "object" || Array.isArray(record)) {
+    return record;
+  }
+  if (!(from in record)) return record;
+  const entries = Object.entries(record);
+  return Object.fromEntries(
+    to in record
+      ? entries.filter(([key]) => key !== from)
+      : entries.map(([key, value]) => [key === from ? to : key, value]),
+  );
+}
+
+// Réécrire chaque valeur d'un objet enregistré (un par joueur)
+function rewriteEach(key: string, change: (value: unknown) => unknown): void {
+  const stored = readJson(key);
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return;
+  localStorage.setItem(
+    key,
+    JSON.stringify(
+      Object.fromEntries(
+        Object.entries(stored).map(([id, value]) => [id, change(value)]),
+      ),
+    ),
+  );
+}
+
+// v4 : les points s'appellent des étoiles, dans les données comme à l'écran.
+// Seuls les noms changent : chaque joueur garde le nombre qu'il avait.
+function renamePointsToStars(): void {
+  rewriteEach(STORAGE_KEYS.users, (user) =>
+    renameField(user, "points", "stars"),
+  );
+  rewriteEach(STORAGE_KEYS.challenges, (week) =>
+    renameField(week, "pointsEarned", "starsEarned"),
+  );
+  rewriteEach(STORAGE_KEYS.history, (plays) =>
+    Array.isArray(plays)
+      ? plays.map((play) => renameField(play, "pointsEarned", "starsEarned"))
+      : plays,
+  );
+  // Les records des jeux : game-lena-game:<jeu>:<joueur>:bestPoints
+  for (const key of keysStartingWith(STORAGE_KEYS.gameDataPrefix)) {
+    if (!key.endsWith(":bestPoints")) continue;
+    const renamed = key.slice(0, -"bestPoints".length) + "bestStars";
+    if (localStorage.getItem(renamed) === null) {
+      localStorage.setItem(renamed, localStorage.getItem(key)!);
+    }
+    localStorage.removeItem(key);
+  }
+}
+
 // MIGRATIONS[n] fait passer de la version n + 1 à la version n + 2
-const MIGRATIONS = [mergeChallengeKeys, splitHistoryByUser];
+const MIGRATIONS = [
+  mergeChallengeKeys,
+  splitHistoryByUser,
+  renamePointsToStars,
+];
 
 export function migrateStorage(): void {
   try {

@@ -4,7 +4,7 @@ import { dateKey, getISOWeek } from "../../lib/dates";
 import {
   getChallengeData,
   recordGamePlayed,
-  recordPointsEarned,
+  recordStarsEarned,
   claimChallengeReward,
 } from "./challengeStore";
 
@@ -19,7 +19,7 @@ describe("progression de la semaine", () => {
       weekNumber: week,
       year,
       gamesPlayed: [],
-      pointsEarned: 0,
+      starsEarned: 0,
       playDays: [],
       claimedRewards: [],
     });
@@ -31,23 +31,23 @@ describe("progression de la semaine", () => {
         weekNumber: 1,
         year: 2020,
         gamesPlayed: ["memoire"],
-        pointsEarned: 90,
+        starsEarned: 90,
         playDays: ["2020-01-01"],
         claimedRewards: ["play-3-games"],
       },
     });
     localStorage.setItem(KEY, stored);
 
-    expect(getChallengeData("lena").pointsEarned).toBe(0);
+    expect(getChallengeData("lena").starsEarned).toBe(0);
     expect(getChallengeData("lena").gamesPlayed).toEqual([]);
     expect(localStorage.getItem(KEY)).toBe(stored);
   });
 
   test("garde la progression de chaque joueur séparée", () => {
-    recordPointsEarned("lena", 20);
-    recordPointsEarned("noah", 5);
-    expect(getChallengeData("lena").pointsEarned).toBe(20);
-    expect(getChallengeData("noah").pointsEarned).toBe(5);
+    recordStarsEarned("lena", 20);
+    recordStarsEarned("noah", 5);
+    expect(getChallengeData("lena").starsEarned).toBe(20);
+    expect(getChallengeData("noah").starsEarned).toBe(5);
     expect(Object.keys(JSON.parse(localStorage.getItem(KEY)!))).toEqual([
       "lena",
       "noah",
@@ -66,10 +66,10 @@ describe("enregistrements", () => {
     expect(data.playDays).toEqual([dateKey()]);
   });
 
-  test("cumule les points de la semaine", () => {
-    recordPointsEarned("lena", 20);
-    recordPointsEarned("lena", 10);
-    expect(getChallengeData("lena").pointsEarned).toBe(30);
+  test("cumule les étoiles de la semaine", () => {
+    recordStarsEarned("lena", 20);
+    recordStarsEarned("lena", 10);
+    expect(getChallengeData("lena").starsEarned).toBe(30);
   });
 
   test("ne laisse réclamer une récompense qu'une fois", () => {

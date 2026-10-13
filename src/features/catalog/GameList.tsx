@@ -116,7 +116,7 @@ export function GameList({
                 {user.name}
               </p>
               <p className="text-2xl font-bold text-gold mt-1">
-                ⭐ {user.points}
+                ⭐ {user.stars}
               </p>
             </div>
           </button>

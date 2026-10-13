@@ -13,7 +13,7 @@ export const MAX_PLAYS_PER_USER = 100;
 export interface GamePlayRecord {
   gameId: string;
   timestamp: number;
-  pointsEarned: number;
+  starsEarned: number;
 }
 
 export interface GameStatsSummary {
@@ -35,7 +35,7 @@ export function recordGamePlay(userId: string, gameId: string): void {
   const record: GamePlayRecord = {
     gameId,
     timestamp: Date.now(),
-    pointsEarned: 0,
+    starsEarned: 0,
   };
 
   historyStore.update((history) => ({
@@ -45,11 +45,11 @@ export function recordGamePlay(userId: string, gameId: string): void {
   }));
 }
 
-// Ajouter des points à la dernière partie d'un utilisateur sur un jeu
-export function addPointsToLastPlay(
+// Ajouter des étoiles à la dernière partie d'un utilisateur sur un jeu
+export function addStarsToLastPlay(
   userId: string,
   gameId: string,
-  points: number,
+  stars: number,
 ): void {
   const plays = historyStore.get()[userId] ?? [];
   const index = plays.findLastIndex((play) => play.gameId === gameId);
@@ -60,7 +60,7 @@ export function addPointsToLastPlay(
     ...history,
     [userId]: plays.with(index, {
       ...play,
-      pointsEarned: play.pointsEarned + points,
+      starsEarned: play.starsEarned + stars,
     }),
   }));
 }

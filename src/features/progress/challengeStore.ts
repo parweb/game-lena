@@ -12,7 +12,7 @@ export interface ChallengeData {
   weekNumber: number;
   year: number;
   gamesPlayed: string[]; // IDs uniques des jeux joues cette semaine
-  pointsEarned: number; // Points gagnes cette semaine
+  starsEarned: number; // Étoiles gagnées cette semaine
   playDays: string[]; // Dates (YYYY-MM-DD) ou le joueur a joue cette semaine
   claimedRewards: string[]; // IDs des defis dont la recompense a ete reclamee
 }
@@ -41,7 +41,7 @@ export function currentWeekData(
       weekNumber: week,
       year,
       gamesPlayed: [],
-      pointsEarned: 0,
+      starsEarned: 0,
       playDays: [],
       claimedRewards: [],
     };
@@ -85,12 +85,12 @@ export function recordGamePlayed(userId: string, gameId: string): void {
 }
 
 /**
- * Enregistre des points gagnes cette semaine.
+ * Enregistre des étoiles gagnées cette semaine.
  */
-export function recordPointsEarned(userId: string, points: number): void {
+export function recordStarsEarned(userId: string, stars: number): void {
   updateChallengeData(userId, (data) => ({
     ...data,
-    pointsEarned: data.pointsEarned + points,
+    starsEarned: data.starsEarned + stars,
     playDays: withToday(data.playDays),
   }));
 }

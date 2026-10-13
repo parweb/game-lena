@@ -152,7 +152,7 @@ export function GamePlayer({
                       {user.name}
                     </p>
                     <p className="text-sm xl:text-lg font-bold text-gold whitespace-nowrap">
-                      ⭐ {user.points}
+                      ⭐ {user.stars}
                     </p>
                   </div>
                 </button>

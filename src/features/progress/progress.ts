@@ -1,41 +1,41 @@
 import type { User } from "../../types";
 import { START_BONUS } from "../../../shared/protocol";
-import { addPointsToUser } from "../players/usersStore";
-import { recordGamePlayed, recordPointsEarned } from "./challengeStore";
-import { addPointsToLastPlay, recordGamePlay } from "./gameHistoryStore";
+import { addStarsToUser } from "../players/usersStore";
+import { recordGamePlayed, recordStarsEarned } from "./challengeStore";
+import { addStarsToLastPlay, recordGamePlay } from "./gameHistoryStore";
 
 // ============================================
 // PROGRESSION DES JOUEURS
 // ============================================
-// Seul point d'entrée pour créditer des points : il met à jour
+// Seul point d'entrée pour créditer des étoiles : il met à jour
 // les stores concernés (joueurs, défis, historique) et notifie l'interface
 
 interface AwardOptions {
   reason?: string;
-  // Jeu où les points ont été gagnés : ils comptent alors pour les défis de la semaine
+  // Jeu où les étoiles ont été gagnées : elles comptent alors pour les défis de la semaine
   gameId?: string;
 }
 
-// Créditer des points à un joueur
-export function awardPoints(
+// Créditer des étoiles à un joueur
+export function awardStars(
   userId: string,
-  points: number,
+  stars: number,
   { reason, gameId }: AwardOptions = {},
 ): User | null {
-  if (points <= 0) return null;
+  if (stars <= 0) return null;
 
-  const user = addPointsToUser(userId, points);
+  const user = addStarsToUser(userId, stars);
   if (!user) return null;
 
   if (gameId) {
-    recordPointsEarned(userId, points);
-    addPointsToLastPlay(userId, gameId, points);
+    recordStarsEarned(userId, stars);
+    addStarsToLastPlay(userId, gameId, stars);
   }
 
   // Dispatch event pour les notifications
   window.dispatchEvent(
-    new CustomEvent("pointsEarned", {
-      detail: { points, reason, totalPoints: user.points },
+    new CustomEvent("starsEarned", {
+      detail: { stars, reason, totalStars: user.stars },
     }),
   );
 
@@ -46,5 +46,5 @@ export function awardPoints(
 export function startGameSession(userId: string, gameId: string): void {
   recordGamePlay(userId, gameId);
   recordGamePlayed(userId, gameId);
-  awardPoints(userId, START_BONUS, { reason: "Lancement du jeu", gameId });
+  awardStars(userId, START_BONUS, { reason: "Lancement du jeu", gameId });
 }

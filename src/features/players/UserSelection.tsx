@@ -100,7 +100,7 @@ export function UserSelection({
       {/* Leaderboard / Podium */}
       {users.length > 1 &&
         (() => {
-          const ranked = [...users].sort((a, b) => b.points - a.points);
+          const ranked = [...users].sort((a, b) => b.stars - a.stars);
           const podiumEmojis = ["🥇", "🥈", "🥉"];
           return (
             <div
@@ -137,10 +137,10 @@ export function UserSelection({
                       {user.name}
                     </span>
                     <span className="text-xl font-bold font-display">
-                      {getBadge(user.points).emoji}
+                      {getBadge(user.stars).emoji}
                     </span>
                     <span className="text-2xl font-black text-gold font-display">
-                      ⭐ {user.points}
+                      ⭐ {user.stars}
                     </span>
                   </div>
                 ))}
@@ -210,18 +210,18 @@ export function UserSelection({
                   {user.name}
                 </div>
 
-                {/* Points display */}
+                {/* Étoiles */}
                 <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-sun shadow-lg">
                   <p className="text-2xl font-black text-gold font-display">
-                    ⭐ {user.points}
+                    ⭐ {user.stars}
                   </p>
                 </div>
 
                 {/* Badge */}
                 {(() => {
-                  const badge = getBadge(user.points);
-                  const next = getNextBadge(user.points);
-                  const progress = getProgressToNextBadge(user.points);
+                  const badge = getBadge(user.stars);
+                  const next = getNextBadge(user.stars);
+                  const progress = getProgressToNextBadge(user.stars);
                   return (
                     <div className="mt-3 text-center">
                       <p
@@ -245,7 +245,7 @@ export function UserSelection({
                           </div>
                           <p className="text-xs text-gray-500 mt-1 font-body">
                             {next.emoji} {next.label} dans{" "}
-                            {next.minPoints - user.points} pts
+                            {next.minStars - user.stars} ⭐
                           </p>
                         </div>
                       )}

@@ -1,26 +1,26 @@
 import { useCallback, useEffect, useState } from "react";
-import { PointsNotification } from "./PointsNotification";
+import { StarsNotification } from "./StarsNotification";
 
 interface Notification {
   id: string;
-  points: number;
+  stars: number;
   reason?: string;
 }
 
-export function PointsNotificationManager() {
+export function StarsNotificationManager() {
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
   useEffect(() => {
-    const handlePointsEarned = (event: CustomEvent) => {
-      const { points, reason } = event.detail;
+    const handleStarsEarned = (event: CustomEvent) => {
+      const { stars, reason } = event.detail;
 
       // Une étoile seule se voit dans le jeu, là où l'enfant vient de réussir
       // (le kit la montre). La notification est pour les moments qui en
       // donnent plusieurs : un niveau, une partie finie, un défi.
-      if (points > 1) {
+      if (stars > 1) {
         const notification: Notification = {
           id: `${Date.now()}-${Math.random()}`,
-          points,
+          stars,
           reason,
         };
 
@@ -35,15 +35,12 @@ export function PointsNotificationManager() {
       }
     };
 
-    window.addEventListener(
-      "pointsEarned",
-      handlePointsEarned as EventListener,
-    );
+    window.addEventListener("starsEarned", handleStarsEarned as EventListener);
 
     return () => {
       window.removeEventListener(
-        "pointsEarned",
-        handlePointsEarned as EventListener,
+        "starsEarned",
+        handleStarsEarned as EventListener,
       );
     };
   }, []);
@@ -68,9 +65,9 @@ export function PointsNotificationManager() {
             pointerEvents: "none",
           }}
         >
-          <PointsNotification
+          <StarsNotification
             id={notification.id}
-            points={notification.points}
+            stars={notification.stars}
             reason={notification.reason}
             onComplete={removeNotification}
           />

@@ -7,13 +7,13 @@ import {
   sortByLastActivity,
   getSelectedUser,
   selectUser,
-  addPointsToUser,
+  addStarsToUser,
   addUser,
   updateUserProfile,
   deleteUser,
   resetAllProgress,
 } from "./usersStore";
-import { recordPointsEarned } from "../progress/challengeStore";
+import { recordStarsEarned } from "../progress/challengeStore";
 import { recordGamePlay } from "../progress/gameHistoryStore";
 
 beforeEach(installBrowserEnv);
@@ -30,7 +30,7 @@ describe("lecture", () => {
     ]);
   });
 
-  test("relit les points déjà enregistrés au format existant", () => {
+  test("relit les étoiles déjà enregistrées au format existant", () => {
     localStorage.setItem(
       USERS_KEY,
       JSON.stringify({
@@ -39,16 +39,16 @@ describe("lecture", () => {
           name: "LÉNA",
           avatar: "🦄",
           color: "#4169E1",
-          points: 150,
+          stars: 150,
         },
       }),
     );
-    expect(loadUser("lena")?.points).toBe(150);
+    expect(loadUser("lena")?.stars).toBe(150);
   });
 
   test("garde une copie d'un contenu illisible au lieu de le perdre", () => {
     localStorage.setItem(USERS_KEY, "{illisible");
-    expect(loadUser("lena")?.points).toBe(0);
+    expect(loadUser("lena")?.stars).toBe(0);
     expect(localStorage.getItem(`${USERS_KEY}.corrupted`)).toBe("{illisible");
   });
 
@@ -59,7 +59,7 @@ describe("lecture", () => {
         name: "A",
         avatar: "",
         color: "",
-        points: 0,
+        stars: 0,
         lastActivity: 1,
       },
       b: {
@@ -67,24 +67,24 @@ describe("lecture", () => {
         name: "B",
         avatar: "",
         color: "",
-        points: 0,
+        stars: 0,
         lastActivity: 9,
       },
-      c: { id: "c", name: "C", avatar: "", color: "", points: 0 },
+      c: { id: "c", name: "C", avatar: "", color: "", stars: 0 },
     });
     expect(sorted.map((user) => user.id)).toEqual(["b", "a", "c"]);
   });
 });
 
-describe("addPointsToUser", () => {
-  test("ajoute les points, enregistre et produit un nouvel objet", () => {
+describe("addStarsToUser", () => {
+  test("ajoute les étoiles, enregistre et produit un nouvel objet", () => {
     const before = usersStore.get();
-    const user = addPointsToUser("lena", 20);
+    const user = addStarsToUser("lena", 20);
 
-    expect(user?.points).toBe(20);
+    expect(user?.stars).toBe(20);
     expect(usersStore.get()).not.toBe(before);
-    expect(before.lena?.points).toBe(0);
-    expect(JSON.parse(localStorage.getItem(USERS_KEY)!).lena.points).toBe(20);
+    expect(before.lena?.stars).toBe(0);
+    expect(JSON.parse(localStorage.getItem(USERS_KEY)!).lena.stars).toBe(20);
   });
 
   test("prolonge la série quand le joueur a joué la veille", () => {
@@ -98,14 +98,14 @@ describe("addPointsToUser", () => {
       },
     }));
 
-    const user = addPointsToUser("lena", 5);
+    const user = addStarsToUser("lena", 5);
 
     expect(user?.streakDays).toBe(4);
     expect(user?.lastPlayDate).toBe(today);
   });
 
   test("retourne null pour un utilisateur inconnu", () => {
-    expect(addPointsToUser("personne", 5)).toBeNull();
+    expect(addStarsToUser("personne", 5)).toBeNull();
   });
 });
 
@@ -113,17 +113,17 @@ describe("profils", () => {
   test("crée un utilisateur en majuscules avec 0 point", () => {
     const user = addUser("mila", "🐼", "#FF69B4");
     expect(user.name).toBe("MILA");
-    expect(user.points).toBe(0);
+    expect(user.stars).toBe(0);
     expect(loadUser(user.id)).toEqual(user);
   });
 
-  test("modifie le profil sans toucher aux points", () => {
-    addPointsToUser("lena", 40);
+  test("modifie le profil sans toucher aux étoiles", () => {
+    addStarsToUser("lena", 40);
     const user = updateUserProfile("lena", "léna", "🚀");
     expect(user?.name).toBe("LÉNA");
     expect(user?.avatar).toBe("🚀");
     expect(user?.color).toBe("#4169E1");
-    expect(user?.points).toBe(40);
+    expect(user?.stars).toBe(40);
   });
 
   test("supprime un utilisateur et le désélectionne", () => {
@@ -134,7 +134,7 @@ describe("profils", () => {
   });
 
   test("supprime aussi les défis et l'historique de l'utilisateur", () => {
-    recordPointsEarned("noah", 20);
+    recordStarsEarned("noah", 20);
     recordGamePlay("noah", "memoire");
     recordGamePlay("lena", "pendu");
 
@@ -185,14 +185,14 @@ describe("sélection", () => {
   });
 });
 
-test("resetAllProgress remet les points et les séries à zéro", () => {
-  addPointsToUser("lena", 40);
-  addPointsToUser("noah", 10);
+test("resetAllProgress remet les étoiles et les séries à zéro", () => {
+  addStarsToUser("lena", 40);
+  addStarsToUser("noah", 10);
 
   resetAllProgress();
 
-  expect(loadUser("lena")?.points).toBe(0);
-  expect(loadUser("noah")?.points).toBe(0);
+  expect(loadUser("lena")?.stars).toBe(0);
+  expect(loadUser("noah")?.stars).toBe(0);
   expect(loadUser("lena")?.streakDays).toBe(0);
   expect(loadUser("lena")?.lastPlayDate).toBeUndefined();
 });

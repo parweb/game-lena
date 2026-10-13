@@ -4,7 +4,7 @@ import type { Challenge } from "./challenges";
 import { getISOWeek } from "../../lib/dates";
 import { claimChallengeReward } from "./challengeStore";
 import { useChallengeData } from "./useChallengeData";
-import { awardPoints } from "./progress";
+import { awardStars } from "./progress";
 import { playSparkleSound, playVictorySound } from "../../lib/sounds";
 
 interface WeeklyChallengesProps {
@@ -28,7 +28,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   const handleClaimReward = (challenge: Challenge) => {
     const success = claimChallengeReward(userId, challenge.id);
     if (success) {
-      awardPoints(userId, challenge.reward, {
+      awardStars(userId, challenge.reward, {
         reason: `Défi complété : ${challenge.title}`,
       });
       playVictorySound();

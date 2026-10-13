@@ -8,7 +8,7 @@ import {
   GAME_COMMANDS,
   MAX_STARS_PER_LEVEL,
   gameCommand,
-  gamePoints,
+  gameStars,
 } from "../shared/protocol";
 
 const gamesDir = join(import.meta.dir, "..", "games");
@@ -276,8 +276,8 @@ describe("kit", () => {
     }
   });
 
-  test("reçoit les points crédités par l'application", async () => {
+  test("reçoit les étoiles créditées par l'application", async () => {
     const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
-    expect(kit).toContain(`"${gamePoints(0).type}"`);
+    expect(kit).toContain(`"${gameStars(0).type}"`);
   });
 });

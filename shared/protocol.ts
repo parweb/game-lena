@@ -2,7 +2,7 @@
 // CONTRAT ENTRE LE SHELL ET LES JEUX
 // ============================================
 // La plateforme s'adresse à des enfants de 3 à 6 ans : ils ne lisent pas, ou
-// à peine, et comptent jusqu'à dix ou vingt. Le système de points est fait
+// à peine, et comptent jusqu'à dix ou vingt. Le système d'étoiles est fait
 // pour eux.
 //
 //   - Une réussite, une étoile. Pas de valeurs à retenir, pas de calcul.
@@ -58,13 +58,13 @@ export function gameCommand(command: GameCommandName): GameCommand {
 // Réponse du shell à un événement qu'il vient de payer : les étoiles créditées.
 // Un jeu qui affiche des étoiles affiche celles-là (GameKit.onStars), pas un
 // compte à lui : c'est le même nombre qui monte dans le jeu et dans l'en-tête.
-export interface GamePointsMessage {
-  type: "GAME_POINTS";
-  points: number;
+export interface GameStarsMessage {
+  type: "GAME_STARS";
+  stars: number;
 }
 
-export function gamePoints(points: number): GamePointsMessage {
-  return { type: "GAME_POINTS", points };
+export function gameStars(stars: number): GameStarsMessage {
+  return { type: "GAME_STARS", stars };
 }
 
 // ============================================
@@ -74,7 +74,7 @@ export function gamePoints(points: number): GamePointsMessage {
 // Une étoile pour être venu jouer, créditée par le shell à l'ouverture d'un jeu
 export const START_BONUS = 1;
 
-export const EVENT_POINTS: Record<GameEventName, number> = {
+export const EVENT_STARS: Record<GameEventName, number> = {
   // Commencer ne rapporte rien : l'ouverture du jeu a déjà donné son étoile
   GAME_STARTED: 0,
   ACTION_PERFORMED: 1,
@@ -116,11 +116,11 @@ export function newRun(): RunState {
 export function scoreEvent(
   run: RunState,
   message: GameMessage,
-): { points: number; run: RunState } {
+): { stars: number; run: RunState } {
   const { event, data } = message;
 
   if (event === "GAME_STARTED") {
-    return { points: 0, run: newRun() };
+    return { stars: 0, run: newRun() };
   }
 
   if (event === "GAME_COMPLETED") {
@@ -128,7 +128,7 @@ export function scoreEvent(
     // Seule une « partie » où rien ne s'est passé ne rapporte rien : c'est
     // aussi ce qui empêche deux fins de suite d'être payées deux fois.
     return {
-      points: run.progress ? EVENT_POINTS.GAME_COMPLETED : 0,
+      stars: run.progress ? EVENT_STARS.GAME_COMPLETED : 0,
       run: newRun(),
     };
   }
@@ -137,10 +137,10 @@ export function scoreEvent(
     const level = data?.level;
     const alreadyPaid = level !== undefined && run.levels.includes(level);
     if (alreadyPaid || run.levels.length >= MAX_LEVELS_PER_RUN) {
-      return { points: 0, run };
+      return { stars: 0, run };
     }
     return {
-      points: EVENT_POINTS.LEVEL_COMPLETED,
+      stars: EVENT_STARS.LEVEL_COMPLETED,
       // Le niveau suivant s'ouvre : ses réussites se comptent à neuf
       run: {
         stars: 0,
@@ -151,10 +151,10 @@ export function scoreEvent(
   }
 
   if (run.stars >= MAX_STARS_PER_LEVEL) {
-    return { points: 0, run };
+    return { stars: 0, run };
   }
   return {
-    points: EVENT_POINTS.ACTION_PERFORMED,
+    stars: EVENT_STARS.ACTION_PERFORMED,
     run: { ...run, stars: run.stars + 1, progress: true },
   };
 }

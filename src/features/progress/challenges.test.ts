@@ -25,7 +25,7 @@ describe("getWeeklyChallenges", () => {
 describe("getChallengeProgress", () => {
   const data = {
     gamesPlayed: ["memoire", "pendu"],
-    pointsEarned: 140,
+    starsEarned: 140,
     playDays: ["2026-10-11", "2026-10-12"],
   };
   const challenge = (type: Challenge["type"]): Challenge => ({
@@ -43,8 +43,8 @@ describe("getChallengeProgress", () => {
     expect(getChallengeProgress(data, challenge("play_games"), today)).toBe(2);
   });
 
-  test("compte les points gagnés", () => {
-    expect(getChallengeProgress(data, challenge("earn_points"), today)).toBe(
+  test("compte les étoiles gagnées", () => {
+    expect(getChallengeProgress(data, challenge("earn_stars"), today)).toBe(
       140,
     );
   });
