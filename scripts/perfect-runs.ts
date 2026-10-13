@@ -824,7 +824,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "mots-melanges": {
     successes: 110,
     levels: 3,
-    score: "#scoreDisplay",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
       const celebrating = () =>

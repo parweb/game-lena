@@ -371,11 +371,11 @@
 
     <!-- Barre de score -->
     <div id="hud">
-      <div class="levelBadge" id="levelBadge">Niveau 1</div>
+      <div class="levelBadge">Niveau <span data-kit="level">1</span></div>
       <div class="progressDots" id="progressDots"></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="scoreDisplay">0</span>
+        <span data-kit="stars">0</span>
       </div>
     </div>
 
@@ -452,19 +452,12 @@
       ];
 
       // === ETAT DU JEU ===
-      let currentLevel = 0;
+      // Le niveau en cours et les étoiles gagnées sont tenus par le kit
       let currentWordIndex = 0;
       let currentWord = "";
       let currentLetters = [];
       let answerLetters = [];
       let answerPosition = 0;
-      // Points crédités par l'application depuis le début de la partie : le jeu
-      // n'a pas de barème à lui
-      let starsEarned = 0;
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateScore();
-      });
       let wordsCompleted = 0;
 
       function shuffleArray(arr) {
@@ -481,7 +474,7 @@
       function updateProgressDots() {
         const dots = document.getElementById("progressDots");
         dots.innerHTML = "";
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         for (let i = 0; i < level.words.length; i++) {
           const dot = document.createElement("div");
           dot.className = "dot";
@@ -491,27 +484,9 @@
         }
       }
 
-      function updateScore() {
-        document.getElementById("scoreDisplay").textContent = starsEarned;
-      }
-
-      function updateLevelBadge() {
-        document.getElementById("levelBadge").textContent =
-          LEVELS[currentLevel].name;
-      }
-
       // === LOGIQUE DU JEU ===
-      function startGame() {
-        currentLevel = 0;
-        currentWordIndex = 0;
-        starsEarned = 0;
-        wordsCompleted = 0;
-        GameKit.start();
-        loadWord();
-      }
-
       function loadWord() {
-        const level = LEVELS[currentLevel];
+        const level = LEVELS[GameKit.level - 1];
         const wordData = level.words[currentWordIndex];
         currentWord = wordData.word;
         currentLetters = shuffleArray(currentWord.split(""));
@@ -519,9 +494,7 @@
         answerPosition = 0;
 
         // MAJ UI
-        updateLevelBadge();
         updateProgressDots();
-        updateScore();
 
         // Indice
         document.getElementById("hintEmoji").textContent = wordData.emoji;
@@ -624,7 +597,7 @@
       function wordCompleted() {
         wordsCompleted++;
 
-        const wordData = LEVELS[currentLevel].words[currentWordIndex];
+        const wordData = LEVELS[GameKit.level - 1].words[currentWordIndex];
 
         // Petite animation de celebration
         const fb = document.getElementById("feedback");
@@ -635,7 +608,7 @@
         setTimeout(() => {
           currentWordIndex++;
 
-          if (currentWordIndex >= LEVELS[currentLevel].words.length) {
+          if (currentWordIndex >= LEVELS[GameKit.level - 1].words.length) {
             // Niveau termine !
             levelCompleted();
           } else {
@@ -657,15 +630,7 @@
 
       function levelCompleted() {
         GameKit.levelEnd({
-          level: currentLevel + 1,
-          of: LEVELS.length,
           stats: [[wordsCompleted, "Mots trouvés"]],
-          next: () => {
-            currentLevel++;
-            currentWordIndex = 0;
-            loadWord();
-          },
-          replay: startGame,
         });
       }
 
@@ -682,8 +647,17 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : trois niveaux, plusieurs mots par niveau
+      GameKit.game({
+        levels: LEVELS.length,
+        reset() {
+          wordsCompleted = 0;
+        },
+        load() {
+          currentWordIndex = 0;
+          loadWord();
+        },
+      });
     </script>
   </body>
 </html>
