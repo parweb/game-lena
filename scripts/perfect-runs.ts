@@ -445,7 +445,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   taquin: {
     successes: [20, 38],
     levels: 3,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       let trail = [];
       shuffleBoard = (moves) => {
         trail = [[emptyRow, emptyCol]];
@@ -469,8 +469,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           if (isSolved()) break;
           onTileClick(board[row][col]);
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     }`,
   },
