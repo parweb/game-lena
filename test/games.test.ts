@@ -6,7 +6,7 @@ import { games, gameFileName } from "../shared/catalog";
 import { STORAGE_KEYS } from "../src/lib/storageKeys";
 import {
   GAME_COMMANDS,
-  MAX_PAID_PER_RUN,
+  MAX_PAID_PER_LEVEL,
   gameCommand,
   gamePoints,
 } from "../shared/protocol";
@@ -104,11 +104,13 @@ describe("barème dans les jeux", () => {
     expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise|fausse)/i)).toEqual([]);
   });
 
-  test("falling-cube : une vague compte autant d'étoiles que le barème paie d'actions", () => {
-    // Une étoile de plus par vague ne rapporterait rien : le score s'arrêterait de monter
-    expect(source("falling-cube")).toContain(
-      `const STARS_PER_WAVE = ${MAX_PAID_PER_RUN.ACTION_PERFORMED};`,
+  test("falling-cube : toutes les étoiles d'une vague sont payées", () => {
+    // Au-delà du garde-fou, une étoile ne rapporterait rien : le score s'arrêterait
+    const stars = Number(
+      source("falling-cube").match(/const STARS_PER_WAVE = (\d+);/)?.[1],
     );
+    expect(stars).toBeGreaterThan(0);
+    expect(stars).toBeLessThanOrEqual(MAX_PAID_PER_LEVEL.ACTION_PERFORMED);
     expect(source("falling-cube")).not.toContain("itemCollected");
     expect(source("falling-cube")).not.toContain("levelCompleted");
   });

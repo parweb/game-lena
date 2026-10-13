@@ -70,20 +70,28 @@ export const EVENT_POINTS: Record<GameEventName, number> = {
 };
 
 // ============================================
-// BARÈME PAR MANCHE
+// GARDE-FOUS : NIVEAUX ET MANCHES
 // ============================================
-// Une manche commence à GAME_STARTED et se termine à GAME_COMPLETED.
-// Dans une manche, chaque type d'événement n'est payé qu'un nombre limité
-// de fois : au-delà il ne rapporte plus rien, quel que soit le jeu.
+// Une manche commence à GAME_STARTED et se termine à GAME_COMPLETED ; un
+// niveau se termine à LEVEL_COMPLETED.
+//
+// Ces plafonds ne règlent pas ce que rapporte un jeu : ils arrêtent un jeu qui
+// s'emballerait (un événement à chaque image, par exemple). Ils sont assez
+// hauts pour qu'aucune partie normale ne les atteigne : tout ce qu'un jeu
+// signale doit être payé. Un plafond atteint en jouant, ce sont des points qui
+// s'arrêtent sans explication pour l'enfant.
 
-export const MAX_PAID_PER_RUN: Record<GameEventName, number> = {
-  GAME_STARTED: 0,
-  GAME_COMPLETED: 1,
+// Dans un niveau : petites actions et objets payés, au plus
+export const MAX_PAID_PER_LEVEL = {
+  ACTION_PERFORMED: 30,
+  ITEM_COLLECTED: 10,
+} as const;
+
+// Dans une manche : niveaux et succès différents payés, au plus
+export const MAX_PAID_PER_RUN = {
   LEVEL_COMPLETED: 5,
   ACHIEVEMENT_UNLOCKED: 2,
-  ACTION_PERFORMED: 15,
-  ITEM_COLLECTED: 5,
-};
+} as const;
 
 export interface RunState {
   // Nombre d'événements payés, par type
@@ -122,14 +130,25 @@ export function scoreEvent(
     (level !== undefined && run.levels.includes(level)) ||
     (achievement !== undefined && run.achievements.includes(achievement));
 
-  if (alreadyPaid || count >= MAX_PAID_PER_RUN[event]) {
+  const cap =
+    event === "ACTION_PERFORMED" || event === "ITEM_COLLECTED"
+      ? MAX_PAID_PER_LEVEL[event]
+      : MAX_PAID_PER_RUN[event];
+  if (alreadyPaid || count >= cap) {
     return { points: 0, run };
+  }
+
+  const paid = { ...run.paid, [event]: count + 1 };
+  if (event === "LEVEL_COMPLETED") {
+    // Un niveau payé ouvre le suivant : actions et objets s'y comptent à neuf
+    paid.ACTION_PERFORMED = 0;
+    paid.ITEM_COLLECTED = 0;
   }
 
   return {
     points: EVENT_POINTS[event],
     run: {
-      paid: { ...run.paid, [event]: count + 1 },
+      paid,
       levels: level === undefined ? run.levels : [...run.levels, level],
       achievements:
         achievement === undefined

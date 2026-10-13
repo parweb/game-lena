@@ -85,23 +85,22 @@ Ces appels sont toujours sûrs : hors de l'application (jeu ouvert seul), ils ne
 
 Le barème est défini une seule fois, dans `shared/protocol.ts`, et il est le même pour tous les jeux.
 
-| Événement              | Points | Payé au plus, par manche    |
-| ---------------------- | ------ | --------------------------- |
-| Ouverture du jeu       | 5      | une fois, par l'application |
-| `GAME_STARTED`         | 0      | —                           |
-| `ACTION_PERFORMED`     | 2      | 15 fois                     |
-| `ITEM_COLLECTED`       | 10     | 5 fois                      |
-| `LEVEL_COMPLETED`      | 20     | 5 niveaux différents        |
-| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents         |
-| `GAME_COMPLETED`       | 50     | 1 fois                      |
+| Événement              | Points | Garde-fou                       |
+| ---------------------- | ------ | ------------------------------- |
+| Ouverture du jeu       | 5      | une fois, par l'application     |
+| `GAME_STARTED`         | 0      | —                               |
+| `ACTION_PERFORMED`     | 2      | 30 par niveau                   |
+| `ITEM_COLLECTED`       | 10     | 10 par niveau                   |
+| `LEVEL_COMPLETED`      | 20     | 5 niveaux différents par manche |
+| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents par manche  |
+| `GAME_COMPLETED`       | 50     | une fois par manche             |
 
-Une **manche** commence à `gameStarted()` et se termine à `gameCompleted()`. Dans une manche :
+Une **manche** commence à `gameStarted()` et se termine à `gameCompleted()` ; un **niveau** se termine à `levelCompleted()`, et les actions et objets se comptent à neuf dans le suivant.
 
-- au-delà du maximum, un événement est simplement ignoré ;
+Les garde-fous ne règlent pas ce que rapporte un jeu : ils arrêtent un jeu qui s'emballerait. **Une partie normale ne doit jamais les atteindre**, sinon les points s'arrêtent sans explication pour l'enfant.
+
 - un niveau déjà payé ne l'est pas une seconde fois s'il est rejoué ;
 - la victoire ne rapporte rien si la manche n'a rien rapporté d'autre.
-
-Une manche vaut donc au plus 230 points, quel que soit le jeu.
 
 ### Règles à suivre
 

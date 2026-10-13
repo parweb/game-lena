@@ -206,8 +206,8 @@
       // en-tête. Le jeu n'en compte pas d'autres.
       let points = 0;
       let best = GameKit.storage.get("bestPoints", 0);
-      // Une vague se termine à la quinzième étoile : c'est le nombre d'actions
-      // que le barème paie par manche (shared/protocol.ts), chaque étoile compte
+      // Une vague se termine à la quinzième étoile. Chaque étoile est payée :
+      // on reste sous le garde-fou du barème (shared/protocol.ts)
       const STARS_PER_WAVE = 15;
       let wave = 1;
       let starsCaught = 0;

@@ -4,6 +4,7 @@ import {
   GAME_EVENTS,
   EVENT_POINTS,
   START_BONUS,
+  MAX_PAID_PER_LEVEL,
   MAX_PAID_PER_RUN,
   newRun,
   scoreEvent,
@@ -128,11 +129,24 @@ describe("barème par manche", () => {
     ).toEqual([2, 10, 20, 30, 50]);
   });
 
-  test("plafonne les petites actions et les objets dans une manche", () => {
-    const actions = play(repeat("ACTION_PERFORMED", 40));
-    expect(sum(actions)).toBe(MAX_PAID_PER_RUN.ACTION_PERFORMED * 2);
-    const items = play(repeat("ITEM_COLLECTED", 40));
-    expect(sum(items)).toBe(MAX_PAID_PER_RUN.ITEM_COLLECTED * 10);
+  test("plafonne les petites actions et les objets dans un niveau", () => {
+    const actions = play(repeat("ACTION_PERFORMED", 80));
+    expect(sum(actions)).toBe(MAX_PAID_PER_LEVEL.ACTION_PERFORMED * 2);
+    const items = play(repeat("ITEM_COLLECTED", 80));
+    expect(sum(items)).toBe(MAX_PAID_PER_LEVEL.ITEM_COLLECTED * 10);
+  });
+
+  test("compte actions et objets à neuf après chaque niveau payé", () => {
+    const full = MAX_PAID_PER_LEVEL.ACTION_PERFORMED;
+    const points = play([
+      ...repeat("ACTION_PERFORMED", full),
+      ["LEVEL_COMPLETED", { level: 1 }],
+      ...repeat("ACTION_PERFORMED", full),
+      // Le même niveau rejoué n'est pas payé : il n'ouvre pas un nouveau compte
+      ["LEVEL_COMPLETED", { level: 1 }],
+      ["ACTION_PERFORMED"],
+    ]);
+    expect(sum(points)).toBe(full * 2 + 20 + full * 2);
   });
 
   test("ne paie pas deux fois un niveau rejoué", () => {
@@ -173,26 +187,39 @@ describe("barème par manche", () => {
   test("repart d'une manche neuve quand le jeu redémarre", () => {
     expect(
       play([
-        ...repeat("ITEM_COLLECTED", 6),
+        ...repeat("ITEM_COLLECTED", MAX_PAID_PER_LEVEL.ITEM_COLLECTED + 1),
         ["GAME_STARTED"],
         ["ITEM_COLLECTED"],
-      ]),
-    ).toEqual([10, 10, 10, 10, 10, 0, 0, 10]);
+      ]).slice(-4),
+    ).toEqual([10, 0, 0, 10]);
   });
 
-  test("borne ce qu'une manche peut rapporter, quel que soit le jeu", () => {
+  test("borne ce qu'une manche peut rapporter, quoi qu'envoie le jeu", () => {
+    // Un jeu emballé : des centaines d'actions et d'objets entre chacun de ses
+    // cinquante niveaux, et autant de succès
     const everything = play([
-      ...repeat("ACTION_PERFORMED", 500),
-      ...repeat("ITEM_COLLECTED", 500),
-      ...Array.from(
-        { length: 50 },
-        (_, level): [GameEventName, GameEventData] => [
-          "LEVEL_COMPLETED",
-          { level },
+      ...Array.from({ length: 50 }, (_, level) => [
+        ...repeat("ACTION_PERFORMED", 500),
+        ...repeat("ITEM_COLLECTED", 500),
+        ["LEVEL_COMPLETED", { level }] as [GameEventName, GameEventData],
+        ["ACHIEVEMENT_UNLOCKED", { achievement: `succès ${level}` }] as [
+          GameEventName,
+          GameEventData,
         ],
-      ),
+      ]).flat(),
       ["GAME_COMPLETED"],
     ]);
-    expect(sum(everything)).toBe(15 * 2 + 5 * 10 + 5 * 20 + 50);
+    const perLevel =
+      MAX_PAID_PER_LEVEL.ACTION_PERFORMED * 2 +
+      MAX_PAID_PER_LEVEL.ITEM_COLLECTED * 10;
+    const levels = MAX_PAID_PER_RUN.LEVEL_COMPLETED;
+    // Le compte repart après chaque niveau payé, donc une fois de plus qu'il
+    // n'y a de niveaux payés ; ensuite plus rien ne le rouvre
+    expect(sum(everything)).toBe(
+      (levels + 1) * perLevel +
+        levels * 20 +
+        MAX_PAID_PER_RUN.ACHIEVEMENT_UNLOCKED * 30 +
+        50,
+    );
   });
 });
