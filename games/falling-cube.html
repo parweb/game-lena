@@ -535,6 +535,12 @@
 
       function updateHud() {
         scoreEl.textContent = `⭐ ${points}`;
+        // Le record suit le score dès qu'il est battu, sans attendre la fin de
+        // la partie : il est gardé même si on quitte le jeu en cours de route
+        if (points > best) {
+          best = points;
+          GameKit.storage.set("bestPoints", best);
+        }
         highScoreEl.textContent = `Record : ${best}`;
         waveEl.textContent = `Vague ${wave} · ⭐ ${starsCaught} / ${STARS_PER_WAVE}`;
       }
@@ -550,12 +556,6 @@
         gameState = "gameOver";
         gameOverEl.classList.add("show");
         finalScoreEl.textContent = `⭐ ${points} points`;
-
-        if (points > best) {
-          best = points;
-          GameKit.storage.set("bestPoints", best);
-          updateHud();
-        }
       }
 
       // Restart

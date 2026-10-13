@@ -246,6 +246,16 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     if (shown !== "⭐ 12") {
       problems.push(`score affiché « ${shown} » après 12 points crédités`);
     }
+    // Le record suit le score pendant la partie, et il est enregistré aussitôt
+    const record = await page.evaluate(() => ({
+      shown: document.getElementById("highScore")!.textContent,
+      saved: (window as any).GameKit.storage.get("bestPoints", 0) as number,
+    }));
+    if (record.shown !== "Record : 12" || record.saved !== 12) {
+      problems.push(
+        `record « ${record.shown} », enregistré ${record.saved}, après 12 points`,
+      );
+    }
     // La vitesse suit le temps écoulé, pas le nombre d'images : 50 ms font
     // 3 pas de jeu, et une longue attente n'en rattrape que 5
     const steps = (await page.evaluate(`
