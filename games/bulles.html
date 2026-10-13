@@ -371,28 +371,6 @@
         } catch (e) {}
       }
 
-      function playLevelSound() {
-        try {
-          const ctx = getAudioCtx();
-          const notes = [523, 659, 784, 1047]; // C5 E5 G5 C6
-          notes.forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(GameKit.audio.output);
-            osc.type = "sine";
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.12);
-            gain.gain.exponentialRampToValueAtTime(
-              0.01,
-              ctx.currentTime + i * 0.12 + 0.3,
-            );
-            osc.start(ctx.currentTime + i * 0.12);
-            osc.stop(ctx.currentTime + i * 0.12 + 0.3);
-          });
-        } catch (e) {}
-      }
-
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
         { count: 5, label: "Niveau 1" },
@@ -687,7 +665,6 @@
 
       // ===================== NIVEAU TERMINE =====================
       function onLevelComplete() {
-        playLevelSound();
         GameKit.levelEnd({
           message:
             GameKit.level === LEVELS.length

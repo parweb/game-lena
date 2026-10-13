@@ -356,40 +356,6 @@
           );
           osc.start(audioCtx.currentTime);
           osc.stop(audioCtx.currentTime + 0.15);
-        } else if (type === "levelup") {
-          const notes = [523, 659, 784, 1047];
-          notes.forEach((freq, i) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.connect(g);
-            g.connect(GameKit.audio.output);
-            o.type = "sine";
-            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.12);
-            g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.12);
-            g.gain.exponentialRampToValueAtTime(
-              0.01,
-              audioCtx.currentTime + i * 0.12 + 0.3,
-            );
-            o.start(audioCtx.currentTime + i * 0.12);
-            o.stop(audioCtx.currentTime + i * 0.12 + 0.3);
-          });
-        } else if (type === "win") {
-          const notes = [523, 659, 784, 659, 784, 1047];
-          notes.forEach((freq, i) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.connect(g);
-            g.connect(GameKit.audio.output);
-            o.type = "sine";
-            o.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.15);
-            g.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.15);
-            g.gain.exponentialRampToValueAtTime(
-              0.01,
-              audioCtx.currentTime + i * 0.15 + 0.4,
-            );
-            o.start(audioCtx.currentTime + i * 0.15);
-            o.stop(audioCtx.currentTime + i * 0.15 + 0.4);
-          });
         }
       }
 
@@ -668,7 +634,6 @@
 
         const level = LEVELS[GameKit.level - 1];
         const last = GameKit.level === LEVELS.length;
-        if (success) playSound(last ? "win" : "levelup");
 
         GameKit.levelEnd({
           // Le temps est écoulé avant le compte : le niveau est à refaire

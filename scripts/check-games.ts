@@ -539,7 +539,7 @@ async function checkGame(
   }
   if (audio.contexts > 1) problems.push(`${audio.contexts} contextes audio`);
 
-  // Les sons du kit se jouent
+  // Les sons du kit se jouent, et le bilan sonne quand il y a de quoi
   const sounds = await page.evaluate(() => {
     const kit = (window as any).GameKit;
     const played = () => (window as any).__notesPlayed() as number;
@@ -548,6 +548,11 @@ async function checkGame(
       play();
       return played() - before;
     };
+    const bilan = (sound?: string) =>
+      count(() => {
+        kit.result({ title: "Essai", confetti: false, sound, buttons: [] });
+        document.getElementById("kit-result")!.classList.remove("open");
+      });
     return [
       count(() => kit.audio.tone(440)),
       count(() => kit.audio.tone([600, 1200, 300], { at: [0.05, 0.15] })),
@@ -556,9 +561,12 @@ async function checkGame(
       count(kit.audio.error),
       count(kit.audio.level),
       count(kit.audio.win),
+      bilan("level"),
+      bilan("win"),
+      bilan(),
     ].join(" ");
   });
-  if (sounds !== "1 1 3 1 1 4 6") {
+  if (sounds !== "1 1 3 1 1 4 6 4 6 0") {
     problems.push(`sons du kit : ${sounds} notes jouées`);
   }
 
@@ -691,6 +699,32 @@ async function checkGame(
     }
     mark("clavier");
   }
+
+  // En tout dernier, parce qu'ils paient : le bilan d'un niveau réussi et celui
+  // d'une partie gagnée sonnent ; ceux d'un niveau raté, d'un niveau fini sans
+  // être réussi et d'une partie perdue se taisent
+  const bilans = await page.evaluate(() => {
+    const kit = (window as any).GameKit;
+    const played = () => (window as any).__notesPlayed() as number;
+    const count = (open: () => void) => {
+      const before = played();
+      open();
+      document.getElementById("kit-result")!.classList.remove("open");
+      return played() - before;
+    };
+    return [
+      count(() => kit.levelEnd({ lost: true })),
+      count(() => kit.levelEnd({ unpaid: true })),
+      count(() => kit.gameEnd({})),
+      // Quatre notes pour un niveau, six pour la partie (au dernier niveau)
+      count(() => kit.levelEnd({})) >= 4,
+      count(() => kit.gameEnd({ won: true })),
+    ].join(" ");
+  });
+  if (bilans !== "0 0 0 true 6") {
+    problems.push(`sons des bilans : ${bilans}`);
+  }
+  mark("bilans");
 
   page.off("pageerror", onError);
   await closePage(page, device, base);

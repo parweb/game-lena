@@ -59,9 +59,10 @@
  *   GameKit.audio.tone(523)    une note à soi ; [600, 300] pour qu'elle glisse
  *   GameKit.audio.notes([523, 659, 784])  une suite de notes
  *
- *   Les mêmes sons dans tous les jeux, coupés avec celui de l'application.
- *   Un jeu n'écrit ses propres sons, avec tone() et notes(), que pour ce qui
- *   n'est qu'à lui : une bulle qui éclate, la note d'une touche.
+ *   Les mêmes sons dans tous les jeux, coupés avec celui de l'application. Le
+ *   bilan sonne tout seul : un niveau réussi, une partie gagnée. Un jeu
+ *   n'écrit ses propres sons, avec tone() et notes(), que pour ce qui n'est
+ *   qu'à lui : une bulle qui éclate, la note d'une touche.
  *
  * LE RESTE
  *   GameKit.shuffle(liste)     la même liste, dans le désordre
@@ -517,6 +518,7 @@
   //   stats            [[valeur, libellé], …]
   //   buttons          [{ label, kind: "next" | "again", action }, …]
   //   confetti         false pour ne pas fêter, { colors } pour la palette du jeu
+  //   sound            "level" ou "win" : le son du bilan
   function result(options) {
     if (!resultElement) {
       resultElement = document.createElement("div");
@@ -560,6 +562,7 @@
     if (options.confetti !== false) {
       confetti(options.confetti === true ? undefined : options.confetti);
     }
+    if (options.sound) audio[options.sound]();
   }
 
   // Les options du bilan, telles que le jeu les a données
@@ -572,6 +575,7 @@
       note: options.note,
       stats: options.stats,
       confetti: defaults.confetti,
+      sound: defaults.sound,
       buttons: defaults.buttons,
     };
   }
@@ -625,6 +629,8 @@
             : "Niveau " + level + " terminé ! Prêt pour la suite ?",
         // Un niveau raté ne se fête pas
         confetti: options.lost ? false : options.confetti,
+        // Ce qui est payé sonne : le niveau réussi, la partie au dernier
+        sound: paid ? (last ? "win" : "level") : null,
         buttons: buttons,
       }),
     );
@@ -642,6 +648,7 @@
         message: "",
         // Une partie non gagnée ne se fête que si le jeu le demande
         confetti: options.won ? options.confetti : options.confetti || false,
+        sound: options.won ? "win" : null,
         buttons: [{ label: "Rejouer", kind: "again", action: restart }],
       }),
     );

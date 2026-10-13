@@ -490,14 +490,6 @@
         osc.stop(audioCtx.currentTime + 0.3);
       }
 
-      function playWinSound() {
-        if (!audioCtx) return;
-        const notes = [523, 659, 784, 659, 784, 1047];
-        notes.forEach((freq, i) => {
-          setTimeout(() => playNote(freq, 0.3), i * 150);
-        });
-      }
-
       // ===================== CREATION DU PIANO =====================
       function buildPiano() {
         pianoContainer.innerHTML = "";
@@ -749,11 +741,6 @@
 
         const level = LEVELS[GameKit.level - 1];
         const last = GameKit.level === LEVELS.length;
-        if (last) {
-          playWinSound();
-        } else {
-          playSuccessSound();
-        }
 
         GameKit.levelEnd({
           message: last

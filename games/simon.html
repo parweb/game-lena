@@ -398,26 +398,6 @@
         osc.stop(ctx.currentTime + 0.5);
       }
 
-      function playVictoryMelody() {
-        const ctx = getAudioCtx();
-        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.value = freq;
-          gain.gain.value = 0.25;
-          osc.connect(gain);
-          gain.connect(GameKit.audio.output);
-          osc.start(ctx.currentTime + i * 0.15);
-          gain.gain.exponentialRampToValueAtTime(
-            0.001,
-            ctx.currentTime + i * 0.15 + 0.3,
-          );
-          osc.stop(ctx.currentTime + i * 0.15 + 0.3);
-        });
-      }
-
       // ===================== CONFIGURATION =====================
       const COLORS = ["red", "blue", "green", "yellow"];
       const MAX_SEQUENCE = 10; // Gagner en atteignant 10
@@ -578,7 +558,6 @@
 
       // ===================== VICTOIRE =====================
       function onGameWon() {
-        playVictoryMelody();
         GameKit.gameEnd({
           won: true,
           message: "Tu as reproduit toutes les séquences ! Quelle mémoire !",
