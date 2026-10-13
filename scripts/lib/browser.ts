@@ -13,7 +13,39 @@ export const sleep = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 export function launchBrowser(): Promise<Browser> {
-  return puppeteer.launch({ executablePath: CHROME_PATH, headless: true });
+  return puppeteer.launch({
+    executablePath: CHROME_PATH,
+    headless: true,
+    // Plusieurs pages sont vérifiées en même temps : aucune ne doit être
+    // ralentie parce qu'elle n'est pas au premier plan
+    args: [
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-renderer-backgrounding",
+    ],
+  });
+}
+
+/**
+ * Exécuter `tasks` en parallèle, `jobs` à la fois, et rendre leurs résultats
+ * dans l'ordre des tâches.
+ */
+export async function runPool<T>(
+  tasks: (() => Promise<T>)[],
+  jobs: number,
+): Promise<T[]> {
+  const results: T[] = new Array(tasks.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < tasks.length) {
+      const index = next++;
+      results[index] = await tasks[index]!();
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(jobs, tasks.length) }, worker),
+  );
+  return results;
 }
 
 // Lancer un serveur de l'application sur un port à part

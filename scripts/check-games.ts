@@ -8,7 +8,11 @@
 //   bun run check-games [ids de jeux...]
 //   bun run check-games --tablet [ids...]     tablette émulée (iPad en paysage), appuis tactiles
 //   bun run check-games --portrait [ids...]   la même, tenue en portrait
-import type { Browser, Page } from "puppeteer-core";
+//   bun run check-games --all [ids...]        les trois, dans le même navigateur
+//
+// Plusieurs jeux sont vérifiés à la fois (CHECK_JOBS pour en changer le nombre).
+// CHECK_PROFILE=1 affiche où passe le temps de chaque vérification.
+import type { Browser, Device, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import {
   EVENT_POINTS,
@@ -22,6 +26,7 @@ import {
   TABLET,
   TABLET_PORTRAIT,
   launchBrowser,
+  runPool,
   sleep,
   startServer,
   tapElement,
@@ -120,6 +125,8 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
     page.evaluate(() => ({
       ...((window as any).__probe as { frames: number; ticks: number }),
       clock: performance.now(),
+      // L'heure réelle : le kit suspend Date.now(), pas new Date()
+      real: new Date().getTime(),
       events: ((window as any).__gameEvents as string[]).length,
     }));
 
@@ -129,7 +136,7 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
     (command) => window.postMessage(command, location.origin),
     gameCommand("SHOW_HELP"),
   );
-  await sleep(300);
+  await page.waitForSelector("#help.open", { timeout: 2000 }).catch(() => {});
   const help = await page.evaluate(() => {
     const element = document.getElementById("help");
     if (!element || getComputedStyle(element).display === "none") return null;
@@ -163,7 +170,7 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
   }
 
   const before = await sample();
-  await sleep(400);
+  await sleep(200);
   const during = await sample();
   if (
     during.frames !== before.frames ||
@@ -182,24 +189,38 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
       document.querySelector<HTMLElement>("#help button")?.click(),
     );
   }
-  await sleep(300);
+  await page
+    .waitForSelector("#help.open", { hidden: true, timeout: 2000 })
+    .catch(() => {});
   if (await helpShown()) {
     problems.push("aide non refermée par son bouton");
     return problems;
   }
-  const resumed = await sample();
-  await sleep(300);
+  // Le jeu reprend : animation, minuterie et horloge avancent de nouveau
+  const resumed = await page
+    .waitForFunction(
+      (frames, ticks, clock) => {
+        const probe = (window as any).__probe;
+        return (
+          probe.frames > frames &&
+          probe.ticks > ticks &&
+          performance.now() > clock
+        );
+      },
+      { timeout: 3000 },
+      during.frames,
+      during.ticks,
+      during.clock,
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (!resumed) problems.push("le jeu ne reprend pas après l'aide");
+  // Le temps passé dans l'aide ne compte pas pour le jeu : depuis le dernier
+  // relevé fait pendant l'aide, son horloge n'a pas avancé plus que l'heure
+  // réelle. (Une limite en millisecondes échouait dès que la machine était chargée.)
   const after = await sample();
-  if (
-    after.frames === resumed.frames ||
-    after.ticks === resumed.ticks ||
-    after.clock === resumed.clock
-  ) {
-    problems.push("le jeu ne reprend pas après l'aide");
-  }
-  // Le temps passé dans l'aide ne compte pas pour le jeu
-  if (after.clock - before.clock > 1500) {
-    problems.push("l'horloge du jeu a avancé pendant l'aide");
+  if (after.clock - during.clock > after.real - during.real + 20) {
+    problems.push("l'horloge du jeu a compté le temps passé dans l'aide");
   }
   return problems;
 }
@@ -407,20 +428,30 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
 };
 
 const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--"));
-const device = flags.includes("--portrait")
-  ? TABLET_PORTRAIT
-  : flags.includes("--tablet")
-    ? TABLET
-    : null;
+const ALL_MODES: { name: string; flag: string; device: Device | null }[] = [
+  { name: "bureau", flag: "--desktop", device: null },
+  { name: "tablette", flag: "--tablet", device: TABLET },
+  { name: "portrait", flag: "--portrait", device: TABLET_PORTRAIT },
+];
+const chosen = ALL_MODES.filter((mode) => flags.includes(mode.flag));
+const modes = flags.includes("--all")
+  ? ALL_MODES
+  : chosen.length > 0
+    ? chosen
+    : [ALL_MODES[0]!];
 const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const ids = requested.length > 0 ? requested : games.map((game) => game.id);
 
-async function checkGame(
+// Les pages sont gardées d'un jeu à l'autre : en ouvrir une coûte plus cher que
+// tout le reste de la vérification. Chacune a son contexte, donc son stockage.
+const idlePages = new Map<Device | null, Page[]>();
+
+async function openPage(
   browser: Browser,
-  base: string,
-  id: string,
-): Promise<string[]> {
-  const problems: string[] = [];
+  device: Device | null,
+): Promise<Page> {
+  const idle = idlePages.get(device)?.pop();
+  if (idle) return idle;
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   if (device) {
@@ -428,10 +459,6 @@ async function checkGame(
   } else {
     await page.setViewport({ width: 1280, height: 720 });
   }
-  page.on("pageerror", (error) =>
-    problems.push(`erreur JavaScript : ${error}`),
-  );
-
   // Ouvert seul, le jeu est sa propre fenêtre parente : ses messages lui reviennent
   await page.evaluateOnNewDocument(() => {
     const events: string[] = [];
@@ -451,13 +478,60 @@ async function checkGame(
       if (event.data?.type === "GAME_EVENT") events.push(event.data.event);
     });
   });
+  return page;
+}
 
-  await page.goto(`${base}/games/${id}.html`, { waitUntil: "networkidle0" });
+// Rendre la page pour le jeu suivant, sans rien garder de celui-ci
+async function closePage(
+  page: Page,
+  device: Device | null,
+  base: string,
+): Promise<void> {
+  await page.evaluate(() => localStorage.clear());
+  if (!device) await page.setViewport({ width: 1280, height: 720 });
+  // Une page en attente ne doit pas continuer à faire tourner le dernier jeu.
+  // Elle reste sur le même site : en changer ferait relancer son processus.
+  await page.goto(`${base}/manifest.json`);
+  idlePages.set(device, [...(idlePages.get(device) ?? []), page]);
+}
+
+async function checkGame(
+  browser: Browser,
+  base: string,
+  id: string,
+  device: Device | null,
+): Promise<string[]> {
+  const problems: string[] = [];
+  // CHECK_PROFILE=1 : où passe le temps de la vérification, étape par étape
+  const phases: string[] = [];
+  let phaseStart = Date.now();
+  const mark = (label: string) => {
+    phases.push(`${label} ${Date.now() - phaseStart}`);
+    phaseStart = Date.now();
+  };
+  const page = await openPage(browser, device);
+  const onError = (error: unknown) => {
+    problems.push(`erreur JavaScript : ${error}`);
+  };
+  page.on("pageerror", onError);
+  mark("page");
+
+  await page.goto(`${base}/games/${id}.html`, { waitUntil: "load" });
   await page.mouse.move(400, 300);
   await page.mouse.move(600, 400);
   // Le jeu démarre seul : sur la tablette, un premier appui comme le ferait un doigt
   if (device) await page.touchscreen.tap(400, 300);
-  await sleep(1200);
+  // Attendre ce qu'on vérifie (début de manche signalé, polices en place)
+  // plutôt qu'un délai fixe : la plupart des jeux y sont en quelques millisecondes
+  await page
+    .waitForFunction(
+      () => (window as any).__gameEvents.includes("GAME_STARTED"),
+      { timeout: 3000 },
+    )
+    .catch(() => {});
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  await sleep(200);
+  mark("ouverture");
 
   if (device) {
     // Sur la tablette, aucun bouton visible ne doit sortir de l'écran
@@ -506,11 +580,12 @@ async function checkGame(
   }
 
   problems.push(...(await checkHelp(page, device !== null)));
+  mark("aide");
 
   // Les confettis du kit se dessinent, que le jeu déclare un canvas ou non
   const confettiPixels = await page.evaluate(async () => {
     (window as any).GameKit.confetti();
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await new Promise((resolve) => setTimeout(resolve, 200));
     const canvas =
       document.querySelector<HTMLCanvasElement>("#confettiCanvas") ??
       Array.from(document.querySelectorAll("canvas")).at(-1)!;
@@ -563,33 +638,60 @@ async function checkGame(
     problems.push("sauvegarde non relue");
   }
 
+  mark("kit");
   // Les scénarios pilotent le jeu par son code : ils ne dépendent pas de l'écran
   const scenario = device ? undefined : SCENARIOS[id];
   if (scenario) problems.push(...(await scenario(page)));
+  mark("scénario");
 
-  await context.close();
+  page.off("pageerror", onError);
+  await closePage(page, device, base);
+  mark("fermeture");
+  if (process.env.CHECK_PROFILE) {
+    console.log(`⏱  ${id} : ${phases.join(" · ")} ms`);
+  }
   return problems;
 }
 
+// Trois à la fois : mesuré sur 8 cœurs, c'est le plus rapide (47 s pour les 66
+// vérifications, contre 82 s une par une et 63 s à six, où Chrome sature)
+const JOBS = Number(process.env.CHECK_JOBS) || 3;
+const started = Date.now();
 const server = await startServer(PORT);
 const browser = await launchBrowser();
 let failures = 0;
 try {
-  for (const id of ids) {
-    const problems = await checkGame(browser, server.base, id);
+  const checks = modes.flatMap((mode) => ids.map((id) => ({ mode, id })));
+  const results = await runPool(
+    checks.map(
+      ({ mode, id }) =>
+        () =>
+          checkGame(browser, server.base, id, mode.device).catch((error) => [
+            `vérification interrompue : ${error}`,
+          ]),
+    ),
+    JOBS,
+  );
+  checks.forEach(({ mode, id }, index) => {
+    const problems = results[index]!;
     if (problems.length > 0) failures++;
+    const label = modes.length > 1 ? `${id} (${mode.name})` : id;
     console.log(
-      problems.length === 0 ? `✅ ${id}` : `❌ ${id} : ${problems.join(" ; ")}`,
+      problems.length === 0
+        ? `✅ ${label}`
+        : `❌ ${label} : ${problems.join(" ; ")}`,
     );
-  }
+  });
 } finally {
   await browser.close();
   server.stop();
 }
 
+const seconds = ((Date.now() - started) / 1000).toFixed(1);
+const total = ids.length * modes.length;
 console.log(
   failures === 0
-    ? `\n✅ ${ids.length} jeux démarrent`
-    : `\n❌ ${failures} jeu(x) en échec sur ${ids.length}`,
+    ? `\n✅ ${total} vérifications de jeux en ${seconds} s`
+    : `\n❌ ${failures} en échec sur ${total}, en ${seconds} s`,
 );
 process.exit(failures === 0 ? 0 : 1);

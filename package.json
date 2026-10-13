@@ -12,6 +12,7 @@
     "verify": "tsc --noEmit && prettier --check --log-level warn src shared server scripts test games && bun test",
     "previews": "bun scripts/previews.ts",
     "check-app": "bun scripts/check-app.ts",
+    "check": "bun scripts/check.ts",
     "check-games": "bun scripts/check-games.ts",
     "snapshot": "bun scripts/snapshot.ts"
   },
