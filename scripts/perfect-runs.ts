@@ -130,6 +130,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await until(() => hud.style.display === "none", "résultats");
       }`,
+      levels: 2,
+      win: true,
     },
   },
 
@@ -583,6 +585,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await until(() => active("levelCompleteOverlay"), "bilan du niveau");
       }`,
+      levels: 1,
     },
   },
 
@@ -622,6 +625,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await until(() => document.getElementById("level-transition").classList.contains("show"), "fin du niveau");
       }`,
+      levels: 1,
     },
   },
 

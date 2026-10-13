@@ -915,11 +915,9 @@
         // Update score display
         scoreDisplay.textContent = correctCount + " / " + (currentQuestion + 1);
 
-        // Level milestones (every 5 questions), with at least half the answers right
-        if (
-          (currentQuestion + 1) % 5 === 0 &&
-          correctCount * 2 >= currentQuestion + 1
-        ) {
+        // Un palier toutes les cinq questions, bonnes réponses ou non : aller
+        // au bout compte aussi
+        if ((currentQuestion + 1) % 5 === 0) {
           GameKit.levelDone(Math.floor((currentQuestion + 1) / 5));
         }
 
@@ -944,10 +942,7 @@
         hud.style.display = "none";
         quizArea.style.display = "none";
 
-        // Le quiz n'est réussi qu'avec au moins la moitié de bonnes réponses
-        if (correctCount * 2 >= QUESTIONS_PER_GAME) {
-          GameKit.win();
-        }
+        GameKit.win();
 
         // Calculate stars
         var ratio = correctCount / QUESTIONS_PER_GAME;
