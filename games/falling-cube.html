@@ -162,7 +162,7 @@
         <div id="wave"></div>
         <div id="gameOver">
           <h1>PERDU!</h1>
-          <p id="finalScore">⭐ 0 points</p>
+          <p id="finalScore">⭐ 0</p>
           <button id="restartBtn">REJOUER</button>
         </div>
         <div id="instructions">
@@ -181,7 +181,7 @@
         <div class="rules">
           <p>👆 Bouge avec la souris, le doigt ou les flèches ← →</p>
           <p>🟥 Esquive les cubes rouges qui tombent</p>
-          <p>⭐ Chaque étoile jaune attrapée donne des points</p>
+          <p>⭐ Chaque étoile jaune attrapée te donne une étoile</p>
           <p>🎉 15 étoiles terminent la vague : gros bonus !</p>
           <p>🏆 Essaie de battre ton record</p>
         </div>
@@ -555,7 +555,7 @@
       function gameOver() {
         gameState = "gameOver";
         gameOverEl.classList.add("show");
-        finalScoreEl.textContent = `⭐ ${points} points`;
+        finalScoreEl.textContent = `⭐ ${points}`;
       }
 
       // Restart
