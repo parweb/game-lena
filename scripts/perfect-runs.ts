@@ -769,12 +769,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "suite-logique": {
     successes: 32,
     levels: 3,
-    score: "#score-badge",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 1; level <= 3; level++) {
         await until(
           () =>
-            currentLevel === level &&
+            GameKit.level === level &&
             currentQuestionIndex === 0 &&
             !isAnswering,
           "niveau " + level,

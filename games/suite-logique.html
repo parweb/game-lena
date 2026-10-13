@@ -450,13 +450,13 @@
 
     <!-- Barre de score -->
     <div id="hud">
-      <div class="stat-badge level" id="level-badge">Niveau 1</div>
-      <div class="stat-badge score" id="score-badge">0</div>
+      <div class="stat-badge level">Niveau <span data-kit="level">1</span></div>
+      <div class="stat-badge score">⭐ <span data-kit="stars">0</span></div>
       <div class="stat-badge streak" id="streak-badge">0x</div>
     </div>
 
     <!-- Ecran de jeu -->
-    <div id="game-container" style="display: none">
+    <div id="game-container">
       <div id="progress-bar-container">
         <div id="progress-bar"></div>
       </div>
@@ -763,17 +763,9 @@
       }
 
       // ---- Etat du jeu ----
-      let currentLevel = 1;
+      // Le niveau en cours et les étoiles gagnées sont tenus par le kit
       let currentQuestionIndex = 0;
       let questions = [];
-      // Points crédités par l'application depuis le début de la partie : le jeu
-      // n'a pas de barème à lui
-      let starsEarned = 0;
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        document.getElementById("score-badge").textContent =
-          "⭐ " + starsEarned;
-      });
       let streak = 0;
       let maxStreak = 0;
       let totalCorrect = 0;
@@ -781,23 +773,10 @@
       let totalQuestions = 0;
       let isAnswering = false;
 
-      // ---- Demarrage ----
-      function startGame() {
-        document.getElementById("game-container").style.display = "flex";
-        currentLevel = 1;
-        starsEarned = 0;
-        streak = 0;
-        maxStreak = 0;
-        totalCorrect = 0;
-        totalQuestions = 0;
-        GameKit.start();
-        startLevel();
-      }
-
       function startLevel() {
         levelCorrect = 0;
         currentQuestionIndex = 0;
-        switch (currentLevel) {
+        switch (GameKit.level) {
           case 1:
             questions = generateLevel1Questions();
             break;
@@ -813,10 +792,6 @@
       }
 
       function updateUI() {
-        document.getElementById("level-badge").textContent =
-          "Niveau " + currentLevel;
-        document.getElementById("score-badge").textContent =
-          "⭐ " + starsEarned;
         document.getElementById("streak-badge").textContent = streak + "x";
         const totalInLevel = questions.length;
         const progress = (currentQuestionIndex / totalInLevel) * 100;
@@ -931,9 +906,7 @@
       }
 
       function endLevel() {
-        const last = currentLevel >= 3;
-        if (last)
-          document.getElementById("game-container").style.display = "none";
+        const last = GameKit.level >= 3;
 
         // Au dernier niveau, le bilan de toute la partie
         const pct =
@@ -945,7 +918,7 @@
           message = [
             "Les suites deviennent plus longues avec des motifs différents !",
             "Attention, les suites sont maintenant combinées et complexes !",
-          ][currentLevel - 1];
+          ][GameKit.level - 1];
         } else if (pct === 100) {
           message = "Incroyable ! Tu es un génie des suites logiques !";
         } else if (pct >= 90) {
@@ -960,10 +933,8 @@
         }
 
         GameKit.levelEnd({
-          level: currentLevel,
-          of: 3,
           // L'emoji du niveau qui vient
-          score: last ? undefined : ["🚀", "👑"][currentLevel - 1],
+          score: last ? undefined : ["🚀", "👑"][GameKit.level - 1],
           message: message,
           rating: !last ? undefined : pct >= 90 ? 3 : pct >= 50 ? 2 : 1,
           stats: last
@@ -972,16 +943,20 @@
                 [maxStreak, "Meilleure série"],
               ]
             : undefined,
-          next: () => {
-            currentLevel++;
-            startLevel();
-          },
-          replay: startGame,
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : trois niveaux de huit suites
+      GameKit.game({
+        levels: 3,
+        reset() {
+          streak = 0;
+          maxStreak = 0;
+          totalCorrect = 0;
+          totalQuestions = 0;
+        },
+        load: startLevel,
+      });
     </script>
   </body>
 </html>
