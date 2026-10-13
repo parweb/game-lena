@@ -647,4 +647,37 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Six dessins : chaque point relié dans l'ordre, chaque dessin révélé, la
+  // victoire. Le jeu affiche les points de l'application. Mal joué : un mauvais
+  // numéro avant chaque bon
+  "dessin-points": {
+    points: 70 * 2 + 6 * 20 + 50,
+    score: "#pointsDisplay",
+    play: `async ({ until }) => {
+      for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
+        const count = DRAWINGS[drawing].points.length;
+        await until(
+          () => currentDrawingIndex === drawing && nextPointIndex === 0 && dotElements.length === count,
+          "dessin " + (drawing + 1),
+        );
+        for (let point = 0; point < count; point++) dotElements[point].click();
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        const count = DRAWINGS[0].points.length;
+        await until(() => nextPointIndex === 0 && dotElements.length === count, "premier dessin");
+        for (let point = 0; point < count; point++) {
+          if (point < count - 1) dotElements[count - 1].click();
+          dotElements[point].click();
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
+      }`,
+      // Le dernier point ne peut pas être manqué : il ne reste que lui
+      points: 2,
+    },
+  },
 };
