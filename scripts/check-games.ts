@@ -545,6 +545,35 @@ async function checkGame(
     problems.push("sauvegarde non relue");
   }
 
+  // Les petits outils du kit
+  const tools = await page.evaluate(() => {
+    const { shuffle, formatTime } = (window as any).GameKit;
+    const list = [1, 2, 3, 4, 5, 6, 7, 8];
+    const mixed: number[] = shuffle(list);
+    return {
+      times: [0, 9, 65, 600, -3]
+        .map((seconds) => formatTime(seconds))
+        .join(" "),
+      sameItems: [...mixed].sort().join() === list.join(),
+      copy: mixed !== list && list.join() === "1,2,3,4,5,6,7,8",
+      // Vingt mélanges de huit éléments ne redonnent pas vingt fois le même ordre
+      mixes: new Set(Array.from({ length: 20 }, () => shuffle(list).join()))
+        .size,
+      letters: shuffle("abc").length,
+    };
+  });
+  if (tools.times !== "0:00 0:09 1:05 10:00 0:00") {
+    problems.push(`formatTime rend « ${tools.times} »`);
+  }
+  if (
+    !tools.sameItems ||
+    !tools.copy ||
+    tools.mixes < 2 ||
+    tools.letters !== 3
+  ) {
+    problems.push("shuffle ne mélange pas une copie de la liste");
+  }
+
   mark("kit");
   // Les scénarios pilotent le jeu par son code : ils ne dépendent pas de l'écran
   const scenario = device ? undefined : SCENARIOS[id];

@@ -34,6 +34,8 @@
  *   l'application l'ouvre, et le jeu attend derrière sans rien avoir à faire.
  *
  * LE RESTE
+ *   GameKit.shuffle(liste)     la même liste, dans le désordre
+ *   GameKit.formatTime(65)     « 1:05 »
  *   GameKit.confetti()         fêter
  *   GameKit.audio              le son, coupé avec celui de l'application
  *   GameKit.storage            petites sauvegardes, par jeu et par joueur
@@ -725,6 +727,30 @@
   };
 
   // ============================================
+  // PETITS OUTILS
+  // ============================================
+  // Ce que plusieurs jeux réécrivaient chacun de leur côté
+
+  // Une copie de la liste, dans un ordre tiré au hasard
+  function shuffle(list) {
+    var copy = Array.from(list);
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var kept = copy[i];
+      copy[i] = copy[j];
+      copy[j] = kept;
+    }
+    return copy;
+  }
+
+  // Une durée en secondes, comme un chronomètre : « 1:05 »
+  function formatTime(seconds) {
+    var whole = Math.max(0, Math.floor(seconds));
+    var rest = whole % 60;
+    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
+  }
+
+  // ============================================
   // JEUX DE TAILLE FIXE
   // ============================================
   // Un jeu dessiné dans un canvas de taille fixe est réduit pour tenir dans
@@ -781,6 +807,8 @@
     gameEnd: gameEnd,
     result: result,
     help: { open: openHelp, close: closeHelp },
+    shuffle: shuffle,
+    formatTime: formatTime,
     confetti: confetti,
     audio: audio,
     storage: storage,
