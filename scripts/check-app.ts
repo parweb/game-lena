@@ -1,10 +1,13 @@
 #!/usr/bin/env bun
 // Rejoue le parcours complet de l'application dans Chrome headless,
 // sur un serveur lancé pour l'occasion (les données du navigateur sont vierges).
+// Le parcours est une suite d'étapes nommées : une étape qui s'interrompt est
+// signalée, et les suivantes repartent d'un état connu.
 //
 //   bun run check-app                serveur de développement
 //   bun run check-app --production   serveur en mode production
 //   bun run check-app --tablet       tablette émulée : écran d'iPad, vrais appuis tactiles
+//   CHECK_PROFILE=1 bun run check-app   le temps passé dans chaque étape
 import type { Browser, Frame, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { EVENT_POINTS, START_BONUS } from "../shared/protocol";
@@ -88,12 +91,26 @@ async function clickSelector(page: Page, selector: string): Promise<void> {
   await activateMarked(page);
 }
 
-function waitForPath(page: Page, path: string) {
-  return page.waitForFunction(
+// L'application change de page par une transition de vue, pendant laquelle
+// la page ne reçoit aucun clic (une demi-seconde) : on attend qu'elle soit finie
+async function waitForPath(page: Page, path: string): Promise<void> {
+  await page.waitForFunction(
     (path) => location.pathname === path,
     { timeout: 5000 },
     path,
   );
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) =>
+          (
+            animation.effect as KeyframeEffect | null
+          )?.pseudoElement?.startsWith("::view-transition"),
+        )
+        .map((animation) => animation.finished),
+    );
+  });
 }
 
 const stored = (page: Page, key: string) =>
@@ -153,7 +170,7 @@ async function openProfileEditor(page: Page, name: string): Promise<void> {
 }
 
 // Un navigateur qui contient les données d'une version précédente
-async function runWithLegacyData(browser: Browser): Promise<void> {
+async function legacyData(browser: Browser): Promise<void> {
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
   const { week, year } = getISOWeek();
@@ -255,8 +272,67 @@ async function runWithLegacyData(browser: Browser): Promise<void> {
   await context.close();
 }
 
-async function run(page: Page): Promise<void> {
-  // Première visite : onboarding
+// ============================================
+// LES ÉTAPES DU PARCOURS
+// ============================================
+// Chaque étape vérifie une chose et part d'un état connu : si la précédente
+// s'interrompt, elle rouvre la page dont elle a besoin au lieu d'échouer à sa
+// suite. Les étoiles se comptent par rapport au début de l'étape, jamais par
+// un total tenu d'un bout à l'autre du parcours.
+
+// Aller à une page de l'application avec LÉNA pour joueuse et l'accueil déjà vu
+async function visit(page: Page, path: string): Promise<void> {
+  await page.evaluate(() => {
+    localStorage.setItem("game-lena-onboarding-done", "true");
+    localStorage.setItem("game-lena-selected-user-id", "lena");
+  });
+  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle0" });
+}
+
+const currentPath = (page: Page) => new URL(page.url()).pathname;
+
+// Le jeu de mémoire ouvert dans l'application : rouvert seulement si l'étape
+// précédente l'a quitté
+async function memoire(page: Page): Promise<Frame> {
+  if (currentPath(page) !== "/play/memoire") {
+    await visit(page, "/play/memoire");
+  }
+  const frame = await gameFrame(page, "memoire");
+  await frame.waitForSelector("#gameArea", { visible: true });
+  return frame;
+}
+
+// Un vrai geste : clic de souris, ou appui en mode tablette (le plein écran l'exige)
+async function press(page: Page, selector: string): Promise<void> {
+  if (tablet) {
+    const problem = await tapElement(page, page, selector);
+    if (problem) tapProblems.push(problem);
+  } else {
+    await page.click(selector);
+  }
+}
+
+const GAME_CARDS = 'button[aria-label^="Jouer à "]';
+
+const waitForText = (page: Page, text: string) =>
+  page.waitForFunction(
+    (text) => document.body.innerText.includes(text),
+    { timeout: 5000 },
+    text,
+  );
+
+const shows = (page: Page, text: string) =>
+  page.evaluate((text) => document.body.innerText.includes(text), text);
+
+async function typeCode(page: Page, code: string): Promise<void> {
+  for (const digit of code) {
+    await clickText(page, digit, { exact: true });
+  }
+}
+
+// Première visite : l'accueil, puis le choix du joueur. Seule étape qui part
+// d'un navigateur vierge : elle passe en premier.
+async function firstVisit(page: Page): Promise<void> {
   await page.goto(`${BASE}/`, { waitUntil: "networkidle0" });
   const onboarding = '[aria-labelledby="onboarding-title"]';
   check(
@@ -276,7 +352,6 @@ async function run(page: Page): Promise<void> {
     "true",
   );
 
-  // Choix du joueur
   check("joueurs par défaut", await playerCards(page), 4);
   await clickSelector(page, 'button[aria-label="Choisir LÉNA"]');
   await waitForPath(page, "/games");
@@ -285,11 +360,12 @@ async function run(page: Page): Promise<void> {
     await stored(page, "game-lena-selected-user-id"),
     "lena",
   );
+}
 
-  // Liste des jeux
-  const gameCards = 'button[aria-label^="Jouer à "]';
-  await page.waitForSelector(gameCards);
-  const cardCount = () => page.$$eval(gameCards, (els) => els.length);
+async function gameList(page: Page): Promise<void> {
+  if (currentPath(page) !== "/games") await visit(page, "/games");
+  await page.waitForSelector(GAME_CARDS);
+  const cardCount = () => page.$$eval(GAME_CARDS, (els) => els.length);
   check("jeux du catalogue affichés", await cardCount(), games.length);
   await page.waitForFunction(
     () =>
@@ -312,12 +388,16 @@ async function run(page: Page): Promise<void> {
     games.filter((game) => game.difficulty === "easy").length,
   );
   await clickText(page, "Tous");
+}
 
-  // Partie : bonus de lancement, puis événements du jeu
+// Une partie : le bonus de lancement, puis ce que rapporte chaque événement
+async function stars(page: Page): Promise<void> {
+  if (currentPath(page) !== "/games") await visit(page, "/games");
+  await page.waitForSelector(GAME_CARDS);
+  let expected = (await points(page, "lena")) + START_BONUS;
   await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
   await waitForPath(page, "/play/memoire");
   const frame = await gameFrame(page, "memoire");
-  let expected = START_BONUS;
   check(
     "bonus de lancement",
     await pointsWhen(page, "lena", expected),
@@ -360,19 +440,10 @@ async function run(page: Page): Promise<void> {
   );
   check(
     "notification de points",
-    await page.evaluate(
-      (text) => document.body.innerText.includes(text),
-      "⭐".repeat(EVENT_POINTS.LEVEL_COMPLETED),
-    ),
+    await shows(page, "⭐".repeat(EVENT_POINTS.LEVEL_COMPLETED)),
     true,
   );
-  check(
-    "notification en français",
-    await page.evaluate(() =>
-      document.body.innerText.includes("Niveau terminé"),
-    ),
-    true,
-  );
+  check("notification en français", await shows(page, "Niveau terminé"), true);
 
   await frame.evaluate(() =>
     window.parent.postMessage(
@@ -434,6 +505,11 @@ async function run(page: Page): Promise<void> {
     (await stored(page, "game-lena-challenges")) ?? "{}",
   );
   check("défis de la semaine alimentés", weekly.lena?.pointsEarned, expected);
+}
+
+// Ce que l'application pose autour du jeu : ses boutons, et rien par-dessus lui
+async function aroundTheGame(page: Page): Promise<void> {
+  const frame = await memoire(page);
 
   // Le bouton son de l'application coupe aussi le son du jeu en cours
   const gameVolume = () =>
@@ -483,60 +559,6 @@ async function run(page: Page): Promise<void> {
     true,
   );
 
-  // Un vrai geste : clic de souris, ou appui en mode tablette (le plein écran l'exige)
-  const press = async (selector: string) => {
-    if (tablet) {
-      const problem = await tapElement(page, page, selector);
-      if (problem) tapProblems.push(problem);
-    } else {
-      await page.click(selector);
-    }
-  };
-
-  // Le bouton d'aide ouvre l'explication du jeu, qui attend derrière ; son bouton la referme
-  const helpState = () =>
-    frame.evaluate(() => ({
-      open:
-        getComputedStyle(document.getElementById("help")!).display !== "none",
-      paused: document.documentElement.classList.contains("kit-paused"),
-    }));
-  await press('button[aria-label="Aide"]');
-  await frame.waitForSelector("#help.open");
-  const helpOpened = await helpState();
-  check("aide du jeu ouverte depuis l'en-tête", helpOpened.open, true);
-  check("jeu en pause pendant l'aide", helpOpened.paused, true);
-  if (tablet) {
-    const problem = await tapElement(page, frame, "#help button");
-    if (problem) tapProblems.push(problem);
-  } else {
-    await frame.$eval("#help button", (el) => (el as HTMLElement).click());
-  }
-  await sleep(300);
-  const helpClosed = await helpState();
-  check(
-    "aide refermée, le jeu reprend",
-    !helpClosed.open && !helpClosed.paused,
-    true,
-  );
-  // Au clavier : le bouton d'aide est dans l'application, mais c'est l'aide
-  // qui reçoit Échap, et le jeu qui garde ensuite les touches
-  if (!tablet) {
-    await press('button[aria-label="Aide"]');
-    await frame.waitForSelector("#help.open");
-    await page.keyboard.press("Escape");
-    await sleep(300);
-    const afterEscape = await helpState();
-    check(
-      "Échap referme l'aide ouverte depuis l'en-tête",
-      !afterEscape.open && !afterEscape.paused,
-      true,
-    );
-    check(
-      "le clavier est au jeu après l'aide",
-      await frame.evaluate(() => document.hasFocus()),
-      true,
-    );
-  }
   // Tout l'en-tête tient dans la largeur de l'écran, aucun bouton n'en sort
   const headerFits = () =>
     page.evaluate(() => {
@@ -556,9 +578,61 @@ async function run(page: Page): Promise<void> {
   check("en-tête du jeu : tout tient en portrait", await headerFits(), true);
   await page.setViewport(viewport);
   await sleep(300);
+}
 
+// Le bouton d'aide ouvre l'explication du jeu, qui attend derrière
+async function help(page: Page): Promise<void> {
+  const frame = await memoire(page);
+  const helpState = () =>
+    frame.evaluate(() => ({
+      open:
+        getComputedStyle(document.getElementById("help")!).display !== "none",
+      paused: document.documentElement.classList.contains("kit-paused"),
+    }));
+  await press(page, 'button[aria-label="Aide"]');
+  await frame.waitForSelector("#help.open");
+  const helpOpened = await helpState();
+  check("aide du jeu ouverte depuis l'en-tête", helpOpened.open, true);
+  check("jeu en pause pendant l'aide", helpOpened.paused, true);
+  if (tablet) {
+    const problem = await tapElement(page, frame, "#help button");
+    if (problem) tapProblems.push(problem);
+  } else {
+    await frame.$eval("#help button", (el) => (el as HTMLElement).click());
+  }
+  await sleep(300);
+  const helpClosed = await helpState();
+  check(
+    "aide refermée, le jeu reprend",
+    !helpClosed.open && !helpClosed.paused,
+    true,
+  );
+
+  // Au clavier : le bouton d'aide est dans l'application, mais c'est l'aide
+  // qui reçoit Échap, et le jeu qui garde ensuite les touches
+  if (!tablet) {
+    await press(page, 'button[aria-label="Aide"]');
+    await frame.waitForSelector("#help.open");
+    await page.keyboard.press("Escape");
+    await sleep(300);
+    const afterEscape = await helpState();
+    check(
+      "Échap referme l'aide ouverte depuis l'en-tête",
+      !afterEscape.open && !afterEscape.paused,
+      true,
+    );
+    check(
+      "le clavier est au jeu après l'aide",
+      await frame.evaluate(() => document.hasFocus()),
+      true,
+    );
+  }
+}
+
+async function fullscreen(page: Page): Promise<void> {
+  const frame = await memoire(page);
   await frame.evaluate(() => ((window as any).partieEnCours = true));
-  await press('button[aria-label="Plein écran"]');
+  await press(page, 'button[aria-label="Plein écran"]');
   await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
   await sleep(300);
   check(
@@ -580,7 +654,6 @@ async function run(page: Page): Promise<void> {
   await page.waitForSelector('[role="status"]', { hidden: true });
   await frame.evaluate(() => (window as any).GameKit.levelDone(3));
   await sleep(300);
-  expected += EVENT_POINTS.LEVEL_COMPLETED;
   check(
     "plein écran : les points gagnés restent affichés",
     await page.evaluate(() => {
@@ -589,7 +662,7 @@ async function run(page: Page): Promise<void> {
     }),
     true,
   );
-  await press('button[aria-label="Quitter le plein écran"]');
+  await press(page, 'button[aria-label="Quitter le plein écran"]');
   await page.waitForSelector('button[aria-label="Plein écran"]');
   check(
     "plein écran quitté, en-tête revenu",
@@ -606,8 +679,13 @@ async function run(page: Page): Promise<void> {
     true,
   );
 
-  // En plein écran, on ne quitte le jeu que par le retour du navigateur : le plein écran s'arrête avec lui
-  await press('button[aria-label="Plein écran"]');
+  // En plein écran, on ne quitte le jeu que par le retour du navigateur : le
+  // plein écran s'arrête avec lui. La liste des jeux doit être la page d'avant.
+  await visit(page, "/games");
+  await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
+  await waitForPath(page, "/play/memoire");
+  await memoire(page);
+  await press(page, 'button[aria-label="Plein écran"]');
   await page.waitForSelector('button[aria-label="Quitter le plein écran"]');
   await page.goBack();
   await waitForPath(page, "/games");
@@ -618,26 +696,29 @@ async function run(page: Page): Promise<void> {
     true,
   );
   // Y revenir relance le jeu, avec son bonus de lancement
+  const before = await points(page, "lena");
   await page.goForward();
   await waitForPath(page, "/play/memoire");
   await gameFrame(page, "memoire");
-  expected += START_BONUS;
-  check("jeu relancé", await pointsWhen(page, "lena", expected), expected);
+  check(
+    "jeu relancé",
+    await pointsWhen(page, "lena", before + START_BONUS),
+    before + START_BONUS,
+  );
+}
 
-  // Retour à la liste : le total suit
+// Retour à la liste : le total suit, et le son se règle aussi d'ici
+async function backToList(page: Page): Promise<void> {
+  await memoire(page);
   await clickText(page, "Retour");
   await waitForPath(page, "/games");
-  await page.waitForSelector(gameCards);
+  await page.waitForSelector(GAME_CARDS);
   check(
     "total affiché dans la liste",
-    await page.evaluate(
-      (text) => document.body.innerText.includes(text),
-      `⭐ ${expected}`,
-    ),
+    await shows(page, `⭐ ${await points(page, "lena")}`),
     true,
   );
 
-  // Son
   await clickSelector(page, 'button[aria-label="Couper le son"]');
   await page.waitForSelector('button[aria-label="Activer le son"]');
   check(
@@ -648,47 +729,30 @@ async function run(page: Page): Promise<void> {
   await clickSelector(page, 'button[aria-label="Activer le son"]');
   await page.waitForSelector('button[aria-label="Couper le son"]');
   check("son réactivé", await stored(page, "game-lena-sound-muted"), "false");
+}
 
-  // Espace parents
-  await page.goto(`${BASE}/parents`, { waitUntil: "networkidle0" });
-  for (const digit of "1234") {
-    await clickText(page, digit, { exact: true });
-  }
-  await page.waitForFunction(
-    () => document.body.innerText.includes("Statistiques Famille"),
-    { timeout: 5000 },
+async function parents(page: Page): Promise<void> {
+  await visit(page, "/parents");
+  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  const family = Object.values<{ points?: number }>(users).reduce(
+    (sum, user) => sum + (user.points ?? 0),
+    0,
   );
-  check(
-    "total famille",
-    await page.evaluate(
-      (text) => document.body.innerText.includes(text),
-      `⭐ ${expected}`,
-    ),
-    true,
-  );
+  await typeCode(page, "1234");
+  await waitForText(page, "Statistiques Famille");
+  check("total famille", await shows(page, `⭐ ${family}`), true);
   await clickText(page, "initialiser toutes les étoiles");
   await clickText(page, "Confirmer", { exact: true });
   await sleep(200);
   check("remise à zéro des points", await points(page, "lena"), 0);
 
-  // Changer le code de l'espace parents : saisie, confirmation, puis l'ancien est refusé
-  const typeCode = async (code: string) => {
-    for (const digit of code) {
-      await clickText(page, digit, { exact: true });
-    }
-  };
-  const waitForText = (text: string) =>
-    page.waitForFunction(
-      (text) => document.body.innerText.includes(text),
-      { timeout: 5000 },
-      text,
-    );
+  // Changer le code : saisie, confirmation, puis l'ancien est refusé
   await clickText(page, "Changer le code");
-  await waitForText("Choisissez un code");
-  await typeCode("4321");
-  await waitForText("une seconde fois");
-  await typeCode("4321");
-  await waitForText("Code modifié");
+  await waitForText(page, "Choisissez un code");
+  await typeCode(page, "4321");
+  await waitForText(page, "une seconde fois");
+  await typeCode(page, "4321");
+  await waitForText(page, "Code modifié");
   check(
     "code parental changé",
     await stored(page, "game-lena-parental-pin"),
@@ -696,22 +760,22 @@ async function run(page: Page): Promise<void> {
   );
 
   await page.goto(`${BASE}/parents`, { waitUntil: "networkidle0" });
-  await typeCode("1234");
-  await waitForText("Code incorrect");
+  await typeCode(page, "1234");
+  await waitForText(page, "Code incorrect");
   check(
     "ancien code refusé",
-    await page.evaluate(
-      () => !document.body.innerText.includes("Statistiques Famille"),
-    ),
+    !(await shows(page, "Statistiques Famille")),
     true,
   );
   await sleep(1000);
-  await typeCode("4321");
-  await waitForText("Statistiques Famille");
+  await typeCode(page, "4321");
+  await waitForText(page, "Statistiques Famille");
   check("nouveau code accepté", true, true);
+}
 
-  // Créer, modifier puis supprimer un joueur
-  await page.goto(`${BASE}/games`, { waitUntil: "networkidle0" });
+// Créer, modifier puis supprimer un joueur
+async function players(page: Page): Promise<void> {
+  await visit(page, "/games");
   await clickText(page, "Retour");
   await waitForPath(page, "/");
   check(
@@ -719,13 +783,14 @@ async function run(page: Page): Promise<void> {
     await stored(page, "game-lena-selected-user-id"),
     null,
   );
+  const before = await playerCards(page);
 
   await clickText(page, "NOUVEAU JOUEUR");
   await page.waitForSelector('[aria-labelledby="add-user-title"] input');
   await page.type('[aria-labelledby="add-user-title"] input', "mila");
   await clickText(page, "Créer");
   await page.waitForSelector('button[aria-label="Choisir MILA"]');
-  check("joueur ajouté", await playerCards(page), 5);
+  check("joueur ajouté", await playerCards(page), before + 1);
 
   await openProfileEditor(page, "MILA");
   const nameInput = '[aria-labelledby="edit-profile-title"] input';
@@ -738,7 +803,7 @@ async function run(page: Page): Promise<void> {
   await clickText(page, "Sauvegarder");
   await waitForPath(page, "/");
   await page.waitForSelector('button[aria-label="Choisir ZOÉ"]');
-  check("profil renommé", await playerCards(page), 5);
+  check("profil renommé", await playerCards(page), before + 1);
 
   await openProfileEditor(page, "ZOÉ");
   await clickText(page, "Supprimer le joueur");
@@ -748,16 +813,15 @@ async function run(page: Page): Promise<void> {
     () => !document.querySelector('button[aria-label="Choisir ZOÉ"]'),
     { timeout: 5000 },
   );
-  check("joueur supprimé", await playerCards(page), 4);
+  check("joueur supprimé", await playerCards(page), before);
+}
 
-  await clickSelector(page, 'button[aria-label="Choisir LÉNA"]');
-  await waitForPath(page, "/games");
-
-  // Un jeu qui affiche un score affiche les points de l'application : dans Cube
-  // qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
-  // s'arrêtent pas de monter d'une vague d'étoiles à la suivante
+// Un jeu qui affiche un score affiche les étoiles de l'application : dans Cube
+// qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
+// s'arrêtent pas de monter d'une vague d'étoiles à la suivante
+async function gameScore(page: Page): Promise<void> {
   const beforeLaunch = await points(page, "lena");
-  await page.goto(`${BASE}/play/falling-cube`, { waitUntil: "networkidle0" });
+  await visit(page, "/play/falling-cube");
   const cube = await gameFrame(page, "falling-cube");
   await cube.waitForFunction("typeof catchStar === 'function'");
   const beforeCube = await pointsWhen(page, "lena", beforeLaunch + START_BONUS);
@@ -769,19 +833,17 @@ async function run(page: Page): Promise<void> {
     (await pointsWhen(page, "lena", beforeCube + wave)) - beforeCube;
   // Le dernier message de points finit d'arriver au jeu
   await sleep(100);
-  check(
-    "cube : chaque étoile payée, la vague aussi",
-    earnedInCube,
-    18 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED,
-  );
+  check("cube : chaque étoile payée, la vague aussi", earnedInCube, wave);
   check(
     "cube : le score du jeu est celui de l'application",
     await cube.evaluate(() => document.getElementById("score")!.textContent),
     `⭐ ${earnedInCube}`,
   );
+}
 
+async function links(page: Page): Promise<void> {
   // Ancien lien d'un jeu renommé
-  await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
+  await visit(page, "/play/koala-basic");
   const koala = await gameFrame(page, "koala-biquette");
   check(
     "ancien lien /play/koala-basic",
@@ -791,15 +853,13 @@ async function run(page: Page): Promise<void> {
 
   // Jeu inconnu : page introuvable, sans redirection en chaîne
   await page.goto(`${BASE}/play/pas-un-jeu`, { waitUntil: "networkidle0" });
-  check(
-    "jeu inconnu → page introuvable",
-    await page.evaluate(() => document.body.innerText.includes("Oups !")),
-    true,
-  );
-  await page.goto(`${BASE}/play/koala-basic`, { waitUntil: "networkidle0" });
-  await gameFrame(page, "koala-biquette");
+  check("jeu inconnu → page introuvable", await shows(page, "Oups !"), true);
+}
 
-  // Changer de joueur depuis un jeu ramène à ce jeu
+// Changer de joueur depuis un jeu ramène à ce jeu
+async function switchPlayer(page: Page): Promise<void> {
+  await visit(page, "/play/koala-basic");
+  await gameFrame(page, "koala-biquette");
   await clickText(page, "LÉNA");
   await waitForPath(page, "/");
   await clickSelector(page, 'button[aria-label="Choisir NOAH"]');
@@ -816,33 +876,9 @@ async function run(page: Page): Promise<void> {
   );
 }
 
-const server = await startServer(PORT, { production });
-BASE = server.base;
-
-let browser;
-try {
-  browser = await launchBrowser();
-  const page = await browser.newPage();
-  if (tablet) {
-    await page.emulate(TABLET);
-  } else {
-    await page.setViewport({ width: 1400, height: 900 });
-  }
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(String(error)));
-  // Tout doit venir du serveur de l'application : rien ne dépend d'Internet
-  const external = new Set<string>();
-  page.on("request", (request) => {
-    const url = new URL(request.url());
-    if (url.protocol.startsWith("http") && url.host !== `localhost:${PORT}`) {
-      external.add(url.host);
-    }
-  });
-
-  await run(page);
-  await runWithLegacyData(browser);
-  // Le service worker s'installe et met les jeux en cache d'avance
-  const offline = await page.evaluate(async () => {
+// Le service worker s'installe et met les jeux en cache d'avance
+async function offline(page: Page): Promise<void> {
+  const cache = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const [name] = await caches.keys();
     const cache = await caches.open(name!);
@@ -854,10 +890,11 @@ try {
   });
   check(
     "cache versionné",
-    /^game-lena-[0-9a-f]{12}$/.test(offline.name ?? ""),
+    /^game-lena-[0-9a-f]{12}$/.test(cache.name ?? ""),
     true,
   );
-  check("jeux précachés pour le hors-ligne", offline.game && offline.kit, true);
+  check("jeux précachés pour le hors-ligne", cache.game && cache.kit, true);
+
   // Un jeu modifié depuis sa mise en cache : en développement la page reçoit
   // celui du disque dès le rechargement, en production celui du cache jusqu'à
   // la version suivante. Le cache reçoit un faux jeu, pour voir lequel arrive.
@@ -882,7 +919,70 @@ try {
     served.fromCache,
     production,
   );
+}
 
+const STEPS: [string, (page: Page, browser: Browser) => Promise<void>][] = [
+  ["Première visite", firstVisit],
+  ["Liste des jeux", gameList],
+  ["Une partie et ses étoiles", stars],
+  ["Autour du jeu", aroundTheGame],
+  ["Aide", help],
+  ["Plein écran", fullscreen],
+  ["Retour à la liste", backToList],
+  ["Espace parents", parents],
+  ["Joueurs", players],
+  ["Score d'un jeu", gameScore],
+  ["Liens", links],
+  ["Changement de joueur", switchPlayer],
+  ["Données d'une version précédente", (_page, browser) => legacyData(browser)],
+  ["Hors ligne", offline],
+];
+
+// ============================================
+// LE PARCOURS
+// ============================================
+
+const server = await startServer(PORT, { production });
+BASE = server.base;
+
+const interrupted: string[] = [];
+let browser;
+try {
+  browser = await launchBrowser();
+  const page = await browser.newPage();
+  if (tablet) {
+    await page.emulate(TABLET);
+  } else {
+    await page.setViewport({ width: 1400, height: 900 });
+  }
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  // Tout doit venir du serveur de l'application : rien ne dépend d'Internet
+  const external = new Set<string>();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith("http") && url.host !== `localhost:${PORT}`) {
+      external.add(url.host);
+    }
+  });
+
+  for (const [name, step] of STEPS) {
+    const started = Date.now();
+    console.log(`\n— ${name}`);
+    try {
+      await step(page, browser);
+    } catch (error) {
+      // L'étape s'arrête là ; les suivantes repartent d'un état connu
+      failures++;
+      interrupted.push(name);
+      console.log(`❌ étape interrompue : ${String(error).split("\n")[0]}`);
+    }
+    if (process.env.CHECK_PROFILE) {
+      console.log(`⏱  ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    }
+  }
+
+  console.log("\n— Sur tout le parcours");
   check("erreurs JavaScript", errors.join(" | "), "");
   if (tablet) {
     check("éléments impossibles à toucher", tapProblems.join(" | "), "");
@@ -900,14 +1000,14 @@ try {
 } catch (error) {
   failures++;
   console.error("❌ Parcours interrompu :", error);
-  if (tapProblems.length > 0) {
-    console.error("   appuis en échec :", tapProblems.join(" | "));
-  }
 } finally {
   await browser?.close();
   server.stop();
 }
 
+if (interrupted.length > 0) {
+  console.log(`\nÉtapes interrompues : ${interrupted.join(", ")}`);
+}
 console.log(
   failures === 0 ? "\n✅ Parcours complet OK" : `\n❌ ${failures} échec(s)`,
 );
