@@ -6,6 +6,7 @@
     <title>Mots Mélangés - Jeu de Lettres</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
         --vert: #56c46c;
@@ -17,8 +18,8 @@
         --ink: #2d1540;
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.95);
-        /* Fond de la page, repris par l'aide */
-        --page-bg:
+        /* Thème du gabarit */
+        --kit-page-bg:
           radial-gradient(
             circle at 15% 20%,
             rgba(255, 255, 255, 0.4),
@@ -40,8 +41,9 @@
             var(--jaune) 40%,
             var(--orange) 100%
           );
-        --kit-help-bg: var(--page-bg);
-        --kit-rules-bg: var(--panel);
+        --kit-help-bg: var(--kit-page-bg);
+        --kit-rules-bg: rgba(168, 85, 247, 0.1);
+        --kit-play-bg: linear-gradient(145deg, var(--rose), var(--violet));
       }
 
       * {
@@ -49,109 +51,20 @@
         padding: 0;
       }
 
-      body {
-        font-family: "Baloo 2", "Chewy", cursive, sans-serif;
-        background: var(--page-bg);
+      /* --- Zone de jeu, sous la barre de score --- */
+      #gameArea {
         display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: var(--ink);
-        min-height: 100vh;
-      }
-
-      /* --- Ecrans --- */
-      .screen {
-        display: none;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         width: 100%;
         height: 100%;
-        position: absolute;
-        top: 0;
-        left: 0;
-        padding: 20px;
-      }
-      .screen.active {
-        display: flex;
-      }
-
-      /* --- Aide --- */
-      #help h1 {
-        font-family: "Rubik Bubbles", "Chewy", cursive;
-        font-size: clamp(2.2rem, 7vw, 4.5rem);
-        color: #fff;
-        text-shadow:
-          3px 3px 0 var(--orange),
-          6px 6px 0 rgba(0, 0, 0, 0.15);
-        margin-bottom: 10px;
-        text-align: center;
-        animation: titleBounce 2s ease-in-out infinite;
-      }
-
-      @keyframes titleBounce {
-        0%,
-        100% {
-          transform: translateY(0) rotate(-1deg);
-        }
-        50% {
-          transform: translateY(-12px) rotate(1deg);
-        }
-      }
-
-      #help .subtitle {
-        font-size: clamp(1rem, 3vw, 1.6rem);
-        color: var(--ink);
-        margin-bottom: 30px;
-        text-align: center;
-        opacity: 0.85;
-      }
-
-      .btn {
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(1.2rem, 3.5vw, 1.8rem);
-        font-weight: 700;
-        color: #fff;
-        background: linear-gradient(145deg, var(--rose), var(--violet));
-        border: 4px solid rgba(255, 255, 255, 0.5);
-        border-radius: 50px;
-        padding: 14px 48px;
-        cursor: pointer;
-        box-shadow:
-          0 8px 24px rgba(168, 85, 247, 0.4),
-          inset 0 2px 0 rgba(255, 255, 255, 0.3);
-        transition:
-          transform 0.15s,
-          box-shadow 0.15s;
-      }
-      .btn:hover {
-        transform: scale(1.06) translateY(-2px);
-        box-shadow:
-          0 12px 32px rgba(168, 85, 247, 0.5),
-          inset 0 2px 0 rgba(255, 255, 255, 0.3);
-      }
-      .btn:active {
-        transform: scale(0.97);
-      }
-
-      /* --- Ecran de jeu --- */
-      #gameScreen {
-        padding: 16px;
+        padding: 70px 16px 16px;
         gap: 8px;
       }
 
-      .topBar {
-        width: 100%;
-        max-width: 600px;
+      #hud {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 16px;
-        background: var(--panel);
-        border: 3px solid var(--panel-border);
-        border-radius: 20px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
       }
 
       .levelBadge {
@@ -205,11 +118,6 @@
         50% {
           transform: scale(1.3);
         }
-      }
-
-      .scoreDisplay {
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.5vw, 1.2rem);
       }
 
       /* Zone indice */
@@ -414,12 +322,9 @@
         .hintEmoji {
           font-size: clamp(2rem, 7vw, 3.5rem);
         }
-        .topBar {
-          padding: 4px 12px;
-        }
-        #gameScreen {
+        #gameArea {
           gap: 4px;
-          padding: 8px;
+          padding: 56px 8px 8px;
         }
       }
     </style>
@@ -450,25 +355,32 @@
 
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
-      <h1>Mots Mélangés</h1>
-      <p class="subtitle">Remets les lettres dans le bon ordre !</p>
-      <div class="rules">
-        <p>🔤 Les lettres d'un mot sont mélangées</p>
-        <p>💡 L'image et l'indice t'aident à le deviner</p>
-        <p>👆 Touche les lettres dans le bon ordre</p>
-        <p>⭐ 3 niveaux, avec des mots de plus en plus longs</p>
+      <div class="help-panel">
+        <h1>Mots Mélangés</h1>
+        <p class="subtitle">Remets les lettres dans le bon ordre !</p>
+        <div class="help-emojis">🔤 🐱 💡</div>
+        <div class="rules">
+          <p>🔤 Les lettres d'un mot sont mélangées</p>
+          <p>💡 L'image et l'indice t'aident à le deviner</p>
+          <p>👆 Touche les lettres dans le bon ordre</p>
+          <p>⭐ 3 niveaux, avec des mots de plus en plus longs</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
       </div>
-      <button class="btn">Jouer !</button>
     </div>
 
-    <!-- ECRAN DE JEU -->
-    <div id="gameScreen" class="screen">
-      <div class="topBar">
-        <div class="levelBadge" id="levelBadge">Niveau 1</div>
-        <div class="progressDots" id="progressDots"></div>
-        <div class="scoreDisplay" id="scoreDisplay">⭐ 0</div>
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="levelBadge" id="levelBadge">Niveau 1</div>
+      <div class="progressDots" id="progressDots"></div>
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span id="scoreDisplay">0</span>
       </div>
+    </div>
 
+    <!-- Zone de jeu -->
+    <div id="gameArea">
       <div class="hintZone">
         <span class="hintEmoji" id="hintEmoji"></span>
         <div class="hintText" id="hintText">Quel est ce mot ?</div>
@@ -555,14 +467,6 @@
       });
       let wordsCompleted = 0;
 
-      // === FONCTIONS D'AFFICHAGE ===
-      function showScreen(id) {
-        document
-          .querySelectorAll(".screen")
-          .forEach((s) => s.classList.remove("active"));
-        document.getElementById(id).classList.add("active");
-      }
-
       function shuffleArray(arr) {
         const a = [...arr];
         // Fisher-Yates shuffle, on s'assure que le melange est different de l'original
@@ -591,7 +495,7 @@
       }
 
       function updateScore() {
-        document.getElementById("scoreDisplay").textContent = "⭐ " + points;
+        document.getElementById("scoreDisplay").textContent = points;
       }
 
       function updateLevelBadge() {
@@ -605,7 +509,6 @@
         currentWordIndex = 0;
         points = 0;
         wordsCompleted = 0;
-        showScreen("gameScreen");
         GameKit.start();
         loadWord();
       }
@@ -771,9 +674,6 @@
 
       // === INTERACTION CLAVIER (optionnel) ===
       document.addEventListener("keydown", (e) => {
-        if (!document.getElementById("gameScreen").classList.contains("active"))
-          return;
-
         const key = e.key.toUpperCase();
         // Trouver la premiere bulle non-utilisee avec cette lettre
         const bubbles = document.querySelectorAll(".letterBubble:not(.used)");
