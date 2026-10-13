@@ -311,64 +311,14 @@
     <div id="gameArea"></div>
 
     <script>
-      // ===================== WEB AUDIO =====================
-      let audioCtx = null;
-
-      function getAudioCtx() {
-        if (!audioCtx) {
-          audioCtx = GameKit.audio.context();
-        }
-        return audioCtx;
-      }
-
+      // ===================== SONS =====================
+      // Le « pop » d'une bulle qui éclate : une note qui monte et retombe
       function playPopSound() {
-        try {
-          const ctx = getAudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(GameKit.audio.output);
-
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(600, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(
-            1200,
-            ctx.currentTime + 0.05,
-          );
-          osc.frequency.exponentialRampToValueAtTime(
-            300,
-            ctx.currentTime + 0.15,
-          );
-
-          gain.gain.setValueAtTime(0.3, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
-
-          osc.start(ctx.currentTime);
-          osc.stop(ctx.currentTime + 0.2);
-        } catch (e) {}
-      }
-
-      function playWrongSound() {
-        try {
-          const ctx = getAudioCtx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain);
-          gain.connect(GameKit.audio.output);
-
-          osc.type = "square";
-          osc.frequency.setValueAtTime(200, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(
-            120,
-            ctx.currentTime + 0.2,
-          );
-
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-
-          osc.start(ctx.currentTime);
-          osc.stop(ctx.currentTime + 0.25);
-        } catch (e) {}
+        GameKit.audio.tone([600, 1200, 300], {
+          at: [0.05, 0.15],
+          duration: 0.2,
+          volume: 0.3,
+        });
       }
 
       // ===================== CONFIGURATION DES NIVEAUX =====================
@@ -602,7 +552,7 @@
           }
         } else {
           // Wrong bubble
-          playWrongSound();
+          GameKit.audio.error();
           wrongClicks++;
 
           // Flash red + shake
