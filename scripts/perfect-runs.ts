@@ -382,7 +382,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   simon: {
     successes: 10,
     levels: 2,
-    score: "#scoreLabel",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let round = 1; round <= MAX_SEQUENCE; round++) {
         await until(

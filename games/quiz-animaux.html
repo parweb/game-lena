@@ -730,7 +730,6 @@
         correctCount = 0;
         answered = false;
 
-        GameKit.start();
         showQuestion();
       }
 
@@ -815,7 +814,7 @@
         // Un palier toutes les cinq questions, bonnes réponses ou non : aller
         // au bout compte aussi
         if ((currentQuestion + 1) % 5 === 0) {
-          GameKit.levelDone(Math.floor((currentQuestion + 1) / 5));
+          GameKit.levelDone();
         }
 
         // Auto-advance after delay
@@ -869,12 +868,11 @@
             [QUESTIONS_PER_GAME, "Questions"],
           ],
           confetti: ratio >= 0.6,
-          replay: startGame,
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il lance le quiz, et le relance quand on rejoue
+      GameKit.game({ load: startGame });
     </script>
   </body>
 </html>

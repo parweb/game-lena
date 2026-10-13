@@ -307,7 +307,7 @@
       <div class="hud-level" id="levelBadge">Tour 1</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="scoreLabel">0</span>
+        <span data-kit="stars">0</span>
       </div>
     </div>
 
@@ -426,9 +426,8 @@
       let sequence = [];
       let playerIndex = 0;
       let score = 0;
-      // Points crédités par l'application depuis le début de la partie : c'est
-      // ce qu'affiche l'étoile du jeu. `score` compte les séquences réussies.
-      let starsEarned = 0;
+      // `score` compte les séquences réussies ; l'étoile de la barre de score,
+      // elle, est remplie par le kit
       // La palette des confettis du jeu
       const CONFETTI = [
         "#ff4757",
@@ -439,10 +438,6 @@
         "#5352ed",
         "#ffcc5c",
       ];
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateHUD();
-      });
       let isShowingSequence = false;
       let isPlayerTurn = false;
       let showTimeouts = [];
@@ -453,7 +448,6 @@
       const gameMessage = document.getElementById("gameMessage");
       const sequenceLabel = document.getElementById("sequenceLabel");
       const levelBadge = document.getElementById("levelBadge");
-      const scoreLabel = document.getElementById("scoreLabel");
       const centerScore = document.getElementById("centerScore");
       const feedbackFlash = document.getElementById("feedbackFlash");
 
@@ -466,20 +460,7 @@
       function startGame() {
         sequence = [];
         score = 0;
-        starsEarned = 0;
         updateHUD();
-
-        GameKit.start();
-
-        nextRound();
-      }
-
-      function restartGame() {
-        sequence = [];
-        score = 0;
-        starsEarned = 0;
-        updateHUD();
-        GameKit.start();
         nextRound();
       }
 
@@ -561,7 +542,7 @@
 
             GameKit.star("Séquence réussie");
             // Un palier toutes les cinq séquences : dix paliers ne seraient pas tous payés
-            if (score % 5 === 0) GameKit.levelDone(score / 5);
+            if (score % 5 === 0) GameKit.levelDone();
 
             updateHUD();
             showFeedback("success");
@@ -604,7 +585,6 @@
           rating: 3,
           score: score + " / " + MAX_SEQUENCE,
           confetti: { colors: CONFETTI },
-          replay: restartGame,
         });
       }
 
@@ -628,7 +608,6 @@
           rating: score >= 7 ? 3 : score >= 4 ? 2 : 1,
           score: score + " / " + MAX_SEQUENCE,
           confetti: score >= 4 && { colors: CONFETTI },
-          replay: restartGame,
         });
       }
 
@@ -645,12 +624,11 @@
       function updateHUD() {
         sequenceLabel.textContent = "Séquence : " + sequence.length;
         levelBadge.textContent = "Tour " + (score + 1);
-        scoreLabel.textContent = starsEarned;
         centerScore.textContent = score;
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : il lance la première séquence, et relance quand on rejoue
+      GameKit.game({ load: startGame });
     </script>
   </body>
 </html>

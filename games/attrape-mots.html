@@ -455,8 +455,6 @@
         wordsCompleted = 0;
         lives = MAX_LIVES;
         usedWords = [];
-
-        GameKit.start();
         updateHUD();
         renderLives();
         loadNextWord();
@@ -645,7 +643,7 @@
         wordsCompleted++;
         currentWordIndex++;
 
-        GameKit.levelDone(currentWordIndex);
+        GameKit.levelDone();
         showFeedback("Bravo !", "#ffd700");
 
         if (currentWordIndex >= TOTAL_WORDS) {
@@ -675,7 +673,6 @@
             [wordsCompleted, "Mots"],
             [totalLettersCaught, "Lettres"],
           ],
-          replay: startGame,
         });
       }
 
@@ -697,7 +694,6 @@
             [wordsCompleted, "Mots"],
             [totalLettersCaught, "Lettres"],
           ],
-          replay: startGame,
         });
       }
 
@@ -756,8 +752,8 @@
       // ===================== INIT =====================
       createStars();
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : cinq mots à former, relancés quand on rejoue
+      GameKit.game({ load: startGame });
     </script>
   </body>
 </html>

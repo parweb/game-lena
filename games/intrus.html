@@ -495,25 +495,13 @@
 
       // ===================== START GAME =====================
       function startGame() {
-        currentQuestion = 0;
-        score = 0;
-        errors = 0;
-
-        // Pick 10 questions with increasing difficulty
-        questions = pickQuestions();
-
-        GameKit.start();
-        showQuestion();
-      }
-
-      function restartGame() {
         gameArea.style.display = "flex";
         currentQuestion = 0;
         score = 0;
         errors = 0;
         firstTry = 0;
+        // Pick 10 questions with increasing difficulty
         questions = pickQuestions();
-        GameKit.start();
         showQuestion();
       }
 
@@ -613,7 +601,7 @@
 
           // Un palier toutes les cinq questions
           if (score % 5 === 0) {
-            GameKit.levelDone(Math.floor(score / 5));
+            GameKit.levelDone();
           }
 
           // Next question after delay
@@ -667,12 +655,11 @@
             [errors, "Erreurs"],
           ],
           confetti: firstTry >= 5,
-          replay: restartGame,
         });
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : dix questions, relancées quand on rejoue
+      GameKit.game({ load: startGame });
     </script>
   </body>
 </html>
