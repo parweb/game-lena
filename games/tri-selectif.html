@@ -337,7 +337,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="score">0</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level" id="levelBadge">Niveau 1</div>
       <div class="hud-item">
@@ -481,9 +481,6 @@
       // ===================== ETAT DU JEU =====================
       let currentObjects = [];
       let currentObjectIndex = 0;
-      // Points crédités par l'application depuis le début de la partie : le jeu
-      // n'en compte pas d'autres
-      let starsEarned = 0;
       let correctCount = 0;
       let errorCount = 0;
       let lockBoard = false;
@@ -500,14 +497,8 @@
       const timerBar = document.getElementById("timerBar");
       const timerBarFill = document.getElementById("timerBarFill");
       const feedbackEl = document.getElementById("feedback");
-      const scoreEl = document.getElementById("score");
       const progressEl = document.getElementById("progress");
       const levelBadge = document.getElementById("levelBadge");
-
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateHUD();
-      });
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
@@ -690,7 +681,6 @@
 
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        scoreEl.textContent = starsEarned;
         const total = currentObjects.length;
         progressEl.textContent = currentObjectIndex + " / " + total;
       }
@@ -735,9 +725,6 @@
       // relance tout quand on rejoue
       GameKit.game({
         levels: LEVELS.length,
-        reset() {
-          starsEarned = 0;
-        },
         load: (level) => loadLevel(level - 1),
       });
     </script>

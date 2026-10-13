@@ -241,9 +241,7 @@ describe("barème dans les jeux", () => {
         .filter(
           ({ html }) =>
             !html.includes('data-kit="stars"') &&
-            !html.includes("GameKit.stars") &&
-            // Ancienne façon, le temps de faire passer les jeux
-            !html.includes("GameKit.onStars("),
+            !html.includes("GameKit.stars"),
         )
         .map(({ id }) => id),
     ).toEqual([]);

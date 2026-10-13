@@ -356,7 +356,7 @@
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="score">0</span>
+        <span data-kit="stars">0</span>
       </div>
     </div>
 
@@ -396,13 +396,6 @@
       let currentSequenceIndex = 0;
       let currentSequence = [];
       let playerInput = [];
-      // Points crédités par l'application depuis le début de la partie : c'est
-      // ce qu'affiche l'étoile du jeu, comme celle de l'en-tête
-      let starsEarned = 0;
-      GameKit.onStars((earned) => {
-        starsEarned += earned;
-        updateHUD();
-      });
       let totalErrors = 0;
       let levelErrors = 0;
       let isPlaying = false;
@@ -418,7 +411,6 @@
       const sequenceIndicator = document.getElementById("sequenceIndicator");
       const pianoContainer = document.getElementById("pianoContainer");
       const sequenceNumEl = document.getElementById("sequenceNum");
-      const scoreEl = document.getElementById("score");
 
       // ===================== AUDIO =====================
       function initAudio() {
@@ -748,7 +740,6 @@
           Math.min(currentSequenceIndex + 1, level.totalSequences) +
           " / " +
           level.totalSequences;
-        scoreEl.textContent = starsEarned;
       }
 
       // ===================== NIVEAU TERMINE =====================
@@ -800,7 +791,6 @@
       GameKit.game({
         levels: LEVELS.length,
         reset() {
-          starsEarned = 0;
           totalErrors = 0;
         },
         load: (level) => loadLevel(level - 1),

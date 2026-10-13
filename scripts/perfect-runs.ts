@@ -221,7 +221,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "tri-selectif": {
     successes: 30,
     levels: 3,
-    score: "#score",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let index = 0; index < LEVELS[level].count; index++) {
@@ -346,7 +346,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "piano-animaux": {
     successes: 15,
     levels: 3,
-    score: "#score",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
