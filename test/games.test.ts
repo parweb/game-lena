@@ -46,17 +46,21 @@ describe("conventions des jeux", () => {
     expect(offenders(/safeGameEvent|typeof GameKit|window\.GameKit/)).toEqual(
       [],
     );
-    // Chaque jeu se déclare au kit, qui tient la partie (ou, le temps de les
-    // faire passer tous, ouvre lui-même sa manche)
+  });
+
+  test("chaque jeu se déclare au kit, qui tient la partie", () => {
     expect(
       sources
-        .filter(
-          ({ html }) =>
-            !html.includes("GameKit.game({") &&
-            !html.includes("GameKit.start()"),
-        )
+        .filter(({ html }) => html.split("GameKit.game({").length !== 2)
         .map(({ id }) => id),
     ).toEqual([]);
+    // Aucun n'ouvre sa manche ni ne la ferme lui-même…
+    expect(offenders(/GameKit\.(?:start|win)\b/)).toEqual([]);
+    // … ni ne numérote ses paliers…
+    expect(offenders(/GameKit\.levelDone\([^)]/)).toEqual([]);
+    // … ni ne dit au bilan où l'on en est et ce que font ses boutons
+    expect(offenders(/^\s*(?:level|of|next|replay):/m)).toEqual([]);
+    expect(offenders(/^\s*retry: (?!false\b)/m)).toEqual([]);
   });
 
   test("aucun jeu ne recopie les confettis du kit", () => {

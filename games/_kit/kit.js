@@ -8,11 +8,20 @@
  * À inclure avant le code du jeu :
  *   <script src="_kit/kit.js"></script>
  *
- * LA PARTIE ET SES ÉTOILES
- *   GameKit.start()            une partie commence (aussi en rejouant)
+ * LA PARTIE
+ *   GameKit.game({ levels, reset, load })  le jeu se déclare, une fois
+ *   GameKit.restart()          tout recommencer (un bouton « Rejouer » du jeu)
+ *   GameKit.level              le niveau en cours (1, 2, 3…)
+ *
+ *   Le kit tient la partie : il l'ouvre, lance chaque niveau par load(), passe
+ *   au suivant, et relance tout quand on rejoue. Le jeu ne dit jamais qu'une
+ *   partie commence.
+ *
+ * LES ÉTOILES
  *   GameKit.star("Paire trouvée")  l'enfant a réussi quelque chose : une étoile
- *   GameKit.levelDone(1)       un niveau est terminé : trois étoiles
- *   GameKit.win()              la partie est menée au bout : cinq étoiles
+ *   GameKit.levelDone()        un palier est franchi sans bilan : trois étoiles
+ *   GameKit.runDone()          une manche est gagnée et le jeu continue : cinq
+ *   GameKit.stars              les étoiles gagnées depuis le début de la partie
  *   GameKit.onStars((n) => …)  l'application vient de créditer n étoiles
  *
  *   Le jeu dit ce qui s'est passé, l'application compte (shared/protocol.ts).
@@ -20,14 +29,23 @@
  *   quand c'est réussi, même après plusieurs essais.
  *
  * LE BILAN
- *   GameKit.levelEnd({ level, of, next, retry, replay })  un niveau est fini
- *   GameKit.gameEnd({ won, replay })                      la partie est finie
- *   GameKit.result({ title, buttons })                    le même panneau, autrement
+ *   GameKit.levelEnd({ … })    le niveau en cours est fini
+ *   GameKit.gameEnd({ won })   la partie est finie
+ *   GameKit.result({ title, buttons })  le même panneau, autrement
  *
  *   Le même panneau dans tous les jeux. levelEnd() paie le niveau, et la partie
- *   au dernier ; gameEnd() paie la partie gagnée ; tous deux relancent une
- *   manche quand on rejoue. levelDone() et win() restent pour ce qui se gagne
- *   sans bilan : une manche de morpion, une vague de cubes, cinq fruits.
+ *   au dernier ; gameEnd() paie la partie gagnée ; leurs boutons mènent au
+ *   niveau suivant, refont le niveau ou relancent la partie. levelDone() et
+ *   runDone() sont pour ce qui se gagne sans bilan : une manche de morpion,
+ *   une vague de cubes, cinq fruits.
+ *
+ * LA BARRE DE SCORE
+ *   <span data-kit="stars">    les étoiles de la partie
+ *   <span data-kit="level">    le niveau en cours
+ *   <span data-kit="time">     le chronomètre du niveau
+ *   GameKit.timer.start(), .stop(), .seconds
+ *
+ *   Le kit remplit ces éléments ; le jeu n'a ni compte ni affichage à tenir.
  *
  * L'AIDE ET LA PAUSE
  *   L'explication du jeu est son élément #help. Le bouton « Aide » de
@@ -337,8 +355,8 @@
     }
   }
 
-  // Une partie commence, y compris quand on rejoue. Appelé deux fois de suite
-  // (par le bilan du kit, puis par le jeu qui redémarre), il n'ouvre qu'une manche.
+  // Une manche s'ouvre : à l'ouverture du jeu, quand on rejoue, après une
+  // manche gagnée. Tant que rien ne s'y est passé, elle ne se rouvre pas.
   function start() {
     if (runIsNew) return;
     send("GAME_STARTED");
@@ -349,11 +367,15 @@
     send("ACTION_PERFORMED", { action: label });
   }
 
+  // Un niveau est terminé : il est payé une fois dans la manche
+  function payLevel(number) {
+    send("LEVEL_COMPLETED", { level: number });
+  }
+
   // Un palier est franchi sans bilan (un mot formé, cinq fruits mangés, une
-  // manche de morpion gagnée). Le kit les numérote : ils sont payés une fois
-  // chacun dans la manche.
-  function levelDone(number) {
-    send("LEVEL_COMPLETED", { level: number === undefined ? ++steps : number });
+  // manche de morpion gagnée). Le kit les numérote.
+  function levelDone() {
+    payLevel(++steps);
   }
 
   // La partie est menée au bout
@@ -550,27 +572,10 @@
   //   nextLabel        « Niveau suivant » par défaut
   function levelEnd(options) {
     options = options || {};
-    // Ancienne façon : le jeu donnait son niveau et ce que font les boutons
-    if (options.level === undefined) {
-      options = Object.assign({}, options, {
-        level: level,
-        of: game.levels,
-        next: function () {
-          loadLevel(level + 1);
-        },
-        retry:
-          options.retry === false
-            ? undefined
-            : function () {
-                loadLevel(level);
-              },
-        replay: null,
-      });
-    }
     timer.stop();
-    var last = options.level >= options.of;
+    var last = level >= game.levels;
     var paid = !options.lost && !options.unpaid;
-    if (paid) levelDone(options.level);
+    if (paid) payLevel(level);
     if (paid && last) win();
 
     var buttons = [];
@@ -578,20 +583,20 @@
       buttons.push({
         label: options.nextLabel || "Niveau suivant",
         kind: "next",
-        action: options.next,
+        action: function () {
+          loadLevel(level + 1);
+        },
       });
     }
     if (!options.lost && last) {
-      buttons.push({
-        label: "Rejouer",
-        kind: "again",
-        action: options.replay ? replayOldWay(options.replay) : restart,
-      });
-    } else if (options.retry) {
+      buttons.push({ label: "Rejouer", kind: "again", action: restart });
+    } else if (options.retry !== false) {
       buttons.push({
         label: "Recommencer",
         kind: "again",
-        action: options.retry,
+        action: function () {
+          loadLevel(level);
+        },
       });
     }
 
@@ -606,20 +611,12 @@
           ? ""
           : last
             ? "Tu as terminé tous les niveaux !"
-            : "Niveau " + options.level + " terminé ! Prêt pour la suite ?",
+            : "Niveau " + level + " terminé ! Prêt pour la suite ?",
         // Un niveau raté ne se fête pas
         confetti: options.lost ? false : options.confetti,
         buttons: buttons,
       }),
     );
-  }
-
-  // Le temps de faire passer les jeux : rejouer comme le jeu le demandait
-  function replayOldWay(replay) {
-    return function () {
-      start();
-      replay();
-    };
   }
 
   // La partie est finie. `options`, en plus de celles du bilan :
@@ -634,13 +631,7 @@
         message: "",
         // Une partie non gagnée ne se fête que si le jeu le demande
         confetti: options.won ? options.confetti : options.confetti || false,
-        buttons: [
-          {
-            label: "Rejouer",
-            kind: "again",
-            action: options.replay ? replayOldWay(options.replay) : restart,
-          },
-        ],
+        buttons: [{ label: "Rejouer", kind: "again", action: restart }],
       }),
     );
   }
@@ -922,9 +913,6 @@
     result: result,
     timer: timer,
     onStars: onStars,
-    // Ancienne façon, le temps de faire passer les jeux
-    start: start,
-    win: win,
     help: { open: openHelp, close: closeHelp },
     shuffle: shuffle,
     formatTime: formatTime,

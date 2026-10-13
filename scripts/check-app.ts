@@ -310,6 +310,16 @@ async function memoire(page: Page): Promise<Frame> {
   return frame;
 }
 
+// Le jeu annonce un niveau terminé, par son numéro. Le kit numérote seul les
+// paliers : pour rejouer le même, on parle le contrat directement.
+const levelCompleted = (frame: Frame, level: number) =>
+  frame.evaluate((level) => {
+    window.parent.postMessage(
+      { type: "GAME_EVENT", event: "LEVEL_COMPLETED", data: { level } },
+      window.location.origin,
+    );
+  }, level);
+
 // Un vrai geste : clic de souris, ou appui en mode tablette (le plein écran l'exige)
 async function press(page: Page, selector: string): Promise<void> {
   if (tablet) {
@@ -438,7 +448,7 @@ async function stars(page: Page): Promise<void> {
       game.starsReceived += earned;
     });
   });
-  await frame.evaluate(() => (window as any).GameKit.levelDone(1));
+  await levelCompleted(frame, 1);
   expected += EVENT_STARS.LEVEL_COMPLETED;
   check("niveau terminé", await starsWhen(page, "lena", expected), expected);
   check(
@@ -506,7 +516,7 @@ async function stars(page: Page): Promise<void> {
   );
 
   // Un niveau déjà payé ne rapporte pas deux fois
-  await frame.evaluate(() => (window as any).GameKit.levelDone(1));
+  await levelCompleted(frame, 1);
   await sleep(300);
   check("niveau rejoué non repayé", await starsOf(page, "lena"), expected);
   const weekly = JSON.parse(
@@ -660,7 +670,7 @@ async function fullscreen(page: Page): Promise<void> {
   );
   // Ce que l'application affiche par-dessus le jeu reste visible en plein écran
   await page.waitForSelector('[role="status"]', { hidden: true });
-  await frame.evaluate(() => (window as any).GameKit.levelDone(3));
+  await levelCompleted(frame, 3);
   await sleep(300);
   check(
     "plein écran : les étoiles gagnées restent affichées",
