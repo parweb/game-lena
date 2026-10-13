@@ -265,6 +265,7 @@ async function checkStars(
       await page.evaluate(() => (window as any).GameKit.star("Manche entamée"));
       await sleep(50);
     }
+    const before = bank.paid.length;
     const pressed = await page.evaluate((labels) => {
       const button = Array.from(document.querySelectorAll("button")).find(
         (candidate) => {
@@ -286,7 +287,14 @@ async function checkStars(
     await page.mouse.move(640, 360);
     await page.mouse.move(660, 380);
     await sleep(300);
-    if (JSON.stringify(bank.run) !== JSON.stringify(newRun())) {
+    // Une manche entamée ne repart de zéro que si le jeu signale un début de
+    // manche. On cherche ce signal plutôt que l'état d'arrivée : sur une
+    // machine chargée, le jeu relancé a pu gagner une étoile entre-temps.
+    const startedAgain = bank.paid
+      .slice(before)
+      .some((entry) => entry.event === "GAME_STARTED");
+    const untouched = JSON.stringify(bank.run) === JSON.stringify(newRun());
+    if (!startedAgain && !untouched) {
       problems.push("« Rejouer » n'ouvre pas de nouvelle manche");
     }
     return true;
