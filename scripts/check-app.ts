@@ -104,6 +104,20 @@ async function points(page: Page, userId: string): Promise<number> {
   return users[userId]?.points ?? 0;
 }
 
+// Les points du joueur dès qu'ils atteignent la valeur attendue, sinon ceux
+// qu'il a au bout de l'attente : on n'attend pas plus qu'il ne faut
+async function pointsWhen(
+  page: Page,
+  userId: string,
+  expected: number,
+): Promise<number> {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    if ((await points(page, userId)) === expected) return expected;
+    await sleep(50);
+  }
+  return points(page, userId);
+}
+
 async function gameFrame(page: Page, gameId: string): Promise<Frame> {
   const url = `${BASE}/games/${gameId}.html`;
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -303,13 +317,16 @@ async function run(page: Page): Promise<void> {
   await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
   await waitForPath(page, "/play/memoire");
   const frame = await gameFrame(page, "memoire");
-  await sleep(1200);
   let expected = START_BONUS;
-  check("bonus de lancement", await points(page, "lena"), expected);
+  check(
+    "bonus de lancement",
+    await pointsWhen(page, "lena", expected),
+    expected,
+  );
 
   // Le jeu s'ouvre directement sur la partie : pas d'écran de démarrage, l'aide reste fermée
   await frame.waitForSelector("#gameArea", { visible: true });
-  await sleep(700);
+  await sleep(300);
   check(
     "le jeu s'ouvre sur la partie, aide fermée",
     await frame.evaluate(() => {
@@ -334,9 +351,8 @@ async function run(page: Page): Promise<void> {
     });
   });
   await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
-  await sleep(300);
   expected += EVENT_POINTS.LEVEL_COMPLETED;
-  check("niveau terminé", await points(page, "lena"), expected);
+  check("niveau terminé", await pointsWhen(page, "lena", expected), expected);
   check(
     "le jeu reçoit les points crédités",
     await frame.evaluate(() => (window as any).pointsRecus),
@@ -364,11 +380,10 @@ async function run(page: Page): Promise<void> {
       location.origin,
     ),
   );
-  await sleep(300);
   expected += EVENT_POINTS.ACHIEVEMENT_UNLOCKED;
   check(
     "points annoncés par un jeu ignorés",
-    await points(page, "lena"),
+    await pointsWhen(page, "lena", expected),
     expected,
   );
   const toastTops = await page.$$eval('[role="status"]', (toasts) =>
@@ -386,11 +401,10 @@ async function run(page: Page): Promise<void> {
     (window as any).GameAPI.itemCollected("étoile");
     (window as any).GameAPI.itemCollected("étoile");
   });
-  await sleep(300);
   expected += 2 * EVENT_POINTS.ITEM_COLLECTED;
   check(
     "événements rapprochés tous payés",
-    await points(page, "lena"),
+    await pointsWhen(page, "lena", expected),
     expected,
   );
 
@@ -570,9 +584,8 @@ async function run(page: Page): Promise<void> {
   await page.goForward();
   await waitForPath(page, "/play/memoire");
   await gameFrame(page, "memoire");
-  await sleep(1200);
   expected += START_BONUS;
-  check("jeu relancé", await points(page, "lena"), expected);
+  check("jeu relancé", await pointsWhen(page, "lena", expected), expected);
 
   // Retour à la liste : le total suit
   await clickText(page, "Retour");
@@ -706,15 +719,19 @@ async function run(page: Page): Promise<void> {
   // Un jeu qui affiche un score affiche les points de l'application : dans Cube
   // qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
   // s'arrêtent pas de monter d'une vague d'étoiles à la suivante
+  const beforeLaunch = await points(page, "lena");
   await page.goto(`${BASE}/play/falling-cube`, { waitUntil: "networkidle0" });
   const cube = await gameFrame(page, "falling-cube");
-  await sleep(1200);
-  const beforeCube = await points(page, "lena");
+  await cube.waitForFunction("typeof catchStar === 'function'");
+  const beforeCube = await pointsWhen(page, "lena", beforeLaunch + START_BONUS);
   await cube.evaluate(
     "for (let i = 0; i < STARS_PER_WAVE + 3; i++) catchStar();",
   );
-  await sleep(500);
-  const earnedInCube = (await points(page, "lena")) - beforeCube;
+  const wave = 18 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED;
+  const earnedInCube =
+    (await pointsWhen(page, "lena", beforeCube + wave)) - beforeCube;
+  // Le dernier message de points finit d'arriver au jeu
+  await sleep(100);
   check(
     "cube : chaque étoile payée, la vague aussi",
     earnedInCube,
