@@ -789,6 +789,23 @@
     return audioContext;
   }
 
+  // Un navigateur ne laisse démarrer le son que sur un geste. Au premier, le
+  // kit le prépare : le jeu peut ensuite en jouer à n'importe quel moment
+  // (une minuterie, un doigt qui glisse), sans avoir à s'en occuper.
+  ["pointerdown", "pointerup", "touchend", "keydown"].forEach(function (type) {
+    window.addEventListener(
+      type,
+      function () {
+        try {
+          getAudioContext();
+        } catch (error) {
+          // Pas de son sur cet appareil
+        }
+      },
+      true,
+    );
+  });
+
   // Le bouton son de l'application écrit dans localStorage : l'iframe en est prévenue
   window.addEventListener("storage", function (event) {
     if (event.key === SOUND_MUTED_KEY || event.key === null) applyMute();

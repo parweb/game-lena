@@ -470,6 +470,17 @@ async function checkGame(
     );
   }
 
+  // Le son est prêt dès le premier geste, sans que le jeu ait à s'en occuper :
+  // un contexte audio, et un seul (en mode tablette, l'appui qui a ouvert le
+  // jeu l'a déjà créé)
+  const contexts = await page.evaluate(() => {
+    window.dispatchEvent(new PointerEvent("pointerup"));
+    return (window as any).__audioContexts() as number;
+  });
+  if (contexts !== 1) {
+    problems.push(`${contexts} contexte audio après le premier geste`);
+  }
+
   problems.push(...(await checkHelp(page, device !== null)));
   mark("aide");
 
