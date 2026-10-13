@@ -89,7 +89,7 @@ export const MAX_PAID_PER_LEVEL = {
 
 // Dans une manche : niveaux et succès différents payés, au plus
 export const MAX_PAID_PER_RUN = {
-  LEVEL_COMPLETED: 5,
+  LEVEL_COMPLETED: 10,
   ACHIEVEMENT_UNLOCKED: 2,
 } as const;
 

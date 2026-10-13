@@ -85,15 +85,15 @@ Ces appels sont toujours sûrs : hors de l'application (jeu ouvert seul), ils ne
 
 Le barème est défini une seule fois, dans `shared/protocol.ts`, et il est le même pour tous les jeux.
 
-| Événement              | Points | Garde-fou                       |
-| ---------------------- | ------ | ------------------------------- |
-| Ouverture du jeu       | 5      | une fois, par l'application     |
-| `GAME_STARTED`         | 0      | —                               |
-| `ACTION_PERFORMED`     | 2      | 30 par niveau                   |
-| `ITEM_COLLECTED`       | 10     | 10 par niveau                   |
-| `LEVEL_COMPLETED`      | 20     | 5 niveaux différents par manche |
-| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents par manche  |
-| `GAME_COMPLETED`       | 50     | une fois par manche             |
+| Événement              | Points | Garde-fou                        |
+| ---------------------- | ------ | -------------------------------- |
+| Ouverture du jeu       | 5      | une fois, par l'application      |
+| `GAME_STARTED`         | 0      | —                                |
+| `ACTION_PERFORMED`     | 2      | 30 par niveau                    |
+| `ITEM_COLLECTED`       | 10     | 10 par niveau                    |
+| `LEVEL_COMPLETED`      | 20     | 10 niveaux différents par manche |
+| `ACHIEVEMENT_UNLOCKED` | 30     | 2 succès différents par manche   |
+| `GAME_COMPLETED`       | 50     | une fois par manche              |
 
 Une **manche** commence à `gameStarted()` et se termine à `gameCompleted()` ; un **niveau** se termine à `levelCompleted()`, et les actions et objets se comptent à neuf dans le suivant.
 
