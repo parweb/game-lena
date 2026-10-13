@@ -625,11 +625,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // 18 mots à reconstituer en trois niveaux : chaque mot, chaque niveau, la
-  // victoire. Les lettres ne sont pas payées une à une. Le jeu affiche les
-  // points de l'application. Mal joué : chaque lettre trouvée après une erreur
+  // 18 mots à reconstituer en trois niveaux : chacune de leurs 110 lettres,
+  // chaque niveau, la victoire. Le jeu affiche les étoiles de l'application.
+  // Joué autrement : une mauvaise lettre avant chaque bonne, au premier
+  // niveau, ce qui ne change rien aux étoiles
   "mots-melanges": {
-    successes: 18,
+    successes: 110,
     levels: 3,
     score: "#scoreDisplay",
     play: `async ({ until }) => {
@@ -669,6 +670,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           if (word < LEVELS[0].words.length - 1) nextStep();
         }
       }`,
+      successes: 27,
+      levels: 1,
     },
   },
 
