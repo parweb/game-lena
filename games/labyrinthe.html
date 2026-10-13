@@ -126,7 +126,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⏱️</span>
-        <span id="timer">0:00</span>
+        <span data-kit="time">0:00</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
@@ -162,8 +162,6 @@
       let goalRow = 0;
       let goalCol = 0;
       let moveCount = 0;
-      let timerSeconds = 0;
-      let timerInterval = null;
       let cellSize = 0;
       let mazeOffsetX = 0;
       let mazeOffsetY = 0;
@@ -177,7 +175,6 @@
       const gameArea = document.getElementById("gameArea");
       const mazeCanvas = document.getElementById("mazeCanvas");
       const ctx = mazeCanvas.getContext("2d");
-      const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
 
       // ===================== GENERATION DU LABYRINTHE (DFS) =====================
@@ -267,7 +264,6 @@
         goalRow = level.rows - 1;
         goalCol = level.cols - 1;
         moveCount = 0;
-        timerSeconds = 0;
         animatingPlayer = false;
         visitedCells = new Set();
         visitedCells.add("0,0");
@@ -283,7 +279,8 @@
         updateHUD();
         sizeMaze();
         drawMaze();
-        startTimer();
+        // Le chronomètre du niveau est celui du kit
+        GameKit.timer.start();
       }
 
       // ===================== DIMENSIONNEMENT DU CANVAS =====================
@@ -445,7 +442,7 @@
 
         // Check if reached goal
         if (playerRow === goalRow && playerCol === goalCol) {
-          stopTimer();
+          GameKit.timer.stop();
           setTimeout(() => onLevelComplete(), 400);
         }
       }
@@ -555,7 +552,7 @@
               : undefined,
           rating: ratio >= 0.7 ? 3 : ratio >= 0.4 ? 2 : 1,
           stats: [
-            [GameKit.formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
             [moveCount, "Pas"],
           ],
           confetti: {
@@ -572,26 +569,8 @@
         });
       }
 
-      // ===================== TIMER =====================
-      function startTimer() {
-        stopTimer();
-        timerSeconds = 0;
-        timerInterval = setInterval(function () {
-          timerSeconds++;
-          timerEl.textContent = GameKit.formatTime(timerSeconds);
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = GameKit.formatTime(timerSeconds);
         movesEl.textContent = moveCount + " pas";
       }
 

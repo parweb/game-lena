@@ -162,7 +162,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⏱️</span>
-        <span id="timer">0:00</span>
+        <span data-kit="time">0:00</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
@@ -210,8 +210,6 @@
       let emptyRow = 0;
       let emptyCol = 0;
       let moveCount = 0;
-      let timerSeconds = 0;
-      let timerInterval = null;
       let tiles = {}; // DOM elements indexed by tile number
       let tileSize = 0;
       let gap = 4;
@@ -221,7 +219,6 @@
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const gridContainer = document.getElementById("gridContainer");
-      const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
@@ -229,7 +226,6 @@
         const level = LEVELS[levelIndex];
         gridSize = level.size;
         moveCount = 0;
-        timerSeconds = 0;
         isAnimating = false;
         tiles = {};
 
@@ -260,8 +256,8 @@
         // Build DOM
         buildGrid();
 
-        // Start timer
-        startTimer();
+        // Le chronomètre du niveau est celui du kit
+        GameKit.timer.start();
 
         // Les pièces déjà à leur place après le mélange ne seront pas payées
         placedOnce = new Set();
@@ -418,7 +414,7 @@
 
           // Check if solved
           if (isSolved()) {
-            stopTimer();
+            GameKit.timer.stop();
             setTimeout(() => onLevelComplete(), 400);
           }
         }, 200);
@@ -496,7 +492,7 @@
         GameKit.levelEnd({
           rating: ratio >= 0.6 ? 3 : ratio >= 0.35 ? 2 : 1,
           stats: [
-            [GameKit.formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
             [moveCount, "Coups"],
           ],
           confetti: {
@@ -513,26 +509,8 @@
         });
       }
 
-      // ===================== TIMER =====================
-      function startTimer() {
-        stopTimer();
-        timerSeconds = 0;
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          timerEl.textContent = GameKit.formatTime(timerSeconds);
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = GameKit.formatTime(timerSeconds);
         movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
       }
 

@@ -235,7 +235,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⏱️</span>
-        <span id="timer">0:00</span>
+        <span data-kit="time">0:00</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
@@ -285,15 +285,12 @@
       let matchedPairs = 0;
       let totalPairs = 0;
       let moveCount = 0;
-      let timerSeconds = 0;
-      let timerInterval = null;
       let lockBoard = false;
 
       // ===================== ELEMENTS DOM =====================
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const grid = document.getElementById("grid");
-      const timerEl = document.getElementById("timer");
       const movesEl = document.getElementById("moves");
       const pairsFoundEl = document.getElementById("pairsFound");
 
@@ -306,7 +303,6 @@
         matchedPairs = 0;
         totalPairs = level.pairs;
         moveCount = 0;
-        timerSeconds = 0;
         lockBoard = false;
 
         // Update HUD
@@ -360,7 +356,8 @@
         setTimeout(() => {
           cards.forEach((c) => c.classList.remove("flipped"));
           lockBoard = false;
-          startTimer();
+          // Le chronomètre du niveau est celui du kit
+          GameKit.timer.start();
         }, 1800);
       }
 
@@ -400,7 +397,7 @@
 
             // Tous les paires trouvees ?
             if (matchedPairs === totalPairs) {
-              stopTimer();
+              GameKit.timer.stop();
               setTimeout(() => onLevelComplete(), 600);
             }
           }, 300);
@@ -427,32 +424,14 @@
         GameKit.levelEnd({
           rating: ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1,
           stats: [
-            [GameKit.formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
             [moveCount, "Coups"],
           ],
         });
       }
 
-      // ===================== TIMER =====================
-      function startTimer() {
-        stopTimer();
-        timerSeconds = 0;
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          timerEl.textContent = GameKit.formatTime(timerSeconds);
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = GameKit.formatTime(timerSeconds);
         movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
         pairsFoundEl.textContent = matchedPairs + " / " + totalPairs;
       }

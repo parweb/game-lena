@@ -576,6 +576,47 @@ async function checkGame(
     problems.push("shuffle ne mélange pas une copie de la liste");
   }
 
+  // La barre de score est remplie par le kit : ce qu'elle montre est ce qu'il
+  // tient, et le chronomètre d'un jeu qui en a un compte bien les secondes
+  const bar = await page.evaluate(async () => {
+    const kit = (window as any).GameKit;
+    const shown = (name: string) =>
+      Array.from(
+        document.querySelectorAll(`[data-kit="${name}"]`),
+        (element) => element.textContent,
+      );
+    const wrong: string[] = [];
+    if (shown("level").some((text) => text !== String(kit.level))) {
+      wrong.push(`niveau (${shown("level")} au lieu de ${kit.level})`);
+    }
+    if (shown("stars").some((text) => text !== String(kit.stars))) {
+      wrong.push(`étoiles (${shown("stars")} au lieu de ${kit.stars})`);
+    }
+    if (shown("time").length > 0) {
+      kit.timer.reset();
+      if (shown("time").some((text) => text !== "0:00")) {
+        wrong.push(`chronomètre remis à zéro (${shown("time")})`);
+      }
+      kit.timer.start();
+      for (
+        let attempt = 0;
+        attempt < 100 && kit.timer.seconds === 0;
+        attempt++
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const counted = kit.timer.seconds;
+      if (
+        counted === 0 ||
+        shown("time").some((text) => text !== kit.formatTime(counted))
+      ) {
+        wrong.push(`chronomètre (${shown("time")} après ${counted} s)`);
+      }
+    }
+    return wrong;
+  });
+  bar.forEach((wrong) => problems.push(`barre de score : ${wrong}`));
+
   mark("kit");
   // Les scénarios pilotent le jeu par son code : ils ne dépendent pas de l'écran
   const scenario = device ? undefined : SCENARIOS[id];

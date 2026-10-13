@@ -79,6 +79,24 @@ describe("conventions des jeux", () => {
     ]);
   });
 
+  test("le chronomètre d'un niveau est celui du kit", () => {
+    // Quatre jeux mesurent le temps mis à finir un niveau : ils l'affichent
+    // dans un élément que le kit remplit, et aucun ne compte les secondes
+    const timed = sources.filter(({ html }) => html.includes("GameKit.timer."));
+    expect(timed.map(({ id }) => id).sort()).toEqual([
+      "labyrinthe",
+      "memoire",
+      "ombres",
+      "taquin",
+    ]);
+    expect(
+      timed
+        .filter(({ html }) => !html.includes('data-kit="time"'))
+        .map(({ id }) => id),
+    ).toEqual([]);
+    expect(offenders(/[sS]econds\+\+/)).toEqual([]);
+  });
+
   test("aucun jeu ne réécrit les petits outils du kit", () => {
     // GameKit.shuffle et GameKit.formatTime
     expect(offenders(/function (?:shuffle|formatTime)\(/)).toEqual([]);

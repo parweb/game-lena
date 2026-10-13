@@ -292,7 +292,7 @@
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⏱️</span>
-        <span id="timer">0:00</span>
+        <span data-kit="time">0:00</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
@@ -341,8 +341,6 @@
       let matchedCount = 0;
       let totalCount = 0;
       let errorCount = 0;
-      let timerSeconds = 0;
-      let timerInterval = null;
       let lockBoard = false;
       let levelEmojis = [];
 
@@ -351,7 +349,6 @@
       const gameArea = document.getElementById("gameArea");
       const objectsRow = document.getElementById("objectsRow");
       const shadowsRow = document.getElementById("shadowsRow");
-      const timerEl = document.getElementById("timer");
       const pairsFoundEl = document.getElementById("pairsFound");
       const errorsEl = document.getElementById("errors");
 
@@ -364,7 +361,6 @@
         matchedCount = 0;
         totalCount = level.count;
         errorCount = 0;
-        timerSeconds = 0;
         lockBoard = false;
 
         // Pick emojis from the level's categories
@@ -402,7 +398,8 @@
           shadowsRow.appendChild(el);
         });
 
-        startTimer();
+        // Le chronomètre du niveau est celui du kit
+        GameKit.timer.start();
       }
 
       // ===================== SELECTION D'UN OBJET =====================
@@ -443,7 +440,7 @@
             lockBoard = false;
 
             if (matchedCount === totalCount) {
-              stopTimer();
+              GameKit.timer.stop();
               setTimeout(() => onLevelComplete(), 400);
             }
           }, 500);
@@ -474,7 +471,7 @@
           // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
           rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
           stats: [
-            [GameKit.formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
             [errorCount, "Erreurs"],
           ],
           confetti: {
@@ -491,26 +488,8 @@
         });
       }
 
-      // ===================== TIMER =====================
-      function startTimer() {
-        stopTimer();
-        timerSeconds = 0;
-        timerInterval = setInterval(() => {
-          timerSeconds++;
-          timerEl.textContent = GameKit.formatTime(timerSeconds);
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = GameKit.formatTime(timerSeconds);
         pairsFoundEl.textContent = matchedCount + " / " + totalCount;
         errorsEl.textContent = errorCount;
       }
