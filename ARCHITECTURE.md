@@ -30,7 +30,7 @@ application (src/)                           jeu (games/<id>.html + games/_kit/)
 
 **`catalog.ts`** est le seul registre des jeux. L'id d'un jeu donne tout le reste : son fichier `games/<id>.html`, sa preview `public/previews/<id>.png`, sa route `/play/<id>`. Un id renommé garde son ancien nom dans `LEGACY_GAME_IDS`, pour que les anciens liens fonctionnent.
 
-**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Le détail est dans [GAMES.md](GAMES.md).
+**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu : `SHOW_HELP`, ouvrir son aide. Le détail est dans [GAMES.md](GAMES.md).
 
 ## L'application (`src/`)
 
@@ -41,7 +41,7 @@ src/
   features/
     players/                   joueurs : store, choix du joueur, formulaire, badges
     catalog/                   liste des jeux
-    play/                      lecteur de jeu et son en-tête (son, plein écran), écoute des messages, notifications de points
+    play/                      lecteur de jeu et son en-tête (aide, son, plein écran), écoute des messages, notifications de points
     progress/                  points, défis de la semaine, séries, historique
     parents/                   espace parents
     onboarding/                premier lancement
@@ -103,14 +103,15 @@ Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`,
 
 Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil de build. Ce qu'ils ont en commun vit dans `games/_kit/` :
 
-| Fichier        | Rôle                                                                           |
-| -------------- | ------------------------------------------------------------------------------ |
-| `kit.js`       | `GameAPI` (événements), `GameKit.confetti`, `GameKit.audio`, `GameKit.storage` |
-| `kit.css`      | Remise à zéro commune et polices locales                                       |
-| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                   |
-| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                          |
+| Fichier        | Rôle                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `kit.js`       | `GameAPI` (événements), aide et pause du jeu, `GameKit.confetti`, `GameKit.audio`, `GameKit.storage` |
+| `kit.css`      | Remise à zéro commune, polices locales, et `help.css`                                                |
+| `help.css`     | Habillage de l'aide et arrêt des animations pendant la pause                                         |
+| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                         |
+| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                                |
 
-Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : le son et le plein écran. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
+Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : l'aide, le son et le plein écran. Un jeu s'ouvre directement sur la partie ; son explication est son élément `#help`, que le bouton d'aide fait ouvrir par le kit (`SHOW_HELP`). Pendant ce temps le kit suspend le jeu : il fournit lui-même `requestAnimationFrame`, les minuteries et les horloges, si bien qu'aucun jeu n'a de pause à écrire. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
 
 Le jeu et l'application sont de la même origine. Le kit en profite pour lire deux clés de l'application, le son coupé et le joueur sélectionné, plutôt que d'attendre des messages. Un test vérifie que le kit et `storageKeys.ts` parlent des mêmes clés.
 
@@ -128,7 +129,7 @@ Le jeu et l'application sont de la même origine. Le kit en profite pour lire de
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `bun run verify`      | Typage, format, tests unitaires                                                                            |
 | `bun run check-app`   | Le parcours complet de l'application dans Chrome, y compris la reprise de données d'une version précédente |
-| `bun run check-games` | Chaque jeu démarre, utilise le kit, et passe ses scénarios                                                 |
+| `bun run check-games` | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, utilise le kit, et passe ses scénarios        |
 | `bun run snapshot`    | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                          |
 | `bun run previews`    | Génère les previews manquantes                                                                             |
 

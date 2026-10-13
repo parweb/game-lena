@@ -1,6 +1,6 @@
 # Écrire un jeu
 
-Un jeu est un fichier HTML autonome, `games/<id>.html`, affiché par l'application dans une iframe. Il charge le **kit** (`games/_kit/`), qui fournit ce que tous les jeux ont en commun : l'envoi des événements à l'application, les confettis, le son, les sauvegardes, les polices et le gabarit visuel.
+Un jeu est un fichier HTML autonome, `games/<id>.html`, affiché par l'application dans une iframe. Il charge le **kit** (`games/_kit/`), qui fournit ce que tous les jeux ont en commun : l'envoi des événements à l'application, l'aide et la pause, les confettis, le son, les sauvegardes, les polices et le gabarit visuel.
 
 ## Ajouter un jeu
 
@@ -29,10 +29,42 @@ L'id sert à tout : nom du fichier, de la preview, URL `/play/<id>`, clés de sa
     </style>
   </head>
   <body>
+    <!-- L'explication du jeu : fermée, l'application l'ouvre avec son bouton « Aide » -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Mon jeu</h1>
+        <p class="subtitle">Ce qu'il faut faire</p>
+        <div class="rules">
+          <p>🎯 Une règle par ligne</p>
+        </div>
+        <button>Jouer !</button>
+      </div>
+    </div>
+
     ...
+
+    <script>
+      function startGame() {
+        GameAPI.gameStarted();
+        // ...
+      }
+
+      // La partie commence dès l'ouverture du jeu
+      startGame();
+    </script>
   </body>
 </html>
 ```
+
+## Démarrage, aide et pause
+
+**Le jeu s'ouvre sur la partie.** Pas d'écran de démarrage ni de bouton « Jouer » à presser : le script lance la première manche lui-même.
+
+**L'explication est dans l'aide.** C'est l'élément `#help` du jeu. Il reste fermé ; le bouton « Aide » de l'en-tête de l'application demande au kit de l'ouvrir, et n'importe quel bouton qu'il contient (ou la touche Échap) le referme. Un jeu n'ouvre pas son aide lui-même et n'a pas de bouton pour cela.
+
+**Le jeu attend pendant l'aide, sans rien avoir à faire.** Le kit, chargé avant le code du jeu, fournit `requestAnimationFrame`, `setTimeout`, `setInterval`, `performance.now()` et `Date.now()` : pendant l'aide il les suspend, arrête les animations CSS du jeu, le son et le clavier, puis tout reprend où il en était. Ce qu'il ne peut pas suspendre : les transitions CSS, `new Date()` et l'API Web Animations (`element.animate`). N'y mettez pas le temps du jeu.
+
+**Rien ne se perd avant le premier geste.** Le jeu démarre sans que le joueur ait touché l'écran. Si attendre peut faire perdre (un serpent qui avance vers le mur), le jeu reste immobile jusqu'au premier appui ou à la première touche, comme le fait Serpent.
 
 ## Signaler ce qui se passe : `GameAPI`
 
@@ -102,7 +134,7 @@ gain.connect(GameKit.audio.output); // et non context.destination
 
 `GameKit.audio.output` se coupe quand le son est coupé dans l'application : le bouton son vaut pour tous les jeux. Un jeu ne crée pas son propre `AudioContext`.
 
-Le bouton son et le bouton plein écran sont dans l'en-tête de l'application, au même endroit pour tous les jeux. Un jeu n'a ni l'un ni l'autre, et pas de réglage de son à lui : il n'aurait pas la permission de passer en plein écran, et l'enfant aurait deux réglages à couper.
+L'aide, le son et le plein écran ont leur bouton dans l'en-tête de l'application, au même endroit pour tous les jeux. Un jeu n'en a aucun, et pas de réglage de son à lui : il n'aurait pas la permission de passer en plein écran, et l'enfant aurait deux réglages à couper.
 
 ### Sauvegardes
 
@@ -131,22 +163,31 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 
 `_kit/kit.css` est la base de tous les jeux : la remise à zéro commune (`box-sizing`, page sans marge ni défilement, pas de sélection de texte) et les polices locales, **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres). Aucun jeu ne charge quoi que ce soit depuis Internet.
 
-`_kit/template.css` contient le gabarit des jeux à écrans : écran de démarrage (`#startScreen`, `.start-panel`, `.rules`), boutons (`.btn`, `.btn-play`, `.btn-restart`), barre de score (`#hud`, `.hud-item`), canvas des confettis. Un jeu du gabarit ne redéfinit pas ces règles : il donne ses couleurs par des variables dans `:root`.
+`_kit/template.css` contient le gabarit des jeux à écrans : boutons (`.btn`, `.btn-play`, `.btn-restart`), barre de score (`#hud`, `.hud-item`), canvas des confettis. Un jeu du gabarit ne redéfinit pas ces règles : il donne ses couleurs par des variables dans `:root`.
 
 | Variable                 | Rôle                               | Valeur par défaut                           |
 | ------------------------ | ---------------------------------- | ------------------------------------------- |
 | `--kit-page-bg`          | Fond de la page                    | obligatoire                                 |
-| `--kit-start-bg`         | Fond de l'écran de démarrage       | obligatoire                                 |
-| `--kit-panel-shadow`     | Ombre du panneau de démarrage      | obligatoire                                 |
-| `--kit-rules-bg`         | Fond de l'encadré des règles       | obligatoire                                 |
 | `--kit-play-bg`          | Fond du bouton « Jouer »           | obligatoire                                 |
-| `--kit-panel-max-width`  | Largeur maximale du panneau        | `500px`                                     |
-| `--kit-title-shadow`     | Ombre du titre                     | `2px 2px 0 rgba(255, 255, 255, 0.5)`        |
 | `--kit-btn-hover-shadow` | Ombre d'un bouton survolé          | `0 8px 25px rgba(0, 0, 0, 0.2)`             |
 | `--kit-restart-bg`       | Fond du bouton « Recommencer »     | `linear-gradient(135deg, #ff7043, #ff8a65)` |
 | `--kit-hud-bg`           | Fond de la barre de score          | `rgba(255, 255, 255, 0.7)`                  |
 | `--kit-hud-border`       | Bordure basse de la barre de score | `3px solid rgba(255, 255, 255, 0.9)`        |
 | `--kit-buttons-margin`   | Marge au-dessus des boutons de fin | `15px`                                      |
+
+`_kit/help.css` habille l'aide (`#help`, `.help-panel`, `.help-emojis`, `.rules`, son bouton) et contient la règle qui arrête les animations pendant la pause. `kit.css` l'importe. Un jeu de taille fixe qui ne veut pas de la remise à zéro de `kit.css` (Koala et Biquette, Cube qui tombe) inclut `help.css` seule. L'aide prend les couleurs du jeu par ces variables, toutes facultatives ; un jeu qui veut une aide à lui (Calcul Mental, Suites Logiques) remplace ces règles dans sa feuille.
+
+| Variable                | Rôle                         | Valeur par défaut                    |
+| ----------------------- | ---------------------------- | ------------------------------------ |
+| `--kit-help-bg`         | Fond de l'aide               | un dégradé bleu clair et mauve       |
+| `--panel`               | Fond du panneau              | `rgba(255, 255, 255, 0.92)`          |
+| `--panel-border`        | Bordure du panneau           | `#ffffff`                            |
+| `--ink`                 | Couleur du texte             | `#3d1f5c`                            |
+| `--kit-panel-shadow`    | Ombre du panneau             | `0 16px 50px rgba(0, 0, 0, 0.2)`     |
+| `--kit-panel-max-width` | Largeur maximale du panneau  | `500px`                              |
+| `--kit-title-shadow`    | Ombre du titre               | `2px 2px 0 rgba(255, 255, 255, 0.5)` |
+| `--kit-rules-bg`        | Fond de l'encadré des règles | `rgba(124, 77, 255, 0.1)`            |
+| `--kit-play-bg`         | Fond du bouton de l'aide     | un dégradé violet                    |
 
 Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--panel` et `--panel-border`, que leurs propres règles utilisent.
 
@@ -159,8 +200,9 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 - il n'enveloppe pas et ne garde pas ses appels à `GameAPI` ;
 - il ne recopie pas les confettis, ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
 - il n'a pas son propre bouton de son ou de plein écran ;
+- il a son aide (`#help`), pas d'écran de démarrage, et ne l'ouvre pas lui-même ;
 - il ne signale pas une erreur comme une action à payer.
 
-`bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre sans erreur, signale son début de manche, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
+`bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
 
 Avant de toucher au kit ou au gabarit, `bun run snapshot save avant --games` puis, après, `bun run snapshot compare avant --games` : la comparaison relève les styles calculés de chaque élément de chaque jeu et dit si le rendu a changé.
