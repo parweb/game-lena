@@ -125,4 +125,38 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Dix intrus trouvés du premier coup, deux paliers de cinq, la victoire.
+  // Trouvés après une erreur, ils ne rapportent rien
+  intrus: {
+    points: 10 * 2 + 2 * 20 + 50,
+    play: `async ({ until }) => {
+      for (let question = 0; question < TOTAL_QUESTIONS; question++) {
+        await until(
+          () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
+          "question " + (question + 1),
+        );
+        [...emojiGrid.querySelectorAll(".emoji-card")]
+          .find((card) => card.textContent.trim() === questions[question].intrus)
+          .click();
+      }
+      await until(() => getComputedStyle(endScreen).display !== "none", "écran de fin");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        for (let question = 0; question < TOTAL_QUESTIONS; question++) {
+          await until(
+            () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
+            "question " + (question + 1),
+          );
+          const cards = [...emojiGrid.querySelectorAll(".emoji-card")];
+          const right = cards.find((card) => card.textContent.trim() === questions[question].intrus);
+          cards.find((card) => card !== right).click();
+          await until(() => !lockBoard, "nouvel essai");
+          right.click();
+        }
+        await until(() => getComputedStyle(endScreen).display !== "none", "écran de fin");
+      }`,
+    },
+  },
 };

@@ -365,7 +365,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="statCorrect">-</div>
-            <div class="stat-label">Bonnes réponses</div>
+            <div class="stat-label">Du premier coup</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="statErrors">-</div>
@@ -568,6 +568,10 @@
       let currentQuestion = 0;
       let score = 0;
       let errors = 0;
+      // Intrus trouvés du premier coup : seuls ceux-là comptent. On peut toujours
+      // finir une question en essayant toutes les cartes, ce n'est pas réussir.
+      let firstTry = 0;
+      let missed = false;
       let lockBoard = false;
 
       // ===================== DOM ELEMENTS =====================
@@ -602,6 +606,7 @@
         currentQuestion = 0;
         score = 0;
         errors = 0;
+        firstTry = 0;
         questions = pickQuestions();
         GameAPI.gameStarted();
         showQuestion();
@@ -635,6 +640,7 @@
         }
 
         lockBoard = false;
+        missed = false;
         var q = questions[currentQuestion];
 
         // Update HUD
@@ -697,10 +703,14 @@
           // Show category
           categoryLabel.textContent = "Catégorie : " + question.categoryName;
 
-          GameAPI.actionPerformed("Intrus trouvé");
+          if (!missed) {
+            firstTry++;
+            GameAPI.actionPerformed("Intrus trouvé du premier coup");
+          }
 
-          // Check level milestones (every 5)
-          if (score > 0 && score % 5 === 0) {
+          // Un palier toutes les cinq questions, si la moitié au moins a été
+          // trouvée du premier coup
+          if (score % 5 === 0 && firstTry * 2 >= score) {
             GameAPI.levelCompleted(Math.floor(score / 5));
           }
 
@@ -712,6 +722,7 @@
         } else {
           // Wrong
           errors++;
+          missed = true;
           card.classList.add("wrong");
 
           feedbackEl.textContent = "Oups, essaie encore !";
@@ -733,36 +744,37 @@
 
         // Calculate stars
         var stars = 1;
-        if (score >= 10) stars = 3;
-        else if (score >= 7) stars = 2;
+        if (firstTry >= 10) stars = 3;
+        else if (firstTry >= 7) stars = 2;
 
         document.getElementById("endTitle").textContent =
-          score >= 8
+          firstTry >= 8
             ? "🏆 Champion ! 🏆"
-            : score >= 5
+            : firstTry >= 5
               ? "🎉 Bravo ! 🎉"
               : "💪 Bien joué ! 💪";
         document.getElementById("endEmoji").textContent =
-          score >= 8 ? "🎖️" : score >= 5 ? "😄" : "👍";
+          firstTry >= 8 ? "🎖️" : firstTry >= 5 ? "😄" : "👍";
         document.getElementById("endStars").textContent =
           "⭐".repeat(stars) + "☆".repeat(3 - stars);
         document.getElementById("endMessage").textContent =
-          score === 10
-            ? "Parfait ! Tu as trouvé tous les intrus !"
-            : score >= 7
+          firstTry === 10
+            ? "Parfait ! Tu as trouvé tous les intrus du premier coup !"
+            : firstTry >= 7
               ? "Super, tu as l'œil !"
               : "Continue à t'entraîner, tu vas y arriver !";
         document.getElementById("statCorrect").textContent =
-          score + " / " + TOTAL_QUESTIONS;
+          firstTry + " / " + TOTAL_QUESTIONS;
         document.getElementById("statErrors").textContent = errors;
 
         endScreen.style.display = "flex";
 
-        if (score >= 10) {
+        // La partie n'est gagnée qu'avec la moitié des intrus trouvés du premier coup
+        if (firstTry * 2 >= TOTAL_QUESTIONS) {
           GameAPI.gameCompleted();
         }
 
-        if (score >= 5) {
+        if (firstTry >= 5) {
           GameKit.confetti();
         }
       }
