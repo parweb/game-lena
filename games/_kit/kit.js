@@ -310,6 +310,8 @@
     }
     if (message.type === "GAME_STARS" && typeof message.stars === "number") {
       showStars(message.stars);
+      earned += message.stars;
+      show("stars", earned);
       starsListeners.forEach(function (listener) {
         listener(message.stars);
       });
@@ -347,14 +349,107 @@
     send("ACTION_PERFORMED", { action: label });
   }
 
-  // Un niveau est terminé : `level` est son numéro
-  function levelDone(level) {
-    send("LEVEL_COMPLETED", { level: level });
+  // Un palier est franchi sans bilan (un mot formé, cinq fruits mangés, une
+  // manche de morpion gagnée). Le kit les numérote : ils sont payés une fois
+  // chacun dans la manche.
+  function levelDone(number) {
+    send("LEVEL_COMPLETED", { level: number === undefined ? ++steps : number });
   }
 
   // La partie est menée au bout
   function win() {
     send("GAME_COMPLETED");
+  }
+
+  // Une manche est gagnée sans bilan, et le jeu continue : la suivante commence
+  // aussitôt (une vague de cubes, vingt-cinq fruits). Le compteur du joueur,
+  // lui, continue de monter.
+  function runDone() {
+    win();
+    steps = 0;
+    start();
+  }
+
+  // ============================================
+  // LA PARTIE, TENUE PAR LE KIT
+  // ============================================
+  // Le jeu déclare ce qu'il est, une fois :
+  //
+  //   GameKit.game({
+  //     levels: 3,          // s'il a des niveaux
+  //     reset() { … },      // remettre à zéro ce qui dure toute la partie
+  //     load(level) { … },  // lancer un niveau (1, 2, 3…), ou la partie
+  //   });
+  //
+  // Le kit ouvre la manche et appelle load(1). C'est lui qui passe au niveau
+  // suivant, refait un niveau ou relance tout quand on rejoue : le jeu ne tient
+  // ni le numéro du niveau, ni le compte de ses étoiles, ni son chronomètre.
+
+  var game = null; // ce que le jeu a déclaré
+  var level = 1; // le niveau en cours, à partir de 1
+  var steps = 0; // paliers franchis dans la manche en cours
+  var earned = 0; // étoiles créditées depuis que le joueur a (re)commencé
+
+  // Écrire une valeur dans les éléments qui la demandent :
+  //   <span data-kit="stars">, <span data-kit="level">, <span data-kit="time">
+  function show(name, value) {
+    var elements = document.querySelectorAll('[data-kit="' + name + '"]');
+    for (var i = 0; i < elements.length; i++) elements[i].textContent = value;
+  }
+
+  // --- Le chronomètre du niveau : il s'arrête avec le jeu pendant l'aide ---
+
+  var timerSeconds = 0;
+  var timerId = null;
+
+  function stopTimer() {
+    if (timerId !== null) window.clearInterval(timerId);
+    timerId = null;
+  }
+
+  var timer = {
+    // Compter à partir de maintenant, sans repartir de zéro
+    start: function () {
+      if (timerId !== null) return;
+      timerId = window.setInterval(function () {
+        timerSeconds++;
+        show("time", formatTime(timerSeconds));
+      }, 1000);
+    },
+    stop: stopTimer,
+    reset: function () {
+      stopTimer();
+      timerSeconds = 0;
+      show("time", formatTime(0));
+    },
+  };
+  Object.defineProperty(timer, "seconds", {
+    get: function () {
+      return timerSeconds;
+    },
+  });
+
+  // Lancer un niveau : son numéro s'affiche, son chronomètre repart de zéro
+  function loadLevel(number) {
+    level = number;
+    timer.reset();
+    show("level", level);
+    game.load(level);
+  }
+
+  // (Re)commencer la partie : une nouvelle manche, au premier niveau
+  function restart() {
+    start();
+    steps = 0;
+    earned = 0;
+    show("stars", earned);
+    if (game.reset) game.reset();
+    loadLevel(1);
+  }
+
+  function declare(config) {
+    game = config;
+    restart();
   }
 
   // ============================================
@@ -445,15 +540,31 @@
     };
   }
 
-  // Un niveau est fini. `options`, en plus de celles du bilan :
-  //   level, of        le numéro du niveau (à partir de 1) et leur nombre
-  //   next()           passer au niveau suivant
-  //   retry()          refaire ce niveau (sans lui, pas de « Recommencer »)
-  //   replay()         tout reprendre au début : le kit a relancé la manche
+  // Le niveau en cours est fini. `options`, en plus de celles du bilan :
   //   lost             le niveau est raté : rien n'est payé, on le refait
   //   unpaid           le niveau est fini sans être réussi : rien n'est payé
+  //   retry            false : pas de « Recommencer » (un mot trouvé ne se refait pas)
   //   nextLabel        « Niveau suivant » par défaut
   function levelEnd(options) {
+    options = options || {};
+    // Ancienne façon : le jeu donnait son niveau et ce que font les boutons
+    if (options.level === undefined) {
+      options = Object.assign({}, options, {
+        level: level,
+        of: game.levels,
+        next: function () {
+          loadLevel(level + 1);
+        },
+        retry:
+          options.retry === false
+            ? undefined
+            : function () {
+                loadLevel(level);
+              },
+        replay: null,
+      });
+    }
+    timer.stop();
     var last = options.level >= options.of;
     var paid = !options.lost && !options.unpaid;
     if (paid) levelDone(options.level);
@@ -471,10 +582,7 @@
       buttons.push({
         label: "Rejouer",
         kind: "again",
-        action: function () {
-          start();
-          options.replay();
-        },
+        action: options.replay ? replayOldWay(options.replay) : restart,
       });
     } else if (options.retry) {
       buttons.push({
@@ -503,10 +611,19 @@
     );
   }
 
+  // Le temps de faire passer les jeux : rejouer comme le jeu le demandait
+  function replayOldWay(replay) {
+    return function () {
+      start();
+      replay();
+    };
+  }
+
   // La partie est finie. `options`, en plus de celles du bilan :
   //   won              la partie est menée au bout : elle est payée
-  //   replay()         rejouer : le kit a relancé la manche
   function gameEnd(options) {
+    options = options || {};
+    timer.stop();
     if (options.won) win();
     result(
       resultOptions(options, {
@@ -518,10 +635,7 @@
           {
             label: "Rejouer",
             kind: "again",
-            action: function () {
-              start();
-              options.replay();
-            },
+            action: options.replay ? replayOldWay(options.replay) : restart,
           },
         ],
       }),
@@ -798,14 +912,19 @@
   }
 
   window.GameKit = {
-    start: start,
+    game: declare,
+    restart: restart,
     star: star,
     levelDone: levelDone,
-    win: win,
-    onStars: onStars,
+    runDone: runDone,
     levelEnd: levelEnd,
     gameEnd: gameEnd,
     result: result,
+    timer: timer,
+    onStars: onStars,
+    // Ancienne façon, le temps de faire passer les jeux
+    start: start,
+    win: win,
     help: { open: openHelp, close: closeHelp },
     shuffle: shuffle,
     formatTime: formatTime,
@@ -815,4 +934,15 @@
     fit: fit,
     pointerPosition: pointerPosition,
   };
+  // Lus au moment où le jeu les demande : GameKit.level, GameKit.stars
+  Object.defineProperty(window.GameKit, "level", {
+    get: function () {
+      return level;
+    },
+  });
+  Object.defineProperty(window.GameKit, "stars", {
+    get: function () {
+      return earned;
+    },
+  });
 })();
