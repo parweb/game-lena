@@ -558,16 +558,6 @@
       const categoryBadge = document.getElementById("categoryBadge");
       const wordsFoundEl = document.getElementById("wordsFound");
 
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        wordsCompleted = 0;
-        totalErrors = 0;
-        usedWords.clear();
-        GameKit.start();
-        buildKeyboard();
-        nextWord();
-      }
-
       // ===================== CONSTRUCTION DU CLAVIER =====================
       function buildKeyboard() {
         keyboardEl.innerHTML = "";
@@ -711,8 +701,6 @@
 
         // Un mot trouvé est un niveau, le cinquième gagne la partie
         GameKit.levelEnd({
-          level: wordsCompleted,
-          of: WORDS_TO_WIN,
           message:
             wordsCompleted >= WORDS_TO_WIN
               ? "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !"
@@ -721,14 +709,8 @@
           stats: wordStats(),
           nextLabel: "Mot suivant",
           confetti: { count: 120 },
-          next: nextWord,
-          replay: () => {
-            wordsCompleted = 0;
-            totalErrors = 0;
-            usedWords.clear();
-            updateHUD();
-            nextWord();
-          },
+          // Un mot trouvé ne se refait pas : on passe au suivant
+          retry: false,
         });
       }
 
@@ -780,8 +762,18 @@
         }
       });
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      buildKeyboard();
+
+      // Le kit tient la partie : cinq mots à trouver, un nouveau mot à chaque niveau
+      GameKit.game({
+        levels: WORDS_TO_WIN,
+        reset() {
+          wordsCompleted = 0;
+          totalErrors = 0;
+          usedWords.clear();
+        },
+        load: nextWord,
+      });
     </script>
   </body>
 </html>
