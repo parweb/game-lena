@@ -596,7 +596,7 @@
         // Pick 10 questions with increasing difficulty
         questions = pickQuestions();
 
-        GameAPI.gameStarted();
+        GameKit.start();
         showQuestion();
       }
 
@@ -608,7 +608,7 @@
         errors = 0;
         firstTry = 0;
         questions = pickQuestions();
-        GameAPI.gameStarted();
+        GameKit.start();
         showQuestion();
       }
 
@@ -705,13 +705,13 @@
 
           if (!missed) {
             firstTry++;
-            GameAPI.actionPerformed("Intrus trouvé du premier coup");
+            GameKit.star("Intrus trouvé du premier coup");
           }
 
           // Un palier toutes les cinq questions, si la moitié au moins a été
           // trouvée du premier coup
           if (score % 5 === 0 && firstTry * 2 >= score) {
-            GameAPI.levelCompleted(Math.floor(score / 5));
+            GameKit.levelDone(Math.floor(score / 5));
           }
 
           // Next question after delay
@@ -771,7 +771,7 @@
 
         // La partie n'est gagnée qu'avec la moitié des intrus trouvés du premier coup
         if (firstTry * 2 >= TOTAL_QUESTIONS) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         if (firstTry >= 5) {

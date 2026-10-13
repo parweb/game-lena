@@ -1,26 +1,33 @@
 /**
- * Game Lena - Kit de jeu
+ * Game Lena - Le kit de jeu (GameKit)
  *
- * Socle commun à tous les jeux : ce que chaque jeu recopiait jusque-là
- * se trouve ici, une seule fois.
+ * Tout ce dont un jeu a besoin pour vivre dans l'application, et rien que le
+ * jeu n'ait à refaire. Les joueurs ont de 3 à 6 ans : le kit porte pour tous
+ * les jeux ce qui doit être pareil partout.
  *
- * USAGE:
- * 1. Inclure ce fichier dans le jeu HTML:
- *    <script src="_kit/kit.js"></script>
+ * À inclure avant le code du jeu :
+ *   <script src="_kit/kit.js"></script>
  *
- * 2. Signaler à l'application ce qui se passe dans le jeu:
- *    GameAPI.gameStarted();        // début d'une manche
- *    GameAPI.actionPerformed("bonne réponse");
- *    GameAPI.levelCompleted(1);
- *    GameAPI.gameCompleted();      // fin d'une manche (victoire)
+ * LA PARTIE ET SES ÉTOILES
+ *   GameKit.start()            une partie commence (aussi en rejouant)
+ *   GameKit.star("Paire trouvée")  l'enfant a réussi quelque chose : une étoile
+ *   GameKit.levelDone(1)       un niveau est terminé : trois étoiles
+ *   GameKit.win()              la partie est menée au bout : cinq étoiles
+ *   GameKit.onStars((n) => …)  l'application vient de créditer n étoiles
  *
- * C'est l'application qui décide des points (barème dans shared/protocol.ts).
+ *   Le jeu dit ce qui s'est passé, l'application compte (shared/protocol.ts).
+ *   Se tromper ne coûte rien et ne retire rien : on signale ce qui est réussi,
+ *   quand c'est réussi, même après plusieurs essais.
  *
- * 3. Écrire l'explication du jeu dans un élément #help : c'est le bouton
- *    « Aide » de l'application qui l'ouvre, et le jeu se met en pause derrière.
+ * L'AIDE ET LA PAUSE
+ *   L'explication du jeu est son élément #help. Le bouton « Aide » de
+ *   l'application l'ouvre, et le jeu attend derrière sans rien avoir à faire.
  *
- * 4. Pour afficher un score en points, afficher ceux que l'application crédite :
- *    GameKit.onPoints((points) => { score += points; });
+ * LE RESTE
+ *   GameKit.confetti()         fêter
+ *   GameKit.audio              le son, coupé avec celui de l'application
+ *   GameKit.storage            petites sauvegardes, par jeu et par joueur
+ *   GameKit.fit(), GameKit.pointerPosition()  jeux de taille fixe
  */
 (function () {
   "use strict";
@@ -219,17 +226,17 @@
   });
 
   // ============================================
-  // POINTS CRÉDITÉS PAR L'APPLICATION
+  // ÉTOILES CRÉDITÉES PAR L'APPLICATION
   // ============================================
-  // L'application répond à chaque événement payé par les points qu'il a
-  // rapportés. Un jeu qui affiche un score en points affiche ceux-là : il n'a
-  // pas de barème à lui, et son score monte comme celui de l'en-tête.
+  // L'application répond à chaque événement payé par les étoiles qu'il a
+  // rapportées. Un jeu qui affiche des étoiles affiche celles-là : il n'a pas
+  // de barème à lui, et son compte monte comme celui de l'en-tête.
 
-  var pointsListeners = [];
+  var starsListeners = [];
 
-  // Appeler `callback(points)` chaque fois que l'application crédite des points
-  function onPoints(callback) {
-    pointsListeners.push(callback);
+  // Appeler `callback(stars)` chaque fois que l'application crédite des étoiles
+  function onStars(callback) {
+    starsListeners.push(callback);
   }
 
   // Messages de l'application (shared/protocol.ts)
@@ -246,14 +253,14 @@
       openHelp();
     }
     if (message.type === "GAME_POINTS" && typeof message.points === "number") {
-      pointsListeners.forEach(function (listener) {
+      starsListeners.forEach(function (listener) {
         listener(message.points);
       });
     }
   });
 
   // ============================================
-  // ÉVÉNEMENTS ENVOYÉS À L'APPLICATION
+  // LA PARTIE : CE QUE LE JEU DIT À L'APPLICATION
   // ============================================
 
   function send(event, data) {
@@ -267,37 +274,25 @@
     }
   }
 
-  window.GameAPI = {
-    // Début d'une manche
-    gameStarted() {
-      send("GAME_STARTED");
-    },
+  // Une partie commence, y compris quand on rejoue
+  function start() {
+    send("GAME_STARTED");
+  }
 
-    // Fin d'une manche (victoire)
-    gameCompleted() {
-      send("GAME_COMPLETED");
-    },
+  // L'enfant a réussi quelque chose : `label` le dit en quelques mots
+  function star(label) {
+    send("ACTION_PERFORMED", { action: label });
+  }
 
-    // Niveau terminé : `level` est son numéro
-    levelCompleted(level) {
-      send("LEVEL_COMPLETED", { level: level });
-    },
+  // Un niveau est terminé : `level` est son numéro
+  function levelDone(level) {
+    send("LEVEL_COMPLETED", { level: level });
+  }
 
-    // Succès débloqué : `achievement` est son nom
-    achievementUnlocked(achievement) {
-      send("ACHIEVEMENT_UNLOCKED", { achievement: achievement });
-    },
-
-    // Petite action répétitive
-    actionPerformed(action) {
-      send("ACTION_PERFORMED", { action: action });
-    },
-
-    // Objet collecté
-    itemCollected(item) {
-      send("ITEM_COLLECTED", { item: item });
-    },
-  };
+  // La partie est menée au bout
+  function win() {
+    send("GAME_COMPLETED");
+  }
 
   // ============================================
   // CONFETTIS
@@ -545,8 +540,12 @@
   }
 
   window.GameKit = {
+    start: start,
+    star: star,
+    levelDone: levelDone,
+    win: win,
+    onStars: onStars,
     help: { open: openHelp, close: closeHelp },
-    onPoints: onPoints,
     confetti: confetti,
     audio: audio,
     storage: storage,

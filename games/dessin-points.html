@@ -421,7 +421,7 @@
       // Points crédités par l'application depuis le début de la partie : le jeu
       // les recopiait avec son propre compte (2, 20, 50), qui s'en écartait
       let points = 0;
-      GameKit.onPoints(function (earned) {
+      GameKit.onStars(function (earned) {
         points += earned;
         pointsDisplay.textContent = "Points : " + points;
       });
@@ -454,7 +454,7 @@
         points = 0;
         drawingsEarned = 0;
         pointsDisplay.textContent = "Points : 0";
-        GameAPI.gameStarted();
+        GameKit.start();
         loadDrawing(currentDrawingIndex);
       }
 
@@ -563,7 +563,7 @@
         // Report action
         if (!missed) {
           firstTryInDrawing++;
-          GameAPI.actionPerformed("Point relié");
+          GameKit.star("Point relié");
         }
         missed = false;
 
@@ -698,7 +698,7 @@
         // reliée du premier coup
         if (firstTryInDrawing * 2 >= drawing.points.length) {
           drawingsEarned++;
-          GameAPI.levelCompleted(currentDrawingIndex + 1);
+          GameKit.levelDone(currentDrawingIndex + 1);
         }
         firstTryInDrawing = 0;
 
@@ -747,7 +747,7 @@
           buttonsEl.appendChild(nextBtn);
         } else {
           if (drawingsEarned * 2 >= DRAWINGS.length) {
-            GameAPI.gameCompleted();
+            GameKit.win();
           }
         }
 
@@ -762,7 +762,7 @@
             points = 0;
             drawingsEarned = 0;
             pointsDisplay.textContent = "Points : 0";
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadDrawing(currentDrawingIndex);
         };

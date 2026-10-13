@@ -637,7 +637,7 @@
           }
 
           state.running = true;
-          GameAPI.gameStarted();
+          GameKit.start();
           startHint.classList.add("hidden");
           setCoachMessage("Goooo! Attrape la porte qui pulse.");
           startRound(false);
@@ -682,7 +682,7 @@
           );
           playCheckpointSound();
 
-          GameAPI.actionPerformed("Porte franchie");
+          GameKit.star("Porte franchie");
 
           state.stepIndex += 1;
           updateHud();
@@ -701,12 +701,12 @@
           state.isCelebrating = true;
           state.stickers += 1;
           GameKit.storage.set("stickers", state.stickers);
-          GameAPI.levelCompleted(state.round);
+          GameKit.levelDone(state.round);
 
           if (state.round % 3 === 0) {
             // La manche se termine, la suivante commence avec la parade suivante
-            GameAPI.gameCompleted();
-            GameAPI.gameStarted();
+            GameKit.win();
+            GameKit.start();
           }
 
           setCoachMessage(

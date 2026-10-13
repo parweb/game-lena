@@ -393,7 +393,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
@@ -494,7 +494,7 @@
             card1.classList.add("matched", "match-anim");
             card2.classList.add("matched", "match-anim");
             matchedPairs++;
-            GameAPI.actionPerformed("Paire trouvée");
+            GameKit.star("Paire trouvée");
             updateHUD();
             flippedCards = [];
             lockBoard = false;
@@ -526,7 +526,7 @@
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        GameAPI.levelCompleted(currentLevel + 1);
+        GameKit.levelDone(currentLevel + 1);
 
         // Compute stars (based on moves efficiency)
         const perfectMoves = totalPairs;
@@ -562,7 +562,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -573,7 +573,7 @@
           if (isLastLevel) {
             // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

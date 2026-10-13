@@ -1034,7 +1034,7 @@
             playIntermediateVictorySound();
 
             // Attribution de points pour la lettre trouvée
-            GameAPI.actionPerformed("Lettre trouvée");
+            GameKit.star("Lettre trouvée");
 
             // Petite explosion d'étoiles au milieu de l'écran (sur le mot)
             createStarBurst(canvas.width / 2, canvas.height / 2, 25);
@@ -1168,11 +1168,11 @@
 
         // Chaque mot complété est un niveau ; une manche se termine tous les 5 mots
         wordsCompleted++;
-        GameAPI.levelCompleted(wordsCompleted);
+        GameKit.levelDone(wordsCompleted);
         if (wordsCompleted % 5 === 0) {
           // La manche se termine, la suivante commence avec le mot suivant
-          GameAPI.gameCompleted();
-          GameAPI.gameStarted();
+          GameKit.win();
+          GameKit.start();
         }
 
         // Incrémenter le compteur de victoires!
@@ -2594,7 +2594,7 @@
       // ========== FIN EVENT LISTENERS ==========
 
       // Signaler le démarrage du jeu
-      GameAPI.gameStarted();
+      GameKit.start();
 
       // Démarrer le jeu
       gameLoop();

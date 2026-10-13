@@ -54,15 +54,10 @@ export function useGameMessages(gameId: string) {
         // Play sound based on event type
         switch (message.event) {
           case "GAME_COMPLETED":
-          case "ACHIEVEMENT_UNLOCKED":
             playVictorySound();
             break;
           case "LEVEL_COMPLETED":
             playBoingSound();
-            break;
-          case "ITEM_COLLECTED":
-          case "ACTION_PERFORMED":
-            playSparkleSound();
             break;
           default:
             playSparkleSound();

@@ -367,7 +367,7 @@
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu, et ce que retient le record
       let points = 0;
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateHUD();
       });
@@ -420,13 +420,13 @@
           controlsEl.style.display = "grid";
         }
         bestDisplay.textContent = "Meilleur : " + bestScore;
-        GameAPI.gameStarted();
+        GameKit.start();
         initGame();
       }
 
       function restartGame() {
         gameOverScreen.style.display = "none";
-        GameAPI.gameStarted();
+        GameKit.start();
         initGame();
       }
 
@@ -527,17 +527,17 @@
           fruitsEaten++;
           fruitsInRun++;
 
-          GameAPI.actionPerformed("Fruit mangé");
+          GameKit.star("Fruit mangé");
 
           // Un palier tous les cinq fruits. Au cinquième palier la manche se
           // termine et une autre commence : le serpent continue, et ses fruits
           // continuent de rapporter.
           if (fruitsInRun % 5 === 0) {
-            GameAPI.levelCompleted(fruitsInRun / 5);
+            GameKit.levelDone(fruitsInRun / 5);
             if (fruitsInRun === 25) {
               fruitsInRun = 0;
-              GameAPI.gameCompleted();
-              GameAPI.gameStarted();
+              GameKit.win();
+              GameKit.start();
             }
           }
 

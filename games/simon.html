@@ -499,7 +499,7 @@
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu. `score` compte les séquences réussies.
       let points = 0;
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateHUD();
       });
@@ -533,7 +533,7 @@
         points = 0;
         updateHUD();
 
-        GameAPI.gameStarted();
+        GameKit.start();
 
         nextRound();
       }
@@ -544,7 +544,7 @@
         score = 0;
         points = 0;
         updateHUD();
-        GameAPI.gameStarted();
+        GameKit.start();
         nextRound();
       }
 
@@ -624,9 +624,9 @@
             disableButtons();
             score++;
 
-            GameAPI.actionPerformed("Séquence réussie");
+            GameKit.star("Séquence réussie");
             // Un palier toutes les cinq séquences : dix paliers ne seraient pas tous payés
-            if (score % 5 === 0) GameAPI.levelCompleted(score / 5);
+            if (score % 5 === 0) GameKit.levelDone(score / 5);
 
             updateHUD();
             showFeedback("success");
@@ -663,7 +663,7 @@
       // ===================== VICTOIRE =====================
       function onGameWon() {
         playVictoryMelody();
-        GameAPI.gameCompleted();
+        GameKit.win();
 
         document.getElementById("resultTitle").textContent = "Champion !";
         document.getElementById("resultStars").textContent = "⭐⭐⭐";

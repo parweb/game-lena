@@ -434,11 +434,9 @@ async function checkGame(
   }
 
   const state = await page.evaluate(() => ({
-    api: typeof (window as any).GameAPI,
     kit: typeof (window as any).GameKit,
     events: (window as any).__gameEvents as string[],
   }));
-  if (state.api !== "object") problems.push("GameAPI absent");
   if (state.kit !== "object") problems.push("GameKit absent");
   if (!state.events.includes("GAME_STARTED")) {
     problems.push(

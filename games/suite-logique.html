@@ -977,7 +977,7 @@
       // Points crédités par l'application depuis le début de la partie : le jeu
       // n'a pas de barème à lui
       let points = 0;
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         document.getElementById("score-badge").textContent = points + " pts";
         document.getElementById("final-score").textContent = points + " points";
@@ -998,7 +998,7 @@
         maxStreak = 0;
         totalCorrect = 0;
         totalQuestions = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         startLevel();
       }
 
@@ -1092,10 +1092,10 @@
           levelCorrect++;
           showFeedback(true);
           spawnConfetti(25);
-          GameAPI.actionPerformed("Bonne réponse");
+          GameKit.star("Bonne réponse");
 
           if (streak > 0 && streak % 3 === 0) {
-            GameAPI.itemCollected("Série de 3");
+            GameKit.star("Série de 3");
           }
 
           // Reveler la bonne reponse dans la suite
@@ -1140,7 +1140,7 @@
       function endLevel() {
         // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
         if (levelCorrect * 2 >= questions.length) {
-          GameAPI.levelCompleted(currentLevel);
+          GameKit.levelDone(currentLevel);
         }
 
         if (currentLevel >= 3) {
@@ -1174,7 +1174,7 @@
 
       function endGame() {
         if (totalCorrect * 2 >= totalQuestions) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
         document.getElementById("game-container").style.display = "none";
 

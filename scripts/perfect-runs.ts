@@ -6,26 +6,29 @@
 //   until(test, quoi)        attendre qu'une condition soit vraie, ou échouer
 // Il rend la main quand la manche est gagnée.
 //
-// `points` est ce que cette manche rapporte au barème : un nombre, ou une
-// fourchette quand le hasard du jeu fait varier le compte (longueur des mots).
-// C'est la valeur de référence du jeu : la changer se décide, elle ne dérive pas.
+// `successes` et `levels` disent ce que cette manche fait gagner : le nombre
+// de réussites (une fourchette quand le hasard du jeu le fait varier, selon
+// la longueur des mots par exemple) et de niveaux terminés. La victoire s'y
+// ajoute. Ce sont les valeurs de référence du jeu : les changer se décide.
 //
-// `score` désigne l'élément où le jeu affiche des points, s'il en affiche :
-// ce sont alors ceux de l'application, au point près.
+// `score` désigne l'élément où le jeu affiche des étoiles, s'il en affiche :
+// ce sont alors celles de l'application, à l'unité près.
 //
-// `poor` joue la même manche mal (mauvaises réponses, essais au hasard) : elle
-// ne rapporte rien, sauf `poor.points` si le jeu paie légitimement autre chose.
+// `poor` joue la même manche autrement (mauvaises réponses, essais au
+// hasard) et dit ce qu'elle rapporte : rien par défaut.
 export interface PerfectRun {
   play: string;
-  points: number | [number, number];
+  successes: number | [number, number];
+  levels: number;
   score?: string;
-  poor?: { play: string; points?: number };
+  poor?: { play: string; successes?: number; levels?: number; win?: boolean };
 }
 
 export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // 6, 8 puis 10 paires, trois niveaux, la victoire
   memoire: {
-    points: 24 * 2 + 3 * 20 + 50,
+    successes: 24,
+    levels: 3,
     play: `async ({ until }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
@@ -49,7 +52,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
 
   // 3 à 7 ombres par niveau, cinq niveaux, la victoire
   ombres: {
-    points: 25 * 2 + 5 * 20 + 50,
+    successes: 25,
+    levels: 5,
     play: `async ({ until }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
@@ -69,7 +73,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
 
   // 5, 7, 10, 15 puis 20 bulles à éclater dans l'ordre, cinq niveaux, la victoire
   bulles: {
-    points: 57 * 2 + 5 * 20 + 50,
+    successes: 57,
+    levels: 5,
     play: `async ({ until }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
@@ -88,7 +93,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Cinq mots : chaque bonne lettre, chaque mot, la victoire. Le nombre de
   // lettres différentes dépend des mots tirés
   pendu: {
-    points: [5 * 3 * 2 + 5 * 20 + 50, 5 * 12 * 2 + 5 * 20 + 50],
+    successes: [15, 60],
+    levels: 5,
     play: `async ({ until }) => {
       for (let word = 1; word <= WORDS_TO_WIN; word++) {
         await until(() => !roundOver && guessedLetters.size === 0, "mot " + word);
@@ -101,7 +107,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
 
   // Dix questions : chaque bonne réponse, deux paliers de cinq, la victoire
   "quiz-animaux": {
-    points: 10 * 2 + 2 * 20 + 50,
+    successes: 10,
+    levels: 2,
     play: `async ({ until }) => {
       for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
         await until(
@@ -129,7 +136,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Dix intrus trouvés du premier coup, deux paliers de cinq, la victoire.
   // Trouvés après une erreur, ils ne rapportent rien
   intrus: {
-    points: 10 * 2 + 2 * 20 + 50,
+    successes: 10,
+    levels: 2,
     play: `async ({ until }) => {
       for (let question = 0; question < TOTAL_QUESTIONS; question++) {
         await until(
@@ -163,7 +171,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // 8, 10 puis 12 objets à trier, trois niveaux, la victoire. Le score affiché
   // est celui de l'application
   "tri-selectif": {
-    points: 30 * 2 + 3 * 20 + 50,
+    successes: 30,
+    levels: 3,
     score: "#score",
     play: `async ({ until }) => {
       for (let level = 0; level < LEVELS.length; level++) {
@@ -194,7 +203,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
 
   // 10, 15 puis 20 bulles de la bonne couleur, trois niveaux, la victoire
   "attrape-couleurs": {
-    points: 45 * 2 + 3 * 20 + 50,
+    successes: 45,
+    levels: 3,
     play: `async ({ until, wait }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(() => currentLevel === level && gameRunning, "niveau " + (level + 1));
@@ -222,7 +232,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Cinq mots : chaque lettre attrapée dans l'ordre, chaque mot, la victoire.
   // Le nombre de lettres dépend des mots tirés
   "attrape-mots": {
-    points: [5 * 3 * 2 + 5 * 20 + 50, 5 * 9 * 2 + 5 * 20 + 50],
+    successes: [15, 45],
+    levels: 5,
     play: `async ({ until, wait }) => {
       for (let word = 0; word < TOTAL_WORDS; word++) {
         await until(() => currentWordIndex === word && gameRunning, "mot " + (word + 1));
@@ -256,7 +267,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Cinq mélodies par niveau, trois niveaux, la victoire. L'étoile du jeu
   // affiche les points de l'application
   "piano-animaux": {
-    points: 15 * 2 + 3 * 20 + 50,
+    successes: 15,
+    levels: 3,
     score: "#score",
     play: `async ({ until }) => {
       for (let level = 0; level < LEVELS.length; level++) {
@@ -285,7 +297,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Dix séquences de plus en plus longues, un palier à cinq et à dix, la
   // victoire. L'étoile du jeu affiche les points de l'application
   simon: {
-    points: 10 * 2 + 2 * 20 + 50,
+    successes: 10,
+    levels: 2,
     score: "#scoreLabel",
     play: `async ({ until }) => {
       for (let round = 1; round <= MAX_SEQUENCE; round++) {
@@ -306,7 +319,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Cinq manches gagnées contre l'ordinateur (les nulles et les défaites ne
   // rapportent rien), un palier à la troisième, la victoire à la cinquième
   morpion: {
-    points: 5 * 10 + 20 + 50,
+    successes: 5,
+    levels: 1,
     play: `async ({ until, wait }) => {
       const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       // La case qui termine une ligne de ce symbole, s'il y en a une
@@ -361,7 +375,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // Une vague : quinze étoiles, puis la manche se termine et une autre
   // commence. Le score affiché est celui de l'application
   "falling-cube": {
-    points: 15 * 2 + 50,
+    successes: 15,
+    levels: 0,
     score: "#score",
     play: `async ({ wait }) => {
       for (let star = 0; star < STARS_PER_WAVE; star++) catchStar();
@@ -379,7 +394,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // niveau), chaque sortie atteinte, la victoire. Une étoile placée derrière
   // la sortie ne peut pas être ramassée : d'où la fourchette
   labyrinthe: {
-    points: [5 * 20 + 50 + 9 * 10, 5 * 20 + 50 + 14 * 10],
+    successes: [9, 14],
+    levels: 5,
     play: `async ({ until }) => {
       // Plus court chemin d'une case à une autre, sans passer par la sortie
       const route = (from, to) => {
@@ -422,7 +438,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // mélange. Le pilote refait le mélange en notant le chemin de la case vide,
   // puis le remonte.
   taquin: {
-    points: [3 * 20 + 50 + 20 * 2, 3 * 20 + 50 + 38 * 2],
+    successes: [20, 38],
+    levels: 3,
     play: `async ({ until }) => {
       let trail = [];
       shuffleBoard = (moves) => {
@@ -458,7 +475,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // l'application. Le pilote dirige le serpent avant chaque pas, par le plus
   // court chemin vers le fruit qui évite son corps.
   serpent: {
-    points: 25 * 2 + 5 * 20 + 50,
+    successes: 25,
+    levels: 5,
     score: "#scoreDisplay",
     play: `async ({ until }) => {
       const MOVES = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
@@ -518,7 +536,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // cinq bonnes réponses d'affilée, chaque niveau, la victoire. Le pilote lit
   // le calcul affiché, comme un joueur. Le jeu affiche les points de l'application
   "calcul-mental": {
-    points: 30 * 2 + 6 * 10 + 3 * 20 + 50,
+    successes: 36,
+    levels: 3,
     score: "#hudScore",
     play: `async ({ until }) => {
       const active = (id) => document.getElementById(id).classList.contains("active");
@@ -568,7 +587,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // trois d'affilée, chaque niveau, la victoire. Le jeu affiche les points de
   // l'application
   "suite-logique": {
-    points: 24 * 2 + 8 * 10 + 3 * 20 + 50,
+    successes: 32,
+    levels: 3,
     score: "#score-badge",
     play: `async ({ until }) => {
       for (let level = 1; level <= 3; level++) {
@@ -606,7 +626,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // victoire. Les lettres ne sont pas payées une à une. Le jeu affiche les
   // points de l'application. Mal joué : chaque lettre trouvée après une erreur
   "mots-melanges": {
-    points: 18 * 10 + 3 * 20 + 50,
+    successes: 18,
+    levels: 3,
     score: "#scoreDisplay",
     play: `async ({ until }) => {
       const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
@@ -652,7 +673,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // victoire. Le jeu affiche les points de l'application. Mal joué : un mauvais
   // numéro avant chaque bon
   "dessin-points": {
-    points: 70 * 2 + 6 * 20 + 50,
+    successes: 70,
+    levels: 6,
     score: "#pointsDisplay",
     play: `async ({ until }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
@@ -677,14 +699,15 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
       }`,
       // Le dernier point ne peut pas être manqué : il ne reste que lui
-      points: 2,
+      successes: 1,
     },
   },
 
   // Cinq mots : chaque lettre trouvée, chaque mot, puis la manche se termine
   // et une autre commence. Le nombre de lettres dépend des mots tirés
   "koala-biquette": {
-    points: [5 * 2 * 2 + 5 * 20 + 50, 5 * 8 * 2 + 5 * 20 + 50],
+    successes: [10, 40],
+    levels: 5,
     play: `async ({ until }) => {
       for (let word = 1; word <= 5; word++) {
         await until(() => !wonGame && currentTargetWord.length > 0, "mot " + word, 600000);
@@ -698,7 +721,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   // puis la manche se termine et une autre commence. Le pilote déplace le
   // pointeur de porte en porte, aux positions où le jeu les dessine.
   "trackpad-carnival": {
-    points: 20 * 2 + 3 * 20 + 50,
+    successes: 20,
+    levels: 3,
     play: `async ({ until }) => {
       const PARADES = [
         [[0.14, 0.38], [0.86, 0.38], [0.82, 0.76], [0.16, 0.76], [0.5, 0.57], [0.33, 0.48]],

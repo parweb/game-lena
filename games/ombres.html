@@ -450,7 +450,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
@@ -533,7 +533,7 @@
           selectedObject.classList.remove("selected");
 
           matchedCount++;
-          GameAPI.actionPerformed("Ombre trouvée");
+          GameKit.star("Ombre trouvée");
           updateHUD();
 
           selectedObject = null;
@@ -568,7 +568,7 @@
       function onLevelComplete() {
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        GameAPI.levelCompleted(currentLevel + 1);
+        GameKit.levelDone(currentLevel + 1);
 
         // Stars based on errors
         let stars = 1;
@@ -602,7 +602,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -613,7 +613,7 @@
           if (isLastLevel) {
             // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

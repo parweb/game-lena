@@ -662,7 +662,7 @@
       // Points crédités par l'application depuis le début de la partie : le jeu
       // n'a pas de barème à lui
       let points = 0;
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateScore();
       });
@@ -728,7 +728,7 @@
         wordsEarned = 0;
         levelEarned = 0;
         showScreen("gameScreen");
-        GameAPI.gameStarted();
+        GameKit.start();
         loadWord();
       }
 
@@ -853,7 +853,7 @@
         if (wordErrors * 2 < currentWord.length) {
           wordsEarned++;
           levelEarned++;
-          GameAPI.itemCollected("Mot reconstitué");
+          GameKit.star("Mot reconstitué");
         }
 
         // Petite animation de celebration
@@ -889,7 +889,7 @@
         const levelNum = currentLevel + 1;
         // Un niveau est réussi si la moitié au moins de ses mots a été trouvée
         if (levelEarned * 2 >= LEVELS[currentLevel].words.length) {
-          GameAPI.levelCompleted(levelNum);
+          GameKit.levelDone(levelNum);
         }
         levelEarned = 0;
 
@@ -936,7 +936,7 @@
           0,
         );
         if (wordsEarned * 2 >= totalWords) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
         spawnConfetti(50);
         updateScore();

@@ -650,7 +650,7 @@
         wordsCompleted = 0;
         totalErrors = 0;
         usedWords.clear();
-        GameAPI.gameStarted();
+        GameKit.start();
         buildKeyboard();
         nextWord();
       }
@@ -749,7 +749,7 @@
         if (currentWord.includes(letter)) {
           // Bonne lettre
           if (keyBtn) keyBtn.classList.add("key-correct");
-          GameAPI.actionPerformed("Bonne lettre");
+          GameKit.star("Bonne lettre");
           renderWord();
 
           // Check win
@@ -760,7 +760,7 @@
             roundOver = true;
             wordsCompleted++;
             updateHUD();
-            GameAPI.levelCompleted(wordsCompleted);
+            GameKit.levelDone(wordsCompleted);
             setTimeout(() => showWordComplete(), 500);
           }
         } else {
@@ -800,7 +800,7 @@
 
         if (wordsCompleted >= WORDS_TO_WIN) {
           // Game completed!
-          GameAPI.gameCompleted();
+          GameKit.win();
           showMessage(
             "🏆 Champion ! 🏆",
             "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !",
@@ -866,7 +866,7 @@
             usedWords.clear();
             updateHUD();
             // Rejouer après la victoire : une nouvelle manche
-            GameAPI.gameStarted();
+            GameKit.start();
             nextWord();
           };
           buttonsEl.appendChild(restartBtn);

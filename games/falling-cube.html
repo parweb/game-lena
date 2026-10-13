@@ -522,13 +522,13 @@
       function catchStar() {
         progress += 50;
         starsCaught++;
-        GameAPI.actionPerformed("Étoile attrapée");
+        GameKit.star("Étoile attrapée");
         if (starsCaught === STARS_PER_WAVE) {
-          GameAPI.gameCompleted();
+          GameKit.win();
           GameKit.confetti({ count: 80 });
           wave++;
           starsCaught = 0;
-          GameAPI.gameStarted();
+          GameKit.start();
         }
         updateHud();
       }
@@ -546,7 +546,7 @@
       }
 
       // Les points arrivent de l'application, au moment où elle les crédite
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateHud();
       });
@@ -573,7 +573,7 @@
         gameOverEl.classList.remove("show");
         updateHud();
 
-        GameAPI.gameStarted();
+        GameKit.start();
       }
 
       // Un pas de jeu : toutes les vitesses sont réglées pour 60 pas par seconde
@@ -641,7 +641,7 @@
 
       // Initialize
       updateHud();
-      GameAPI.gameStarted();
+      GameKit.start();
       requestAnimationFrame(gameLoop);
     </script>
   </body>

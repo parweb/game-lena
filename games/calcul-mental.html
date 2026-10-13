@@ -917,7 +917,7 @@
 
         // Les points sont ceux que l'application crédite : le jeu n'a pas de
         // barème à lui (il comptait 10 par bonne réponse et 20 par série)
-        GameKit.onPoints(function (earned) {
+        GameKit.onStars(function (earned) {
           state.points += earned;
           updateHud();
           renderFinalScore();
@@ -1086,12 +1086,12 @@
 
             questionCard.classList.add("bounce");
 
-            GameAPI.actionPerformed("Bonne réponse");
+            GameKit.star("Bonne réponse");
 
             // Bonus serie de 5
             if (state.streak > 0 && state.streak % 5 === 0) {
               spawnStar();
-              GameAPI.itemCollected("Étoile");
+              GameKit.star("Étoile");
             }
           } else {
             btn.classList.add("wrong");
@@ -1197,7 +1197,7 @@
           playLevelSound();
           // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
           if (state.levelCorrect * 2 >= QUESTIONS_PER_LEVEL) {
-            GameAPI.levelCompleted(state.level);
+            GameKit.levelDone(state.level);
           }
 
           // Calculer les etoiles (sur 3)
@@ -1254,7 +1254,7 @@
         function showGameComplete() {
           playVictorySound();
           if (state.correctAnswers * 2 >= TOTAL_LEVELS * QUESTIONS_PER_LEVEL) {
-            GameAPI.gameCompleted();
+            GameKit.win();
           }
 
           const ratio =
@@ -1330,7 +1330,7 @@
             currentQuestion: null,
             isAnswering: false,
           };
-          GameAPI.gameStarted();
+          GameKit.start();
           showQuestion();
         }
 

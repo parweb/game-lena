@@ -598,11 +598,11 @@
         gameArea.style.display = "flex";
         currentLevel = 0;
         points = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateHUD();
       });
@@ -739,7 +739,7 @@
 
         if (isCorrect) {
           correctCount++;
-          GameAPI.actionPerformed("Bien trié");
+          GameKit.star("Bien trié");
           showFeedback(
             true,
             "✅ Bravo ! " +
@@ -802,7 +802,7 @@
         const passed = correctCount * 2 >= currentObjects.length;
 
         if (passed) {
-          GameAPI.levelCompleted(currentLevel + 1);
+          GameKit.levelDone(currentLevel + 1);
         }
 
         // Calculate stars
@@ -842,7 +842,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else if (passed) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -854,7 +854,7 @@
             // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
             points = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

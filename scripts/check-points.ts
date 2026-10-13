@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Le système de points, jeu par jeu : un pilote joue une manche parfaite (en
+// Les étoiles, jeu par jeu : un pilote joue une manche parfaite (en
 // temps accéléré), ses événements sont payés par le vrai barème, et l'on vérifie
 // que
 //   - tout ce que le jeu signale est payé (aucun garde-fou atteint) ;
@@ -13,6 +13,7 @@
 import type { Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import {
+  EVENT_POINTS,
   gamePoints,
   newRun,
   parseGameMessage,
@@ -205,13 +206,20 @@ async function checkPoints(
   ) {
     problems.push("la manche ne se termine pas par une victoire payée");
   }
-  // Elle rapporte ce qui est prévu pour ce jeu
-  const [min, max] = Array.isArray(perfect.points)
-    ? perfect.points
-    : [perfect.points, perfect.points];
-  if (points < min || points > max) {
+  // Elle fait gagner ce qui est prévu pour ce jeu : tant de réussites, tant de niveaux
+  const [min, max] = Array.isArray(perfect.successes)
+    ? perfect.successes
+    : [perfect.successes, perfect.successes];
+  const successes = counts.ACTION_PERFORMED ?? 0;
+  const levels = counts.LEVEL_COMPLETED ?? 0;
+  if (successes < min || successes > max) {
     problems.push(
-      `la manche rapporte ${points} points, ${min === max ? min : `${min} à ${max}`} attendus`,
+      `${successes} réussites dans la manche, ${min === max ? min : `${min} à ${max}`} attendues`,
+    );
+  }
+  if (levels !== perfect.levels) {
+    problems.push(
+      `${levels} niveaux dans la manche, ${perfect.levels} attendus`,
     );
   }
   // Si le jeu affiche des points, ce sont ceux de l'application
@@ -224,7 +232,7 @@ async function checkPoints(
     const number = Number(shown.replace(/[^\d]/g, ""));
     if (number !== points) {
       problems.push(
-        `le jeu affiche « ${shown.trim()} » pour ${points} points crédités`,
+        `le jeu affiche « ${shown.trim()} » pour ${points} étoiles créditées`,
       );
     }
   }
@@ -285,7 +293,11 @@ async function checkPoints(
     const earned = bank.paid
       .slice(from)
       .reduce((sum, entry) => sum + entry.points, 0);
-    if (earned !== (perfect.poor.points ?? 0)) {
+    const expected =
+      (perfect.poor.successes ?? 0) * EVENT_POINTS.ACTION_PERFORMED +
+      (perfect.poor.levels ?? 0) * EVENT_POINTS.LEVEL_COMPLETED +
+      (perfect.poor.win ? EVENT_POINTS.GAME_COMPLETED : 0);
+    if (earned !== expected) {
       const events = [
         ...new Set(
           bank.paid
@@ -295,7 +307,7 @@ async function checkPoints(
         ),
       ].join(", ");
       problems.push(
-        `mal jouée, la manche rapporte ${earned} points (${events}) au lieu de ${perfect.poor.points ?? 0}`,
+        `jouée autrement, la manche rapporte ${earned} étoiles (${events}) au lieu de ${expected}`,
       );
     }
   }
@@ -360,12 +372,12 @@ results.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 const pad = (text: string | number, width: number) =>
   String(text).padEnd(width);
 console.log(
-  `${pad("", 2)} ${pad("jeu", 18)} ${pad("actions", 8)} ${pad("objets", 7)} ${pad("niveaux", 8)} ${pad("succès", 7)} ${pad("points", 7)} ${pad("rejouer", 8)} ${pad("s", 5)}`,
+  `${pad("", 2)} ${pad("jeu", 18)} ${pad("réussites", 10)} ${pad("niveaux", 8)} ${pad("étoiles", 8)} ${pad("rejouer", 8)} ${pad("s", 5)}`,
 );
 for (const result of results) {
   const { counts } = result;
   console.log(
-    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 8)} ${pad(counts.ITEM_COLLECTED ?? 0, 7)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(counts.ACHIEVEMENT_UNLOCKED ?? 0, 7)} ${pad(result.points, 7)} ${pad(result.replayed ? "oui" : "—", 8)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
+    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 10)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(result.points, 8)} ${pad(result.replayed ? "oui" : "—", 8)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
   );
 }
 const failures = results.filter((result) => result.problems.length > 0).length;

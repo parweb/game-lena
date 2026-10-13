@@ -346,11 +346,11 @@ async function run(page: Page): Promise<void> {
   await frame.evaluate(() => {
     const game = window as any;
     game.pointsRecus = 0;
-    game.GameKit.onPoints((earned: number) => {
+    game.GameKit.onStars((earned: number) => {
       game.pointsRecus += earned;
     });
   });
-  await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
+  await frame.evaluate(() => (window as any).GameKit.levelDone(1));
   expected += EVENT_POINTS.LEVEL_COMPLETED;
   check("niveau terminé", await pointsWhen(page, "lena", expected), expected);
   check(
@@ -376,11 +376,16 @@ async function run(page: Page): Promise<void> {
 
   await frame.evaluate(() =>
     window.parent.postMessage(
-      { type: "GAME_EVENT", event: "ACHIEVEMENT_UNLOCKED", points: 9999 },
+      {
+        type: "GAME_EVENT",
+        event: "LEVEL_COMPLETED",
+        data: { level: 2 },
+        points: 9999,
+      },
       location.origin,
     ),
   );
-  expected += EVENT_POINTS.ACHIEVEMENT_UNLOCKED;
+  expected += EVENT_POINTS.LEVEL_COMPLETED;
   check(
     "points annoncés par un jeu ignorés",
     await pointsWhen(page, "lena", expected),
@@ -398,10 +403,10 @@ async function run(page: Page): Promise<void> {
 
   // Deux événements coup sur coup comptent tous les deux
   await frame.evaluate(() => {
-    (window as any).GameAPI.itemCollected("étoile");
-    (window as any).GameAPI.itemCollected("étoile");
+    (window as any).GameKit.star("étoile");
+    (window as any).GameKit.star("étoile");
   });
-  expected += 2 * EVENT_POINTS.ITEM_COLLECTED;
+  expected += 2 * EVENT_POINTS.ACTION_PERFORMED;
   check(
     "événements rapprochés tous payés",
     await pointsWhen(page, "lena", expected),
@@ -409,7 +414,7 @@ async function run(page: Page): Promise<void> {
   );
 
   // Un niveau déjà payé ne rapporte pas deux fois
-  await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
+  await frame.evaluate(() => (window as any).GameKit.levelDone(1));
   await sleep(300);
   check("niveau rejoué non repayé", await points(page, "lena"), expected);
   const weekly = JSON.parse(
@@ -541,9 +546,9 @@ async function run(page: Page): Promise<void> {
   );
   // Ce que l'application affiche par-dessus le jeu reste visible en plein écran
   await page.waitForSelector('[role="status"]', { hidden: true });
-  await frame.evaluate(() => (window as any).GameAPI.itemCollected("étoile"));
+  await frame.evaluate(() => (window as any).GameKit.star("étoile"));
   await sleep(300);
-  expected += EVENT_POINTS.ITEM_COLLECTED;
+  expected += EVENT_POINTS.ACTION_PERFORMED;
   check(
     "plein écran : les points gagnés restent affichés",
     await page.evaluate(() => {

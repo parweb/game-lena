@@ -833,7 +833,7 @@
         correctCount = 0;
         answered = false;
 
-        GameAPI.gameStarted();
+        GameKit.start();
         showQuestion();
       }
 
@@ -898,7 +898,7 @@
           buttons[selectedIndex].classList.add("correct");
           feedbackEl.className = "feedback correct";
           feedbackEl.textContent = "✅ Bravo ! " + q.funFact;
-          GameAPI.actionPerformed("Bonne réponse");
+          GameKit.star("Bonne réponse");
         } else {
           buttons[selectedIndex].classList.add("wrong");
           buttons[q.correct].classList.add("reveal");
@@ -920,7 +920,7 @@
           (currentQuestion + 1) % 5 === 0 &&
           correctCount * 2 >= currentQuestion + 1
         ) {
-          GameAPI.levelCompleted(Math.floor((currentQuestion + 1) / 5));
+          GameKit.levelDone(Math.floor((currentQuestion + 1) / 5));
         }
 
         // Auto-advance after delay
@@ -946,7 +946,7 @@
 
         // Le quiz n'est réussi qu'avec au moins la moitié de bonnes réponses
         if (correctCount * 2 >= QUESTIONS_PER_GAME) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         // Calculate stars

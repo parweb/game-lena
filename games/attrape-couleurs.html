@@ -490,7 +490,7 @@
         gameArea.style.display = "block";
         colorWord.style.display = "block";
         currentLevel = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
@@ -639,7 +639,7 @@
           score++;
           bubble.el.classList.add("good-catch");
           playSound("good");
-          GameAPI.actionPerformed("Bonne bulle");
+          GameKit.star("Bonne bulle");
 
           // Score popup
           showScorePopup(cx, cy, "+1");
@@ -778,7 +778,7 @@
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
         if (success) {
-          GameAPI.levelCompleted(currentLevel + 1);
+          GameKit.levelDone(currentLevel + 1);
 
           if (isLastLevel) {
             playSound("win");
@@ -842,7 +842,7 @@
         }
 
         if (success && isLastLevel) {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -854,7 +854,7 @@
           if (success && isLastLevel) {
             // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

@@ -455,7 +455,7 @@
         gameCompleted = false;
         completedBanner.style.display = "none";
         updateScores();
-        GameAPI.gameStarted();
+        GameKit.start();
         buildGrid();
         newRound();
       }
@@ -645,17 +645,17 @@
           ];
         messageEl.textContent = msg;
 
-        GameAPI.itemCollected("Manche gagnée");
+        GameKit.star("Manche gagnée");
 
         // Check level milestones
         if (playerScore === 3) {
-          GameAPI.levelCompleted(1);
+          GameKit.levelDone(1);
         }
 
         // Check game completed
         if (playerScore === 5 && !gameCompleted) {
           gameCompleted = true;
-          GameAPI.gameCompleted();
+          GameKit.win();
           completedBanner.style.display = "block";
           // Laisser voir la ligne gagnante avant le bilan
           setTimeout(() => {
@@ -768,7 +768,7 @@
         gameCompleted = false;
         completedBanner.style.display = "none";
         updateScores();
-        GameAPI.gameStarted();
+        GameKit.start();
         newRound();
       }
 

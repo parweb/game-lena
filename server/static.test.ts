@@ -8,7 +8,7 @@ describe("serveFile", () => {
   test("sert un fichier existant", async () => {
     const response = await serveFile(gamesDir, "_kit/kit.js");
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("GameAPI");
+    expect(await response.text()).toContain("GameKit");
   });
 
   test("répond 404 pour un fichier absent", async () => {

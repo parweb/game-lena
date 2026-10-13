@@ -275,7 +275,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
@@ -536,7 +536,7 @@
           if (starCells[i].row === toR && starCells[i].col === toC) {
             starCells.splice(i, 1);
             starsCollected++;
-            GameAPI.itemCollected("Étoile");
+            GameKit.star("Étoile");
           }
         }
 
@@ -650,7 +650,7 @@
         const isLastLevel = currentLevel >= LEVELS.length - 1;
         const level = LEVELS[currentLevel];
 
-        GameAPI.levelCompleted(currentLevel + 1);
+        GameKit.levelDone(currentLevel + 1);
 
         // Compute stars based on move efficiency
         // Optimal path length for a maze is roughly (rows + cols)
@@ -687,7 +687,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -698,7 +698,7 @@
           if (isLastLevel) {
             // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

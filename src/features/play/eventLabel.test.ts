@@ -11,13 +11,6 @@ describe("eventLabel", () => {
         data: { action: "Paire trouvée" },
       }),
     ).toBe("Paire trouvée");
-    expect(
-      eventLabel({
-        type: "GAME_EVENT",
-        event: "ITEM_COLLECTED",
-        data: { item: "Étoile" },
-      }),
-    ).toBe("Étoile");
   });
 
   test("donne une phrase en français pour chaque événement, jamais son nom technique", () => {

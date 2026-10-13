@@ -487,7 +487,7 @@
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu, comme celle de l'en-tête
       let points = 0;
-      GameKit.onPoints((earned) => {
+      GameKit.onStars((earned) => {
         points += earned;
         updateHUD();
       });
@@ -633,7 +633,7 @@
         points = 0;
         totalErrors = 0;
         buildPiano();
-        GameAPI.gameStarted();
+        GameKit.start();
         loadLevel(currentLevel);
       }
 
@@ -769,7 +769,7 @@
 
         playSuccessSound();
         setStatus("Bravo ! Super !", "success");
-        GameAPI.actionPerformed("Mélodie réussie");
+        GameKit.star("Mélodie réussie");
         updateHUD();
 
         if (currentSequenceIndex >= level.totalSequences) {
@@ -863,7 +863,7 @@
         const level = LEVELS[currentLevel];
         const isLastLevel = currentLevel >= LEVELS.length - 1;
 
-        GameAPI.levelCompleted(currentLevel + 1);
+        GameKit.levelDone(currentLevel + 1);
 
         if (isLastLevel) {
           playWinSound();
@@ -906,7 +906,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          GameAPI.gameCompleted();
+          GameKit.win();
         }
 
         const restartBtn = document.createElement("button");
@@ -919,7 +919,7 @@
             currentLevel = 0;
             points = 0;
             totalErrors = 0;
-            GameAPI.gameStarted();
+            GameKit.start();
           }
           loadLevel(currentLevel);
         };

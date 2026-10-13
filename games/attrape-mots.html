@@ -548,7 +548,7 @@
         lives = MAX_LIVES;
         usedWords = [];
 
-        GameAPI.gameStarted();
+        GameKit.start();
         updateHUD();
         renderLives();
         loadNextWord();
@@ -708,7 +708,7 @@
           totalLettersCaught++;
           updateHUD();
 
-          GameAPI.actionPerformed("Lettre attrapée");
+          GameKit.star("Lettre attrapée");
           showFeedback("+1", "#4caf50");
 
           // Highlight next needed slot
@@ -737,7 +737,7 @@
         wordsCompleted++;
         currentWordIndex++;
 
-        GameAPI.levelCompleted(currentWordIndex);
+        GameKit.levelDone(currentWordIndex);
         showFeedback("Bravo !", "#ffd700");
 
         if (currentWordIndex >= TOTAL_WORDS) {
@@ -758,7 +758,7 @@
         stopSpawning();
         clearFallingLetters();
 
-        GameAPI.gameCompleted();
+        GameKit.win();
 
         // Calculate stars based on remaining lives
         let stars = 1;

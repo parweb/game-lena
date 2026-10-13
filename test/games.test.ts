@@ -6,7 +6,7 @@ import { games, gameFileName } from "../shared/catalog";
 import { STORAGE_KEYS } from "../src/lib/storageKeys";
 import {
   GAME_COMMANDS,
-  MAX_PAID_PER_LEVEL,
+  MAX_STARS_PER_LEVEL,
   gameCommand,
   gamePoints,
 } from "../shared/protocol";
@@ -39,10 +39,18 @@ describe("conventions des jeux", () => {
     expect(offenders(/https?:\/\/(?!www\.w3\.org)/)).toEqual([]);
   });
 
-  test("aucun jeu n'enveloppe ou ne garde ses appels à GameAPI", () => {
-    expect(offenders(/safeGameEvent|typeof GameAPI|window\.GameAPI/)).toEqual(
+  test("chaque jeu parle à l'application par GameKit, sans détour", () => {
+    // L'ancienne API à deux objets (GameAPI et GameKit) n'existe plus, et les
+    // appels au kit sont toujours sûrs : ni enveloppe, ni garde
+    expect(offenders(/\bGameAPI\b/)).toEqual([]);
+    expect(offenders(/safeGameEvent|typeof GameKit|window\.GameKit/)).toEqual(
       [],
     );
+    expect(
+      sources
+        .filter(({ html }) => !html.includes("GameKit.start()"))
+        .map(({ id }) => id),
+    ).toEqual([]);
   });
 
   test("aucun jeu ne recopie les confettis du kit", () => {
@@ -142,7 +150,7 @@ describe("barème dans les jeux", () => {
 
   test("un jeu qui affiche des points affiche ceux de l'application", () => {
     // Une étoile dans la barre de score, ou un nombre de « pts » ou de
-    // « points » : c'est le compte de l'en-tête, reçu par GameKit.onPoints,
+    // « points » : c'est le compte de l'en-tête, reçu par GameKit.onStars,
     // jamais un compte que le jeu tiendrait de son côté
     const showsPoints = sources.filter(
       ({ html }) =>
@@ -153,18 +161,20 @@ describe("barème dans les jeux", () => {
     expect(showsPoints.length).toBeGreaterThan(5);
     expect(
       showsPoints
-        .filter(({ html }) => !html.includes("GameKit.onPoints("))
+        .filter(({ html }) => !html.includes("GameKit.onStars("))
         .map(({ id }) => id),
     ).toEqual([]);
   });
 
   test("mémoire : retourner une carte ne rapporte rien, seule la paire trouvée compte", () => {
-    expect(source("memoire")).not.toContain("itemCollected");
-    expect(source("memoire")).toContain("actionPerformed(");
+    expect(source("memoire").split("GameKit.star(").length).toBe(2);
+    expect(source("memoire")).toContain('GameKit.star("Paire trouvée")');
   });
 
-  test("aucun jeu ne signale une erreur comme une action à payer", () => {
-    expect(offenders(/GameAPI\.\w+\("(?:erreur|mauvaise|fausse)/i)).toEqual([]);
+  test("aucun jeu ne donne une étoile pour une erreur", () => {
+    expect(offenders(/GameKit\.star\("(?:erreur|mauvaise|fausse)/i)).toEqual(
+      [],
+    );
   });
 
   test("falling-cube : toutes les étoiles d'une vague sont payées", () => {
@@ -173,14 +183,11 @@ describe("barème dans les jeux", () => {
       source("falling-cube").match(/const STARS_PER_WAVE = (\d+);/)?.[1],
     );
     expect(stars).toBeGreaterThan(0);
-    expect(stars).toBeLessThanOrEqual(MAX_PAID_PER_LEVEL.ACTION_PERFORMED);
-    expect(source("falling-cube")).not.toContain("itemCollected");
-    expect(source("falling-cube")).not.toContain("levelCompleted");
+    expect(stars).toBeLessThanOrEqual(MAX_STARS_PER_LEVEL);
   });
 
   test("serpent : un fruit mangé est signalé une fois, pas deux", () => {
-    expect(source("serpent")).not.toContain("itemCollected");
-    expect(source("serpent").split("actionPerformed(").length).toBe(2);
+    expect(source("serpent").split("GameKit.star(").length).toBe(2);
   });
 });
 
