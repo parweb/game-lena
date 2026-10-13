@@ -51,6 +51,7 @@
         --kit-rules-bg: rgba(46, 125, 50, 0.08);
         --kit-play-bg: linear-gradient(135deg, #2e7d32, #66bb6a);
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-accent: var(--snake-head);
       }
 
       body {
@@ -159,72 +160,13 @@
         transform: translateY(-50%) scale(0.9);
       }
 
-      /* ===================== ECRAN GAME OVER ===================== */
-      #gameOverScreen {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
+      /* ===================== BILAN ===================== */
 
-      .gameover-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .gameover-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .gameover-panel .message {
-        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-        margin: 10px 0 15px;
-        opacity: 0.85;
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--snake-head);
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
-      .new-record {
+      /* « Nouveau record », dans le bilan */
+      .kit-result-panel .kit-result-note {
         color: #ff6b00;
         font-weight: 700;
-        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-        margin: 5px 0;
+        opacity: 1;
         animation: pulse 1s ease-in-out infinite;
       }
 
@@ -309,34 +251,6 @@
       </div>
     </div>
 
-    <!-- Ecran game over -->
-    <div id="gameOverScreen">
-      <div class="gameover-panel">
-        <h2 id="goTitle">Bien joué !</h2>
-        <p class="message" id="goMessage">Tu as bien joué !</p>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-value" id="goScore">0</div>
-            <div class="stat-label">Étoiles</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="goLength">3</div>
-            <div class="stat-label">Longueur</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="goFruits">0</div>
-            <div class="stat-label">Fruits</div>
-          </div>
-        </div>
-        <p class="new-record" id="goRecord" style="display: none">
-          Nouveau record !
-        </p>
-        <div class="buttons-row">
-          <button class="btn btn-play" onclick="restartGame()">Rejouer</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Canvas confettis -->
     <canvas id="confettiCanvas"></canvas>
 
@@ -387,7 +301,6 @@
       const scoreDisplay = document.getElementById("scoreDisplay");
       const bestDisplay = document.getElementById("bestDisplay");
       const lengthDisplay = document.getElementById("lengthDisplay");
-      const gameOverScreen = document.getElementById("gameOverScreen");
 
       // ===================== LOAD BEST SCORE =====================
       bestScore = GameKit.storage.get("bestPoints", 0);
@@ -420,12 +333,6 @@
           controlsEl.style.display = "grid";
         }
         bestDisplay.textContent = "Meilleur : " + bestScore;
-        GameKit.start();
-        initGame();
-      }
-
-      function restartGame() {
-        gameOverScreen.style.display = "none";
         GameKit.start();
         initGame();
       }
@@ -684,8 +591,8 @@
           bestScore = points;
           GameKit.storage.set("bestPoints", bestScore);
         }
+        updateHUD();
 
-        // Pick title and message
         let title, message;
         if (fruitsEaten >= 5) {
           title = "🏆 Champion ! 🏆";
@@ -699,26 +606,23 @@
             ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
         }
 
-        document.getElementById("goTitle").textContent = title;
-        document.getElementById("goMessage").textContent = message;
-        document.getElementById("goScore").textContent = points;
-        document.getElementById("goLength").textContent = snake.length;
-        document.getElementById("goFruits").textContent = fruitsEaten;
-
-        const recordEl = document.getElementById("goRecord");
-        if (isNewRecord && points > 0) {
-          recordEl.style.display = "block";
-          recordEl.textContent = "Nouveau record : " + bestScore + " !";
-        } else {
-          recordEl.style.display = "none";
-        }
-
-        gameOverScreen.style.display = "flex";
-        updateHUD();
-
-        if (fruitsEaten >= 5) {
-          GameKit.confetti();
-        }
+        // Le serpent s'est cogné : la partie s'arrête là, sans être gagnée. Ses
+        // manches gagnées l'ont été en route, tous les vingt-cinq fruits.
+        GameKit.gameEnd({
+          title: title,
+          message: message,
+          note:
+            isNewRecord && points > 0
+              ? "Nouveau record : " + bestScore + " !"
+              : undefined,
+          stats: [
+            [points, "Étoiles"],
+            [snake.length, "Longueur"],
+            [fruitsEaten, "Fruits"],
+          ],
+          confetti: fruitsEaten >= 5,
+          replay: initGame,
+        });
       }
 
       // ===================== KEYBOARD CONTROLS =====================
