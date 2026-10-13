@@ -12,7 +12,8 @@ bun run check        # toute la vérification, environ deux minutes
 bun run verify       # typage, format et tests
 bun run check-app    # parcours complet de l'application dans Chrome
 bun run check-games  # démarrage, aide et pause de chaque jeu dans Chrome
-bun run check-stars # une manche parfaite de chaque jeu, payée en étoiles
+bun run check-stars  # une manche parfaite de chaque jeu, payée en étoiles
+bun run snapshot     # save puis compare : le rendu n'a pas changé
 bun run previews     # générer les previews manquantes des jeux
 ```
 
