@@ -637,7 +637,6 @@
           }
 
           state.running = true;
-          GameKit.start();
           startHint.classList.add("hidden");
           setCoachMessage("Goooo! Attrape la porte qui pulse.");
           startRound(false);
@@ -701,12 +700,11 @@
           state.isCelebrating = true;
           state.stickers += 1;
           GameKit.storage.set("stickers", state.stickers);
-          GameKit.levelDone(state.round);
+          GameKit.levelDone();
 
           if (state.round % 3 === 0) {
             // La manche se termine, la suivante commence avec la parade suivante
-            GameKit.win();
-            GameKit.start();
+            GameKit.runDone();
           }
 
           setCoachMessage(
@@ -1259,7 +1257,7 @@
           requestAnimationFrame(loop);
         }
 
-        resetBtn.addEventListener("click", resetExperience);
+        resetBtn.addEventListener("click", GameKit.restart);
 
         window.addEventListener("pointermove", onPointerMove, {
           passive: true,
@@ -1283,11 +1281,11 @@
 
         resizeCanvas();
         initFloaters();
-        state.targets = buildTargets(1);
+        // Le kit tient la partie : il l'ouvre, et « Rejouer » la relance
+        GameKit.game({ load: resetExperience });
         setCoachMessage(
           "Super coach: bouge doucement ton doigt sur le trackpad.",
         );
-        updateHud();
 
         requestAnimationFrame(loop);
       })();
