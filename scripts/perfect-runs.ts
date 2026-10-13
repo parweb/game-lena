@@ -400,7 +400,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   labyrinthe: {
     successes: [9, 14],
     levels: 5,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       // Plus court chemin d'une case à une autre, sans passer par la sortie
       const route = (from, to) => {
         const key = (cell) => cell[0] + "," + cell[1];
@@ -431,8 +431,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         for (const target of targets) {
           for (const [row, col] of route([playerRow, playerCol], target) ?? []) movePlayer(row, col);
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     }`,
   },
