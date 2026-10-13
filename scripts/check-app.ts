@@ -325,10 +325,23 @@ async function run(page: Page): Promise<void> {
     expected,
   );
 
+  // L'application dit au jeu ce que chaque événement lui a rapporté
+  await frame.evaluate(() => {
+    const game = window as any;
+    game.pointsRecus = 0;
+    game.GameKit.onPoints((earned: number) => {
+      game.pointsRecus += earned;
+    });
+  });
   await frame.evaluate(() => (window as any).GameAPI.levelCompleted(1));
   await sleep(300);
   expected += EVENT_POINTS.LEVEL_COMPLETED;
   check("niveau terminé", await points(page, "lena"), expected);
+  check(
+    "le jeu reçoit les points crédités",
+    await frame.evaluate(() => (window as any).pointsRecus),
+    EVENT_POINTS.LEVEL_COMPLETED,
+  );
   check(
     "notification de points",
     await page.evaluate(

@@ -7,7 +7,12 @@ import {
 } from "../../lib/sounds";
 import { awardPoints } from "../progress/progress";
 import { eventLabel } from "./eventLabel";
-import { newRun, parseGameMessage, scoreEvent } from "../../../shared/protocol";
+import {
+  gamePoints,
+  newRun,
+  parseGameMessage,
+  scoreEvent,
+} from "../../../shared/protocol";
 
 export function useGameMessages(gameId: string) {
   const selectedUser = useSelectedUser();
@@ -38,6 +43,13 @@ export function useGameMessages(gameId: string) {
       if (points > 0 && user) {
         // Add points with reason
         awardPoints(user.id, points, { reason: eventLabel(message), gameId });
+
+        // Le jeu apprend ce que son événement a rapporté : s'il affiche un
+        // score, c'est celui-là, le même que dans l'en-tête
+        (event.source as Window | null)?.postMessage(
+          gamePoints(points),
+          window.location.origin,
+        );
 
         // Play sound based on event type
         switch (message.event) {

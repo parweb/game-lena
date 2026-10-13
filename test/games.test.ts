@@ -4,7 +4,7 @@ import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import { games, gameFileName } from "../shared/catalog";
 import { STORAGE_KEYS } from "../src/lib/storageKeys";
-import { GAME_COMMANDS, gameCommand } from "../shared/protocol";
+import { GAME_COMMANDS, gameCommand, gamePoints } from "../shared/protocol";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -119,5 +119,10 @@ describe("kit", () => {
     for (const command of GAME_COMMANDS) {
       expect(kit).toContain(`"${command}"`);
     }
+  });
+
+  test("reçoit les points crédités par l'application", async () => {
+    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
+    expect(kit).toContain(`"${gamePoints(0).type}"`);
   });
 });

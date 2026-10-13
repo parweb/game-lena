@@ -18,6 +18,9 @@
  *
  * 3. Écrire l'explication du jeu dans un élément #help : c'est le bouton
  *    « Aide » de l'application qui l'ouvre, et le jeu se met en pause derrière.
+ *
+ * 4. Pour afficher un score en points, afficher ceux que l'application crédite :
+ *    GameKit.onPoints((points) => { score += points; });
  */
 (function () {
   "use strict";
@@ -215,7 +218,21 @@
     }
   });
 
-  // Demandes de l'application (shared/protocol.ts)
+  // ============================================
+  // POINTS CRÉDITÉS PAR L'APPLICATION
+  // ============================================
+  // L'application répond à chaque événement payé par les points qu'il a
+  // rapportés. Un jeu qui affiche un score en points affiche ceux-là : il n'a
+  // pas de barème à lui, et son score monte comme celui de l'en-tête.
+
+  var pointsListeners = [];
+
+  // Appeler `callback(points)` chaque fois que l'application crédite des points
+  function onPoints(callback) {
+    pointsListeners.push(callback);
+  }
+
+  // Messages de l'application (shared/protocol.ts)
   window.addEventListener("message", function (event) {
     if (
       event.source !== window.parent ||
@@ -224,12 +241,14 @@
       return;
     }
     var message = event.data;
-    if (
-      message &&
-      message.type === "GAME_COMMAND" &&
-      message.command === "SHOW_HELP"
-    ) {
+    if (!message) return;
+    if (message.type === "GAME_COMMAND" && message.command === "SHOW_HELP") {
       openHelp();
+    }
+    if (message.type === "GAME_POINTS" && typeof message.points === "number") {
+      pointsListeners.forEach(function (listener) {
+        listener(message.points);
+      });
     }
   });
 
@@ -527,6 +546,7 @@
 
   window.GameKit = {
     help: { open: openHelp, close: closeHelp },
+    onPoints: onPoints,
     confetti: confetti,
     audio: audio,
     storage: storage,

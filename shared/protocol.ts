@@ -44,6 +44,18 @@ export function gameCommand(command: GameCommandName): GameCommand {
   return { type: "GAME_COMMAND", command };
 }
 
+// Réponse du shell à un événement qu'il vient de payer : les points crédités.
+// Un jeu qui affiche un score en points affiche ceux-là (GameKit.onPoints), pas
+// un compte à lui : c'est le même nombre qui monte dans le jeu et dans l'en-tête.
+export interface GamePointsMessage {
+  type: "GAME_POINTS";
+  points: number;
+}
+
+export function gamePoints(points: number): GamePointsMessage {
+  return { type: "GAME_POINTS", points };
+}
+
 // Bonus crédité une seule fois par le shell à l'ouverture d'un jeu
 export const START_BONUS = 5;
 
