@@ -452,4 +452,65 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }
     }`,
   },
+
+  // 25 fruits : chaque fruit, un palier tous les cinq, puis la manche se
+  // termine et une autre commence. L'étoile du jeu affiche les points de
+  // l'application. Le pilote dirige le serpent avant chaque pas, par le plus
+  // court chemin vers le fruit qui évite son corps.
+  serpent: {
+    points: 25 * 2 + 5 * 20 + 50,
+    score: "#scoreDisplay",
+    play: `async ({ until }) => {
+      const MOVES = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+      const steer = () => {
+        const head = snake[0];
+        const body = new Set(snake.map((part) => part.x + "," + part.y));
+        const free = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !body.has(x + "," + y);
+        const seen = new Set([head.x + "," + head.y]);
+        const queue = [];
+        for (const move of MOVES) {
+          if (move.x === -direction.x && move.y === -direction.y) continue;
+          const x = head.x + move.x;
+          const y = head.y + move.y;
+          if (!free(x, y)) continue;
+          seen.add(x + "," + y);
+          queue.push({ x, y, first: move });
+        }
+        let chosen = queue[0]?.first;
+        while (queue.length > 0) {
+          const cell = queue.shift();
+          if (cell.x === fruit.x && cell.y === fruit.y) {
+            chosen = cell.first;
+            break;
+          }
+          for (const move of MOVES) {
+            const x = cell.x + move.x;
+            const y = cell.y + move.y;
+            if (!free(x, y) || seen.has(x + "," + y)) continue;
+            seen.add(x + "," + y);
+            queue.push({ x, y, first: cell.first });
+          }
+        }
+        if (chosen) nextDirection = chosen;
+      };
+      const step = tick;
+      tick = () => {
+        steer();
+        step();
+      };
+      initGame();
+      waitingForPlayer = false;
+      await until(() => fruitsEaten >= 25 || !gameRunning, "25 fruits mangés", 600000);
+      clearInterval(gameLoop);
+      gameOver();
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        // Droit dans le mur, sans croiser le fruit
+        if (fruit.y === snake[0].y) nextDirection = { x: 0, y: 1 };
+        waitingForPlayer = false;
+        await until(() => !gameRunning, "fin de partie", 600000);
+      }`,
+    },
+  },
 };

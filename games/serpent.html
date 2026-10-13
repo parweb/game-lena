@@ -284,7 +284,7 @@
     <!-- HUD -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">🍎</span>
+        <span class="hud-icon">⭐</span>
         <span id="scoreDisplay">0</span>
       </div>
       <div class="hud-best" id="bestDisplay">Meilleur : 0</div>
@@ -317,7 +317,7 @@
         <div class="stats-row">
           <div class="stat">
             <div class="stat-value" id="goScore">0</div>
-            <div class="stat-label">Score</div>
+            <div class="stat-label">Points</div>
           </div>
           <div class="stat">
             <div class="stat-value" id="goLength">3</div>
@@ -364,14 +364,19 @@
       let nextDirection = { x: 1, y: 0 };
       let fruit = null;
       let fruitEmoji = "🍎";
-      let score = 0;
+      // Points crédités par l'application depuis le début de la partie : c'est
+      // ce qu'affiche l'étoile du jeu, et ce que retient le record
+      let points = 0;
+      GameKit.onPoints((earned) => {
+        points += earned;
+        updateHUD();
+      });
       let fruitsEaten = 0;
       let bestScore = 0;
       let speed = INITIAL_SPEED;
       let gameLoop = null;
       let gameRunning = false;
-      let gameCompletedSent = false;
-      let levelReached = 0;
+      let fruitsInRun = 0;
 
       // ===================== DOM ELEMENTS =====================
       const hudEl = document.getElementById("hud");
@@ -385,7 +390,7 @@
       const gameOverScreen = document.getElementById("gameOverScreen");
 
       // ===================== LOAD BEST SCORE =====================
-      bestScore = GameKit.storage.get("bestScore", 0);
+      bestScore = GameKit.storage.get("bestPoints", 0);
 
       // ===================== CANVAS SIZING =====================
       function sizeCanvas() {
@@ -429,11 +434,10 @@
         sizeCanvas();
 
         // Reset state
-        score = 0;
+        points = 0;
         fruitsEaten = 0;
+        fruitsInRun = 0;
         speed = INITIAL_SPEED;
-        gameCompletedSent = false;
-        levelReached = 0;
         direction = { x: 1, y: 0 };
         nextDirection = { x: 1, y: 0 };
 
@@ -520,22 +524,21 @@
         // Check fruit
         if (newHead.x === fruit.x && newHead.y === fruit.y) {
           // Ate a fruit - don't remove tail
-          score += 10;
           fruitsEaten++;
+          fruitsInRun++;
 
-          GameAPI.itemCollected("Fruit mangé");
+          GameAPI.actionPerformed("Fruit mangé");
 
-          // Level milestones
-          const newLevel = Math.floor(fruitsEaten / 5);
-          if (newLevel > levelReached) {
-            levelReached = newLevel;
-            GameAPI.levelCompleted(levelReached);
-          }
-
-          // Game completed at score >= 50
-          if (score >= 50 && !gameCompletedSent) {
-            gameCompletedSent = true;
-            GameAPI.gameCompleted();
+          // Un palier tous les cinq fruits. Au cinquième palier la manche se
+          // termine et une autre commence : le serpent continue, et ses fruits
+          // continuent de rapporter.
+          if (fruitsInRun % 5 === 0) {
+            GameAPI.levelCompleted(fruitsInRun / 5);
+            if (fruitsInRun === 25) {
+              fruitsInRun = 0;
+              GameAPI.gameCompleted();
+              GameAPI.gameStarted();
+            }
           }
 
           // Speed up
@@ -663,7 +666,7 @@
 
       // ===================== HUD =====================
       function updateHUD() {
-        scoreDisplay.textContent = score;
+        scoreDisplay.textContent = points;
         lengthDisplay.textContent = snake.length;
         bestDisplay.textContent = "Meilleur : " + bestScore;
       }
@@ -676,18 +679,18 @@
           gameLoop = null;
         }
 
-        const isNewRecord = score > bestScore;
+        const isNewRecord = points > bestScore;
         if (isNewRecord) {
-          bestScore = score;
-          GameKit.storage.set("bestScore", bestScore);
+          bestScore = points;
+          GameKit.storage.set("bestPoints", bestScore);
         }
 
         // Pick title and message
         let title, message;
-        if (score >= 50) {
+        if (fruitsEaten >= 5) {
           title = "🏆 Champion ! 🏆";
           message = "Incroyable, tu as mangé " + fruitsEaten + " fruits !";
-        } else if (score >= 30) {
+        } else if (fruitsEaten >= 3) {
           title = "🎉 Super ! 🎉";
           message = "Encore un peu et tu deviens champion !";
         } else {
@@ -698,12 +701,12 @@
 
         document.getElementById("goTitle").textContent = title;
         document.getElementById("goMessage").textContent = message;
-        document.getElementById("goScore").textContent = score;
+        document.getElementById("goScore").textContent = points;
         document.getElementById("goLength").textContent = snake.length;
         document.getElementById("goFruits").textContent = fruitsEaten;
 
         const recordEl = document.getElementById("goRecord");
-        if (isNewRecord && score > 0) {
+        if (isNewRecord && points > 0) {
           recordEl.style.display = "block";
           recordEl.textContent = "Nouveau record : " + bestScore + " !";
         } else {
@@ -713,7 +716,7 @@
         gameOverScreen.style.display = "flex";
         updateHUD();
 
-        if (score >= 50) {
+        if (fruitsEaten >= 5) {
           GameKit.confetti();
         }
       }

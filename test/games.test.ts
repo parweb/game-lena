@@ -161,8 +161,8 @@ describe("barème dans les jeux", () => {
   });
 
   test("serpent : un fruit mangé est signalé une fois, pas deux", () => {
-    expect(source("serpent")).not.toContain("actionPerformed");
-    expect(source("serpent")).toContain("itemCollected(");
+    expect(source("serpent")).not.toContain("itemCollected");
+    expect(source("serpent").split("actionPerformed(").length).toBe(2);
   });
 });
 
