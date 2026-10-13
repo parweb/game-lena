@@ -151,6 +151,8 @@ interface Result {
   counts: Partial<Record<GameEventName, number>>;
   points: number;
   shown?: string;
+  // Le jeu a un bouton « Rejouer » en fin de manche, et il a été essayé
+  replayed: boolean;
   seconds: number;
 }
 
@@ -230,24 +232,25 @@ async function checkPoints(
   // Rejouer ouvre une nouvelle manche : le bouton de fin de partie, s'il y en
   // a un, la signale à l'application. On prend celui qu'un doigt atteindrait,
   // pas un bouton resté dessous (« manche suivante » du morpion, par exemple).
-  const before = bank.paid.length;
-  const replayed = await page.evaluate(() => {
-    const button = Array.from(document.querySelectorAll("button")).find(
-      (candidate) => {
-        if (!/rejouer|recommencer/i.test(candidate.innerText)) return false;
-        const rect = candidate.getBoundingClientRect();
-        if (rect.width === 0) return false;
-        const top = document.elementFromPoint(
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-        );
-        return top !== null && candidate.contains(top);
-      },
-    );
-    button?.click();
-    return Boolean(button);
-  });
-  if (replayed) {
+  const tryReplay = async (): Promise<boolean> => {
+    const before = bank.paid.length;
+    const pressed = await page.evaluate(() => {
+      const button = Array.from(document.querySelectorAll("button")).find(
+        (candidate) => {
+          if (!/rejouer|recommencer/i.test(candidate.innerText)) return false;
+          const rect = candidate.getBoundingClientRect();
+          if (rect.width === 0) return false;
+          const top = document.elementFromPoint(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2,
+          );
+          return top !== null && candidate.contains(top);
+        },
+      );
+      button?.click();
+      return Boolean(button);
+    });
+    if (!pressed) return false;
     // Un jeu peut attendre le premier geste pour repartir : on le fait
     await page.mouse.move(640, 360);
     await page.mouse.move(660, 380);
@@ -257,7 +260,9 @@ async function checkPoints(
     ) {
       problems.push("« Rejouer » ne signale pas de nouvelle manche");
     }
-  }
+    return true;
+  };
+  let replayed = await tryReplay();
 
   // Mal jouée, la manche ne rapporte rien : seule la réussite est payée
   if (perfect.poor) {
@@ -295,6 +300,9 @@ async function checkPoints(
     }
   }
 
+  // Un jeu sans fin n'a son bouton « Rejouer » qu'après une défaite
+  if (!replayed && perfect.poor) replayed = await tryReplay();
+
   page.off("pageerror", onError);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${base}/manifest.json`);
@@ -304,6 +312,7 @@ async function checkPoints(
     counts,
     points,
     shown,
+    replayed,
     seconds: (Date.now() - started) / 1000,
   };
 }
@@ -335,6 +344,7 @@ try {
             problems: [`vérification interrompue : ${error}`],
             counts: {},
             points: 0,
+            replayed: false,
             seconds: 0,
           })),
         );
@@ -350,12 +360,12 @@ results.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 const pad = (text: string | number, width: number) =>
   String(text).padEnd(width);
 console.log(
-  `${pad("", 2)} ${pad("jeu", 18)} ${pad("actions", 8)} ${pad("objets", 7)} ${pad("niveaux", 8)} ${pad("succès", 7)} ${pad("points", 7)} ${pad("s", 5)}`,
+  `${pad("", 2)} ${pad("jeu", 18)} ${pad("actions", 8)} ${pad("objets", 7)} ${pad("niveaux", 8)} ${pad("succès", 7)} ${pad("points", 7)} ${pad("rejouer", 8)} ${pad("s", 5)}`,
 );
 for (const result of results) {
   const { counts } = result;
   console.log(
-    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 8)} ${pad(counts.ITEM_COLLECTED ?? 0, 7)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(counts.ACHIEVEMENT_UNLOCKED ?? 0, 7)} ${pad(result.points, 7)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
+    `${result.problems.length === 0 ? "✅" : "❌"} ${pad(result.id, 18)} ${pad(counts.ACTION_PERFORMED ?? 0, 8)} ${pad(counts.ITEM_COLLECTED ?? 0, 7)} ${pad(counts.LEVEL_COMPLETED ?? 0, 8)} ${pad(counts.ACHIEVEMENT_UNLOCKED ?? 0, 7)} ${pad(result.points, 7)} ${pad(result.replayed ? "oui" : "—", 8)} ${pad(result.seconds.toFixed(1), 5)}${result.problems.length ? "  " + result.problems.join(" ; ") : ""}`,
   );
 }
 const failures = results.filter((result) => result.problems.length > 0).length;

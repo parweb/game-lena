@@ -14,14 +14,7 @@
 // CHECK_PROFILE=1 affiche où passe le temps de chaque vérification.
 import type { Browser, Device, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
-import {
-  EVENT_POINTS,
-  gameCommand,
-  gamePoints,
-  newRun,
-  parseGameMessage,
-  scoreEvent,
-} from "../shared/protocol";
+import { gameCommand, gamePoints } from "../shared/protocol";
 import {
   TABLET,
   TABLET_PORTRAIT,
@@ -33,37 +26,6 @@ import {
 } from "./lib/browser";
 
 const PORT = Number(process.env.CHECK_PORT) || 10197;
-
-// Exécute du code dans le jeu (ses variables globales sont accessibles) et retourne
-// les événements envoyés à l'application pendant ce temps
-async function eventsAfter(page: Page, code: string): Promise<string[]> {
-  await page.evaluate(() => {
-    (window as any).__gameEvents.length = 0;
-  });
-  await page.evaluate(code);
-  await sleep(150);
-  return page.evaluate(() => [...(window as any).__gameEvents]);
-}
-
-const count = (events: string[], name: string) =>
-  events.filter((event) => event === name).length;
-
-// Un événement de réussite ne part que si le joueur a réussi
-async function passOrFail(
-  page: Page,
-  failing: string,
-  passing: string,
-  event: string,
-): Promise<string[]> {
-  const problems: string[] = [];
-  if ((await eventsAfter(page, failing)).includes(event)) {
-    problems.push(`${event} envoyé sans bonnes réponses`);
-  }
-  if (!(await eventsAfter(page, passing)).includes(event)) {
-    problems.push(`${event} non envoyé malgré de bonnes réponses`);
-  }
-  return problems;
-}
 
 // Un jeu de taille fixe tient dans une petite fenêtre, et un pointeur placé au
 // centre de son canvas à l'écran correspond bien au centre du canvas
@@ -225,49 +187,20 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
   return problems;
 }
 
-// Vérifications propres à un jeu : chacune retourne la liste de ses problèmes
+// Vérifications propres à un jeu : chacune retourne la liste de ses problèmes.
+// Ce qui touche aux points (manche parfaite, manche ratée, score affiché,
+// « Rejouer ») est vérifié pour tous les jeux par check-points : il ne reste
+// ici que ce qui est particulier à un jeu.
 const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   "falling-cube": async (page) => {
     const problems: string[] = [];
-    const lost = await eventsAfter(page, "gameOver()");
-    if (lost.includes("GAME_COMPLETED")) {
-      problems.push("perdre signale une victoire");
-    }
-    // Deux vagues de 15 étoiles : au barème de l'application, chaque étoile est
-    // payée et chaque vague terminée aussi. Les points ne s'arrêtent jamais.
-    const waves = await eventsAfter(
-      page,
-      "restart(); for (let i = 0; i < 2 * STARS_PER_WAVE; i++) catchStar();",
-    );
-    let run = newRun();
-    let paid = 0;
-    for (const event of waves) {
-      const scored = scoreEvent(
-        run,
-        parseGameMessage({ type: "GAME_EVENT", event })!,
-      );
-      run = scored.run;
-      paid += scored.points;
-    }
-    const expected =
-      2 * (15 * EVENT_POINTS.ACTION_PERFORMED + EVENT_POINTS.GAME_COMPLETED);
-    if (paid !== expected) {
-      problems.push(`deux vagues paient ${paid} points au lieu de ${expected}`);
-    }
-    // Le score affiché est celui que l'application crédite, rien d'autre
+    // Le record suit le score pendant la partie, et il est enregistré aussitôt
     await page.evaluate("restart()");
     await page.evaluate(
       (message) => window.postMessage(message, location.origin),
       gamePoints(12),
     );
     await sleep(100);
-    const shown = await page.evaluate(
-      () => document.getElementById("score")!.textContent,
-    );
-    if (shown !== "⭐ 12") {
-      problems.push(`score affiché « ${shown} » après 12 points crédités`);
-    }
-    // Le record suit le score pendant la partie, et il est enregistré aussitôt
     const record = await page.evaluate(() => ({
       shown: document.getElementById("highScore")!.textContent,
       saved: (window as any).GameKit.storage.get("bestPoints", 0) as number,
@@ -298,14 +231,10 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return problems;
   },
 
-  // Serpent : il attend le premier geste pour partir, et rejouer après une
-  // défaite ouvre une nouvelle manche
+  // Serpent : il attend le premier geste pour partir, dessiné sur son plateau
   serpent: async (page) => {
     const problems: string[] = [];
-    const restarted = await eventsAfter(page, "restartGame()");
-    if (!restarted.includes("GAME_STARTED")) {
-      problems.push("nouvelle manche non signalée en rejouant");
-    }
+    await page.evaluate("restartGame()");
     const head = () => page.evaluate("snake[0].x + ',' + snake[0].y");
     const drawn = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>("#gameCanvas")!;
@@ -327,11 +256,6 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     }
     return problems;
   },
-  // Simon : rejouer après une défaite ouvre une nouvelle manche
-  simon: async (page) =>
-    (await eventsAfter(page, "restartGame()")).includes("GAME_STARTED")
-      ? []
-      : ["nouvelle manche non signalée en rejouant"],
 
   // Dessin par points : l'erreur sur un mauvais point s'efface
   "dessin-points": async (page) => {
@@ -341,26 +265,6 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
       "dotElements[dotElements.length - 1].classList.contains('wrong')",
     );
     return stuck ? ["le point reste marqué en erreur"] : [];
-  },
-
-  // Morpion : la cinquième victoire affiche le bilan, « Recommencer » remet à zéro
-  morpion: async (page) => {
-    const problems: string[] = [];
-    await page.evaluate("playerScore = 4; onPlayerWin([0, 1, 2]);");
-    await sleep(1500);
-    const shown = await page.evaluate(
-      "getComputedStyle(document.getElementById('resultOverlay')).display !== 'none'",
-    );
-    if (!shown) problems.push("bilan non affiché à la cinquième victoire");
-    const restarted = await eventsAfter(page, "resetAll()");
-    const reset = await page.evaluate(
-      "playerScore === 0 && getComputedStyle(document.getElementById('resultOverlay')).display === 'none'",
-    );
-    if (!reset) problems.push("« Recommencer » ne remet pas les scores à zéro");
-    if (!restarted.includes("GAME_STARTED")) {
-      problems.push("nouvelle manche non signalée");
-    }
-    return problems;
   },
 
   // Attrape-mots : le mot à former est affiché
@@ -386,45 +290,8 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return visible ? [] : ["grille invisible après « Rejouer »"];
   },
 
-  // Koala : chaque mot est un niveau, et le cinquième termine une manche
-  "koala-biquette": async (page) => {
-    const events = await eventsAfter(
-      page,
-      "for (let i = 0; i < 5; i++) celebrateWin();",
-    );
-    const levels = count(events, "LEVEL_COMPLETED");
-    const completed = count(events, "GAME_COMPLETED");
-    const problems =
-      levels === 5 && completed === 1
-        ? []
-        : [`5 mots → ${levels} niveaux et ${completed} fin de manche`];
-    problems.push(...(await fitsSmallWindow(page)));
-    return problems;
-  },
-
-  // Quiz, suites, tri : niveau et victoire ne sont signalés qu'avec au moins
-  // la moitié de bonnes réponses
-  "quiz-animaux": (page) =>
-    passOrFail(
-      page,
-      "correctCount = 0; showResults();",
-      "correctCount = 8; showResults();",
-      "GAME_COMPLETED",
-    ),
-  "suite-logique": (page) =>
-    passOrFail(
-      page,
-      "totalCorrect = 0; totalQuestions = 24; endGame();",
-      "totalCorrect = 20; totalQuestions = 24; endGame();",
-      "GAME_COMPLETED",
-    ),
-  "tri-selectif": (page) =>
-    passOrFail(
-      page,
-      "correctCount = 0; onLevelComplete();",
-      "correctCount = currentObjects.length; onLevelComplete();",
-      "LEVEL_COMPLETED",
-    ),
+  // Koala : jeu de taille fixe
+  "koala-biquette": (page) => fitsSmallWindow(page),
 };
 
 const flags = process.argv.slice(2).filter((arg) => arg.startsWith("--"));

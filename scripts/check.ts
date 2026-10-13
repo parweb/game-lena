@@ -3,8 +3,8 @@
 //   bun run check
 //
 // Typage, format et tests d'abord (2 s) : inutile de lancer Chrome s'ils échouent.
-// Puis les jeux dans leurs trois modes et le parcours de l'application dans les
-// siens, l'un après l'autre : lancés ensemble, plusieurs Chrome se gênent, tout
+// Puis les jeux dans leurs trois modes, leurs points, et le parcours de
+// l'application dans ses modes, l'un après l'autre : lancés ensemble, plusieurs Chrome se gênent, tout
 // ralentit et des vérifications échouent à tort (mesuré : 146 s et 4 faux
 // échecs en parallèle, contre 2 minutes à la suite). Chaque étape affiche sa
 // durée ; seul le détail d'une étape qui échoue est affiché.
@@ -25,6 +25,11 @@ const BROWSER_STEPS: Step[] = [
     name: "jeux (bureau, tablette, portrait)",
     command: ["bun", "scripts/check-games.ts", "--all"],
     port: 10297,
+  },
+  {
+    name: "points (une manche parfaite et une manche ratée par jeu)",
+    command: ["bun", "scripts/check-points.ts"],
+    port: 10295,
   },
   {
     name: "application",
