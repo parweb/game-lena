@@ -9,7 +9,7 @@
 //   - « Rejouer » ouvre une nouvelle manche : l'application repart de zéro ;
 //   - la même manche mal jouée ne rapporte rien.
 //
-//   bun run check-points [ids de jeux...]
+//   bun run check-stars [ids de jeux...]
 import type { Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import {

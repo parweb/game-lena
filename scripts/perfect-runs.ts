@@ -1,7 +1,7 @@
 // @ts-nocheck — les pilotes lisent et modifient les variables des jeux par
 // leur nom (LEVELS, lockBoard, loadLevel…), que TypeScript ne connaît pas. Ce
 // sont de vraies fonctions, formatées et relues à l'import ; ce qu'elles font
-// est vérifié en les exécutant, à chaque `bun run check-points`.
+// est vérifié en les exécutant, à chaque `bun run check-stars`.
 //
 // Une manche parfaite de chaque jeu, jouée par son code.
 //

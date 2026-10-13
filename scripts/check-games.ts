@@ -189,7 +189,7 @@ async function checkHelp(page: Page, realTap: boolean): Promise<string[]> {
 
 // Vérifications propres à un jeu : chacune retourne la liste de ses problèmes.
 // Ce qui touche aux étoiles (manche parfaite, manche ratée, score affiché,
-// « Rejouer ») est vérifié pour tous les jeux par check-points : il ne reste
+// « Rejouer ») est vérifié pour tous les jeux par check-stars : il ne reste
 // ici que ce qui est particulier à un jeu.
 const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
   "falling-cube": async (page) => {

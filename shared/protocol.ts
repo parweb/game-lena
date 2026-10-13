@@ -91,7 +91,7 @@ export const EVENT_STARS: Record<GameEventName, number> = {
 // Ces plafonds ne règlent pas ce que rapporte un jeu : ils arrêtent un jeu qui
 // s'emballerait (une étoile à chaque image, par exemple). Ils sont assez hauts
 // pour qu'aucune partie normale ne les atteigne : tout ce qu'un jeu signale
-// doit être payé, et check-points le vérifie en jouant chaque jeu. Un plafond
+// doit être payé, et check-stars le vérifie en jouant chaque jeu. Un plafond
 // atteint en jouant, ce sont des étoiles qui s'arrêtent sans explication.
 
 // Réussites payées dans un niveau, au plus

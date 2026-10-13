@@ -159,7 +159,7 @@ Le barème est dans `shared/protocol.ts`, avec deux garde-fous qui arrêtent un 
 
 ### Vérifier les étoiles d'un jeu
 
-Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pilote qui joue une manche entière par le code du jeu, sans une erreur. `bun run check-points` le lance en temps accéléré (trois niveaux de Mémoire en une seconde), paie ses événements au vrai barème et vérifie que :
+Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pilote qui joue une manche entière par le code du jeu, sans une erreur. `bun run check-stars` le lance en temps accéléré (trois niveaux de Mémoire en une seconde), paie ses événements au vrai barème et vérifie que :
 
 - tout ce que le jeu signale est payé : aucun garde-fou n'est atteint ;
 - la manche se termine par une victoire payée ;
@@ -294,6 +294,6 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 
 `bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, encaisse au clavier les touches qu'un jeu peut écouter (aucune erreur, et plus rien n'atteint le jeu derrière le bilan), ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
 
-`bun run check-points` joue une manche parfaite de chaque jeu, et une jouée autrement (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
+`bun run check-stars` joue une manche parfaite de chaque jeu, et une jouée autrement (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
 
 Avant de toucher au kit ou au gabarit, `bun run snapshot save avant --games` puis, après, `bun run snapshot compare avant --games` : la comparaison relève les styles calculés de chaque élément de chaque jeu et dit si le rendu a changé.

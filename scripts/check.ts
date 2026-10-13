@@ -27,8 +27,8 @@ const BROWSER_STEPS: Step[] = [
     port: 10297,
   },
   {
-    name: "points (une manche parfaite et une manche ratée par jeu)",
-    command: ["bun", "scripts/check-points.ts"],
+    name: "étoiles (une manche parfaite et une manche ratée par jeu)",
+    command: ["bun", "scripts/check-stars.ts"],
     port: 10295,
   },
   {

@@ -126,15 +126,15 @@ Les jeux et les fichiers statiques sont servis depuis ce cache d'abord : après 
 
 ## Vérifier un changement
 
-| Commande               | Ce qu'elle vérifie                                                                                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run check`        | `verify`, les jeux dans leurs trois modes, leurs étoiles et l'application dans les siens : deux minutes                                                                |
-| `bun run verify`       | Typage, format, tests unitaires                                                                                                                                        |
-| `bun run check-app`    | Le parcours de l'application dans Chrome, étape par étape (une étape interrompue n'arrête pas les suivantes), y compris la reprise de données d'une version précédente |
-| `bun run check-games`  | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, utilise le kit ; `--all` pour les trois modes                                                             |
-| `bun run check-points` | Une manche parfaite de chaque jeu, et une jouée autrement, payées au vrai barème                                                                                       |
-| `bun run snapshot`     | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                                                                                      |
-| `bun run previews`     | Génère les previews manquantes                                                                                                                                         |
+| Commande              | Ce qu'elle vérifie                                                                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run check`       | `verify`, les jeux dans leurs trois modes, leurs étoiles et l'application dans les siens : deux minutes                                                                |
+| `bun run verify`      | Typage, format, tests unitaires                                                                                                                                        |
+| `bun run check-app`   | Le parcours de l'application dans Chrome, étape par étape (une étape interrompue n'arrête pas les suivantes), y compris la reprise de données d'une version précédente |
+| `bun run check-games` | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, utilise le kit ; `--all` pour les trois modes                                                             |
+| `bun run check-stars` | Une manche parfaite de chaque jeu, et une jouée autrement, payées au vrai barème                                                                                       |
+| `bun run snapshot`    | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                                                                                      |
+| `bun run previews`    | Génère les previews manquantes                                                                                                                                         |
 
 Toutes sauf `verify` lancent leur propre serveur et demandent Chrome (`CHROME_PATH` pour un autre emplacement). `CHECK_PROFILE=1` affiche où passe le temps d'une vérification de jeu : c'est en le lisant que la vérification des jeux est passée de 282 à 28 secondes.
 

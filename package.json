@@ -14,7 +14,7 @@
     "check-app": "bun scripts/check-app.ts",
     "check": "bun scripts/check.ts",
     "check-games": "bun scripts/check-games.ts",
-    "check-points": "bun scripts/check-points.ts",
+    "check-stars": "bun scripts/check-stars.ts",
     "snapshot": "bun scripts/snapshot.ts"
   },
   "dependencies": {
