@@ -518,6 +518,25 @@ async function run(page: Page): Promise<void> {
     !helpClosed.open && !helpClosed.paused,
     true,
   );
+  // Au clavier : le bouton d'aide est dans l'application, mais c'est l'aide
+  // qui reçoit Échap, et le jeu qui garde ensuite les touches
+  if (!tablet) {
+    await press('button[aria-label="Aide"]');
+    await frame.waitForSelector("#help.open");
+    await page.keyboard.press("Escape");
+    await sleep(300);
+    const afterEscape = await helpState();
+    check(
+      "Échap referme l'aide ouverte depuis l'en-tête",
+      !afterEscape.open && !afterEscape.paused,
+      true,
+    );
+    check(
+      "le clavier est au jeu après l'aide",
+      await frame.evaluate(() => document.hasFocus()),
+      true,
+    );
+  }
   // Tout l'en-tête tient dans la largeur de l'écran, aucun bouton n'en sort
   const headerFits = () =>
     page.evaluate(() => {

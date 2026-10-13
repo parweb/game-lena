@@ -210,6 +210,12 @@
     if (!help || help.classList.contains("open")) return;
     pauseGame();
     help.classList.add("open");
+    // Le bouton « Aide » est dans l'application, et le clavier avec lui : l'aide
+    // le prend, pour qu'Échap et Entrée la referment et que le jeu ait ensuite
+    // les touches
+    var button = help.querySelector("button");
+    window.focus();
+    if (button) button.focus({ preventScroll: true });
   }
 
   function closeHelp() {
