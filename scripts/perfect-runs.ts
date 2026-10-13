@@ -281,4 +281,25 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Dix séquences de plus en plus longues, un palier à cinq et à dix, la
+  // victoire. L'étoile du jeu affiche les points de l'application
+  simon: {
+    points: 10 * 2 + 2 * 20 + 50,
+    score: "#scoreLabel",
+    play: `async ({ until }) => {
+      for (let round = 1; round <= MAX_SEQUENCE; round++) {
+        await until(() => isPlayerTurn && sequence.length === round, "tour " + round);
+        for (const color of [...sequence]) playerPress(color);
+      }
+      await until(() => getComputedStyle(resultOverlay).display !== "none", "résultat");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        await until(() => isPlayerTurn, "tour du joueur");
+        playerPress(COLORS.find((color) => color !== sequence[0]));
+        await until(() => getComputedStyle(resultOverlay).display !== "none", "résultat");
+      }`,
+    },
+  },
 };
