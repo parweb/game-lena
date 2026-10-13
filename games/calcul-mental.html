@@ -743,7 +743,7 @@
           <strong id="hudLevel">1</strong>
         </div>
         <div class="hudItem">
-          <small>Points</small>
+          <small>Étoiles</small>
           <strong id="hudScore">0</strong>
         </div>
         <div class="hudItem">
@@ -1195,10 +1195,7 @@
         // === Fin de niveau ===
         function completeLevel() {
           playLevelSound();
-          // Un niveau n'est réussi qu'avec au moins la moitié de bonnes réponses
-          if (state.levelCorrect * 2 >= QUESTIONS_PER_LEVEL) {
-            GameKit.levelDone(state.level);
-          }
+          GameKit.levelDone(state.level);
 
           // Calculer les etoiles (sur 3)
           const ratio = state.levelCorrect / QUESTIONS_PER_LEVEL;
@@ -1246,16 +1243,13 @@
             " / " +
             TOTAL_LEVELS * QUESTIONS_PER_LEVEL +
             " bonnes réponses · ⭐ " +
-            state.points +
-            " points";
+            state.points;
         }
 
         // === Fin de jeu ===
         function showGameComplete() {
           playVictorySound();
-          if (state.correctAnswers * 2 >= TOTAL_LEVELS * QUESTIONS_PER_LEVEL) {
-            GameKit.win();
-          }
+          GameKit.win();
 
           const ratio =
             state.correctAnswers / (TOTAL_LEVELS * QUESTIONS_PER_LEVEL);
