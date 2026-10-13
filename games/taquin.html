@@ -362,6 +362,17 @@
 
         // Start timer
         startTimer();
+
+        // Les pièces déjà à leur place après le mélange ne seront pas payées
+        placedOnce = new Set();
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            const num = board[r][c];
+            if (num === 0) continue;
+            const correct = getCorrectPos(num);
+            if (correct.r === r && correct.c === c) placedOnce.add(num);
+          }
+        }
       }
 
       // ===================== CALCUL TAILLE DES PIECES =====================
@@ -447,6 +458,9 @@
       }
 
       // ===================== CLIC SUR UNE PIECE =====================
+      // Pièces déjà mises à leur place dans ce niveau : chacune ne compte qu'une fois
+      let placedOnce = new Set();
+
       function onTileClick(num) {
         if (isAnimating) return;
 
@@ -486,7 +500,18 @@
 
         moveCount++;
         updateHUD();
-        GameAPI.actionPerformed("Pièce déplacée");
+        // Ce qui compte, c'est une pièce amenée à sa place, la première fois
+        // dans ce niveau. Un simple déplacement n'est pas une réussite : payé,
+        // il suffisait de faire aller et venir une pièce.
+        const correct = getCorrectPos(num);
+        if (
+          newRow === correct.r &&
+          newCol === correct.c &&
+          !placedOnce.has(num)
+        ) {
+          placedOnce.add(num);
+          GameAPI.actionPerformed("Pièce à sa place");
+        }
 
         setTimeout(() => {
           isAnimating = false;
@@ -613,7 +638,9 @@
         restartBtn.onclick = () => {
           levelOverlay.style.display = "none";
           if (isLastLevel) {
+            // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
+            GameAPI.gameStarted();
           }
           loadLevel(currentLevel);
         };

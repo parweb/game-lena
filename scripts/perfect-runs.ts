@@ -416,4 +416,40 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }
     }`,
   },
+
+  // Trois puzzles : chaque pièce amenée à sa place (une fois par niveau),
+  // chaque puzzle résolu, la victoire. Le nombre de pièces à placer dépend du
+  // mélange. Le pilote refait le mélange en notant le chemin de la case vide,
+  // puis le remonte.
+  taquin: {
+    points: [3 * 20 + 50 + 20 * 2, 3 * 20 + 50 + 38 * 2],
+    play: `async ({ until }) => {
+      let trail = [];
+      shuffleBoard = (moves) => {
+        trail = [[emptyRow, emptyCol]];
+        for (let move = 0; move < moves; move++) {
+          const around = [[emptyRow - 1, emptyCol], [emptyRow + 1, emptyCol], [emptyRow, emptyCol - 1], [emptyRow, emptyCol + 1]]
+            .filter(([row, col]) => row >= 0 && row < gridSize && col >= 0 && col < gridSize);
+          const [row, col] = around[Math.floor(Math.random() * around.length)];
+          board[emptyRow][emptyCol] = board[row][col];
+          board[row][col] = 0;
+          emptyRow = row;
+          emptyCol = col;
+          trail.push([row, col]);
+        }
+      };
+      for (let level = 0; level < LEVELS.length; level++) {
+        if (level === 0) loadLevel(0);
+        await until(() => currentLevel === level && gridSize === LEVELS[level].size && moveCount === 0, "puzzle " + (level + 1));
+        for (const [row, col] of trail.slice(0, -1).reverse()) {
+          await until(() => !isAnimating, "pièce posée");
+          // Le mélange a pu repasser par la solution : on s'y arrête
+          if (isSolved()) break;
+          onTileClick(board[row][col]);
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+  },
 };
