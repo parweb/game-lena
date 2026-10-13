@@ -865,6 +865,8 @@
             totalErrors = 0;
             usedWords.clear();
             updateHUD();
+            // Rejouer après la victoire : une nouvelle manche
+            GameAPI.gameStarted();
             nextWord();
           };
           buttonsEl.appendChild(restartBtn);

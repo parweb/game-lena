@@ -80,4 +80,18 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }
     }`,
   },
+
+  // Cinq mots : chaque bonne lettre, chaque mot, la victoire. Le nombre de
+  // lettres différentes dépend des mots tirés
+  pendu: {
+    points: [5 * 3 * 2 + 5 * 20 + 50, 5 * 12 * 2 + 5 * 20 + 50],
+    play: `async ({ until }) => {
+      for (let word = 1; word <= WORDS_TO_WIN; word++) {
+        await until(() => !roundOver && guessedLetters.size === 0, "mot " + word);
+        for (const letter of new Set(currentWord)) guessLetter(letter);
+        await until(() => getComputedStyle(messageOverlay).display !== "none", "message du mot");
+        if (word < WORDS_TO_WIN) document.querySelector("#msgButtons button").click();
+      }
+    }`,
+  },
 };
