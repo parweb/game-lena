@@ -563,4 +563,42 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Trois niveaux de huit suites : chaque bonne réponse, une série toutes les
+  // trois d'affilée, chaque niveau, la victoire. Le jeu affiche les points de
+  // l'application
+  "suite-logique": {
+    points: 24 * 2 + 8 * 10 + 3 * 20 + 50,
+    score: "#score-badge",
+    play: `async ({ until }) => {
+      for (let level = 1; level <= 3; level++) {
+        await until(() => currentLevel === level && currentQuestionIndex === 0 && !isAnswering, "niveau " + level);
+        const count = questions.length;
+        for (let question = 0; question < count; question++) {
+          await until(() => currentQuestionIndex === question && !isAnswering, "suite " + (question + 1));
+          [...document.querySelectorAll(".choice-btn")]
+            .find((button) => button.dataset.value === questions[question].answer)
+            .click();
+        }
+        if (level < 3) {
+          await until(() => document.getElementById("level-transition").classList.contains("show"), "passage au niveau suivant");
+          nextLevel();
+        }
+      }
+      await until(() => !document.getElementById("end-screen").classList.contains("hidden"), "écran de fin");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        await until(() => currentQuestionIndex === 0 && !isAnswering, "début");
+        const count = questions.length;
+        for (let question = 0; question < count; question++) {
+          await until(() => currentQuestionIndex === question && !isAnswering, "suite " + (question + 1));
+          [...document.querySelectorAll(".choice-btn")]
+            .find((button) => button.dataset.value !== questions[question].answer)
+            .click();
+        }
+        await until(() => document.getElementById("level-transition").classList.contains("show"), "fin du niveau");
+      }`,
+    },
+  },
 };
