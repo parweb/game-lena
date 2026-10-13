@@ -236,7 +236,7 @@
       <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="starsDisplay">0</span>
+        <span data-kit="stars">0</span>
       </div>
     </div>
 
@@ -361,15 +361,9 @@
       ];
 
       // ===================== ETAT DU JEU =====================
-      let currentDrawingIndex = 0;
       let nextPointIndex = 0;
       // Étoiles créditées par l'application depuis le début de la partie :
       // une par point relié, même après avoir essayé d'autres numéros
-      let starsEarned = 0;
-      GameKit.onStars(function (earned) {
-        starsEarned += earned;
-        starsDisplay.textContent = starsEarned;
-      });
       let dotElements = [];
       let canvasW = 0;
       let canvasH = 0;
@@ -383,16 +377,6 @@
       const drawingNameEl = document.getElementById("drawingName");
       const drawingProgressEl = document.getElementById("drawingProgress");
       const levelBadge = document.getElementById("levelBadge");
-      const starsDisplay = document.getElementById("starsDisplay");
-
-      // ===================== DEMARRAGE =====================
-      function startGame() {
-        currentDrawingIndex = 0;
-        starsEarned = 0;
-        starsDisplay.textContent = "0";
-        GameKit.start();
-        loadDrawing(currentDrawingIndex);
-      }
 
       // ===================== CALCUL DE TAILLE =====================
       function computeCanvasSize() {
@@ -474,7 +458,7 @@
 
       // ===================== CONNECTER UN POINT =====================
       function connectPoint(index) {
-        var drawing = DRAWINGS[currentDrawingIndex];
+        var drawing = DRAWINGS[GameKit.level - 1];
         var dot = dotElements[index];
 
         // Mark as connected
@@ -559,7 +543,7 @@
 
       // ===================== REVELER LE DESSIN =====================
       function revealDrawing() {
-        var drawing = DRAWINGS[currentDrawingIndex];
+        var drawing = DRAWINGS[GameKit.level - 1];
         var pts = drawing.points;
 
         // Hide dots
@@ -616,7 +600,7 @@
 
       // ===================== DESSIN REVELE =====================
       function onDrawingRevealed() {
-        var drawing = DRAWINGS[currentDrawingIndex];
+        var drawing = DRAWINGS[GameKit.level - 1];
 
         // Show drawing name
         drawingNameEl.textContent = drawing.name + " !";
@@ -640,42 +624,33 @@
 
       // ===================== BILAN DU DESSIN =====================
       function showResult() {
-        var drawing = DRAWINGS[currentDrawingIndex];
+        var drawing = DRAWINGS[GameKit.level - 1];
 
         GameKit.levelEnd({
-          level: currentDrawingIndex + 1,
-          of: DRAWINGS.length,
           message:
-            currentDrawingIndex + 1 === DRAWINGS.length
+            GameKit.level === DRAWINGS.length
               ? "Tu as terminé tous les dessins !"
               : "Tu as dessiné : " + drawing.name + " ! On continue ?",
           nextLabel: "Dessin suivant",
           // Les confettis sont déjà tombés quand le dessin s'est révélé
           confetti: false,
-          next: function () {
-            loadDrawing(++currentDrawingIndex);
-          },
-          retry: function () {
-            loadDrawing(currentDrawingIndex);
-          },
-          replay: function () {
-            currentDrawingIndex = 0;
-            starsEarned = 0;
-            starsDisplay.textContent = "0";
-            loadDrawing(currentDrawingIndex);
-          },
         });
       }
 
       // ===================== MISE A JOUR DU HUD =====================
       function updateProgress() {
-        var drawing = DRAWINGS[currentDrawingIndex];
+        var drawing = DRAWINGS[GameKit.level - 1];
         drawingProgressEl.textContent =
           nextPointIndex + " / " + drawing.points.length;
       }
 
-      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-      startGame();
+      // Le kit tient la partie : un dessin est un niveau
+      GameKit.game({
+        levels: DRAWINGS.length,
+        load: function (level) {
+          loadDrawing(level - 1);
+        },
+      });
     </script>
   </body>
 </html>

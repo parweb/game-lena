@@ -224,8 +224,8 @@ describe("barème dans les jeux", () => {
 
   test("un jeu qui affiche des étoiles affiche celles de l'application", () => {
     // Une étoile dans la barre de score ou devant un nombre : c'est le compte
-    // de l'en-tête, reçu par GameKit.onStars, jamais un compte que le jeu
-    // tiendrait de son côté
+    // que tient le kit (un élément data-kit="stars" qu'il remplit, ou
+    // GameKit.stars), jamais un compte que le jeu tiendrait de son côté
     const showsStars = sources.filter(
       ({ html }) =>
         /hud-icon">⭐/.test(html) ||
@@ -234,7 +234,13 @@ describe("barème dans les jeux", () => {
     expect(showsStars.length).toBeGreaterThan(5);
     expect(
       showsStars
-        .filter(({ html }) => !html.includes("GameKit.onStars("))
+        .filter(
+          ({ html }) =>
+            !html.includes('data-kit="stars"') &&
+            !html.includes("GameKit.stars") &&
+            // Ancienne façon, le temps de faire passer les jeux
+            !html.includes("GameKit.onStars("),
+        )
         .map(({ id }) => id),
     ).toEqual([]);
   });

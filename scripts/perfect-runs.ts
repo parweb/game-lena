@@ -884,13 +884,13 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "dessin-points": {
     successes: 70,
     levels: 6,
-    score: "#starsDisplay",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
         const count = DRAWINGS[drawing].points.length;
         await until(
           () =>
-            currentDrawingIndex === drawing &&
+            GameKit.level - 1 === drawing &&
             nextPointIndex === 0 &&
             dotElements.length === count,
           "dessin " + (drawing + 1),
