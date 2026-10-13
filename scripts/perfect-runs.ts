@@ -374,4 +374,46 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Cinq labyrinthes : les étoiles ramassées en chemin (deux puis trois par
+  // niveau), chaque sortie atteinte, la victoire. Une étoile placée derrière
+  // la sortie ne peut pas être ramassée : d'où la fourchette
+  labyrinthe: {
+    points: [5 * 20 + 50 + 9 * 10, 5 * 20 + 50 + 14 * 10],
+    play: `async ({ until }) => {
+      // Plus court chemin d'une case à une autre, sans passer par la sortie
+      const route = (from, to) => {
+        const key = (cell) => cell[0] + "," + cell[1];
+        const previous = new Map([[key(from), null]]);
+        const queue = [from];
+        while (queue.length > 0) {
+          const [row, col] = queue.shift();
+          if (row === to[0] && col === to[1]) break;
+          for (const next of [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]]) {
+            const isExit = next[0] === goalRow && next[1] === goalCol;
+            if (!canMove(row, col, next[0], next[1]) || previous.has(key(next))) continue;
+            if (isExit && !(to[0] === goalRow && to[1] === goalCol)) continue;
+            previous.set(key(next), [row, col]);
+            queue.push(next);
+          }
+        }
+        if (!previous.has(key(to))) return null;
+        const steps = [];
+        for (let cell = to; previous.get(key(cell)); cell = previous.get(key(cell))) steps.unshift(cell);
+        return steps;
+      };
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () => currentLevel === level && maze.length === LEVELS[level].rows && playerRow === 0 && playerCol === 0 && moveCount === 0,
+          "labyrinthe " + (level + 1),
+        );
+        const targets = [...starCells.map((star) => [star.row, star.col]), [goalRow, goalCol]];
+        for (const target of targets) {
+          for (const [row, col] of route([playerRow, playerCol], target) ?? []) movePlayer(row, col);
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+      }
+    }`,
+  },
 };

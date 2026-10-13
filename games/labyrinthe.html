@@ -546,7 +546,6 @@
         // Check if reached goal
         if (playerRow === goalRow && playerCol === goalCol) {
           stopTimer();
-          GameAPI.actionPerformed("Labyrinthe résolu");
           setTimeout(() => onLevelComplete(), 400);
         }
       }
@@ -697,7 +696,9 @@
         restartBtn.onclick = function () {
           levelOverlay.style.display = "none";
           if (isLastLevel) {
+            // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
+            GameAPI.gameStarted();
           }
           loadLevel(currentLevel);
         };
