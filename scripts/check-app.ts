@@ -217,7 +217,7 @@ async function runWithLegacyData(browser: Browser): Promise<void> {
   await page.waitForSelector('button[aria-label^="Jouer à "]');
   check(
     "anciennes données : points conservés",
-    await page.evaluate(() => document.body.innerText.includes("730 points")),
+    await page.evaluate(() => document.body.innerText.includes("⭐ 730")),
     true,
   );
   const challenges = JSON.parse(
@@ -362,7 +362,7 @@ async function run(page: Page): Promise<void> {
     "notification de points",
     await page.evaluate(
       (text) => document.body.innerText.includes(text),
-      `+${EVENT_POINTS.LEVEL_COMPLETED} points!`,
+      "⭐".repeat(EVENT_POINTS.LEVEL_COMPLETED),
     ),
     true,
   );
@@ -600,7 +600,7 @@ async function run(page: Page): Promise<void> {
     "total affiché dans la liste",
     await page.evaluate(
       (text) => document.body.innerText.includes(text),
-      `${expected} points`,
+      `⭐ ${expected}`,
     ),
     true,
   );
@@ -634,7 +634,7 @@ async function run(page: Page): Promise<void> {
     ),
     true,
   );
-  await clickText(page, "initialiser tous les points");
+  await clickText(page, "initialiser toutes les étoiles");
   await clickText(page, "Confirmer", { exact: true });
   await sleep(200);
   check("remise à zéro des points", await points(page, "lena"), 0);

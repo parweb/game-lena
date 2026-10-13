@@ -51,7 +51,7 @@ export function GamePlayer({
     hasStarted.current = true;
     playClickSound();
 
-    // Record the play and award points for starting a game
+    // La partie est notée, et l'enfant reçoit son étoile pour être venu jouer
     startGameSession(user.id, game.id);
   }, [user, game]);
 
@@ -152,7 +152,7 @@ export function GamePlayer({
                       {user.name}
                     </p>
                     <p className="text-sm xl:text-lg font-bold text-gold whitespace-nowrap">
-                      ⭐ {user.points} points
+                      ⭐ {user.points}
                     </p>
                   </div>
                 </button>

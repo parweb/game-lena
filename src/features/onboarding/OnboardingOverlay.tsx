@@ -31,9 +31,9 @@ const steps: OnboardingStep[] = [
   },
   {
     emoji: "⭐",
-    title: "Gagne des points!",
+    title: "Gagne des étoiles !",
     description:
-      "Chaque jeu te rapporte des points et des badges. Plus tu joues, plus tu montes en niveau!",
+      "Chaque fois que tu réussis, tu gagnes une étoile. Plus tu en as, plus tu décroches de badges !",
     decorations: ["🏆", "🥇", "💪", "🌟"],
   },
   {

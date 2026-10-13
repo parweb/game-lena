@@ -67,7 +67,7 @@ export function ProfileEditor({
             ⚠️ Supprimer {user.name} ?
           </p>
           <p className="text-lg text-red-500 text-center mb-6">
-            Tous ses points seront perdus !
+            Toutes ses étoiles seront perdues !
           </p>
           <div className="flex gap-4">
             <button

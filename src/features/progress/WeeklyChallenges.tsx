@@ -157,7 +157,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                     color: "#B8860B",
                   }}
                 >
-                  🎁 +{challenge.reward} points
+                  🎁 +{challenge.reward} ⭐
                 </span>
 
                 {isCompleted && !isClaimed && (

@@ -13,7 +13,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
       subtitle="Crée ton nouvel avatar!"
       submitLabel="✅ Créer"
       previewDetail={
-        <p className="text-lg font-bold text-gray-600 mt-1">⭐ 0 points</p>
+        <p className="text-lg font-bold text-gray-600 mt-1">⭐ 0</p>
       }
       autoFocus
       onSubmit={onSave}

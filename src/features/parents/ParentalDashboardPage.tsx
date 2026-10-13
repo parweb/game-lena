@@ -210,7 +210,7 @@ export function ParentalDashboardPage() {
                       {badge.emoji} {badge.label}
                     </span>
                     <span className="text-sm font-bold text-gold font-body">
-                      ⭐ {user.points} pts
+                      ⭐ {user.points}
                     </span>
                     {(user.streakDays ?? 0) > 0 && (
                       <span className="inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-0.5 px-2 text-xs font-bold">
@@ -261,7 +261,7 @@ export function ParentalDashboardPage() {
               style={{ borderColor: "#EF4444" }}
             >
               <span className="text-lg font-black text-red-500 font-display">
-                🗑️ Réinitialiser tous les points
+                🗑️ Réinitialiser toutes les étoiles
               </span>
             </button>
           ) : (
@@ -273,7 +273,7 @@ export function ParentalDashboardPage() {
                 ⚠️ Êtes-vous sûr ? Cette action est irréversible.
               </p>
               <p className="text-sm text-gray-500 mb-6 font-body">
-                Tous les points et les séries de jours seront remis à zéro.
+                Toutes les étoiles et les séries de jours seront remises à zéro.
               </p>
               <div className="flex gap-4 justify-center">
                 <button

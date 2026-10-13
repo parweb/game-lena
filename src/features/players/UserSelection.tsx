@@ -213,7 +213,7 @@ export function UserSelection({
                 {/* Points display */}
                 <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-sun shadow-lg">
                   <p className="text-2xl font-black text-gold font-display">
-                    ⭐ {user.points} points
+                    ⭐ {user.points}
                   </p>
                 </div>
 

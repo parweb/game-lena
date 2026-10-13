@@ -15,7 +15,9 @@ export interface Challenge {
   reward: number;
 }
 
-// Liste de tous les defis possibles
+// Liste de tous les defis possibles. Cibles et récompenses sont en étoiles : un
+// jeu mené au bout en rapporte de 20 à 90. Les identifiants gardent leur
+// ancien nom (« points »), des défis en cours les portent.
 const ALL_CHALLENGES: Challenge[] = [
   {
     id: "play-3-games",
@@ -24,16 +26,16 @@ const ALL_CHALLENGES: Challenge[] = [
     emoji: "🎮",
     type: "play_games",
     target: 3,
-    reward: 50,
+    reward: 5,
   },
   {
     id: "earn-100-points",
-    title: "Chasseur de points",
-    description: "Gagne 100 points",
+    title: "Chasseur d'étoiles",
+    description: "Gagne 30 étoiles",
     emoji: "💰",
     type: "earn_points",
-    target: 100,
-    reward: 30,
+    target: 30,
+    reward: 5,
   },
   {
     id: "streak-3-days",
@@ -42,7 +44,7 @@ const ALL_CHALLENGES: Challenge[] = [
     emoji: "🔥",
     type: "play_streak",
     target: 3,
-    reward: 80,
+    reward: 8,
   },
   {
     id: "play-5-games",
@@ -51,16 +53,16 @@ const ALL_CHALLENGES: Challenge[] = [
     emoji: "🏆",
     type: "play_games",
     target: 5,
-    reward: 60,
+    reward: 6,
   },
   {
     id: "earn-200-points",
     title: "Trésor doré",
-    description: "Gagne 200 points",
+    description: "Gagne 60 étoiles",
     emoji: "✨",
     type: "earn_points",
-    target: 200,
-    reward: 50,
+    target: 60,
+    reward: 6,
   },
   {
     id: "streak-5-days",
@@ -69,7 +71,7 @@ const ALL_CHALLENGES: Challenge[] = [
     emoji: "⚡",
     type: "play_streak",
     target: 5,
-    reward: 100,
+    reward: 10,
   },
   {
     id: "play-7-games",
@@ -78,16 +80,16 @@ const ALL_CHALLENGES: Challenge[] = [
     emoji: "🌟",
     type: "play_games",
     target: 7,
-    reward: 80,
+    reward: 8,
   },
   {
     id: "earn-300-points",
-    title: "Machine à points",
-    description: "Gagne 300 points",
+    title: "Pluie d'étoiles",
+    description: "Gagne 100 étoiles",
     emoji: "💎",
     type: "earn_points",
-    target: 300,
-    reward: 70,
+    target: 100,
+    reward: 8,
   },
 ];
 
