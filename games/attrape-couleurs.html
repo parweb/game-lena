@@ -35,6 +35,7 @@
         --kit-rules-bg: rgba(135, 206, 235, 0.15);
         --kit-play-bg: linear-gradient(135deg, #ff6b9d, #ff8ec7);
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-accent: #ff6b9d;
       }
 
       body {
@@ -45,11 +46,6 @@
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      .btn-next {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
       }
 
       /* ===================== HUD ===================== */
@@ -201,66 +197,6 @@
         z-index: 60;
       }
 
-      /* ===================== OVERLAY ===================== */
-      #levelOverlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .level-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .level-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: #ff6b9d;
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
-      .stars {
-        font-size: 2rem;
-        margin: 10px 0;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
@@ -322,26 +258,6 @@
     <!-- Zone de jeu -->
     <div id="gameArea"></div>
 
-    <!-- Overlay niveau -->
-    <div id="levelOverlay">
-      <div class="level-panel">
-        <h2 id="overlayTitle">Bravo !</h2>
-        <div class="stars" id="overlayStars"></div>
-        <p id="overlayMessage"></p>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-value" id="statScore">-</div>
-            <div class="stat-label">Bulles attrapées</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="statTime">-</div>
-            <div class="stat-label">Temps restant</div>
-          </div>
-        </div>
-        <div class="buttons-row" id="overlayButtons"></div>
-      </div>
-    </div>
-
     <!-- Canvas confettis -->
     <canvas id="confettiCanvas"></canvas>
 
@@ -402,7 +318,6 @@
       const timerEl = document.getElementById("timer");
       const scoreEl = document.getElementById("score");
       const levelBadge = document.getElementById("levelBadge");
-      const levelOverlay = document.getElementById("levelOverlay");
 
       // ===================== AUDIO =====================
       function initAudio() {
@@ -775,95 +690,31 @@
         stopGame();
 
         const level = LEVELS[currentLevel];
-        const isLastLevel = currentLevel >= LEVELS.length - 1;
+        const last = currentLevel + 1 === LEVELS.length;
+        if (success) playSound(last ? "win" : "levelup");
 
-        if (success) {
-          GameKit.levelDone(currentLevel + 1);
-
-          if (isLastLevel) {
-            playSound("win");
-          } else {
-            playSound("levelup");
-          }
-        }
-
-        // Etoiles
-        let stars = 0;
-        if (success) {
-          stars = 1;
-          if (timeLeft >= 20) stars = 3;
-          else if (timeLeft >= 10) stars = 2;
-        }
-
-        const titleEl = document.getElementById("overlayTitle");
-        const starsEl = document.getElementById("overlayStars");
-        const msgEl = document.getElementById("overlayMessage");
-        const statScoreEl = document.getElementById("statScore");
-        const statTimeEl = document.getElementById("statTime");
-        const buttonsEl = document.getElementById("overlayButtons");
-
-        if (success) {
-          titleEl.textContent = isLastLevel ? "Champion !" : "Bravo !";
-        } else {
-          titleEl.textContent = "Temps écoulé !";
-        }
-
-        starsEl.textContent =
-          stars > 0 ? "⭐".repeat(stars) + "☆".repeat(3 - stars) : "";
-
-        if (success) {
-          msgEl.textContent = isLastLevel
-            ? "Tu as terminé tous les niveaux ! Super !"
-            : level.label + " terminé ! Prêt pour la suite ?";
-        } else {
-          msgEl.textContent =
-            "Tu as attrapé " +
-            score +
-            " bulles sur " +
-            level.goal +
-            ". Essaie encore !";
-        }
-
-        statScoreEl.textContent = score + " / " + level.goal;
-        statTimeEl.textContent = formatTime(timeLeft);
-
-        buttonsEl.innerHTML = "";
-
-        if (success && !isLastLevel) {
-          const nextBtn = document.createElement("button");
-          nextBtn.className = "btn btn-next";
-          nextBtn.textContent = "Niveau suivant";
-          nextBtn.onclick = () => {
-            levelOverlay.style.display = "none";
-            currentLevel++;
-            loadLevel(currentLevel);
-          };
-          buttonsEl.appendChild(nextBtn);
-        }
-
-        if (success && isLastLevel) {
-          GameKit.win();
-        }
-
-        const restartBtn = document.createElement("button");
-        restartBtn.className = "btn btn-restart";
-        restartBtn.textContent =
-          success && isLastLevel ? "Rejouer" : "Recommencer";
-        restartBtn.onclick = () => {
-          levelOverlay.style.display = "none";
-          if (success && isLastLevel) {
-            // Rejouer après la victoire : une nouvelle manche
-            currentLevel = 0;
-            GameKit.start();
-          }
-          loadLevel(currentLevel);
-        };
-        buttonsEl.appendChild(restartBtn);
-
-        levelOverlay.style.display = "flex";
-
-        if (success) {
-          GameKit.confetti({
+        GameKit.levelEnd({
+          level: currentLevel + 1,
+          of: LEVELS.length,
+          // Le temps est écoulé avant le compte : le niveau est à refaire
+          lost: !success,
+          title: success ? undefined : "Temps écoulé !",
+          message: !success
+            ? "Tu as attrapé " +
+              score +
+              " bulles sur " +
+              level.goal +
+              ". Essaie encore !"
+            : last
+              ? "Tu as terminé tous les niveaux ! Super !"
+              : undefined,
+          // Les étoiles du bilan : plus il reste de temps, plus il y en a
+          rating: !success ? 0 : timeLeft >= 20 ? 3 : timeLeft >= 10 ? 2 : 1,
+          stats: [
+            [score + " / " + level.goal, "Bulles attrapées"],
+            [formatTime(timeLeft), "Temps restant"],
+          ],
+          confetti: {
             colors: [
               "#FF4444",
               "#4488FF",
@@ -873,8 +724,11 @@
               "#AA44FF",
               "#FF6BD6",
             ],
-          });
-        }
+          },
+          next: () => loadLevel(++currentLevel),
+          retry: () => loadLevel(currentLevel),
+          replay: () => loadLevel((currentLevel = 0)),
+        });
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
