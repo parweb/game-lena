@@ -208,32 +208,40 @@
   }
 }
 
-.animate-bounce-playful {
-  animation: bounce-playful 2s ease-in-out infinite;
-}
+/*
+ * Les classes maison vivent dans la couche des composants : un utilitaire posé
+ * sur le même élément ([animation-delay:0.2s], border-[#FFD700]…) passe devant
+ * elles. Hors de toute couche, elles l'emportaient sur tous les utilitaires, et
+ * chaque exception devait s'écrire en style={{ … }}.
+ */
+@layer components {
+  .animate-bounce-playful {
+    animation: bounce-playful 2s ease-in-out infinite;
+  }
 
-.animate-float-soft {
-  animation: float-soft 4s ease-in-out infinite;
-}
+  .animate-float-soft {
+    animation: float-soft 4s ease-in-out infinite;
+  }
 
-.animate-wiggle {
-  animation: wiggle 1s ease-in-out infinite;
-}
+  .animate-wiggle {
+    animation: wiggle 1s ease-in-out infinite;
+  }
 
-.animate-spin-wobble {
-  animation: spin-wobble 10s linear infinite;
-}
+  .animate-spin-wobble {
+    animation: spin-wobble 10s linear infinite;
+  }
 
-.animate-jello {
-  animation: jello 0.8s;
-}
+  .animate-jello {
+    animation: jello 0.8s;
+  }
 
-.animate-pop-in {
-  animation: pop-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
+  .animate-pop-in {
+    animation: pop-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
 
-.animate-rainbow {
-  animation: rainbow-shift 8s linear infinite;
+  .animate-rainbow {
+    animation: rainbow-shift 8s linear infinite;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -271,64 +279,66 @@
   }
 }
 
-.btn-playful {
-  font-family: var(--font-display);
-  font-weight: 700;
-  position: relative;
-  overflow: hidden;
-  border: 4px solid currentColor;
-  border-radius: 2rem;
-  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
+@layer components {
+  .btn-playful {
+    font-family: var(--font-display);
+    font-weight: 700;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid currentColor;
+    border-radius: 2rem;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
 
-.btn-playful:hover {
-  transform: scale(1.1) rotate(-2deg);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
+  .btn-playful:hover {
+    transform: scale(1.1) rotate(-2deg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
 
-.btn-playful:active {
-  transform: scale(0.95);
-}
+  .btn-playful:active {
+    transform: scale(0.95);
+  }
 
-.card-candy {
-  background: white;
-  border-radius: 2.5rem;
-  border: 6px solid;
-  box-shadow:
-    0 8px 0 rgba(0, 0, 0, 0.1),
-    0 15px 30px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-  position: relative;
-}
+  .card-candy {
+    background: white;
+    border-radius: 2.5rem;
+    border: 6px solid;
+    box-shadow:
+      0 8px 0 rgba(0, 0, 0, 0.1),
+      0 15px 30px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    position: relative;
+  }
 
-.card-candy:hover {
-  transform: translateY(-10px) rotate(1deg);
-  box-shadow:
-    0 12px 0 rgba(0, 0, 0, 0.1),
-    0 25px 50px rgba(0, 0, 0, 0.2);
-}
+  .card-candy:hover {
+    transform: translateY(-10px) rotate(1deg);
+    box-shadow:
+      0 12px 0 rgba(0, 0, 0, 0.1),
+      0 25px 50px rgba(0, 0, 0, 0.2);
+  }
 
-.card-candy::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  right: -3px;
-  bottom: -3px;
-  background: linear-gradient(
-    45deg,
-    var(--color-candy-pink),
-    var(--color-candy-purple),
-    var(--color-candy-blue),
-    var(--color-candy-green)
-  );
-  border-radius: 2.5rem;
-  z-index: -1;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
+  .card-candy::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    background: linear-gradient(
+      45deg,
+      var(--color-candy-pink),
+      var(--color-candy-purple),
+      var(--color-candy-blue),
+      var(--color-candy-green)
+    );
+    border-radius: 2.5rem;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
 
-.card-candy:hover::before {
-  opacity: 0.5;
-  animation: rainbow-shift 2s linear infinite;
+  .card-candy:hover::before {
+    opacity: 0.5;
+    animation: rainbow-shift 2s linear infinite;
+  }
 }

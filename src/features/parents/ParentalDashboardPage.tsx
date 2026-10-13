@@ -134,10 +134,7 @@ export function ParentalDashboardPage() {
         </div>
 
         {/* Statistiques globales */}
-        <div
-          className="card-candy p-6 mb-8 animate-pop-in"
-          style={{ animationDelay: "0.1s" }}
-        >
+        <div className="card-candy p-6 mb-8 animate-pop-in [animation-delay:0.1s]">
           <h2 className="text-2xl font-black text-foreground mb-4 font-display">
             📊 Statistiques Famille
           </h2>
@@ -171,10 +168,7 @@ export function ParentalDashboardPage() {
         </div>
 
         {/* Liste des enfants */}
-        <div
-          className="space-y-4 mb-8 animate-pop-in"
-          style={{ animationDelay: "0.2s" }}
-        >
+        <div className="space-y-4 mb-8 animate-pop-in [animation-delay:0.2s]">
           <h2 className="text-2xl font-black text-foreground font-display">
             👧 Profils des enfants
           </h2>
@@ -229,7 +223,7 @@ export function ParentalDashboardPage() {
         </div>
 
         {/* Actions */}
-        <div className="animate-pop-in" style={{ animationDelay: "0.3s" }}>
+        <div className="animate-pop-in [animation-delay:0.3s]">
           {pinChanged && (
             <p
               role="status"
@@ -244,8 +238,7 @@ export function ParentalDashboardPage() {
               setPinChanged(false);
               setPinChange({});
             }}
-            className="w-full card-candy p-4 mb-4 text-center hover:scale-[1.02] transition-transform active:scale-[0.98]"
-            style={{ borderColor: "var(--color-candy-purple)" }}
+            className="w-full card-candy p-4 mb-4 text-center hover:scale-[1.02] active:scale-[0.98] border-candy-purple"
           >
             <span className="text-lg font-black text-candy-purple font-display">
               🔑 Changer le code
@@ -257,18 +250,14 @@ export function ParentalDashboardPage() {
                 playClickSound();
                 setShowResetConfirm(true);
               }}
-              className="w-full card-candy p-4 text-center hover:scale-[1.02] transition-transform active:scale-[0.98]"
-              style={{ borderColor: "#EF4444" }}
+              className="w-full card-candy p-4 text-center hover:scale-[1.02] active:scale-[0.98] border-[#EF4444]"
             >
               <span className="text-lg font-black text-red-500 font-display">
                 🗑️ Réinitialiser toutes les étoiles
               </span>
             </button>
           ) : (
-            <div
-              className="card-candy p-6 text-center"
-              style={{ borderColor: "#EF4444" }}
-            >
+            <div className="card-candy p-6 text-center border-[#EF4444]">
               <p className="text-lg font-black text-red-600 mb-4 font-display">
                 ⚠️ Êtes-vous sûr ? Cette action est irréversible.
               </p>

@@ -97,7 +97,7 @@ Toute navigation passe par `app/useAppNavigate.ts`, qui applique la transition d
 
 ### Interface
 
-Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`, `success`, `candy-*`) et polices (`font-display` pour Fredoka, `font-body` pour Baloo 2) sont des tokens Tailwind. Les composants les utilisent par leurs classes ; un `style` inline ne sert qu'aux valeurs calculées (la couleur d'un joueur, un délai d'animation).
+Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`, `success`, `candy-*`) et polices (`font-display` pour Fredoka, `font-body` pour Baloo 2) sont des tokens Tailwind. Les composants les utilisent par leurs classes ; un `style` inline ne sert qu'aux valeurs calculées (la couleur d'un joueur, une progression, un délai qui dépend d'un rang). Les classes maison (`.card-candy`, `.btn-playful`, `.animate-*`) sont dans la couche `components` : un utilitaire posé sur le même élément (`border-[#FFD700]`, `[animation-delay:0.2s]`) passe devant elles. Hors de toute couche, elles l'emportaient sur tous les utilitaires et chaque exception devait s'écrire en ligne.
 
 ## Les jeux et leur kit (`games/`)
 

@@ -119,10 +119,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
     >
       {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-foreground/60 backdrop-blur-md"
-        style={{ animation: "onboarding-fade-in 0.4s ease-out" }}
-      />
+      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-md [animation:onboarding-fade-in_0.4s_ease-out]" />
 
       {/* Floating decorations */}
       {step.decorations.map((deco, i) => (
@@ -142,11 +139,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
       {/* Card */}
       <div
-        className={`relative w-full max-w-lg bg-white rounded-[2.5rem] shadow-2xl border-6 border-candy-purple overflow-hidden ${slideClass}`}
-        style={{
-          boxShadow:
-            "0 8px 0 rgba(0,0,0,0.1), 0 25px 60px rgba(192,111,240,0.35)",
-        }}
+        className={`relative w-full max-w-lg bg-white rounded-[2.5rem] [box-shadow:0_8px_0_rgba(0,0,0,0.1),0_25px_60px_rgba(192,111,240,0.35)] border-6 border-candy-purple overflow-hidden ${slideClass}`}
       >
         {/* Gradient header band */}
         <div className="h-3 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue" />
@@ -162,12 +155,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
         {/* Content */}
         <div className="px-8 pt-10 pb-6 text-center">
           {/* Big emoji */}
-          <div
-            className="text-[6rem] leading-none mb-4"
-            style={{
-              animation: "onboarding-bounce-emoji 2s ease-in-out infinite",
-            }}
-          >
+          <div className="text-[6rem] leading-none mb-4 [animation:onboarding-bounce-emoji_2s_ease-in-out_infinite]">
             {step.emoji}
           </div>
 
@@ -189,10 +177,9 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
             {steps.map((_, i) => (
               <div
                 key={i}
-                className="rounded-full transition-all duration-300"
+                className="rounded-full transition-all duration-300 h-3"
                 style={{
                   width: i === currentStep ? "2.5rem" : "0.75rem",
-                  height: "0.75rem",
                   background:
                     i === currentStep
                       ? "linear-gradient(90deg, #FF6B9D, #C06FF0)"
@@ -215,10 +202,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
             <button
               onClick={handleNext}
-              className="px-8 py-3 rounded-full text-xl font-black text-white shadow-lg hover:shadow-xl active:scale-95 transition-all font-display"
-              style={{
-                background: "linear-gradient(135deg, #C06FF0, #FF6B9D)",
-              }}
+              className="px-8 py-3 rounded-full text-xl font-black text-white shadow-lg hover:shadow-xl active:scale-95 transition-all font-display [background:linear-gradient(135deg,_#C06FF0,_#FF6B9D)]"
             >
               {isLastStep ? "C'est parti! 🚀" : "Suivant →"}
             </button>

@@ -46,16 +46,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   };
 
   return (
-    <div
-      className="card-candy animate-pop-in max-w-4xl mx-auto mb-8"
-      style={{
-        borderColor: "#FFD700",
-        borderWidth: "4px",
-        background:
-          "linear-gradient(135deg, #FFF9E6 0%, #FFF3CC 50%, #FFF9E6 100%)",
-        animationDelay: "0.15s",
-      }}
-    >
+    <div className="card-candy animate-pop-in max-w-4xl mx-auto mb-8 border-[#FFD700] border-4 [background:linear-gradient(135deg,_#FFF9E6_0%,_#FFF3CC_50%,_#FFF9E6_100%)] [animation-delay:0.15s]">
       {/* En-tete */}
       <div className="flex items-center justify-between mb-5 px-2">
         <div className="flex items-center gap-3">
@@ -83,7 +74,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
           return (
             <div
               key={challenge.id}
-              className="relative rounded-2xl p-4 transition-all"
+              className="relative rounded-2xl p-4 transition-all [transition:transform_0.3s_ease]"
               style={{
                 background: isCompleted
                   ? "linear-gradient(135deg, #E8F5E9, #C8E6C9)"
@@ -91,7 +82,6 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                 border: isCompleted ? "3px solid #4CAF50" : "3px solid #E0E0E0",
                 animationDelay: `${0.2 + index * 0.1}s`,
                 transform: isClaimAnimating ? "scale(1.05)" : "scale(1)",
-                transition: "transform 0.3s ease",
               }}
             >
               {/* Emoji et titre */}
@@ -133,10 +123,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                     </span>
                   )}
                 </div>
-                <div
-                  className="w-full h-3 rounded-full overflow-hidden"
-                  style={{ backgroundColor: "#E0E0E0" }}
-                >
+                <div className="w-full h-3 rounded-full overflow-hidden bg-[#E0E0E0]">
                   <div
                     className="h-full rounded-full transition-all duration-700 ease-out"
                     style={{
@@ -151,12 +138,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
 
               {/* Recompense / Bouton */}
               <div className="flex items-center justify-between">
-                <span
-                  className="text-sm font-bold font-body"
-                  style={{
-                    color: "#B8860B",
-                  }}
-                >
+                <span className="text-sm font-bold font-body text-[#B8860B]">
                   🎁 +{challenge.reward} ⭐
                 </span>
 
@@ -166,10 +148,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                       playSparkleSound();
                       handleClaimReward(challenge);
                     }}
-                    className="text-sm font-black text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg font-display"
-                    style={{
-                      background: "linear-gradient(135deg, #FFD700, #FFA000)",
-                    }}
+                    className="text-sm font-black text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg font-display [background:linear-gradient(135deg,_#FFD700,_#FFA000)]"
                   >
                     Récupérer !
                   </button>

@@ -63,19 +63,11 @@ export function GamePlayer({
   return (
     <div
       // En plein écran, la page passe devant l'étincelle qui flotte sur toute l'application
-      className={`fixed inset-0 flex flex-col ${fullscreen.active ? "z-10" : ""}`}
-      style={{
-        background: "linear-gradient(135deg, #FFE5EC 0%, #E5F5FF 100%)",
-      }}
+      className={`fixed inset-0 flex flex-col [background:linear-gradient(135deg,#FFE5EC_0%,#E5F5FF_100%)] ${fullscreen.active ? "z-10" : ""}`}
     >
       {/* En-tête : compact sur tablette, à sa taille pleine à partir de 1280px */}
       {!fullscreen.active && (
-        <header
-          className="relative px-4 py-3 xl:px-8 xl:py-5 flex items-center justify-between gap-3 shadow-2xl z-20 overflow-hidden font-display"
-          style={{
-            background: "linear-gradient(135deg, #FF6B9D, #C06FF0, #6BA3FF)",
-          }}
-        >
+        <header className="relative px-4 py-3 xl:px-8 xl:py-5 flex items-center justify-between gap-3 shadow-2xl z-20 overflow-hidden font-display [background:linear-gradient(135deg,_#FF6B9D,_#C06FF0,_#6BA3FF)]">
           {/* Animated sparkles background */}
           <div className="absolute inset-0 opacity-20">
             {sparklePositions.map((pos, i) => (
@@ -138,8 +130,7 @@ export function GamePlayer({
                     onUserClick();
                   }}
                   onMouseEnter={playHoverSound}
-                  className="relative shrink-0 flex items-center gap-2 px-2 py-1 xl:gap-3 xl:px-4 xl:py-2 hover:scale-105 transition-transform cursor-pointer rounded-full hover:bg-white/50 z-50"
-                  style={{ pointerEvents: "auto" }}
+                  className="relative shrink-0 flex items-center gap-2 px-2 py-1 xl:gap-3 xl:px-4 xl:py-2 hover:scale-105 transition-transform cursor-pointer rounded-full hover:bg-white/50 z-50 pointer-events-auto"
                 >
                   <span className="text-3xl xl:text-5xl">{user.avatar}</span>
                   <div className="text-left">
@@ -177,22 +168,13 @@ export function GamePlayer({
             <div className="absolute top-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none">
               🎮
             </div>
-            <div
-              className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
-              style={{ animationDelay: "1s" }}
-            >
+            <div className="absolute top-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none [animation-delay:1s]">
               🎯
             </div>
-            <div
-              className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
-              style={{ animationDelay: "2s" }}
-            >
+            <div className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none [animation-delay:2s]">
               ⭐
             </div>
-            <div
-              className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none"
-              style={{ animationDelay: "3s" }}
-            >
+            <div className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none [animation-delay:3s]">
               ✨
             </div>
           </>

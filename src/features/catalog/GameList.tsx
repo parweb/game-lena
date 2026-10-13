@@ -87,7 +87,7 @@ export function GameList({
           <button
             onClick={handleBackClick}
             onMouseEnter={playHoverSound}
-            className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 transition-all active:scale-95 shadow-2xl animate-pop-in font-display"
+            className="btn-playful text-2xl py-4 px-8 text-white transform hover:scale-110 active:scale-95 shadow-2xl animate-pop-in font-display"
             style={{
               backgroundColor: user.color,
             }}
@@ -99,11 +99,8 @@ export function GameList({
           <button
             onClick={onUserClick}
             onMouseEnter={playHoverSound}
-            className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in transform hover:scale-105 transition-transform cursor-pointer"
-            style={{
-              borderColor: user.color,
-              animationDelay: "0.1s",
-            }}
+            className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in transform hover:scale-105 cursor-pointer [animation-delay:0.1s]"
+            style={{ borderColor: user.color }}
           >
             <span className="text-7xl animate-bounce-playful">
               {user.avatar}
@@ -123,10 +120,7 @@ export function GameList({
         </div>
 
         {/* Title */}
-        <div
-          className="text-center mb-8 animate-pop-in"
-          style={{ animationDelay: "0.2s" }}
-        >
+        <div className="text-center mb-8 animate-pop-in [animation-delay:0.2s]">
           <div className="relative inline-block">
             <div
               className="absolute -inset-3 rounded-full blur-3xl opacity-30"
@@ -147,10 +141,7 @@ export function GameList({
         <WeeklyChallenges userId={user.id} userColor={user.color} />
 
         {/* Difficulty Filter */}
-        <div
-          className="flex justify-center gap-4 flex-wrap animate-pop-in"
-          style={{ animationDelay: "0.25s" }}
-        >
+        <div className="flex justify-center gap-4 flex-wrap animate-pop-in [animation-delay:0.25s]">
           {filterButtons.map((btn) => (
             <button
               key={btn.value}
@@ -171,10 +162,7 @@ export function GameList({
         </div>
 
         {/* Statistiques de jeu */}
-        <div
-          className="mt-6 animate-pop-in"
-          style={{ animationDelay: "0.28s" }}
-        >
+        <div className="mt-6 animate-pop-in [animation-delay:0.28s]">
           <GameStats userId={user.id} userColor={user.color} />
         </div>
       </div>
@@ -269,10 +257,7 @@ export function GameList({
                 <div className="absolute top-6 left-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
                   🎮
                 </div>
-                <div
-                  className="absolute bottom-6 right-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble"
-                  style={{ animationDelay: "0.3s" }}
-                >
+                <div className="absolute bottom-6 right-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble [animation-delay:0.3s]">
                   ✨
                 </div>
               </div>

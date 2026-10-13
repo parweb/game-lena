@@ -81,18 +81,12 @@ export function UserSelection({
       />
 
       {/* Magical Title */}
-      <div
-        className="relative mb-20 text-center animate-pop-in"
-        style={{ animationDelay: "0.2s" }}
-      >
+      <div className="relative mb-20 text-center animate-pop-in [animation-delay:0.2s]">
         <div className="absolute -inset-4 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue rounded-full blur-3xl opacity-30 animate-pulse"></div>
         <h1 className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-6 animate-bounce-playful font-display">
           🎮 BIENVENUE! 🎮
         </h1>
-        <p
-          className="relative text-4xl font-bold text-foreground animate-wiggle font-body"
-          style={{ animationDuration: "2s" }}
-        >
+        <p className="relative text-4xl font-bold text-foreground animate-wiggle font-body [animation-duration:2s]">
           Qui veut s'amuser aujourd'hui? ✨
         </p>
       </div>
@@ -103,17 +97,11 @@ export function UserSelection({
           const ranked = [...users].sort((a, b) => b.stars - a.stars);
           const podiumEmojis = ["🥇", "🥈", "🥉"];
           return (
-            <div
-              className="relative mb-16 w-full max-w-3xl animate-pop-in"
-              style={{ animationDelay: "0.3s" }}
-            >
+            <div className="relative mb-16 w-full max-w-3xl animate-pop-in [animation-delay:0.3s]">
               <h2 className="text-4xl font-black text-center text-foreground mb-6 font-display">
                 🏆 Classement Famille 🏆
               </h2>
-              <div
-                className="card-candy p-6"
-                style={{ borderColor: "#FFD700" }}
-              >
+              <div className="card-candy p-6 border-[#FFD700]">
                 {ranked.slice(0, 3).map((user, i) => (
                   <div
                     key={user.id}
@@ -181,11 +169,8 @@ export function UserSelection({
               onClick={() => handleUserClick(user)}
               onMouseEnter={playHoverSound}
               aria-label={`Choisir ${user.name}`}
-              className="card-candy relative overflow-hidden w-full text-left"
-              style={{
-                borderColor: user.color,
-                backgroundColor: "white",
-              }}
+              className="card-candy relative overflow-hidden w-full text-left bg-white"
+              style={{ borderColor: user.color }}
             >
               {/* Colorful blob background */}
               <div
@@ -268,19 +253,13 @@ export function UserSelection({
               <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
                 ⭐
               </div>
-              <div
-                className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble"
-                style={{ animationDelay: "0.5s" }}
-              >
+              <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble [animation-delay:0.5s]">
                 ✨
               </div>
               <div className="absolute top-4 left-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful">
                 🎵
               </div>
-              <div
-                className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful"
-                style={{ animationDelay: "0.3s" }}
-              >
+              <div className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful [animation-delay:0.3s]">
                 🎪
               </div>
             </button>
@@ -295,18 +274,10 @@ export function UserSelection({
           <button
             onClick={handleAddUserClick}
             onMouseEnter={playHoverSound}
-            className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left"
-            style={{
-              borderColor: "#9370DB",
-              backgroundColor: "white",
-              minHeight: "400px",
-            }}
+            className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left border-[#9370DB] bg-white min-h-[400px]"
           >
             {/* Colorful blob background */}
-            <div
-              className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl"
-              style={{ backgroundColor: "#9370DB" }}
-            ></div>
+            <div className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl bg-[#9370DB]"></div>
 
             {/* Content */}
             <div className="relative text-center">
@@ -316,12 +287,7 @@ export function UserSelection({
               </div>
 
               {/* Text badge */}
-              <div
-                className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display"
-                style={{
-                  backgroundColor: "#9370DB",
-                }}
-              >
+              <div className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display bg-[#9370DB]">
                 NOUVEAU JOUEUR
               </div>
             </div>
@@ -330,19 +296,13 @@ export function UserSelection({
             <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
               ⭐
             </div>
-            <div
-              className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble"
-              style={{ animationDelay: "0.5s" }}
-            >
+            <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble [animation-delay:0.5s]">
               ✨
             </div>
             <div className="absolute top-4 left-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful">
               🎵
             </div>
-            <div
-              className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful"
-              style={{ animationDelay: "0.3s" }}
-            >
+            <div className="absolute bottom-4 right-4 text-3xl opacity-0 group-hover:opacity-100 transition-opacity animate-bounce-playful [animation-delay:0.3s]">
               🎪
             </div>
           </button>

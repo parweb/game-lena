@@ -21,11 +21,8 @@ export function GameStats({ userId, userColor }: GameStatsProps) {
 
   return (
     <div
-      className="card-candy py-4 px-6 animate-pop-in"
-      style={{
-        borderColor: userColor,
-        animationDelay: "0.28s",
-      }}
+      className="card-candy py-4 px-6 animate-pop-in [animation-delay:0.28s]"
+      style={{ borderColor: userColor }}
     >
       <div className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-foreground font-display">
         <span>

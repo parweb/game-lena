@@ -56,14 +56,9 @@ export function StarsNotificationManager() {
       {notifications.map((notification, index) => (
         <div
           key={notification.id}
-          style={{
-            position: "fixed",
-            top: `${6 + index * 8}rem`,
-            right: "2rem",
-            zIndex: 50,
-            // Affichée par-dessus le jeu : elle ne doit pas lui prendre ses appuis
-            pointerEvents: "none",
-          }}
+          // Affichée par-dessus le jeu : elle ne doit pas lui prendre ses appuis
+          className="fixed right-8 z-50 pointer-events-none"
+          style={{ top: `${6 + index * 8}rem` }}
         >
           <StarsNotification
             id={notification.id}
