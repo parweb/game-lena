@@ -463,6 +463,46 @@ async function checkGame(
   });
   if (confettiPixels === 0) problems.push("confettis non dessinés");
 
+  // Les étoiles créditées par l'application se montrent là où le joueur vient
+  // d'agir. La position du geste est relevée dans la page : sur une tablette
+  // qui réduit un jeu trop large, elle n'est pas celle qu'on a demandée.
+  await page.evaluate(() => {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        (window as any).__gesture = [event.clientX, event.clientY];
+      },
+      true,
+    );
+  });
+  await page.mouse.move(600, 400);
+  const starAt = await page.evaluate(async (message) => {
+    window.postMessage(message, location.origin);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    const stars = Array.from(
+      document.querySelectorAll<HTMLElement>(".kit-star"),
+    );
+    const [x, y] = (window as any).__gesture as [number, number];
+    return {
+      count: stars.length,
+      // Trois étoiles côte à côte : celle du milieu est sur le geste
+      onGesture:
+        stars[1] !== undefined &&
+        Math.abs(parseFloat(stars[1].style.left) - x) < 1 &&
+        Math.abs(parseFloat(stars[1].style.top) - y) < 1,
+      animated: stars[0] ? getComputedStyle(stars[0]).animationName : "",
+    };
+  }, gamePoints(3));
+  if (
+    starAt.count !== 3 ||
+    !starAt.onGesture ||
+    starAt.animated !== "kit-star-up"
+  ) {
+    problems.push(
+      `étoiles du kit : ${starAt.count} affichées, ${starAt.onGesture ? "sur le" : "loin du"} geste (animation « ${starAt.animated} »)`,
+    );
+  }
+
   // La sortie audio du kit se coupe et se rétablit avec le réglage de l'application
   const audio = await page.evaluate(() => {
     const { audio } = (window as any).GameKit;

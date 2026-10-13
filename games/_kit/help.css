@@ -1,5 +1,5 @@
 /*
- * Game Lena - Kit de jeu : l'aide et la pause
+ * Game Lena - Kit de jeu : l'aide, la pause et l'étoile gagnée
  *
  * Comprise dans kit.css. Un jeu qui ne veut pas de la remise à zéro de kit.css
  * (jeu de taille fixe, avec sa propre mise en page) inclut celle-ci seule :
@@ -137,4 +137,35 @@
 .kit-paused *:not(#help, #help *)::before,
 .kit-paused *:not(#help, #help *)::after {
   animation-play-state: paused !important;
+}
+
+/* L'étoile gagnée, que le kit montre là où l'enfant vient de réussir */
+
+.kit-star {
+  position: fixed;
+  z-index: 900;
+  margin: -22px 0 0 -22px;
+  font-size: 44px;
+  line-height: 1;
+  pointer-events: none;
+  animation: kit-star-up 1.2s ease-out both;
+}
+
+@keyframes kit-star-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.3);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-24px) scale(1.35);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-80px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.9);
+  }
 }

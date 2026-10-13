@@ -239,6 +239,43 @@
     starsListeners.push(callback);
   }
 
+  // ============================================
+  // L'ÉTOILE GAGNÉE
+  // ============================================
+  // Quand l'application crédite des étoiles, le kit les montre là où l'enfant
+  // vient de réussir : à l'endroit de son dernier geste. C'est la même étoile
+  // dans tous les jeux, et aucun n'a à la dessiner.
+
+  var lastGesture = null; // { x, y } du dernier appui ou déplacement
+
+  ["pointerdown", "pointermove"].forEach(function (type) {
+    window.addEventListener(
+      type,
+      function (event) {
+        lastGesture = { x: event.clientX, y: event.clientY };
+      },
+      true,
+    );
+  });
+
+  function showStars(count) {
+    var x = lastGesture ? lastGesture.x : window.innerWidth / 2;
+    var y = lastGesture ? lastGesture.y : window.innerHeight / 2;
+    // Au plus cinq : c'est ce que rapporte une partie finie, et ce qu'on compte
+    var shown = Math.min(count, 5);
+    for (var i = 0; i < shown; i++) {
+      var star = document.createElement("div");
+      star.className = "kit-star";
+      star.textContent = "⭐";
+      star.style.left = x + (i - (shown - 1) / 2) * 36 + "px";
+      star.style.top = y + "px";
+      star.style.animationDelay = i * 90 + "ms";
+      document.body.appendChild(star);
+      // Minuterie réelle : l'étoile s'efface même si le jeu se met en pause
+      realSetTimeout(star.remove.bind(star), 1400 + i * 90);
+    }
+  }
+
   // Messages de l'application (shared/protocol.ts)
   window.addEventListener("message", function (event) {
     if (
@@ -253,6 +290,7 @@
       openHelp();
     }
     if (message.type === "GAME_POINTS" && typeof message.points === "number") {
+      showStars(message.points);
       starsListeners.forEach(function (listener) {
         listener(message.points);
       });

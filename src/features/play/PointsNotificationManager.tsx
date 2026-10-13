@@ -14,7 +14,10 @@ export function PointsNotificationManager() {
     const handlePointsEarned = (event: CustomEvent) => {
       const { points, reason } = event.detail;
 
-      if (points > 0) {
+      // Une étoile seule se voit dans le jeu, là où l'enfant vient de réussir
+      // (le kit la montre). La notification est pour les moments qui en
+      // donnent plusieurs : un niveau, une partie finie, un défi.
+      if (points > 1) {
         const notification: Notification = {
           id: `${Date.now()}-${Math.random()}`,
           points,
@@ -58,7 +61,7 @@ export function PointsNotificationManager() {
           key={notification.id}
           style={{
             position: "fixed",
-            top: `${6 + index * 7}rem`,
+            top: `${6 + index * 8}rem`,
             right: "2rem",
             zIndex: 50,
             // Affichée par-dessus le jeu : elle ne doit pas lui prendre ses appuis

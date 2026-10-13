@@ -401,11 +401,24 @@ async function run(page: Page): Promise<void> {
     toastTops.length,
   );
 
-  // Deux événements coup sur coup comptent tous les deux
+  // Deux réussites coup sur coup comptent toutes les deux, et chacune montre
+  // son étoile dans le jeu, sans notification de l'application
+  await page.waitForSelector('[role="status"]', { hidden: true });
   await frame.evaluate(() => {
     (window as any).GameKit.star("étoile");
     (window as any).GameKit.star("étoile");
   });
+  await frame.waitForSelector(".kit-star");
+  check(
+    "une étoile gagnée se montre dans le jeu",
+    await frame.$$eval(".kit-star", (stars) => stars.length),
+    2,
+  );
+  check(
+    "pas de notification pour une étoile seule",
+    await page.$$eval('[role="status"]', (toasts) => toasts.length),
+    0,
+  );
   expected += 2 * EVENT_POINTS.ACTION_PERFORMED;
   check(
     "événements rapprochés tous payés",
@@ -546,9 +559,9 @@ async function run(page: Page): Promise<void> {
   );
   // Ce que l'application affiche par-dessus le jeu reste visible en plein écran
   await page.waitForSelector('[role="status"]', { hidden: true });
-  await frame.evaluate(() => (window as any).GameKit.star("étoile"));
+  await frame.evaluate(() => (window as any).GameKit.levelDone(3));
   await sleep(300);
-  expected += EVENT_POINTS.ACTION_PERFORMED;
+  expected += EVENT_POINTS.LEVEL_COMPLETED;
   check(
     "plein écran : les points gagnés restent affichés",
     await page.evaluate(() => {
