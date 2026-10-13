@@ -272,7 +272,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 15,
     levels: 3,
     score: "#score",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
           await until(
@@ -281,8 +281,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           );
           for (const note of [...currentSequence]) onKeyPress(note);
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
         await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
       }
     }`,
