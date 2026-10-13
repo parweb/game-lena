@@ -140,6 +140,24 @@ describe("conventions des jeux", () => {
 describe("barème dans les jeux", () => {
   const source = (id: string) => sources.find((game) => game.id === id)!.html;
 
+  test("un jeu qui affiche des points affiche ceux de l'application", () => {
+    // Une étoile dans la barre de score, ou un nombre de « pts » ou de
+    // « points » : c'est le compte de l'en-tête, reçu par GameKit.onPoints,
+    // jamais un compte que le jeu tiendrait de son côté
+    const showsPoints = sources.filter(
+      ({ html }) =>
+        /hud-icon">⭐/.test(html) ||
+        /textContent\s*=[^;]*["`][^"`]*(?: pts|points\b|Points :)/.test(html) ||
+        /id="score">⭐/.test(html),
+    );
+    expect(showsPoints.length).toBeGreaterThan(5);
+    expect(
+      showsPoints
+        .filter(({ html }) => !html.includes("GameKit.onPoints("))
+        .map(({ id }) => id),
+    ).toEqual([]);
+  });
+
   test("mémoire : retourner une carte ne rapporte rien, seule la paire trouvée compte", () => {
     expect(source("memoire")).not.toContain("itemCollected");
     expect(source("memoire")).toContain("actionPerformed(");
