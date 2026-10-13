@@ -668,6 +668,7 @@
         } else {
           // Mauvaise lettre
           if (keyBtn) keyBtn.classList.add("key-wrong");
+          GameKit.audio.error();
           errors++;
           totalErrors++;
 

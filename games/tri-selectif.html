@@ -647,6 +647,7 @@
         bin.classList.remove("correct-flash", "wrong-flash");
         bin.offsetHeight; // force reflow
         bin.classList.add(isCorrect ? "correct-flash" : "wrong-flash");
+        if (!isCorrect) GameKit.audio.error();
         setTimeout(() => {
           bin.classList.remove("correct-flash", "wrong-flash");
         }, 600);

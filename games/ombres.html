@@ -415,6 +415,7 @@
           errorCount++;
           updateHUD();
 
+          GameKit.audio.error();
           el.classList.add("wrong-anim", "flash-red");
           selectedObject.classList.add("wrong-anim", "flash-red");
 

@@ -405,6 +405,7 @@
           // Mauvaise paire
           lockBoard = true;
           setTimeout(() => {
+            GameKit.audio.error();
             card1.classList.add("wrong-anim");
             card2.classList.add("wrong-anim");
           }, 300);

@@ -431,6 +431,7 @@
         } else if (clickedIndex > nextPointIndex) {
           // Wrong - shake
           dot.classList.add("wrong");
+          GameKit.audio.error();
           setTimeout(function () {
             dot.classList.remove("wrong");
           }, 400);

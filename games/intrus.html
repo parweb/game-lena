@@ -580,6 +580,7 @@
           errors++;
           missed = true;
           card.classList.add("wrong");
+          GameKit.audio.error();
 
           feedbackEl.textContent = "Oups, essaie encore !";
           feedbackEl.className = "visible error";

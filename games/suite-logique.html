@@ -857,6 +857,7 @@
           }
         } else {
           selectedBtn.classList.add("wrong");
+          GameKit.audio.error();
           streak = 0;
           showFeedback(false);
 

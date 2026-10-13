@@ -178,6 +178,37 @@ describe("conventions des jeux", () => {
     ).toEqual(["calcul-mental", "memoire", "mots-melanges"]);
   });
 
+  test("la bonne réponse saute comme dans le kit, sauf cinq jeux", () => {
+    // kit-pop, dans la feuille du kit. Cinq jeux gardent un saut à eux, qui
+    // fait autre chose : un bouton large au saut discret (quiz), une lettre qui
+    // éclate (attrape-mots), une poubelle qui s'illumine (tri sélectif), une
+    // carte qui rebondit (calcul mental, suite logique). Le « bounce » de Koala
+    // est une flèche d'aide, pas une réponse.
+    expect(
+      offenders(
+        /@keyframes (?:correctPop|correctPulse|bounce|bounce-correct)\b/,
+      ).sort(),
+    ).toEqual([
+      "attrape-mots",
+      "calcul-mental",
+      "koala-biquette",
+      "quiz-animaux",
+      "suite-logique",
+      "tri-selectif",
+    ]);
+  });
+
+  test("une mauvaise réponse qui tremble ou rougit fait aussi son son d'erreur", () => {
+    const silent = sources
+      .filter(
+        ({ html }) =>
+          /classList\.add\([^)]*(?:wrong|flash-red)|"wrong-flash"/.test(html) &&
+          !html.includes("GameKit.audio.error()"),
+      )
+      .map(({ id }) => id);
+    expect(silent).toEqual([]);
+  });
+
   test("chaque animation utilisée par un jeu est définie", async () => {
     // Une animation sans @keyframes ne signale rien : l'élément apparaît
     // simplement sans bouger. C'est arrivé en déplaçant des règles du gabarit.

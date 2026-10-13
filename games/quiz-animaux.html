@@ -778,6 +778,7 @@
           GameKit.star("Bonne réponse");
         } else {
           buttons[selectedIndex].classList.add("wrong");
+          GameKit.audio.error();
           buttons[q.correct].classList.add("reveal");
           feedbackEl.className = "feedback wrong";
           feedbackEl.textContent =

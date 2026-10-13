@@ -611,6 +611,7 @@
         } else {
           // Mauvaise lettre !
           letterObj.el.classList.add("wrong-shake");
+          GameKit.audio.error();
           setTimeout(() => letterObj.el.classList.remove("wrong-shake"), 500);
           loseLife();
           showFeedback("✗", "#ff5252");

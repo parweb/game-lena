@@ -580,6 +580,7 @@
         } else {
           // Mauvaise lettre - animation de secousse, pas punitif
           bubble.classList.add("wrong");
+          GameKit.audio.error();
           setTimeout(() => bubble.classList.remove("wrong"), 500);
 
           const fb = document.getElementById("feedback");
