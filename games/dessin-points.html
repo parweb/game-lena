@@ -50,17 +50,13 @@
         --kit-play-bg: linear-gradient(135deg, #6c5ce7, #a29bfe);
         --kit-restart-bg: linear-gradient(135deg, #e17055, #fab1a0);
         --kit-buttons-margin: 18px;
+        --kit-next-bg: linear-gradient(135deg, #00b894, #55efc4);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      .btn-next {
-        background: linear-gradient(135deg, #00b894, #55efc4);
-        color: white;
       }
 
       /* ===================== HUD ===================== */
@@ -194,45 +190,6 @@
         opacity: 1;
       }
 
-      /* ===================== OVERLAY ===================== */
-      #levelCompleteOverlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .level-complete-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .level-complete-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .level-complete-panel p {
-        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-        margin: 8px 0;
-        opacity: 0.85;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
@@ -288,15 +245,6 @@
       <div id="canvasWrapper">
         <canvas id="drawCanvas"></canvas>
         <div id="drawingName"></div>
-      </div>
-    </div>
-
-    <!-- Overlay niveau termine -->
-    <div id="levelCompleteOverlay">
-      <div class="level-complete-panel">
-        <h2 id="overlayTitle">Bravo !</h2>
-        <p id="overlayMessage"></p>
-        <div class="buttons-row" id="overlayButtons"></div>
       </div>
     </div>
 
@@ -439,7 +387,6 @@
       const drawingProgressEl = document.getElementById("drawingProgress");
       const levelBadge = document.getElementById("levelBadge");
       const pointsDisplay = document.getElementById("pointsDisplay");
-      const levelOverlay = document.getElementById("levelCompleteOverlay");
 
       // ===================== DEMARRAGE =====================
       function startGame() {
@@ -675,15 +622,11 @@
       // ===================== DESSIN REVELE =====================
       function onDrawingRevealed() {
         var drawing = DRAWINGS[currentDrawingIndex];
-        var isLast = currentDrawingIndex >= DRAWINGS.length - 1;
 
         // Show drawing name
         drawingNameEl.textContent = drawing.name + " !";
         drawingNameEl.classList.add("visible");
 
-        GameKit.levelDone(currentDrawingIndex + 1);
-
-        // Launch confetti
         GameKit.confetti({
           colors: [
             "#ff6b6b",
@@ -696,57 +639,37 @@
           ],
         });
 
-        // Show overlay after a pause
-        setTimeout(function () {
-          showOverlay(isLast);
-        }, 1500);
+        // Le bilan après une pause, le temps de regarder le dessin
+        setTimeout(showResult, 1500);
       }
 
-      // ===================== AFFICHER OVERLAY =====================
-      function showOverlay(isLast) {
+      // ===================== BILAN DU DESSIN =====================
+      function showResult() {
         var drawing = DRAWINGS[currentDrawingIndex];
 
-        document.getElementById("overlayTitle").textContent = isLast
-          ? "Champion !"
-          : "Bravo !";
-        document.getElementById("overlayMessage").textContent = isLast
-          ? "Tu as terminé tous les dessins !"
-          : "Tu as dessiné : " + drawing.name + " ! On continue ?";
-
-        var buttonsEl = document.getElementById("overlayButtons");
-        buttonsEl.innerHTML = "";
-
-        if (!isLast) {
-          var nextBtn = document.createElement("button");
-          nextBtn.className = "btn btn-next";
-          nextBtn.textContent = "Dessin suivant";
-          nextBtn.onclick = function () {
-            levelOverlay.style.display = "none";
-            currentDrawingIndex++;
+        GameKit.levelEnd({
+          level: currentDrawingIndex + 1,
+          of: DRAWINGS.length,
+          message:
+            currentDrawingIndex + 1 === DRAWINGS.length
+              ? "Tu as terminé tous les dessins !"
+              : "Tu as dessiné : " + drawing.name + " ! On continue ?",
+          nextLabel: "Dessin suivant",
+          // Les confettis sont déjà tombés quand le dessin s'est révélé
+          confetti: false,
+          next: function () {
+            loadDrawing(++currentDrawingIndex);
+          },
+          retry: function () {
             loadDrawing(currentDrawingIndex);
-          };
-          buttonsEl.appendChild(nextBtn);
-        } else {
-          GameKit.win();
-        }
-
-        var restartBtn = document.createElement("button");
-        restartBtn.className = "btn btn-restart";
-        restartBtn.textContent = isLast ? "Rejouer" : "Recommencer";
-        restartBtn.onclick = function () {
-          levelOverlay.style.display = "none";
-          if (isLast) {
-            // Rejouer après la victoire : une nouvelle manche
+          },
+          replay: function () {
             currentDrawingIndex = 0;
             points = 0;
             pointsDisplay.textContent = "0";
-            GameKit.start();
-          }
-          loadDrawing(currentDrawingIndex);
-        };
-        buttonsEl.appendChild(restartBtn);
-
-        levelOverlay.style.display = "flex";
+            loadDrawing(currentDrawingIndex);
+          },
+        });
       }
 
       // ===================== MISE A JOUR DU HUD =====================

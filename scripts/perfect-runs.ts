@@ -679,7 +679,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 70,
     levels: 6,
     score: "#pointsDisplay",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
         const count = DRAWINGS[drawing].points.length;
         await until(
@@ -687,19 +687,18 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           "dessin " + (drawing + 1),
         );
         for (let point = 0; point < count; point++) dotElements[point].click();
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
-        document.querySelector(".btn-next")?.click();
+        (await result("dessin révélé")).querySelector(".kit-next")?.click();
       }
     }`,
     poor: {
-      play: `async ({ until }) => {
+      play: `async ({ until, result }) => {
         const count = DRAWINGS[0].points.length;
         await until(() => nextPointIndex === 0 && dotElements.length === count, "premier dessin");
         for (let point = 0; point < count; point++) {
           if (point < count - 1) dotElements[count - 1].click();
           dotElements[point].click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
+        await result("dessin révélé");
       }`,
       // Le premier dessin a dix points
       successes: 10,
