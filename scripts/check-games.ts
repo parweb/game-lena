@@ -21,8 +21,6 @@ import {
 } from "./lib/browser";
 
 const PORT = Number(process.env.CHECK_PORT) || 10197;
-const START_BUTTONS =
-  ".btn-play, #startBtn, .big-btn, #startScreen button, #start-screen button, #titleScreen button";
 
 // Exécute du code dans le jeu (ses variables globales sont accessibles) et retourne
 // les événements envoyés à l'application pendant ce temps
@@ -396,23 +394,8 @@ async function checkGame(
   await page.goto(`${base}/games/${id}.html`, { waitUntil: "networkidle0" });
   await page.mouse.move(400, 300);
   await page.mouse.move(600, 400);
-  // Un jeu qui a son aide démarre seul ; les autres attendent encore leur bouton
-  const selfStarting = (await page.$("#help")) !== null;
-  if (selfStarting) {
-    if (device) await page.touchscreen.tap(400, 300);
-  } else if (device) {
-    // Un doigt : appui réel sur le bouton de démarrage, s'il y en a un
-    if (await page.$(START_BUTTONS)) {
-      const problem = await tapElement(page, page, START_BUTTONS);
-      if (problem) problems.push(problem);
-    } else {
-      await page.touchscreen.tap(400, 300);
-    }
-  } else {
-    await page.evaluate((selector) => {
-      document.querySelector<HTMLElement>(selector)?.click();
-    }, START_BUTTONS);
-  }
+  // Le jeu démarre seul : sur la tablette, un premier appui comme le ferait un doigt
+  if (device) await page.touchscreen.tap(400, 300);
   await sleep(1200);
 
   if (device) {
@@ -461,7 +444,7 @@ async function checkGame(
     );
   }
 
-  if (selfStarting) problems.push(...(await checkHelp(page, device !== null)));
+  problems.push(...(await checkHelp(page, device !== null)));
 
   // Les confettis du kit se dessinent, que le jeu déclare un canvas ou non
   const confettiPixels = await page.evaluate(async () => {

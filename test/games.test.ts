@@ -51,6 +51,29 @@ describe("conventions des jeux", () => {
     expect(offenders(/\.destination\b/)).toEqual([]);
   });
 
+  test("chaque jeu a son aide, que seul le kit ouvre", () => {
+    const missing = sources
+      .filter(({ html }) => html.split('<div id="help"').length !== 2)
+      .map(({ id }) => id);
+    expect(missing).toEqual([]);
+    // Ni écran de démarrage, ni bouton qui lance la partie
+    expect(
+      offenders(/id="(?:startScreen|start-screen|titleScreen|startBtn)"/),
+    ).toEqual([]);
+    expect(offenders(/GameKit\.help\b/)).toEqual([]);
+  });
+
+  test("chaque jeu charge les styles de l'aide", () => {
+    const missing = sources
+      .filter(
+        ({ html }) =>
+          !html.includes('href="_kit/kit.css"') &&
+          !html.includes('href="_kit/help.css"'),
+      )
+      .map(({ id }) => id);
+    expect(missing).toEqual([]);
+  });
+
   test("aucun jeu n'a son propre bouton de son ou de plein écran", () => {
     expect(
       offenders(/requestFullscreen|exitFullscreen|fullscreenElement/),
