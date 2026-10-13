@@ -196,7 +196,7 @@
       }
 
       .falling-letter.wrong-shake {
-        animation: wrongShake 0.5s ease;
+        animation: kit-shake 0.5s ease;
       }
 
       @keyframes correctPop {
@@ -211,25 +211,6 @@
         100% {
           transform: scale(0);
           opacity: 0;
-        }
-      }
-
-      @keyframes wrongShake {
-        0%,
-        100% {
-          transform: translateX(0);
-        }
-        20% {
-          transform: translateX(-8px);
-        }
-        40% {
-          transform: translateX(8px);
-        }
-        60% {
-          transform: translateX(-5px);
-        }
-        80% {
-          transform: translateX(5px);
         }
       }
 

@@ -316,3 +316,45 @@ body {
     transform: translateY(-120px) scale(0.9);
   }
 }
+
+/* ============================================
+   LES GESTES D'UNE RÉPONSE
+   ============================================
+   La mauvaise réponse tremble, la bonne saute : les deux mêmes mouvements dans
+   tous les jeux. Un jeu les pose sur ses propres éléments :
+     .carte.wrong   { animation: kit-shake 0.4s ease; }
+     .carte.correct { animation: kit-pop 0.5s ease; } */
+
+@keyframes kit-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes kit-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.2);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

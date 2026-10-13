@@ -169,6 +169,15 @@ describe("conventions des jeux", () => {
     expect(missing).toEqual([]);
   });
 
+  test("la mauvaise réponse tremble comme dans le kit", () => {
+    // kit-shake, dans la feuille du kit. Trois jeux gardent un tremblement à
+    // eux, parce qu'il fait autre chose : une carte retournée (mémoire), un
+    // tremblement qui penche (calcul mental, mots mélangés)
+    expect(
+      offenders(/@keyframes (?:shake|wrongShake|shake-wrong)\b/).sort(),
+    ).toEqual(["calcul-mental", "memoire", "mots-melanges"]);
+  });
+
   test("chaque animation utilisée par un jeu est définie", async () => {
     // Une animation sans @keyframes ne signale rien : l'élément apparaît
     // simplement sans bouger. C'est arrivé en déplaçant des règles du gabarit.
