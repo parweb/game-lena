@@ -419,10 +419,6 @@
         text-align: center;
       }
 
-      .screen-overlay.hidden {
-        display: none;
-      }
-
       .screen-overlay h2 {
         font-family: "Rubik Bubbles", cursive;
         font-size: clamp(28px, 6vw, 52px);
@@ -473,50 +469,15 @@
         font-size: clamp(50px, 12vw, 100px);
       }
 
-      /* ---- Level transition ---- */
-      #level-transition {
-        position: fixed;
-        inset: 0;
-        z-index: 60;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: radial-gradient(
-          ellipse at center,
-          rgba(43, 18, 99, 0.97) 0%,
-          rgba(11, 0, 51, 0.99) 100%
-        );
-        gap: 16px;
-        padding: 20px;
-        text-align: center;
-        animation: fade-in 0.5s ease;
+      /* ---- Le bilan du kit, sur le fond de nuit du jeu ---- */
+      #kit-result {
+        background: var(--overlay-bg);
       }
 
-      #level-transition.show {
-        display: flex;
-      }
-
-      @keyframes fade-in {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-
-      /* ---- Fin de jeu - etoiles recap ---- */
-      .stars-result {
-        font-size: clamp(40px, 8vw, 70px);
-        letter-spacing: 6px;
-      }
-
-      .final-score {
-        font-size: clamp(20px, 4vw, 36px);
-        font-weight: 800;
-        color: var(--gold);
-        text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+      .kit-result-panel {
+        --kit-accent: var(--gold);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.35);
       }
 
       /* ---- Animations d'entree seq items ---- */
@@ -631,24 +592,6 @@
     <!-- Feedback overlay -->
     <div id="feedback-overlay">
       <div id="feedback-text"></div>
-    </div>
-
-    <!-- Transition niveau -->
-    <div id="level-transition">
-      <div class="emoji-big" id="level-emoji">🌟</div>
-      <h2 id="level-title">Niveau 2 !</h2>
-      <p id="level-desc"></p>
-      <button class="big-btn" onclick="nextLevel()">Continuer !</button>
-    </div>
-
-    <!-- Ecran fin -->
-    <div id="end-screen" class="screen-overlay hidden">
-      <div class="emoji-big">🏆</div>
-      <h2>Bravo !</h2>
-      <div class="stars-result" id="stars-result"></div>
-      <div class="final-score" id="final-score"></div>
-      <p id="end-message"></p>
-      <button class="big-btn" onclick="restartGame()">Rejouer</button>
     </div>
 
     <script>
@@ -980,7 +923,6 @@
       GameKit.onStars((earned) => {
         points += earned;
         document.getElementById("score-badge").textContent = "⭐ " + points;
-        document.getElementById("final-score").textContent = "⭐ " + points;
       });
       let streak = 0;
       let maxStreak = 0;
@@ -1138,82 +1080,53 @@
       }
 
       function endLevel() {
-        GameKit.levelDone(currentLevel);
+        const last = currentLevel >= 3;
+        if (last)
+          document.getElementById("game-container").style.display = "none";
 
-        if (currentLevel >= 3) {
-          endGame();
-          return;
-        }
-
-        // Afficher transition
-        const trans = document.getElementById("level-transition");
-        const emojis = ["🌟", "🚀", "👑"];
-        const descs = [
-          "Les suites deviennent plus longues avec des motifs différents !",
-          "Attention, les suites sont maintenant combinées et complexes !",
-        ];
-
-        document.getElementById("level-emoji").textContent =
-          emojis[currentLevel];
-        document.getElementById("level-title").textContent =
-          "Niveau " + (currentLevel + 1) + " !";
-        document.getElementById("level-desc").textContent =
-          descs[currentLevel - 1];
-        trans.classList.add("show");
-        spawnConfetti(40);
-      }
-
-      function nextLevel() {
-        document.getElementById("level-transition").classList.remove("show");
-        currentLevel++;
-        startLevel();
-      }
-
-      function endGame() {
-        GameKit.win();
-        document.getElementById("game-container").style.display = "none";
-
+        // Au dernier niveau, le bilan de toute la partie
         const pct =
           totalQuestions > 0
             ? Math.round((totalCorrect / totalQuestions) * 100)
             : 0;
-        let starsCount = 1;
-        if (pct >= 50) starsCount = 2;
-        if (pct >= 75) starsCount = 3;
-        if (pct >= 90) starsCount = 4;
-        if (pct === 100) starsCount = 5;
-
-        const starsStr = "⭐".repeat(starsCount) + "☆".repeat(5 - starsCount);
-        document.getElementById("stars-result").textContent = starsStr;
-        document.getElementById("final-score").textContent = "⭐ " + points;
-
-        let msg = "";
-        if (pct === 100)
-          msg = "Incroyable ! Tu es un génie des suites logiques !";
-        else if (pct >= 90) msg = "Impressionnant ! Tu es presque parfait !";
-        else if (pct >= 75) msg = "Très bien ! Tu as un super sens logique !";
-        else if (pct >= 50) msg = "Bien joué ! Continue à t'entraîner !";
-        else
-          msg =
+        let message;
+        if (!last) {
+          message = [
+            "Les suites deviennent plus longues avec des motifs différents !",
+            "Attention, les suites sont maintenant combinées et complexes !",
+          ][currentLevel - 1];
+        } else if (pct === 100) {
+          message = "Incroyable ! Tu es un génie des suites logiques !";
+        } else if (pct >= 90) {
+          message = "Impressionnant ! Tu es presque parfait !";
+        } else if (pct >= 75) {
+          message = "Très bien ! Tu as un super sens logique !";
+        } else if (pct >= 50) {
+          message = "Bien joué ! Continue à t'entraîner !";
+        } else {
+          message =
             "Bon début ! Les suites n'ont pas fini de livrer leurs secrets !";
+        }
 
-        document.getElementById("end-message").textContent =
-          msg +
-          " (" +
-          totalCorrect +
-          "/" +
-          totalQuestions +
-          " bonnes réponses, meilleure série : " +
-          maxStreak +
-          ")";
-
-        document.getElementById("end-screen").classList.remove("hidden");
-        spawnConfetti(60);
-      }
-
-      function restartGame() {
-        document.getElementById("end-screen").classList.add("hidden");
-        startGame();
+        GameKit.levelEnd({
+          level: currentLevel,
+          of: 3,
+          // L'emoji du niveau qui vient
+          score: last ? undefined : ["🚀", "👑"][currentLevel - 1],
+          message: message,
+          rating: !last ? undefined : pct >= 90 ? 3 : pct >= 50 ? 2 : 1,
+          stats: last
+            ? [
+                [totalCorrect + " / " + totalQuestions, "Bonnes réponses"],
+                [maxStreak, "Meilleure série"],
+              ]
+            : undefined,
+          next: () => {
+            currentLevel++;
+            startLevel();
+          },
+          replay: startGame,
+        });
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

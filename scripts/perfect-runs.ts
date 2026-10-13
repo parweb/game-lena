@@ -585,7 +585,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 32,
     levels: 3,
     score: "#score-badge",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 1; level <= 3; level++) {
         await until(() => currentLevel === level && currentQuestionIndex === 0 && !isAnswering, "niveau " + level);
         const count = questions.length;
@@ -595,15 +595,11 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             .find((button) => button.dataset.value === questions[question].answer)
             .click();
         }
-        if (level < 3) {
-          await until(() => document.getElementById("level-transition").classList.contains("show"), "passage au niveau suivant");
-          nextLevel();
-        }
+        (await result("bilan du niveau " + level)).querySelector(".kit-next")?.click();
       }
-      await until(() => !document.getElementById("end-screen").classList.contains("hidden"), "écran de fin");
     }`,
     poor: {
-      play: `async ({ until }) => {
+      play: `async ({ until, result }) => {
         await until(() => currentQuestionIndex === 0 && !isAnswering, "début");
         const count = questions.length;
         for (let question = 0; question < count; question++) {
@@ -612,7 +608,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             .find((button) => button.dataset.value !== questions[question].answer)
             .click();
         }
-        await until(() => document.getElementById("level-transition").classList.contains("show"), "fin du niveau");
+        await result("fin du niveau");
       }`,
       levels: 1,
     },
