@@ -172,13 +172,17 @@ Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pi
 memoire: {
   successes: 24, // les paires des trois niveaux
   levels: 3,
-  play: `async ({ until }) => {
-    // les variables globales du jeu sont accessibles
+  play: async ({ until, result }) => {
+    // les variables globales du jeu sont accessibles par leur nom
     await until(() => !lockBoard, "plateau libre");
     ...
-  }`,
+    // le bilan du kit, et son bouton « Niveau suivant »
+    (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+  },
 },
 ```
+
+Le pilote est une vraie fonction, envoyée telle quelle dans la page du jeu : elle y lit les variables du jeu par leur nom, mais ne voit rien du fichier où elle est écrite. Elle reçoit `wait(ms)`, `until(test, quoi)` et `result(quoi)`, qui attendent en temps de jeu.
 
 Un jeu sans manche parfaite fait échouer la vérification. La commande affiche, pour chaque jeu, ce qu'une manche signale et rapporte : c'est le tableau à regarder pour comparer les jeux entre eux.
 

@@ -1,7 +1,13 @@
+// @ts-nocheck — les pilotes lisent et modifient les variables des jeux par
+// leur nom (LEVELS, lockBoard, loadLevel…), que TypeScript ne connaît pas. Ce
+// sont de vraies fonctions, formatées et relues à l'import ; ce qu'elles font
+// est vérifié en les exécutant, à chaque `bun run check-points`.
+//
 // Une manche parfaite de chaque jeu, jouée par son code.
 //
-// `play` s'exécute dans la page du jeu, dont les variables globales sont
-// accessibles ; il reçoit de quoi attendre (en temps de jeu, accéléré) :
+// `play` est envoyé tel quel dans la page du jeu (son texte, pas sa
+// fermeture : il ne voit rien de ce fichier), où les variables globales du jeu
+// sont accessibles ; il reçoit de quoi attendre (en temps de jeu, accéléré) :
 //   wait(ms)                 laisser passer du temps
 //   until(test, quoi)        attendre qu'une condition soit vraie, ou échouer
 //   result(quoi)             attendre le bilan du kit, et le recevoir
@@ -17,12 +23,20 @@
 //
 // `poor` joue la même manche autrement (mauvaises réponses, essais au
 // hasard) et dit ce qu'elle rapporte : rien par défaut.
+export interface Tools {
+  wait(ms: number): Promise<void>;
+  until(test: () => unknown, what: string, timeout?: number): Promise<void>;
+  result(what?: string): Promise<Element>;
+}
+
+export type Driver = (tools: Tools) => Promise<void>;
+
 export interface PerfectRun {
-  play: string;
+  play: Driver;
   successes: number | [number, number];
   levels: number;
   score?: string;
-  poor?: { play: string; successes?: number; levels?: number; win?: boolean };
+  poor?: { play: Driver; successes?: number; levels?: number; win?: boolean };
 }
 
 export const PERFECT_RUNS: Record<string, PerfectRun> = {
@@ -30,10 +44,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   memoire: {
     successes: 24,
     levels: 3,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
-          () => grid.querySelectorAll(".card").length === LEVELS[level].pairs * 2 && !lockBoard,
+          () =>
+            grid.querySelectorAll(".card").length === LEVELS[level].pairs * 2 &&
+            !lockBoard,
           "cartes du niveau " + (level + 1),
         );
         const pairs = {};
@@ -41,40 +57,48 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           (pairs[card.dataset.emoji] ??= []).push(card);
         }
         for (const [first, second] of Object.values(pairs)) {
-          await until(() => !lockBoard && flippedCards.length === 0, "plateau libre");
+          await until(
+            () => !lockBoard && flippedCards.length === 0,
+            "plateau libre",
+          );
           first.click();
           second.click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
   },
 
   // 3 à 7 ombres par niveau, cinq niveaux, la victoire
   ombres: {
     successes: 25,
     levels: 5,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
-          () => objectsRow.children.length === LEVELS[level].count && matchedCount === 0 && !lockBoard,
+          () =>
+            objectsRow.children.length === LEVELS[level].count &&
+            matchedCount === 0 &&
+            !lockBoard,
           "objets du niveau " + (level + 1),
         );
         for (const object of [...objectsRow.children]) {
           await until(() => !lockBoard, "plateau libre");
           object.click();
-          [...shadowsRow.children].find((shadow) => shadow.dataset.emoji === object.dataset.emoji).click();
+          [...shadowsRow.children]
+            .find((shadow) => shadow.dataset.emoji === object.dataset.emoji)
+            .click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
   },
 
   // 5, 7, 10, 15 puis 20 bulles à éclater dans l'ordre, cinq niveaux, la victoire
   bulles: {
     successes: 57,
     levels: 5,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
           () => bubbles.length === LEVELS[level].count && poppedTotal === 0,
@@ -85,7 +109,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
   },
 
   // Cinq mots : chaque bonne lettre, chaque mot, la victoire. Le nombre de
@@ -93,41 +117,52 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   pendu: {
     successes: [15, 60],
     levels: 5,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let word = 1; word <= WORDS_TO_WIN; word++) {
-        await until(() => !roundOver && guessedLetters.size === 0, "mot " + word);
+        await until(
+          () => !roundOver && guessedLetters.size === 0,
+          "mot " + word,
+        );
         for (const letter of new Set(currentWord)) guessLetter(letter);
         const bilan = await result("message du mot");
         if (word < WORDS_TO_WIN) bilan.querySelector(".kit-next").click();
       }
-    }`,
+    },
   },
 
   // Dix questions : chaque bonne réponse, deux paliers de cinq, la victoire
   "quiz-animaux": {
     successes: 10,
     levels: 2,
-    play: `async ({ until }) => {
+    play: async ({ until }) => {
       for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
         await until(
-          () => currentQuestion === question && !answered && answersGrid.children.length > 0,
+          () =>
+            currentQuestion === question &&
+            !answered &&
+            answersGrid.children.length > 0,
           "question " + (question + 1),
         );
         answersGrid.children[questions[question].correct].click();
       }
       await until(() => hud.style.display === "none", "résultats");
-    }`,
+    },
     poor: {
-      play: `async ({ until }) => {
+      play: async ({ until }) => {
         for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
           await until(
-            () => currentQuestion === question && !answered && answersGrid.children.length > 0,
+            () =>
+              currentQuestion === question &&
+              !answered &&
+              answersGrid.children.length > 0,
             "question " + (question + 1),
           );
-          answersGrid.children[(questions[question].correct + 1) % answersGrid.children.length].click();
+          answersGrid.children[
+            (questions[question].correct + 1) % answersGrid.children.length
+          ].click();
         }
         await until(() => hud.style.display === "none", "résultats");
-      }`,
+      },
       levels: 2,
       win: true,
     },
@@ -138,33 +173,43 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   intrus: {
     successes: 10,
     levels: 2,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let question = 0; question < TOTAL_QUESTIONS; question++) {
         await until(
-          () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
+          () =>
+            currentQuestion === question &&
+            !lockBoard &&
+            emojiGrid.children.length > 0,
           "question " + (question + 1),
         );
         [...emojiGrid.querySelectorAll(".emoji-card")]
-          .find((card) => card.textContent.trim() === questions[question].intrus)
+          .find(
+            (card) => card.textContent.trim() === questions[question].intrus,
+          )
           .click();
       }
       await result("écran de fin");
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
+      play: async ({ until, result }) => {
         for (let question = 0; question < TOTAL_QUESTIONS; question++) {
           await until(
-            () => currentQuestion === question && !lockBoard && emojiGrid.children.length > 0,
+            () =>
+              currentQuestion === question &&
+              !lockBoard &&
+              emojiGrid.children.length > 0,
             "question " + (question + 1),
           );
           const cards = [...emojiGrid.querySelectorAll(".emoji-card")];
-          const right = cards.find((card) => card.textContent.trim() === questions[question].intrus);
+          const right = cards.find(
+            (card) => card.textContent.trim() === questions[question].intrus,
+          );
           cards.find((card) => card !== right).click();
           await until(() => !lockBoard, "nouvel essai");
           right.click();
         }
         await result("écran de fin");
-      }`,
+      },
       successes: 10,
       levels: 2,
       win: true,
@@ -177,29 +222,41 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 30,
     levels: 3,
     score: "#score",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let index = 0; index < LEVELS[level].count; index++) {
           await until(
-            () => currentLevel === level && currentObjectIndex === index && !lockBoard && currentObjects.length === LEVELS[level].count,
+            () =>
+              currentLevel === level &&
+              currentObjectIndex === index &&
+              !lockBoard &&
+              currentObjects.length === LEVELS[level].count,
             "objet " + (index + 1) + " du niveau " + (level + 1),
           );
-          document.querySelector('.bin[data-bin="' + currentObjects[index].bin + '"]').click();
+          document
+            .querySelector('.bin[data-bin="' + currentObjects[index].bin + '"]')
+            .click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
-        await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
+        await until(
+          () => level === LEVELS.length - 1 || currentLevel === level + 1,
+          "niveau suivant",
+        );
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
+      play: async ({ until, result }) => {
         for (let index = 0; index < LEVELS[0].count; index++) {
-          await until(() => currentObjectIndex === index && !lockBoard, "objet " + (index + 1));
+          await until(
+            () => currentObjectIndex === index && !lockBoard,
+            "objet " + (index + 1),
+          );
           [...document.querySelectorAll(".bin")]
             .find((bin) => bin.dataset.bin !== currentObjects[index].bin)
             .click();
         }
         await result("bilan du niveau");
-      }`,
+      },
     },
   },
 
@@ -207,26 +264,33 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "attrape-couleurs": {
     successes: 45,
     levels: 3,
-    play: `async ({ until, wait, result }) => {
+    play: async ({ until, wait, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
-        await until(() => currentLevel === level && gameRunning, "niveau " + (level + 1));
+        await until(
+          () => currentLevel === level && gameRunning,
+          "niveau " + (level + 1),
+        );
         while (gameRunning && score < LEVELS[level].goal) {
-          const bubble = bubbles.find((candidate) => candidate.alive && candidate.color === targetColor);
+          const bubble = bubbles.find(
+            (candidate) => candidate.alive && candidate.color === targetColor,
+          );
           if (bubble) onBubbleClick({}, bubble);
           else await wait(100);
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, wait }) => {
+      play: async ({ until, wait }) => {
         await until(() => gameRunning, "début");
         while (gameRunning) {
-          const bubble = bubbles.find((candidate) => candidate.alive && candidate.color !== targetColor);
+          const bubble = bubbles.find(
+            (candidate) => candidate.alive && candidate.color !== targetColor,
+          );
           if (bubble) onBubbleClick({}, bubble);
           await wait(200);
         }
-      }`,
+      },
     },
   },
 
@@ -235,33 +299,45 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "attrape-mots": {
     successes: [15, 45],
     levels: 5,
-    play: `async ({ until, wait }) => {
+    play: async ({ until, wait }) => {
       for (let word = 0; word < TOTAL_WORDS; word++) {
-        await until(() => currentWordIndex === word && gameRunning, "mot " + (word + 1));
+        await until(
+          () => currentWordIndex === word && gameRunning,
+          "mot " + (word + 1),
+        );
         while (gameRunning && currentWordIndex === word) {
           const letter = fallingLetters.find(
-            (candidate) => candidate.alive && candidate.letter === currentWord[nextLetterIndex],
+            (candidate) =>
+              candidate.alive &&
+              candidate.letter === currentWord[nextLetterIndex],
           );
           if (letter) onLetterClick(letter);
           else await wait(100);
         }
       }
       await until(
-        () => [...document.querySelectorAll("button")].some((button) => /rejouer/i.test(button.innerText) && button.getClientRects().length > 0),
+        () =>
+          [...document.querySelectorAll("button")].some(
+            (button) =>
+              /rejouer/i.test(button.innerText) &&
+              button.getClientRects().length > 0,
+          ),
         "écran de victoire",
       );
-    }`,
+    },
     poor: {
-      play: `async ({ until, wait }) => {
+      play: async ({ until, wait }) => {
         await until(() => gameRunning, "début");
         while (gameRunning) {
           const letter = fallingLetters.find(
-            (candidate) => candidate.alive && candidate.letter !== currentWord[nextLetterIndex],
+            (candidate) =>
+              candidate.alive &&
+              candidate.letter !== currentWord[nextLetterIndex],
           );
           if (letter) onLetterClick(letter);
           await wait(150);
         }
-      }`,
+      },
     },
   },
 
@@ -271,26 +347,33 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 15,
     levels: 3,
     score: "#score",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
           await until(
-            () => currentLevel === level && currentSequenceIndex === melody && isListening && !isPlaying,
+            () =>
+              currentLevel === level &&
+              currentSequenceIndex === melody &&
+              isListening &&
+              !isPlaying,
             "mélodie " + (melody + 1) + " du niveau " + (level + 1),
           );
           for (const note of [...currentSequence]) onKeyPress(note);
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
-        await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
+        await until(
+          () => level === LEVELS.length - 1 || currentLevel === level + 1,
+          "niveau suivant",
+        );
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until }) => {
+      play: async ({ until }) => {
         for (let attempt = 0; attempt < 3; attempt++) {
           await until(() => isListening && !isPlaying, "tour du joueur");
           onKeyPress((currentSequence[0] + 1) % ANIMALS.length);
         }
-      }`,
+      },
     },
   },
 
@@ -300,19 +383,22 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 10,
     levels: 2,
     score: "#scoreLabel",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let round = 1; round <= MAX_SEQUENCE; round++) {
-        await until(() => isPlayerTurn && sequence.length === round, "tour " + round);
+        await until(
+          () => isPlayerTurn && sequence.length === round,
+          "tour " + round,
+        );
         for (const color of [...sequence]) playerPress(color);
       }
       await result("résultat");
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
+      play: async ({ until, result }) => {
         await until(() => isPlayerTurn, "tour du joueur");
         playerPress(COLORS.find((color) => color !== sequence[0]));
         await result("résultat");
-      }`,
+      },
     },
   },
 
@@ -321,13 +407,25 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   morpion: {
     successes: 0,
     levels: 5,
-    play: `async ({ until, wait, result }) => {
-      const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    play: async ({ until, wait, result }) => {
+      const LINES = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+      ];
       // La case qui termine une ligne de ce symbole, s'il y en a une
       const finish = (symbol) => {
         for (const line of LINES) {
           const cells = line.map((index) => board[index]);
-          if (cells.filter((cell) => cell === symbol).length === 2 && cells.includes(null)) {
+          if (
+            cells.filter((cell) => cell === symbol).length === 2 &&
+            cells.includes(null)
+          ) {
             return line[cells.indexOf(null)];
           }
         }
@@ -342,24 +440,44 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           newRound();
           continue;
         }
-        onCellClick(finish(PLAYER) ?? finish(COMPUTER) ?? [4, 0, 2, 6, 8, 1, 3, 5, 7].find((index) => board[index] === null));
+        onCellClick(
+          finish(PLAYER) ??
+            finish(COMPUTER) ??
+            [4, 0, 2, 6, 8, 1, 3, 5, 7].find((index) => board[index] === null),
+        );
         await wait(50);
       }
       await result("bilan");
-    }`,
+    },
     poor: {
-      play: `async ({ until, wait }) => {
-        const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      play: async ({ until, wait }) => {
+        const LINES = [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8],
+          [0, 3, 6],
+          [1, 4, 7],
+          [2, 5, 8],
+          [0, 4, 8],
+          [2, 4, 6],
+        ];
         const wins = (index) =>
-          LINES.some((line) => line.includes(index) && line.every((cell) => cell === index || board[cell] === PLAYER));
+          LINES.some(
+            (line) =>
+              line.includes(index) &&
+              line.every((cell) => cell === index || board[cell] === PLAYER),
+          );
         for (let round = 0; round < 3; round++) {
           while (true) {
             await until(
-              () => gameActive || getComputedStyle(btnReplay).display !== "none",
+              () =>
+                gameActive || getComputedStyle(btnReplay).display !== "none",
               "tour du joueur ou manche finie",
             );
             if (!gameActive) break;
-            const free = board.map((cell, index) => (cell === null ? index : -1)).filter((index) => index >= 0);
+            const free = board
+              .map((cell, index) => (cell === null ? index : -1))
+              .filter((index) => index >= 0);
             // S'il ne reste que des cases gagnantes, la manche est abandonnée
             const safe = free.find((index) => !wins(index));
             if (safe === undefined) break;
@@ -368,7 +486,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           }
           newRound();
         }
-      }`,
+      },
     },
   },
 
@@ -378,15 +496,15 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 15,
     levels: 0,
     score: "#score",
-    play: `async ({ wait }) => {
+    play: async ({ wait }) => {
       for (let star = 0; star < STARS_PER_WAVE; star++) catchStar();
       await wait(200);
-    }`,
+    },
     poor: {
-      play: `async ({ wait }) => {
+      play: async ({ wait }) => {
         gameOver();
         await wait(200);
-      }`,
+      },
     },
   },
 
@@ -396,7 +514,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   labyrinthe: {
     successes: [9, 14],
     levels: 5,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       // Plus court chemin d'une case à une autre, sans passer par la sortie
       const route = (from, to) => {
         const key = (cell) => cell[0] + "," + cell[1];
@@ -405,9 +523,15 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         while (queue.length > 0) {
           const [row, col] = queue.shift();
           if (row === to[0] && col === to[1]) break;
-          for (const next of [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]]) {
+          for (const next of [
+            [row - 1, col],
+            [row + 1, col],
+            [row, col - 1],
+            [row, col + 1],
+          ]) {
             const isExit = next[0] === goalRow && next[1] === goalCol;
-            if (!canMove(row, col, next[0], next[1]) || previous.has(key(next))) continue;
+            if (!canMove(row, col, next[0], next[1]) || previous.has(key(next)))
+              continue;
             if (isExit && !(to[0] === goalRow && to[1] === goalCol)) continue;
             previous.set(key(next), [row, col]);
             queue.push(next);
@@ -415,21 +539,35 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         if (!previous.has(key(to))) return null;
         const steps = [];
-        for (let cell = to; previous.get(key(cell)); cell = previous.get(key(cell))) steps.unshift(cell);
+        for (
+          let cell = to;
+          previous.get(key(cell));
+          cell = previous.get(key(cell))
+        )
+          steps.unshift(cell);
         return steps;
       };
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
-          () => currentLevel === level && maze.length === LEVELS[level].rows && playerRow === 0 && playerCol === 0 && moveCount === 0,
+          () =>
+            currentLevel === level &&
+            maze.length === LEVELS[level].rows &&
+            playerRow === 0 &&
+            playerCol === 0 &&
+            moveCount === 0,
           "labyrinthe " + (level + 1),
         );
-        const targets = [...starCells.map((star) => [star.row, star.col]), [goalRow, goalCol]];
+        const targets = [
+          ...starCells.map((star) => [star.row, star.col]),
+          [goalRow, goalCol],
+        ];
         for (const target of targets) {
-          for (const [row, col] of route([playerRow, playerCol], target) ?? []) movePlayer(row, col);
+          for (const [row, col] of route([playerRow, playerCol], target) ?? [])
+            movePlayer(row, col);
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
   },
 
   // Trois puzzles : chaque pièce amenée à sa place (une fois par niveau),
@@ -439,13 +577,20 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   taquin: {
     successes: [20, 38],
     levels: 3,
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       let trail = [];
       shuffleBoard = (moves) => {
         trail = [[emptyRow, emptyCol]];
         for (let move = 0; move < moves; move++) {
-          const around = [[emptyRow - 1, emptyCol], [emptyRow + 1, emptyCol], [emptyRow, emptyCol - 1], [emptyRow, emptyCol + 1]]
-            .filter(([row, col]) => row >= 0 && row < gridSize && col >= 0 && col < gridSize);
+          const around = [
+            [emptyRow - 1, emptyCol],
+            [emptyRow + 1, emptyCol],
+            [emptyRow, emptyCol - 1],
+            [emptyRow, emptyCol + 1],
+          ].filter(
+            ([row, col]) =>
+              row >= 0 && row < gridSize && col >= 0 && col < gridSize,
+          );
           const [row, col] = around[Math.floor(Math.random() * around.length)];
           board[emptyRow][emptyCol] = board[row][col];
           board[row][col] = 0;
@@ -456,7 +601,13 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       };
       for (let level = 0; level < LEVELS.length; level++) {
         if (level === 0) loadLevel(0);
-        await until(() => currentLevel === level && gridSize === LEVELS[level].size && moveCount === 0, "puzzle " + (level + 1));
+        await until(
+          () =>
+            currentLevel === level &&
+            gridSize === LEVELS[level].size &&
+            moveCount === 0,
+          "puzzle " + (level + 1),
+        );
         for (const [row, col] of trail.slice(0, -1).reverse()) {
           await until(() => !isAnimating, "pièce posée");
           // Le mélange a pu repasser par la solution : on s'y arrête
@@ -465,7 +616,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
   },
 
   // 25 fruits : chaque fruit, un palier tous les cinq, puis la manche se
@@ -476,12 +627,18 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 25,
     levels: 5,
     score: "#scoreDisplay",
-    play: `async ({ until }) => {
-      const MOVES = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+    play: async ({ until }) => {
+      const MOVES = [
+        { x: 1, y: 0 },
+        { x: -1, y: 0 },
+        { x: 0, y: 1 },
+        { x: 0, y: -1 },
+      ];
       const steer = () => {
         const head = snake[0];
         const body = new Set(snake.map((part) => part.x + "," + part.y));
-        const free = (x, y) => x >= 0 && x < cols && y >= 0 && y < rows && !body.has(x + "," + y);
+        const free = (x, y) =>
+          x >= 0 && x < cols && y >= 0 && y < rows && !body.has(x + "," + y);
         const seen = new Set([head.x + "," + head.y]);
         const queue = [];
         for (const move of MOVES) {
@@ -516,17 +673,21 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       };
       initGame();
       waitingForPlayer = false;
-      await until(() => fruitsEaten >= 25 || !gameRunning, "25 fruits mangés", 600000);
+      await until(
+        () => fruitsEaten >= 25 || !gameRunning,
+        "25 fruits mangés",
+        600000,
+      );
       clearInterval(gameLoop);
       gameOver();
-    }`,
+    },
     poor: {
-      play: `async ({ until }) => {
+      play: async ({ until }) => {
         // Droit dans le mur, sans croiser le fruit
         if (fruit.y === snake[0].y) nextDirection = { x: 0, y: 1 };
         waitingForPlayer = false;
         await until(() => !gameRunning, "fin de partie", 600000);
-      }`,
+      },
     },
   },
 
@@ -537,43 +698,67 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 36,
     levels: 3,
     score: "#hudScore",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       const solve = () => {
-        const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
+        const [, left, sign, right] = operationText.textContent.match(
+          /(\d+)\s*([^\d\s])\s*(\d+)/,
+        );
         const a = Number(left);
         const b = Number(right);
-        return sign === "+" ? a + b : sign === "-" || sign === "−" ? a - b : a * b;
+        return sign === "+"
+          ? a + b
+          : sign === "-" || sign === "−"
+            ? a - b
+            : a * b;
       };
       for (let level = 1; level <= 3; level++) {
         for (let question = 1; question <= 10; question++) {
           await until(
-            () => progressLabel.textContent.startsWith("Question " + question + " ") &&
-              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length > 0,
+            () =>
+              progressLabel.textContent.startsWith(
+                "Question " + question + " ",
+              ) &&
+              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
+                0,
             "question " + question + " du niveau " + level,
           );
-          [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) === solve()).click();
+          [...answersGrid.querySelectorAll(".answerBtn")]
+            .find((button) => Number(button.textContent) === solve())
+            .click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
-          const solve = () => {
-          const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
+      play: async ({ until, result }) => {
+        const solve = () => {
+          const [, left, sign, right] = operationText.textContent.match(
+            /(\d+)\s*([^\d\s])\s*(\d+)/,
+          );
           const a = Number(left);
           const b = Number(right);
-          return sign === "+" ? a + b : sign === "-" || sign === "−" ? a - b : a * b;
+          return sign === "+"
+            ? a + b
+            : sign === "-" || sign === "−"
+              ? a - b
+              : a * b;
         };
         for (let question = 1; question <= 10; question++) {
           await until(
-            () => progressLabel.textContent.startsWith("Question " + question + " ") &&
-              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length > 0,
+            () =>
+              progressLabel.textContent.startsWith(
+                "Question " + question + " ",
+              ) &&
+              answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
+                0,
             "question " + question,
           );
-          [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) !== solve()).click();
+          [...answersGrid.querySelectorAll(".answerBtn")]
+            .find((button) => Number(button.textContent) !== solve())
+            .click();
         }
         await result("bilan du niveau");
-      }`,
+      },
       levels: 1,
     },
   },
@@ -585,31 +770,49 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 32,
     levels: 3,
     score: "#score-badge",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let level = 1; level <= 3; level++) {
-        await until(() => currentLevel === level && currentQuestionIndex === 0 && !isAnswering, "niveau " + level);
+        await until(
+          () =>
+            currentLevel === level &&
+            currentQuestionIndex === 0 &&
+            !isAnswering,
+          "niveau " + level,
+        );
         const count = questions.length;
         for (let question = 0; question < count; question++) {
-          await until(() => currentQuestionIndex === question && !isAnswering, "suite " + (question + 1));
+          await until(
+            () => currentQuestionIndex === question && !isAnswering,
+            "suite " + (question + 1),
+          );
           [...document.querySelectorAll(".choice-btn")]
-            .find((button) => button.dataset.value === questions[question].answer)
+            .find(
+              (button) => button.dataset.value === questions[question].answer,
+            )
             .click();
         }
-        (await result("bilan du niveau " + level)).querySelector(".kit-next")?.click();
+        (await result("bilan du niveau " + level))
+          .querySelector(".kit-next")
+          ?.click();
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
+      play: async ({ until, result }) => {
         await until(() => currentQuestionIndex === 0 && !isAnswering, "début");
         const count = questions.length;
         for (let question = 0; question < count; question++) {
-          await until(() => currentQuestionIndex === question && !isAnswering, "suite " + (question + 1));
+          await until(
+            () => currentQuestionIndex === question && !isAnswering,
+            "suite " + (question + 1),
+          );
           [...document.querySelectorAll(".choice-btn")]
-            .find((button) => button.dataset.value !== questions[question].answer)
+            .find(
+              (button) => button.dataset.value !== questions[question].answer,
+            )
             .click();
         }
         await result("fin du niveau");
-      }`,
+      },
       levels: 1,
     },
   },
@@ -622,13 +825,18 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 110,
     levels: 3,
     score: "#scoreDisplay",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
-      const celebrating = () => document.querySelector("#kit-result.open") !== null;
+      const celebrating = () =>
+        document.querySelector("#kit-result.open") !== null;
       for (let word = 0; word < total; word++) {
         await until(
-          () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
-            document.querySelectorAll(".letterBubble:not(.used)").length === currentWord.length,
+          () =>
+            wordsCompleted === word &&
+            answerPosition === 0 &&
+            !celebrating() &&
+            document.querySelectorAll(".letterBubble:not(.used)").length ===
+              currentWord.length,
           "mot " + (word + 1),
         );
         for (const letter of currentWord) {
@@ -638,25 +846,33 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("mot terminé")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
-        const celebrating = () => document.querySelector("#kit-result.open") !== null;
+      play: async ({ until, result }) => {
+        const celebrating = () =>
+          document.querySelector("#kit-result.open") !== null;
         for (let word = 0; word < LEVELS[0].words.length; word++) {
           await until(
-            () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
-              document.querySelectorAll(".letterBubble:not(.used)").length === currentWord.length,
+            () =>
+              wordsCompleted === word &&
+              answerPosition === 0 &&
+              !celebrating() &&
+              document.querySelectorAll(".letterBubble:not(.used)").length ===
+                currentWord.length,
             "mot " + (word + 1),
           );
           for (const letter of currentWord) {
-            const free = [...document.querySelectorAll(".letterBubble:not(.used)")];
+            const free = [
+              ...document.querySelectorAll(".letterBubble:not(.used)"),
+            ];
             free.find((bubble) => bubble.dataset.letter !== letter)?.click();
             free.find((bubble) => bubble.dataset.letter === letter).click();
           }
           const bilan = await result("mot terminé");
-          if (word < LEVELS[0].words.length - 1) bilan.querySelector(".kit-next").click();
+          if (word < LEVELS[0].words.length - 1)
+            bilan.querySelector(".kit-next").click();
         }
-      }`,
+      },
       successes: 27,
       levels: 1,
     },
@@ -669,27 +885,33 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 70,
     levels: 6,
     score: "#pointsDisplay",
-    play: `async ({ until, result }) => {
+    play: async ({ until, result }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
         const count = DRAWINGS[drawing].points.length;
         await until(
-          () => currentDrawingIndex === drawing && nextPointIndex === 0 && dotElements.length === count,
+          () =>
+            currentDrawingIndex === drawing &&
+            nextPointIndex === 0 &&
+            dotElements.length === count,
           "dessin " + (drawing + 1),
         );
         for (let point = 0; point < count; point++) dotElements[point].click();
         (await result("dessin révélé")).querySelector(".kit-next")?.click();
       }
-    }`,
+    },
     poor: {
-      play: `async ({ until, result }) => {
+      play: async ({ until, result }) => {
         const count = DRAWINGS[0].points.length;
-        await until(() => nextPointIndex === 0 && dotElements.length === count, "premier dessin");
+        await until(
+          () => nextPointIndex === 0 && dotElements.length === count,
+          "premier dessin",
+        );
         for (let point = 0; point < count; point++) {
           if (point < count - 1) dotElements[count - 1].click();
           dotElements[point].click();
         }
         await result("dessin révélé");
-      }`,
+      },
       // Le premier dessin a dix points
       successes: 10,
       levels: 1,
@@ -701,13 +923,17 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "koala-biquette": {
     successes: [10, 40],
     levels: 5,
-    play: `async ({ until }) => {
+    play: async ({ until }) => {
       for (let word = 1; word <= 5; word++) {
-        await until(() => !wonGame && currentTargetWord.length > 0, "mot " + word, 600000);
+        await until(
+          () => !wonGame && currentTargetWord.length > 0,
+          "mot " + word,
+          600000,
+        );
         for (const letter of currentTargetWord) updateFoundLetters(letter);
         celebrateWin();
       }
-    }`,
+    },
   },
 
   // Trois parades (6, 6 puis 8 portes) : chaque porte franchie, chaque parade,
@@ -716,21 +942,50 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "trackpad-carnival": {
     successes: 20,
     levels: 3,
-    play: `async ({ until }) => {
+    play: async ({ until }) => {
       const PARADES = [
-        [[0.14, 0.38], [0.86, 0.38], [0.82, 0.76], [0.16, 0.76], [0.5, 0.57], [0.33, 0.48]],
-        [[0.14, 0.55], [0.3, 0.4], [0.46, 0.68], [0.62, 0.42], [0.78, 0.65], [0.88, 0.5]],
-        [[0.5, 0.38], [0.66, 0.42], [0.74, 0.54], [0.68, 0.66], [0.52, 0.75], [0.35, 0.67], [0.28, 0.54], [0.34, 0.44]],
+        [
+          [0.14, 0.38],
+          [0.86, 0.38],
+          [0.82, 0.76],
+          [0.16, 0.76],
+          [0.5, 0.57],
+          [0.33, 0.48],
+        ],
+        [
+          [0.14, 0.55],
+          [0.3, 0.4],
+          [0.46, 0.68],
+          [0.62, 0.42],
+          [0.78, 0.65],
+          [0.88, 0.5],
+        ],
+        [
+          [0.5, 0.38],
+          [0.66, 0.42],
+          [0.74, 0.54],
+          [0.68, 0.66],
+          [0.52, 0.75],
+          [0.35, 0.67],
+          [0.28, 0.54],
+          [0.34, 0.44],
+        ],
       ];
       const moveTo = ([x, y]) =>
         window.dispatchEvent(
-          new PointerEvent("pointermove", { clientX: x * innerWidth, clientY: y * innerHeight, pointerType: "mouse" }),
+          new PointerEvent("pointermove", {
+            clientX: x * innerWidth,
+            clientY: y * innerHeight,
+            pointerType: "mouse",
+          }),
         );
       for (let parade = 1; parade <= PARADES.length; parade++) {
         const gates = PARADES[parade - 1];
         for (let gate = 1; gate <= gates.length; gate++) {
           await until(
-            () => roundValue.textContent === String(parade) && stepValue.textContent.startsWith(gate + " /"),
+            () =>
+              roundValue.textContent === String(parade) &&
+              stepValue.textContent.startsWith(gate + " /"),
             "porte " + gate + " de la parade " + parade,
             600000,
           );
@@ -750,6 +1005,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       // Le pointeur quitte le jeu : resté là, il franchirait la première
       // porte de la parade suivante
       moveTo([0.99, 0.02]);
-    }`,
+    },
   },
 };

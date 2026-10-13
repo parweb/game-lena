@@ -22,6 +22,7 @@ import {
 import type { GameEventName } from "../shared/protocol";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
 import { PERFECT_RUNS } from "./perfect-runs";
+import type { Driver } from "./perfect-runs";
 
 const PORT = Number(process.env.CHECK_PORT) || 10195;
 // Le temps du jeu passe tant de fois plus vite que le temps réel
@@ -154,6 +155,10 @@ async function openPage(
   return page;
 }
 
+// Un pilote part dans la page du jeu par son texte : il y retrouve les
+// variables du jeu, et reçoit les outils posés à l'ouverture de la page
+const inPage = (driver: Driver) => `(${driver.toString()})(window.__play)`;
+
 interface Result {
   id: string;
   problems: string[];
@@ -182,7 +187,7 @@ async function checkPoints(
   await page.goto(`${base}/games/${id}.html`, { waitUntil: "load" });
   try {
     await Promise.race([
-      page.evaluate(`(${perfect.play})(window.__play)`),
+      page.evaluate(inPage(perfect.play)),
       sleep(60000).then(() => {
         throw new Error("manche non terminée en 60 s");
       }),
@@ -295,7 +300,7 @@ async function checkPoints(
     await page.goto(`${base}/games/${id}.html`, { waitUntil: "load" });
     try {
       await Promise.race([
-        page.evaluate(`(${perfect.poor.play})(window.__play)`),
+        page.evaluate(inPage(perfect.poor.play)),
         sleep(60000).then(() => {
           throw new Error("manche non terminée en 60 s");
         }),
