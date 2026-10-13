@@ -15,13 +15,13 @@
 // shell décide de ce que ça vaut. Le barème n'existe qu'ici.
 
 export const GAME_EVENTS = [
-  // Une partie commence (GameKit.start)
+  // Une manche commence : le kit l'ouvre (GameKit.game, restart, runDone)
   "GAME_STARTED",
   // L'enfant a réussi quelque chose (GameKit.star)
   "ACTION_PERFORMED",
-  // Un niveau est terminé (GameKit.levelDone)
+  // Un niveau est terminé (GameKit.levelEnd), un palier franchi (levelDone)
   "LEVEL_COMPLETED",
-  // La partie est menée au bout (GameKit.win)
+  // La partie est menée au bout (GameKit.gameEnd, levelEnd au dernier, runDone)
   "GAME_COMPLETED",
 ] as const;
 

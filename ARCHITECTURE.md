@@ -5,7 +5,7 @@ Game Léna réunit deux choses : une application React, qui gère les joueurs, l
 ```
 application (src/)                           jeu (games/<id>.html + games/_kit/)
 ┌──────────────────────────────┐            ┌─────────────────────────────┐
-│ GamePlayer                   │   iframe   │ GameKit.levelDone(2)        │
+│ GamePlayer                   │   iframe   │ GameKit.levelEnd()          │
 │   useGameMessages ◄──────────┼────────────┼── postMessage GAME_EVENT    │
 │     scoreEvent (barème)      │            │                             │
 │     awardStars               │            │ GameKit.audio / storage     │
@@ -103,14 +103,16 @@ Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`,
 
 Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil de build. Ce qu'ils ont en commun vit dans `games/_kit/` :
 
-| Fichier        | Rôle                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `kit.js`       | `GameKit` : la partie et ses étoiles, le bilan, l'aide et la pause, les confettis, le son, les sauvegardes |
-| `kit.css`      | Remise à zéro commune, polices locales, habillage de l'aide, du bilan et de l'étoile gagnée                |
-| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                               |
-| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                                      |
+| Fichier        | Rôle                                                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit.js`       | `GameKit` : le déroulement de la partie, ses étoiles, son bilan et sa barre de score, l'aide et la pause, les sons, les confettis, les sauvegardes |
+| `kit.css`      | Remise à zéro commune, polices locales, habillage de l'aide, du bilan et de l'étoile gagnée, gestes d'une réponse                                  |
+| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                                                                       |
+| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                                                                              |
 
 Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : l'aide, le son et le plein écran. Un jeu s'ouvre directement sur la partie ; son explication est son élément `#help`, que le bouton d'aide fait ouvrir par le kit (`SHOW_HELP`). Pendant ce temps le kit suspend le jeu : il fournit lui-même `requestAnimationFrame`, les minuteries et les horloges, si bien qu'aucun jeu n'a de pause à écrire. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
+
+**Le kit tient la partie.** Un jeu se déclare une fois (`GameKit.game({ levels, reset, load })`) et dit ensuite ce qui se termine (`levelEnd`, `gameEnd`, ou `levelDone` et `runDone` pour un jeu sans fin). Ouvrir une manche, numéroter les niveaux, passer au suivant, relancer quand on rejoue, compter et afficher les étoiles, le niveau et le temps, faire sonner le bilan : c'est le kit, de la même façon pour les vingt-deux jeux. Ce que l'application reçoit n'a pas changé : les quatre événements du contrat.
 
 Le jeu et l'application sont de la même origine. Le kit en profite pour lire deux clés de l'application, le son coupé et le joueur sélectionné, plutôt que d'attendre des messages. Un test vérifie que le kit et `storageKeys.ts` parlent des mêmes clés.
 
@@ -131,7 +133,7 @@ Les jeux et les fichiers statiques sont servis depuis ce cache d'abord : après 
 | `bun run check`       | `verify`, les jeux dans leurs trois modes, leurs étoiles et l'application dans les siens : deux minutes                                                                |
 | `bun run verify`      | Typage, format, tests unitaires                                                                                                                                        |
 | `bun run check-app`   | Le parcours de l'application dans Chrome, étape par étape (une étape interrompue n'arrête pas les suivantes), y compris la reprise de données d'une version précédente |
-| `bun run check-games` | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, utilise le kit ; `--all` pour les trois modes                                                             |
+| `bun run check-games` | Chaque jeu démarre seul, ouvre son aide et s'y met en pause, et ce que le kit tient pour lui fonctionne (barre de score, sons, bilans) ; `--all` pour les trois modes  |
 | `bun run check-stars` | Une manche parfaite de chaque jeu, et une jouée autrement, payées au vrai barème                                                                                       |
 | `bun run snapshot`    | `save` puis `compare` : le rendu n'a pas changé (styles calculés de chaque écran)                                                                                      |
 | `bun run previews`    | Génère les previews manquantes                                                                                                                                         |
