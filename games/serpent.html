@@ -253,7 +253,6 @@
 
     <script>
       // ===================== CONSTANTS =====================
-      const GRID_SIZE = 20;
       const FRUITS = ["🍎", "🍊", "🍇", "🍓", "🍌"];
       const INITIAL_SPEED = 160; // ms per tick
       const MIN_SPEED = 70;
@@ -269,7 +268,9 @@
       ];
 
       // ===================== STATE =====================
-      let cols, rows;
+      // La case est grande : des enfants de 3 à 6 ans doivent voir le serpent et
+      // les fruits d'un coup d'œil, sur un grand écran comme sur une tablette
+      let cols, rows, cellSize;
       let snake = [];
       let direction = { x: 1, y: 0 };
       let nextDirection = { x: 1, y: 0 };
@@ -307,13 +308,16 @@
         const availH =
           window.innerHeight - hudHeight - controlsHeight - pad * 2;
 
-        cols = Math.floor(availW / GRID_SIZE);
-        rows = Math.floor(availH / GRID_SIZE);
-        cols = Math.max(10, Math.min(cols, 30));
-        rows = Math.max(10, Math.min(rows, 25));
+        // Une quinzaine de rangées remplissent la hauteur ; au moins dix colonnes
+        cellSize = Math.max(
+          24,
+          Math.min(64, Math.floor(availH / 14), Math.floor(availW / 10)),
+        );
+        cols = Math.max(10, Math.min(Math.floor(availW / cellSize), 28));
+        rows = Math.max(10, Math.min(Math.floor(availH / cellSize), 18));
 
-        canvas.width = cols * GRID_SIZE;
-        canvas.height = rows * GRID_SIZE;
+        canvas.width = cols * cellSize;
+        canvas.height = rows * cellSize;
       }
 
       function initGame() {
@@ -442,7 +446,7 @@
 
       // ===================== DRAWING =====================
       function draw() {
-        const cell = GRID_SIZE;
+        const cell = cellSize;
 
         // Clear canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -450,8 +454,18 @@
         // Draw grass background
         drawGrass();
 
-        // Draw fruit
-        ctx.font = cell - 4 + "px serif";
+        // Draw fruit : un halo blanc le détache de l'herbe
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(
+          fruit.x * cell + cell / 2,
+          fruit.y * cell + cell / 2,
+          cell * 0.5,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
+        ctx.font = Math.round(cell * 0.85) + "px serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(
@@ -468,7 +482,7 @@
           const g = Math.round(125 + t * 62); // 7d..bb
           const b = Math.round(50 + t * 56); // 32..6a
 
-          const pad = i === 0 ? 1 : 2;
+          const pad = i === 0 ? 1 : cell * 0.08;
           const radius = (cell - pad * 2) / 2;
 
           ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
@@ -481,11 +495,15 @@
             Math.PI * 2,
           );
           ctx.fill();
+          // Un contour blanc le détache de l'herbe
+          ctx.lineWidth = Math.max(2, cell * 0.08);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.stroke();
 
           // Eyes on head
           if (i === 0) {
-            const eyeOffX = direction.x * 3;
-            const eyeOffY = direction.y * 3;
+            const eyeOffX = direction.x * cell * 0.15;
+            const eyeOffY = direction.y * cell * 0.15;
             const perpX = -direction.y;
             const perpY = direction.x;
 
@@ -493,18 +511,18 @@
             ctx.fillStyle = "#fff";
             ctx.beginPath();
             ctx.arc(
-              seg.x * cell + cell / 2 + eyeOffX + perpX * 3,
-              seg.y * cell + cell / 2 + eyeOffY + perpY * 3,
-              3,
+              seg.x * cell + cell / 2 + eyeOffX + perpX * cell * 0.15,
+              seg.y * cell + cell / 2 + eyeOffY + perpY * cell * 0.15,
+              cell * 0.15,
               0,
               Math.PI * 2,
             );
             ctx.fill();
             ctx.beginPath();
             ctx.arc(
-              seg.x * cell + cell / 2 + eyeOffX - perpX * 3,
-              seg.y * cell + cell / 2 + eyeOffY - perpY * 3,
-              3,
+              seg.x * cell + cell / 2 + eyeOffX - perpX * cell * 0.15,
+              seg.y * cell + cell / 2 + eyeOffY - perpY * cell * 0.15,
+              cell * 0.15,
               0,
               Math.PI * 2,
             );
@@ -514,18 +532,34 @@
             ctx.fillStyle = "#1a1a1a";
             ctx.beginPath();
             ctx.arc(
-              seg.x * cell + cell / 2 + eyeOffX + perpX * 3 + direction.x * 1.2,
-              seg.y * cell + cell / 2 + eyeOffY + perpY * 3 + direction.y * 1.2,
-              1.5,
+              seg.x * cell +
+                cell / 2 +
+                eyeOffX +
+                perpX * cell * 0.15 +
+                direction.x * cell * 0.06,
+              seg.y * cell +
+                cell / 2 +
+                eyeOffY +
+                perpY * cell * 0.15 +
+                direction.y * cell * 0.06,
+              cell * 0.075,
               0,
               Math.PI * 2,
             );
             ctx.fill();
             ctx.beginPath();
             ctx.arc(
-              seg.x * cell + cell / 2 + eyeOffX - perpX * 3 + direction.x * 1.2,
-              seg.y * cell + cell / 2 + eyeOffY - perpY * 3 + direction.y * 1.2,
-              1.5,
+              seg.x * cell +
+                cell / 2 +
+                eyeOffX -
+                perpX * cell * 0.15 +
+                direction.x * cell * 0.06,
+              seg.y * cell +
+                cell / 2 +
+                eyeOffY -
+                perpY * cell * 0.15 +
+                direction.y * cell * 0.06,
+              cell * 0.075,
               0,
               Math.PI * 2,
             );
@@ -535,7 +569,7 @@
       }
 
       function drawGrass() {
-        const cell = GRID_SIZE;
+        const cell = cellSize;
         for (let y = 0; y < rows; y++) {
           for (let x = 0; x < cols; x++) {
             if ((x + y) % 2 === 0) {
