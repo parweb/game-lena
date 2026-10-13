@@ -549,6 +549,44 @@ async function checkGame(
   if (scenario) problems.push(...(await scenario(page)));
   mark("scénario");
 
+  // Le clavier, en dernier parce qu'il fait avancer le jeu : les touches qu'un
+  // jeu peut écouter ne déclenchent aucune erreur en cours de partie, et
+  // n'atteignent plus le jeu derrière le bilan du kit
+  if (!device) {
+    const pressKeys = async () => {
+      for (const key of [
+        "ArrowLeft",
+        "ArrowUp",
+        "ArrowRight",
+        "ArrowDown",
+        "Space",
+        "Enter",
+        "a",
+      ] as const) {
+        await page.keyboard.press(key);
+      }
+    };
+    await pressKeys();
+    await page.evaluate(() => {
+      const heard: string[] = [];
+      (window as any).__heardKeys = heard;
+      document.addEventListener("keydown", (event) => heard.push(event.key));
+      (window as any).GameKit.result({
+        title: "Bilan",
+        buttons: [],
+        confetti: false,
+      });
+    });
+    await pressKeys();
+    const heard = await page.evaluate(
+      () => (window as any).__heardKeys as string[],
+    );
+    if (heard.length > 0) {
+      problems.push(`le clavier joue derrière le bilan (${heard.join(", ")})`);
+    }
+    mark("clavier");
+  }
+
   page.off("pageerror", onError);
   await closePage(page, device, base);
   mark("fermeture");

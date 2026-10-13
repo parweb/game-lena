@@ -193,14 +193,15 @@
     }
   }
 
-  // Le clavier ne joue pas pendant la pause ; Échap referme l'aide
+  // Le clavier ne joue ni pendant la pause ni derrière le bilan ; Échap
+  // referme l'aide
   ["keydown", "keyup", "keypress"].forEach(function (type) {
     window.addEventListener(
       type,
       function (event) {
-        if (!paused) return;
+        if (!paused && !resultOpen()) return;
         event.stopImmediatePropagation();
-        if (type === "keydown" && event.key === "Escape") closeHelp();
+        if (paused && type === "keydown" && event.key === "Escape") closeHelp();
       },
       true,
     );
@@ -354,6 +355,10 @@
   // partie, montre le bilan, et relance une manche quand on rejoue.
 
   var resultElement = null;
+
+  function resultOpen() {
+    return resultElement !== null && resultElement.classList.contains("open");
+  }
 
   function child(parent, tag, className, text) {
     var node = document.createElement(tag);

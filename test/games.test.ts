@@ -76,6 +76,20 @@ describe("conventions des jeux", () => {
     expect(offenders(/GameKit\.help\b/)).toEqual([]);
   });
 
+  test("un jeu qui passe par le bilan du kit n'a plus de panneau de fin à lui", () => {
+    // Un reste de l'ancien panneau (une garde au clavier, par exemple) ne
+    // casse rien tant qu'on ne passe pas dessus : il est cherché ici
+    const leftovers = sources
+      .filter(({ html }) => /GameKit\.(?:levelEnd|gameEnd)\(/.test(html))
+      .filter(({ html }) =>
+        /levelOverlay|levelCompleteOverlay|resultOverlay|overlayButtons|overlayTitle|btn-next/.test(
+          html,
+        ),
+      )
+      .map(({ id }) => id);
+    expect(leftovers).toEqual([]);
+  });
+
   test("chaque jeu charge les styles de l'aide", () => {
     const missing = sources
       .filter(
