@@ -357,4 +357,21 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Une vague : quinze étoiles, puis la manche se termine et une autre
+  // commence. Le score affiché est celui de l'application
+  "falling-cube": {
+    points: 15 * 2 + 50,
+    score: "#score",
+    play: `async ({ wait }) => {
+      for (let star = 0; star < STARS_PER_WAVE; star++) catchStar();
+      await wait(200);
+    }`,
+    poor: {
+      play: `async ({ wait }) => {
+        gameOver();
+        await wait(200);
+      }`,
+    },
+  },
 };
