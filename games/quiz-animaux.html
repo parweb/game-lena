@@ -47,17 +47,13 @@
         --kit-panel-shadow: 0 16px 40px rgba(120, 60, 0, 0.25);
         --kit-rules-bg: rgba(247, 151, 30, 0.1);
         --kit-play-bg: linear-gradient(135deg, #ff6f00, #ffa040);
+        --kit-accent: var(--accent);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      .btn-next {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
       }
 
       /* ===================== HUD ===================== */
@@ -249,77 +245,6 @@
         display: block;
       }
 
-      /* ===================== RESULT SCREEN ===================== */
-      #resultScreen {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .result-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 460px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .result-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 5px;
-        color: var(--ink);
-      }
-
-      .result-emoji {
-        font-size: 3rem;
-        margin: 10px 0;
-      }
-
-      .stars {
-        font-size: 2.2rem;
-        margin: 10px 0;
-      }
-
-      .result-message {
-        font-size: clamp(1rem, 3vw, 1.2rem);
-        margin: 10px 0;
-        line-height: 1.5;
-      }
-
-      .stats-row {
-        display: flex;
-        justify-content: center;
-        gap: 25px;
-        margin: 15px 0;
-      }
-
-      .stat {
-        text-align: center;
-      }
-
-      .stat-value {
-        font-size: clamp(1.4rem, 4vw, 2rem);
-        font-weight: 800;
-        color: var(--accent);
-      }
-
-      .stat-label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
@@ -393,29 +318,6 @@
         <div class="question-text" id="questionText">Où vit le lion ?</div>
         <div class="answers-grid" id="answersGrid"></div>
         <div class="feedback" id="feedback"></div>
-      </div>
-    </div>
-
-    <!-- Ecran de resultat -->
-    <div id="resultScreen">
-      <div class="result-panel">
-        <h2 id="resultTitle">Bravo !</h2>
-        <div class="result-emoji" id="resultEmoji">🏆</div>
-        <div class="stars" id="resultStars"></div>
-        <p class="result-message" id="resultMessage"></p>
-        <div class="stats-row">
-          <div class="stat">
-            <div class="stat-value" id="statCorrect">-</div>
-            <div class="stat-label">Bonnes réponses</div>
-          </div>
-          <div class="stat">
-            <div class="stat-value" id="statTotal">-</div>
-            <div class="stat-label">Questions</div>
-          </div>
-        </div>
-        <div class="buttons-row">
-          <button class="btn btn-play" onclick="startGame()">Rejouer !</button>
-        </div>
       </div>
     </div>
 
@@ -819,11 +721,9 @@
       const progressTextEl = document.getElementById("progressText");
       const scoreDisplay = document.getElementById("scoreDisplay");
       const questionNum = document.getElementById("questionNum");
-      const resultScreen = document.getElementById("resultScreen");
 
       // ===================== START GAME =====================
       function startGame() {
-        resultScreen.style.display = "none";
         hud.style.display = "flex";
         quizArea.style.display = "flex";
 
@@ -941,54 +841,39 @@
       function showResults() {
         hud.style.display = "none";
         quizArea.style.display = "none";
-
-        GameKit.win();
-
-        // Calculate stars
-        var ratio = correctCount / QUESTIONS_PER_GAME;
-        var stars = 1;
-        if (ratio >= 0.9) stars = 3;
-        else if (ratio >= 0.6) stars = 2;
-
-        // Title and emoji based on performance
-        var title, emoji;
-        if (ratio >= 0.9) {
-          title = "🏆 Champion des animaux ! 🏆";
-          emoji = "🦁";
-        } else if (ratio >= 0.6) {
-          title = "🎉 Très bien ! 🎉";
-          emoji = "🦊";
-        } else {
-          title = "💪 Continue d'apprendre !";
-          emoji = "🐣";
-        }
-
-        document.getElementById("resultTitle").textContent = title;
-        document.getElementById("resultEmoji").textContent = emoji;
-        document.getElementById("resultStars").textContent =
-          "⭐".repeat(stars) + "☆".repeat(3 - stars);
-
-        var messages = [];
-        if (ratio >= 0.9) messages.push("Tu connais super bien les animaux !");
-        else if (ratio >= 0.6) messages.push("Tu as bien répondu, bravo !");
-        else
-          messages.push(
-            "Tu as appris plein de choses, rejoue pour t'améliorer !",
-          );
-
-        document.getElementById("resultMessage").textContent = messages[0];
-        document.getElementById("statCorrect").textContent = correctCount;
-        document.getElementById("statTotal").textContent = QUESTIONS_PER_GAME;
-
-        // Update progress to 100%
         progressBar.style.width = "100%";
 
-        resultScreen.style.display = "flex";
-
-        // Confetti if good score
-        if (ratio >= 0.6) {
-          GameKit.confetti();
+        // Le titre, l'animal et le message suivent ce qui a été réussi
+        var ratio = correctCount / QUESTIONS_PER_GAME;
+        var title, animal, message;
+        if (ratio >= 0.9) {
+          title = "🏆 Champion des animaux ! 🏆";
+          animal = "🦁";
+          message = "Tu connais super bien les animaux !";
+        } else if (ratio >= 0.6) {
+          title = "🎉 Très bien ! 🎉";
+          animal = "🦊";
+          message = "Tu as bien répondu, bravo !";
+        } else {
+          title = "💪 Continue d'apprendre !";
+          animal = "🐣";
+          message = "Tu as appris plein de choses, rejoue pour t'améliorer !";
         }
+
+        // Aller au bout du quiz, c'est le finir : la partie est payée
+        GameKit.gameEnd({
+          won: true,
+          title: title,
+          score: animal,
+          message: message,
+          rating: ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1,
+          stats: [
+            [correctCount, "Bonnes réponses"],
+            [QUESTIONS_PER_GAME, "Questions"],
+          ],
+          confetti: ratio >= 0.6,
+          replay: startGame,
+        });
       }
 
       // ===================== SHUFFLE (Fisher-Yates) =====================
