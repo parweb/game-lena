@@ -75,7 +75,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   bulles: {
     successes: 57,
     levels: 5,
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         await until(
           () => bubbles.length === LEVELS[level].count && poppedTotal === 0,
@@ -84,8 +84,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         for (let num = 1; num <= LEVELS[level].count; num++) {
           bubbles.find((bubble) => bubble.num === num).el.click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     }`,
   },
