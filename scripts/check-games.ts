@@ -212,6 +212,23 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     if (count(milestone, "LEVEL_COMPLETED") !== 1) {
       problems.push("palier de score non signalé une fois");
     }
+    // La vitesse suit le temps écoulé, pas le nombre d'images : 50 ms font
+    // 3 pas de jeu, et une longue attente n'en rattrape que 5
+    const steps = (await page.evaluate(`
+      restart();
+      (() => {
+        const start = frameCount;
+        advance(lastTime + 50);
+        const short = frameCount - start;
+        advance(lastTime + 3000);
+        return [short, frameCount - start - short];
+      })()
+    `)) as [number, number];
+    if (steps[0] !== 3 || steps[1] !== 5) {
+      problems.push(
+        `pas de jeu : ${steps[0]} en 50 ms, ${steps[1]} après une attente`,
+      );
+    }
     problems.push(...(await fitsSmallWindow(page)));
     return problems;
   },

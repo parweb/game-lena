@@ -205,7 +205,6 @@
       let highScore = GameKit.storage.get("highScore", 0);
       let streak = 0;
       let frameCount = 0;
-      let animFrameId = null;
 
       // Player
       const player = {
@@ -532,11 +531,6 @@
       // Game over
       function gameOver() {
         gameState = "gameOver";
-        // Arrêter la boucle rAF
-        if (animFrameId) {
-          cancelAnimationFrame(animFrameId);
-          animFrameId = null;
-        }
         gameOverEl.classList.add("show");
         finalScoreEl.textContent = `Score: ${score}`;
 
@@ -562,55 +556,75 @@
         updateScore();
 
         GameAPI.gameStarted();
+      }
 
-        // Relancer la boucle
-        if (!animFrameId) {
-          gameLoop();
+      // Un pas de jeu : toutes les vitesses sont réglées pour 60 pas par seconde
+      function step() {
+        if (gameState !== "playing") return;
+        frameCount++;
+
+        // Spawn obstacles
+        if (
+          frameCount %
+            Math.max(70, obstacleSpawnRate - Math.floor(score / 500)) ===
+          0
+        ) {
+          spawnObstacle();
+        }
+
+        // Spawn stars
+        if (frameCount % starSpawnRate === 0) {
+          spawnStar();
+        }
+
+        updatePlayer();
+        updateObstacles();
+        updateStars();
+        updateParticles();
+      }
+
+      // Le jeu avance de 60 pas par seconde quel que soit l'écran : compté en
+      // images, il allait deux fois plus vite sur un écran 120 Hz
+      const STEP = 1000 / 60;
+      let lastTime = null;
+      let lag = 0;
+
+      function advance(now) {
+        if (lastTime === null) lastTime = now;
+        let elapsed = Math.max(0, now - lastTime);
+        lastTime = now;
+        // Une image d'écran 60 Hz (ou deux d'un écran 120 Hz) vaut un pas tout
+        // rond : sans cela, à 16,6 ms près, le jeu sauterait ou doublerait des pas
+        if (Math.abs(elapsed - STEP) < 2) elapsed = STEP;
+        else if (Math.abs(elapsed - STEP / 2) < 1) elapsed = STEP / 2;
+        // Après une longue attente (onglet caché), on ne rattrape que quelques pas
+        lag = Math.min(lag + elapsed, STEP * 5);
+        while (lag >= STEP - 0.01) {
+          lag -= STEP;
+          step();
         }
       }
 
-      // Game loop
-      function gameLoop() {
-        // Clear canvas
+      function draw() {
         ctx.fillStyle = "#1a1a2e";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        if (gameState === "playing") {
-          frameCount++;
-
-          // Spawn obstacles
-          if (
-            frameCount %
-              Math.max(70, obstacleSpawnRate - Math.floor(score / 500)) ===
-            0
-          ) {
-            spawnObstacle();
-          }
-
-          // Spawn stars
-          if (frameCount % starSpawnRate === 0) {
-            spawnStar();
-          }
-
-          updatePlayer();
-          updateObstacles();
-          updateStars();
-          updateParticles();
-        }
-
-        // Draw everything
         drawParticles();
         drawObstacles();
         drawStars();
         drawPlayer();
+      }
 
-        animFrameId = requestAnimationFrame(gameLoop);
+      // Game loop
+      function gameLoop(now) {
+        advance(now);
+        draw();
+        requestAnimationFrame(gameLoop);
       }
 
       // Initialize
       highScoreEl.textContent = `Record: ${highScore}`;
       GameAPI.gameStarted();
-      gameLoop();
+      requestAnimationFrame(gameLoop);
     </script>
   </body>
 </html>
