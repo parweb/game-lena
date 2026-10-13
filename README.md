@@ -8,9 +8,11 @@ Mini-jeux éducatifs pour enfants : une application React (profils, points, badg
 bun install          # installer les dépendances
 bun dev              # serveur de développement sur http://localhost:10111
 bun start            # serveur en mode production
+bun run check        # toute la vérification, environ deux minutes
 bun run verify       # typage, format et tests
 bun run check-app    # parcours complet de l'application dans Chrome
-bun run check-games  # démarrage et scénarios de chaque jeu dans Chrome
+bun run check-games  # démarrage, aide et pause de chaque jeu dans Chrome
+bun run check-points # une manche parfaite de chaque jeu, payée au barème
 bun run previews     # générer les previews manquantes des jeux
 ```
 

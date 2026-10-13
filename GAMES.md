@@ -107,7 +107,10 @@ Les garde-fous ne règlent pas ce que rapporte un jeu : ils arrêtent un jeu qui
 - **Ne signalez que la réussite.** Une erreur, une mauvaise bulle ou une fausse note ne sont pas des actions.
 - **Un niveau réussi demande d'avoir réussi.** Dans un jeu à questions, ne signalez le niveau que si au moins la moitié des réponses sont bonnes.
 - **Numérotez les niveaux.** `levelCompleted(1)` répété ne paie qu'une fois par manche.
-- **Rejouer, c'est une nouvelle manche.** Appelez `gameStarted()` à chaque nouvelle partie.
+- **Rejouer, c'est une nouvelle manche.** Appelez `gameStarted()` à chaque nouvelle partie, y compris depuis le bouton « Rejouer » de fin de partie.
+- **Payez le résultat, pas le geste.** Un mot reconstitué, pas chaque lettre posée ; une pièce de puzzle amenée à sa place, pas chaque déplacement. Un geste qu'on peut répéter sans avancer ne doit rien rapporter.
+- **Quand on peut réessayer jusqu'à trouver, ne payez que ce qui est trouvé du premier coup** (ou presque). Sinon essayer toutes les réponses rapporte autant que savoir : c'est le cas dans Intrus, Mots Mélangés et Dessin par points.
+- **Une petite réussite fréquente est une action, une réussite plus rare un objet.** Une bonne réponse, une bulle, une lettre, une mélodie : action. Un mot entier, une étoile du labyrinthe, une manche gagnée contre l'ordinateur, une série de bonnes réponses : objet.
 - **Dans un jeu sans fin**, terminez une manche de temps en temps (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe). Passé les plafonds d'une manche, plus rien n'est payé : pour l'enfant, les points s'arrêtent.
 
 ### Afficher les points
@@ -123,7 +126,31 @@ GameKit.onPoints((earned) => {
 });
 ```
 
-Le jeu peut afficher ce qui lui appartient (coups joués, temps, étoiles attrapées), mais pas un nombre de points calculé avec son propre barème : l'enfant verrait deux comptes qui ne s'accordent pas. Ouvert hors de l'application, un jeu ne reçoit rien et son score reste à zéro.
+Le jeu peut afficher ce qui lui appartient (coups joués, temps, mots trouvés), mais pas un nombre de points calculé avec son propre barème : l'enfant verrait deux comptes qui ne s'accordent pas. **L'étoile ⭐ est réservée aux points** : dans la barre de score d'un jeu, elle affiche ceux de l'application ; un autre compteur prend une autre icône (🎯, 🏆, 🍎). Ouvert hors de l'application, un jeu ne reçoit rien et son score reste à zéro.
+
+### Vérifier les points d'un jeu
+
+Chaque jeu a sa **manche parfaite** dans `scripts/perfect-runs.ts` : un petit pilote qui joue une manche entière par le code du jeu, sans une erreur. `bun run check-points` le lance en temps accéléré (trois niveaux de Mémoire en une seconde), paie ses événements au vrai barème et vérifie que :
+
+- tout ce que le jeu signale est payé : aucun garde-fou n'est atteint ;
+- la manche se termine par une victoire payée ;
+- elle rapporte la valeur notée pour ce jeu, qui est sa valeur de référence : la changer se décide, elle ne dérive pas ;
+- si le jeu affiche des points, ce sont ceux de l'application, au point près ;
+- le bouton « Rejouer » ouvre une nouvelle manche ;
+- la même manche **mal jouée** (mauvaises réponses, essais au hasard) ne rapporte rien.
+
+```ts
+memoire: {
+  points: 24 * 2 + 3 * 20 + 50, // 24 paires, 3 niveaux, la victoire
+  play: `async ({ until }) => {
+    // les variables globales du jeu sont accessibles
+    await until(() => !lockBoard, "plateau libre");
+    ...
+  }`,
+},
+```
+
+Un jeu sans manche parfaite fait échouer la vérification. La commande affiche, pour chaque jeu, ce qu'une manche signale et rapporte : c'est le tableau à regarder pour comparer les jeux entre eux.
 
 ## Le reste du kit : `GameKit`
 
@@ -218,5 +245,7 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 - il ne signale pas une erreur comme une action à payer.
 
 `bun run check-games` ouvre ensuite chaque jeu dans Chrome : il démarre seul et sans erreur, signale son début de manche, ouvre son aide à la demande et attend derrière elle (animations, minuteries et horloge arrêtées) puis reprend, dessine les confettis, suit le réglage du son et range ses sauvegardes au bon endroit. Les jeux dont un comportement précis a été corrigé y ont leur scénario (`SCENARIOS` dans `scripts/check-games.ts`).
+
+`bun run check-points` joue une manche parfaite et une manche ratée de chaque jeu (voir plus haut), et `bun run check` enchaîne toutes ces vérifications.
 
 Avant de toucher au kit ou au gabarit, `bun run snapshot save avant --games` puis, après, `bun run snapshot compare avant --games` : la comparaison relève les styles calculés de chaque élément de chaque jeu et dit si le rendu a changé.
