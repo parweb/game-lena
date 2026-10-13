@@ -126,6 +126,15 @@ describe("conventions des jeux", () => {
     expect(offenders(/\.destination\b/)).toEqual([]);
   });
 
+  test("les sons d'un jeu sont ceux du kit, ou des notes du kit", () => {
+    // GameKit.audio.success(), error(), level(), win(), et tone() ou notes()
+    // pour ce qui n'est qu'au jeu. Seul le piano règle ses propres
+    // oscillateurs : c'est son instrument
+    expect(
+      offenders(/createOscillator|GameKit\.audio\.(?:context|output)/),
+    ).toEqual(["piano-animaux"]);
+  });
+
   test("chaque jeu a son aide, que seul le kit ouvre", () => {
     const missing = sources
       .filter(({ html }) => html.split('<div id="help"').length !== 2)
