@@ -19,6 +19,18 @@ body {
   justify-content: center;
 }
 
+/* Entrée des panneaux des jeux (bilan de niveau, carte de question) */
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes bounce {
   0%,
   100% {

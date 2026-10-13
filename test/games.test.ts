@@ -79,6 +79,51 @@ describe("conventions des jeux", () => {
     expect(missing).toEqual([]);
   });
 
+  test("chaque animation utilisée par un jeu est définie", async () => {
+    // Une animation sans @keyframes ne signale rien : l'élément apparaît
+    // simplement sans bouger. C'est arrivé en déplaçant des règles du gabarit.
+    const kitCss: Record<string, string> = {};
+    for (const file of ["kit.css", "help.css", "template.css"]) {
+      kitCss[file] = await Bun.file(join(gamesDir, "_kit", file)).text();
+    }
+    const NOT_A_NAME =
+      /^(?:none|ease|ease-in|ease-out|ease-in-out|linear|infinite|forwards|backwards|both|alternate|alternate-reverse|normal|reverse|running|paused|step-start|step-end|inherit|initial|unset|important)$/;
+    const missing: string[] = [];
+    for (const { id, html } of sources) {
+      let css = html;
+      if (html.includes('href="_kit/kit.css"')) {
+        css += kitCss["kit.css"]! + kitCss["help.css"]!;
+      }
+      if (html.includes('href="_kit/help.css"')) css += kitCss["help.css"]!;
+      if (html.includes('href="_kit/template.css"')) {
+        css += kitCss["template.css"]!;
+      }
+      const defined = new Set(
+        Array.from(css.matchAll(/@keyframes\s+([\w-]+)/g), (match) => match[1]),
+      );
+      // Déclarations CSS et affectations en JavaScript (style.animation = "...")
+      const uses = Array.from(
+        css.matchAll(/animation(?:-name)?\s*[:=]\s*["'`]?([^;"'`{}]+)/g),
+        (match) => match[1]!,
+      );
+      for (const value of uses) {
+        for (const part of value.split(",")) {
+          const name = part
+            .trim()
+            .split(/\s+/)
+            .find(
+              (token) =>
+                /^[a-zA-Z][\w-]*$/.test(token) &&
+                !NOT_A_NAME.test(token) &&
+                !/^(?:cubic-bezier|steps|var)/.test(token),
+            );
+          if (name && !defined.has(name)) missing.push(`${id} : ${name}`);
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([]);
+  });
+
   test("aucun jeu n'a son propre bouton de son ou de plein écran", () => {
     expect(
       offenders(/requestFullscreen|exitFullscreen|fullscreenElement/),
