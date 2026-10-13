@@ -43,7 +43,7 @@
             #0f3460 50%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(55, 66, 250, 0.2),
@@ -58,13 +58,13 @@
         --kit-hud-border: 3px solid rgba(255, 255, 255, 0.15);
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel {
+      .help-panel {
         color: #2d1b4e;
       }
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: #2d1b4e;
       }
 
@@ -317,10 +317,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -338,19 +338,19 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Simon des Couleurs</h1>
         <p class="subtitle">Reproduis la séquence de couleurs !</p>
-        <div class="start-emojis">🔴 🔵 🟢 🟡</div>
+        <div class="help-emojis">🔴 🔵 🟢 🟡</div>
         <div class="rules">
           <p>👀 Regarde bien la séquence de couleurs</p>
           <p>👆 Appuie sur les boutons dans le même ordre</p>
           <p>🧠 La séquence grandit à chaque tour !</p>
           <p>🏆 Arrive jusqu'à 10 pour gagner !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -501,7 +501,6 @@
       let showTimeouts = [];
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const gameMessage = document.getElementById("gameMessage");
@@ -519,7 +518,6 @@
 
       // ===================== DEMARRAGE =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
 
@@ -754,6 +752,9 @@
         scoreLabel.textContent = "Score : " + score;
         centerScore.textContent = score;
       }
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

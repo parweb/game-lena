@@ -36,7 +36,7 @@
             var(--bg-mid) 40%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             ellipse at 30% 20%,
             rgba(100, 180, 80, 0.3),
@@ -63,9 +63,9 @@
         touch-action: manipulation;
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -360,10 +360,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 550px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -394,12 +394,12 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Piano des Animaux</h1>
         <p class="subtitle">Écoute et reproduis la mélodie !</p>
-        <div class="start-emojis">🐶 🐱 🐸 🐷 🐮 🦁 🐵 🐔</div>
+        <div class="help-emojis">🐶 🐱 🐸 🐷 🐮 🦁 🐵 🐔</div>
         <div class="rules">
           <p>🎵 Le jeu joue une mélodie avec les animaux</p>
           <p>👀 Regarde bien quel animal s'illumine !</p>
@@ -407,7 +407,7 @@
           <p>🔄 Si tu te trompes, la mélodie est rejouée</p>
           <p>⭐ 3 niveaux avec des mélodies de plus en plus longues</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -494,7 +494,6 @@
       let sequenceTimers = [];
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const statusMessage = document.getElementById("statusMessage");
@@ -622,7 +621,6 @@
       // ===================== DEMARRAGE =====================
       function startGame() {
         initAudio();
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
@@ -934,6 +932,9 @@
           ],
         });
       }
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

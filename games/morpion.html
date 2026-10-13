@@ -38,7 +38,7 @@
             #ce93d8 70%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(255, 255, 255, 0.4),
@@ -56,9 +56,9 @@
         --kit-play-bg: linear-gradient(135deg, #5c6bc0, #7986cb);
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -277,10 +277,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -298,19 +298,19 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Le Morpion</h1>
         <p class="subtitle">Joue contre l'ordinateur !</p>
-        <div class="start-emojis">❌ ⭕ ❌ ⭕</div>
+        <div class="help-emojis">❌ ⭕ ❌ ⭕</div>
         <div class="rules">
           <p>🎯 Aligne 3 symboles pour gagner</p>
           <p>❌ Tu joues avec les croix rouges</p>
           <p>⭕ L'ordinateur joue les ronds bleus</p>
           <p>🏆 Gagne 5 parties pour devenir champion !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -432,7 +432,6 @@
       ];
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const gridEl = document.getElementById("grid");
@@ -448,7 +447,6 @@
 
       // ===================== DEMARRAGE =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         playerScore = 0;
@@ -798,6 +796,9 @@
           });
         }
       });
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

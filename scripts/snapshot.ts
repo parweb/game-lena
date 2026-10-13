@@ -333,9 +333,6 @@ async function shootApp(
 
 // ---------- États des jeux ----------
 
-const START_BUTTONS =
-  ".btn-play, #startBtn, .big-btn, #startScreen button, #start-screen button, #titleScreen button";
-
 async function shootGames(
   browser: Browser,
   base: string,
@@ -348,6 +345,16 @@ async function shootGames(
       const page = await context.newPage();
       await page.setViewport(viewport);
       await makeDeterministic(page);
+      // Le jeu démarre seul : minuteries gelées dès l'ouverture, seul ce que le
+      // démarrage construit est photographié
+      await page.evaluateOnNewDocument(() => {
+        const noop = () => 0;
+        Object.assign(window, {
+          requestAnimationFrame: noop,
+          setInterval: noop,
+          setTimeout: noop,
+        });
+      });
       await page.goto(`${base}/games/${id}.html`, {
         waitUntil: "networkidle0",
       });
@@ -355,22 +362,15 @@ async function shootGames(
       await sleep(150);
       shots[`games/${id}@${viewport.width}`] = await capture(page);
 
-      // Après « Jouer » : minuteries gelées, seul ce que le démarrage construit est photographié
-      const started = await page.evaluate((selector) => {
-        const noop = () => 0;
-        Object.assign(window, {
-          requestAnimationFrame: noop,
-          setInterval: noop,
-          setTimeout: noop,
-        });
-        const button = document.querySelector<HTMLElement>(selector);
-        button?.click();
-        return Boolean(button);
-      }, START_BUTTONS);
-      if (started) {
+      // L'aide du jeu, ouverte comme le fait l'application
+      const opened = await page.evaluate(() => {
+        (window as any).GameKit.help.open();
+        return document.querySelector("#help.open") !== null;
+      });
+      if (opened) {
         await sleep(100);
         const shot = await capture(page);
-        shots[`games/${id}@${viewport.width}/partie`] = {
+        shots[`games/${id}@${viewport.width}/aide`] = {
           elements: shot.elements,
           rules: [],
         };

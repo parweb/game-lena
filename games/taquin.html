@@ -36,7 +36,7 @@
             #56ccf2 50%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(255, 255, 255, 0.4),
@@ -48,9 +48,9 @@
         --kit-play-bg: linear-gradient(135deg, #43cea2, #56ccf2);
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -189,10 +189,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -206,19 +206,19 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Le Taquin</h1>
         <p class="subtitle">Remets les pièces en ordre !</p>
-        <div class="start-emojis">1 2 3 4 5</div>
+        <div class="help-emojis">1 2 3 4 5</div>
         <div class="rules">
           <p>🧩 Déplace les pièces pour reformer le puzzle</p>
           <p>👆 Clique sur une pièce à côté du trou vide</p>
           <p>🔢 Les numéros doivent aller de 1 jusqu'au dernier</p>
           <p>⭐ 3 niveaux de plus en plus grands !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -306,7 +306,6 @@
       let isAnimating = false;
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const gridContainer = document.getElementById("gridContainer");
@@ -317,7 +316,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
@@ -690,6 +688,9 @@
           }
         }
       });
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

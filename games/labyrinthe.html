@@ -38,7 +38,7 @@
             #56ab8a 50%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(255, 255, 255, 0.4),
@@ -50,9 +50,9 @@
         --kit-play-bg: linear-gradient(135deg, #43cea2, #66ddb5);
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -153,10 +153,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -170,19 +170,19 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Labyrinthe Magique</h1>
         <p class="subtitle">Guide le héros jusqu'au château !</p>
-        <div class="start-emojis">🧙 🏰 ⭐ 🌟 🗝️</div>
+        <div class="help-emojis">🧙 🏰 ⭐ 🌟 🗝️</div>
         <div class="rules">
           <p>🎯 Clique sur une case voisine pour avancer</p>
           <p>🧭 Trouve le chemin jusqu'au château</p>
           <p>⭐ 5 niveaux de plus en plus grands</p>
           <p>🏆 Termine tous les niveaux pour gagner !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -261,7 +261,6 @@
       let starsCollected = 0;
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const mazeCanvas = document.getElementById("mazeCanvas");
@@ -273,7 +272,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
@@ -755,6 +753,9 @@
           drawMaze();
         }
       });
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

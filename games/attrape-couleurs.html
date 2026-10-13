@@ -24,7 +24,7 @@
           #f5d5e0 70%,
           var(--bg-bottom) 100%
         );
-        --kit-start-bg: linear-gradient(
+        --kit-help-bg: linear-gradient(
           180deg,
           var(--bg-top) 0%,
           #c8e6f5 40%,
@@ -41,9 +41,9 @@
         touch-action: manipulation;
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -265,10 +265,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -286,12 +286,12 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Attrape les Couleurs</h1>
         <p class="subtitle">Attrape les bonnes bulles de couleur !</p>
-        <div class="start-emojis">🔴 🔵 🟢 🟡 🟠 🟣</div>
+        <div class="help-emojis">🔴 🔵 🟢 🟡 🟠 🟣</div>
         <div class="rules">
           <p>🎯 Un mot de couleur s'affiche en haut</p>
           <p>👆 Touche les bulles de la bonne couleur !</p>
@@ -299,7 +299,7 @@
           <p>⭐ 3 niveaux de plus en plus rapides</p>
           <p>⏱️ 45 secondes par niveau</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -396,7 +396,6 @@
       let audioCtx = null;
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const colorWord = document.getElementById("colorWord");
@@ -487,7 +486,6 @@
       // ===================== DEMARRAGE =====================
       function startGame() {
         initAudio();
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "block";
         colorWord.style.display = "block";
@@ -870,6 +868,9 @@
           });
         }
       }
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

@@ -38,7 +38,7 @@
             #81ecec 50%,
             var(--bg-bottom) 100%
           );
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             circle at 30% 30%,
             rgba(255, 255, 255, 0.4),
@@ -52,9 +52,9 @@
         --kit-buttons-margin: 18px;
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink);
       }
 
@@ -237,10 +237,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -254,19 +254,19 @@
     </style>
   </head>
   <body>
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Dessin par Points</h1>
         <p class="subtitle">Relie les points pour découvrir le dessin !</p>
-        <div class="start-emojis">1..2..3..</div>
+        <div class="help-emojis">1..2..3..</div>
         <div class="rules">
           <p>1. Clique sur les points dans l'ordre des numéros</p>
           <p>2. Des lignes apparaissent entre les points</p>
           <p>3. Quand tous les points sont reliés, le dessin se révèle !</p>
           <p>6 dessins à découvrir !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -424,7 +424,6 @@
       let canvasH = 0;
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
       const canvasWrapper = document.getElementById("canvasWrapper");
@@ -438,7 +437,6 @@
 
       // ===================== DEMARRAGE =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentDrawingIndex = 0;
@@ -755,6 +753,9 @@
         drawingProgressEl.textContent =
           nextPointIndex + " / " + drawing.points.length;
       }
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

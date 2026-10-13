@@ -34,7 +34,7 @@
             transparent 50%
           ),
           linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-        --kit-start-bg:
+        --kit-help-bg:
           radial-gradient(
             ellipse at 20% 0%,
             rgba(124, 77, 255, 0.4),
@@ -77,13 +77,13 @@
         }
       }
 
-      /* ===================== ECRAN DE DEMARRAGE ===================== */
+      /* ===================== AIDE ===================== */
 
-      .start-panel {
+      .help-panel {
         color: var(--ink-dark);
       }
 
-      .start-panel h1 {
+      .help-panel h1 {
         color: var(--ink-dark);
       }
 
@@ -351,10 +351,10 @@
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
-        .start-panel {
+        .help-panel {
           padding: 15px 25px;
         }
-        .start-panel h1 {
+        .help-panel h1 {
           font-size: 1.6rem;
         }
         .rules {
@@ -371,12 +371,12 @@
     <!-- Etoiles de fond -->
     <div id="starsContainer"></div>
 
-    <!-- Ecran de demarrage -->
-    <div id="startScreen">
-      <div class="start-panel">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
         <h1>Attrape-Mots</h1>
         <p class="subtitle">Attrape les lettres pour former le mot !</p>
-        <div class="start-emojis">A B C D E</div>
+        <div class="help-emojis">A B C D E</div>
         <div class="rules">
           <p>📖 Un mot secret s'affiche en haut</p>
           <p>🌟 Des lettres tombent du ciel</p>
@@ -384,7 +384,7 @@
           <p>⚠️ Attention aux lettres pièges !</p>
           <p>🏆 Forme 5 mots pour gagner !</p>
         </div>
-        <button class="btn btn-play" onclick="startGame()">Jouer !</button>
+        <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
@@ -510,7 +510,6 @@
       }
 
       // ===================== ELEMENTS DOM =====================
-      const startScreen = document.getElementById("startScreen");
       const hud = document.getElementById("hud");
       const targetWordArea = document.getElementById("targetWordArea");
       const targetWordEl = document.getElementById("targetWord");
@@ -539,7 +538,6 @@
 
       // ===================== DEMARRAGE DU JEU =====================
       function startGame() {
-        startScreen.style.display = "none";
         hud.style.display = "flex";
         targetWordArea.style.display = "flex";
         livesArea.style.display = "flex";
@@ -872,6 +870,9 @@
 
       // ===================== INIT =====================
       createStars();
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>

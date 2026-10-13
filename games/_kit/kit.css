@@ -24,15 +24,123 @@ body {
   overflow: hidden;
 }
 
-/* Aide du jeu (#help) : fermée tant que l'application ne la demande pas */
+/*
+ * Aide du jeu : son élément #help, que le kit ouvre à la demande de l'application.
+ *
+ *   <div id="help">
+ *     <div class="help-panel">
+ *       <h1>Titre du jeu</h1>
+ *       <p class="subtitle">Ce qu'il faut faire</p>
+ *       <div class="help-emojis">🐶 🐱 🐰</div>
+ *       <div class="rules"><p>🎯 Une règle par ligne</p></div>
+ *       <button>Jouer !</button>
+ *     </div>
+ *   </div>
+ *
+ * Elle prend les couleurs du jeu par les variables ci-dessous ; un jeu qui veut
+ * une aide à lui remplace ces règles dans sa propre feuille.
+ */
 
+#help {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  background: var(--kit-help-bg, linear-gradient(135deg, #bfe3ff, #e6d5ff));
+  padding: 20px;
+}
+
+/* Fermée tant que l'application ne la demande pas */
 #help:not(.open) {
   display: none;
 }
 
-/* Ouverte, elle passe devant tout le jeu */
-#help.open {
-  z-index: 1000;
+.help-panel {
+  background: var(--panel, rgba(255, 255, 255, 0.92));
+  border: 4px solid var(--panel-border, #ffffff);
+  border-radius: 32px;
+  box-shadow: var(--kit-panel-shadow, 0 16px 50px rgba(0, 0, 0, 0.2));
+  padding: 30px 40px;
+  text-align: center;
+  max-width: var(--kit-panel-max-width, 500px);
+  width: 90%;
+  backdrop-filter: blur(10px);
+  animation: help-in 0.6s ease-out;
+  font-family: "Baloo 2", cursive;
+  color: var(--ink, #3d1f5c);
+}
+
+@keyframes help-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.help-panel h1 {
+  font-family: "Chewy", cursive;
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin: 0 0 5px;
+  text-shadow: var(--kit-title-shadow, 2px 2px 0 rgba(255, 255, 255, 0.5));
+}
+
+.help-panel .subtitle {
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  margin-bottom: 15px;
+  opacity: 0.85;
+}
+
+.help-emojis {
+  font-size: 2.5rem;
+  margin: 10px 0;
+  animation: help-bounce 2s ease-in-out infinite;
+}
+
+@keyframes help-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.rules {
+  background: var(--kit-rules-bg, rgba(124, 77, 255, 0.1));
+  border-radius: 18px;
+  padding: 15px 20px;
+  margin: 15px 0;
+  text-align: left;
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  line-height: 1.6;
+}
+
+.rules p {
+  margin: 4px 0;
+}
+
+/* Bouton par défaut de l'aide : n'importe quelle règle du jeu passe devant */
+:where(.help-panel) button {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 14px 40px;
+  border: none;
+  border-radius: 50px;
+  background: var(--kit-play-bg, linear-gradient(135deg, #7c4dff, #b47cff));
+  color: white;
+  font-family: "Baloo 2", cursive;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
 /* Pendant la pause, les animations du jeu s'arrêtent ; celles de l'aide continuent */

@@ -307,14 +307,17 @@ async function run(page: Page): Promise<void> {
   let expected = START_BONUS;
   check("bonus de lancement", await points(page, "lena"), expected);
 
-  await frame.waitForSelector(".btn-play");
-  if (tablet) {
-    const problem = await tapElement(page, frame, ".btn-play");
-    if (problem) tapProblems.push(problem);
-  } else {
-    await frame.$eval(".btn-play", (el) => (el as HTMLElement).click());
-  }
+  // Le jeu s'ouvre directement sur la partie : pas d'écran de démarrage, l'aide reste fermée
+  await frame.waitForSelector("#gameArea", { visible: true });
   await sleep(700);
+  check(
+    "le jeu s'ouvre sur la partie, aide fermée",
+    await frame.evaluate(() => {
+      const help = document.getElementById("help");
+      return help !== null && getComputedStyle(help).display === "none";
+    }),
+    true,
+  );
   expected += EVENT_POINTS.GAME_STARTED;
   check(
     "démarrage du jeu sans second bonus",
