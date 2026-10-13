@@ -14,6 +14,13 @@
         --panel: rgba(255, 255, 255, 0.78);
         --panel-border: rgba(255, 255, 255, 0.96);
         --pulse: #6c4df9;
+        --kit-help-bg: linear-gradient(
+          135deg,
+          var(--bg-rose),
+          var(--bg-mangue),
+          var(--bg-menthe)
+        );
+        --kit-play-bg: linear-gradient(135deg, var(--pulse), #a78bfa);
       }
 
       body {
@@ -370,6 +377,22 @@
       </div>
       <div id="startHint">
         👋 Commence ici: glisse ton doigt sur le trackpad.
+      </div>
+    </div>
+
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Carnaval Trackpad</h1>
+        <p class="subtitle">Fais danser le monstre de porte en porte !</p>
+        <div class="help-emojis">🤪 ✨ 🎈</div>
+        <div class="rules">
+          <p>👆 Glisse ton doigt sur le trackpad pour bouger</p>
+          <p>✨ Va dans la porte lumineuse et restes-y un instant</p>
+          <p>🚪 Passe toutes les portes pour finir la parade</p>
+          <p>🏅 Chaque parade te donne un sticker</p>
+        </div>
+        <button>Jouer !</button>
       </div>
     </div>
 
