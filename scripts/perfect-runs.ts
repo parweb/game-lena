@@ -159,4 +159,36 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // 8, 10 puis 12 objets à trier, trois niveaux, la victoire. Le score affiché
+  // est celui de l'application
+  "tri-selectif": {
+    points: 30 * 2 + 3 * 20 + 50,
+    score: "#score",
+    play: `async ({ until }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        for (let index = 0; index < LEVELS[level].count; index++) {
+          await until(
+            () => currentLevel === level && currentObjectIndex === index && !lockBoard && currentObjects.length === LEVELS[level].count,
+            "objet " + (index + 1) + " du niveau " + (level + 1),
+          );
+          document.querySelector('.bin[data-bin="' + currentObjects[index].bin + '"]').click();
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        document.querySelector(".btn-next")?.click();
+        await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
+      }
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        for (let index = 0; index < LEVELS[0].count; index++) {
+          await until(() => currentObjectIndex === index && !lockBoard, "objet " + (index + 1));
+          [...document.querySelectorAll(".bin")]
+            .find((bin) => bin.dataset.bin !== currentObjects[index].bin)
+            .click();
+        }
+        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+      }`,
+    },
+  },
 };

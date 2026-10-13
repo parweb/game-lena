@@ -568,7 +568,9 @@
       let currentLevel = 0;
       let currentObjects = [];
       let currentObjectIndex = 0;
-      let score = 0;
+      // Points crédités par l'application depuis le début de la partie : le jeu
+      // n'en compte pas d'autres
+      let points = 0;
       let correctCount = 0;
       let errorCount = 0;
       let lockBoard = false;
@@ -595,10 +597,15 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        score = 0;
+        points = 0;
         GameAPI.gameStarted();
         loadLevel(currentLevel);
       }
+
+      GameKit.onPoints((earned) => {
+        points += earned;
+        updateHUD();
+      });
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
@@ -732,7 +739,6 @@
 
         if (isCorrect) {
           correctCount++;
-          score += 10;
           GameAPI.actionPerformed("Bien trié");
           showFeedback(
             true,
@@ -782,7 +788,7 @@
 
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        scoreEl.textContent = score + " pts";
+        scoreEl.textContent = points + " pts";
         const total = currentObjects.length;
         progressEl.textContent = currentObjectIndex + " / " + total;
       }
@@ -845,8 +851,10 @@
         restartBtn.onclick = () => {
           levelOverlay.style.display = "none";
           if (isLastLevel) {
+            // Rejouer après la victoire : une nouvelle manche
             currentLevel = 0;
-            score = 0;
+            points = 0;
+            GameAPI.gameStarted();
           }
           loadLevel(currentLevel);
         };
