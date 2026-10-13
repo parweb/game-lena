@@ -65,6 +65,37 @@ function makeDeterministic(page: Page) {
 const FREEZE_CSS =
   "*, *::before, *::after { animation: none !important; transition: none !important; }";
 
+// Photographier une page : ses animations et ses transitions sont gelées pour
+// que le rendu ne dépende pas de l'instant. Ce qui anime chaque élément est
+// relevé juste avant, sinon la comparaison ne verrait jamais un délai ou une
+// durée qui change.
+async function freezeAndCapture(page: Page): Promise<Shot> {
+  await page.evaluate(() => {
+    const MOTION = [
+      "animation-name",
+      "animation-duration",
+      "animation-delay",
+      "animation-timing-function",
+      "animation-iteration-count",
+      "animation-direction",
+      "animation-fill-mode",
+      "transition-property",
+      "transition-duration",
+      "transition-delay",
+      "transition-timing-function",
+    ];
+    for (const element of Array.from(document.body.querySelectorAll("*"))) {
+      const computed = getComputedStyle(element);
+      (element as any).__motion = MOTION.map((property) =>
+        computed.getPropertyValue(property),
+      ).join(" | ");
+    }
+  });
+  await page.addStyleTag({ content: FREEZE_CSS });
+  await sleep(150);
+  return capture(page);
+}
+
 // Styles calculés de tous les éléments et règles CSS de la page
 async function capture(page: Page): Promise<Shot> {
   await page.evaluate(() => document.fonts.ready);
@@ -113,6 +144,8 @@ async function capture(page: Page): Promise<Shot> {
       if (element.tagName === "SCRIPT" || element.tagName === "STYLE") continue;
       const path = pathOf(element);
       elements[path] = stylesOf(element);
+      const motion = (element as any).__motion as string | undefined;
+      if (motion !== undefined) elements[path]["(mouvement)"] = motion;
       for (const pseudo of ["::before", "::after"]) {
         const content = getComputedStyle(element, pseudo).content;
         if (content !== "none" && content !== "normal") {
@@ -324,9 +357,7 @@ async function shootApp(
       await page.setViewport(viewport);
       await makeDeterministic(page);
       await open(page, base);
-      await page.addStyleTag({ content: FREEZE_CSS });
-      await sleep(150);
-      const shot = await capture(page);
+      const shot = await freezeAndCapture(page);
       // Les classes utilitaires changent d'un commit à l'autre : seul le rendu compte
       shots[`app/${state}@${viewport.width}`] = {
         elements: shot.elements,
@@ -365,9 +396,7 @@ async function shootGames(
       await page.goto(`${base}/games/${id}.html`, {
         waitUntil: "networkidle0",
       });
-      await page.addStyleTag({ content: FREEZE_CSS });
-      await sleep(150);
-      shots[`games/${id}@${viewport.width}`] = await capture(page);
+      shots[`games/${id}@${viewport.width}`] = await freezeAndCapture(page);
 
       // L'aide du jeu, ouverte comme le fait l'application
       const opened = await page.evaluate(() => {
