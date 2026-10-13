@@ -8,6 +8,13 @@
     <link rel="stylesheet" href="_kit/kit.css" />
     <style>
       :root {
+        /* Fond des écrans du jeu, repris par son aide */
+        --overlay-bg: radial-gradient(
+          ellipse at center,
+          rgba(43, 18, 99, 0.95) 0%,
+          rgba(11, 0, 51, 0.98) 100%
+        );
+        --kit-help-bg: var(--overlay-bg);
         --bg-deep: #0b0033;
         --bg-mid: #1a0a4e;
         --bg-accent: #2d1b69;
@@ -396,7 +403,7 @@
         }
       }
 
-      /* ---- Ecrans titre/fin ---- */
+      /* ---- Ecrans aide/fin ---- */
       .screen-overlay {
         position: fixed;
         inset: 0;
@@ -405,11 +412,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: radial-gradient(
-          ellipse at center,
-          rgba(43, 18, 99, 0.95) 0%,
-          rgba(11, 0, 51, 0.98) 100%
-        );
+        background: var(--overlay-bg);
         backdrop-filter: blur(8px);
         gap: 20px;
         padding: 20px;
@@ -581,8 +584,8 @@
   <body>
     <canvas id="stars-canvas"></canvas>
 
-    <!-- Ecran titre -->
-    <div id="start-screen" class="screen-overlay">
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help" class="screen-overlay">
       <div class="emoji-big">🧩</div>
       <h2>Suites Logiques</h2>
       <p>
@@ -592,7 +595,7 @@
       <p style="font-size: clamp(13px, 2vw, 18px); opacity: 0.65">
         3 niveaux - 8 questions par niveau
       </p>
-      <button class="big-btn" onclick="startGame()">Jouer !</button>
+      <button class="big-btn">Jouer !</button>
     </div>
 
     <!-- Ecran de jeu -->
@@ -981,7 +984,6 @@
 
       // ---- Demarrage ----
       function startGame() {
-        document.getElementById("start-screen").classList.add("hidden");
         document.getElementById("game-container").style.display = "flex";
         currentLevel = 1;
         score = 0;
@@ -1210,8 +1212,11 @@
 
       function restartGame() {
         document.getElementById("end-screen").classList.add("hidden");
-        document.getElementById("start-screen").classList.remove("hidden");
+        startGame();
       }
+
+      // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
+      startGame();
     </script>
   </body>
 </html>
