@@ -682,9 +682,7 @@
           );
           playCheckpointSound();
 
-          if (state.stepIndex % 2 === 0) {
-            GameAPI.actionPerformed("Porte franchie");
-          }
+          GameAPI.actionPerformed("Porte franchie");
 
           state.stepIndex += 1;
           updateHud();
@@ -706,7 +704,9 @@
           GameAPI.levelCompleted(state.round);
 
           if (state.round % 3 === 0) {
+            // La manche se termine, la suivante commence avec la parade suivante
             GameAPI.gameCompleted();
+            GameAPI.gameStarted();
           }
 
           setCoachMessage(

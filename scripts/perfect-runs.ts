@@ -693,4 +693,46 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }
     }`,
   },
+
+  // Trois parades (6, 6 puis 8 portes) : chaque porte franchie, chaque parade,
+  // puis la manche se termine et une autre commence. Le pilote déplace le
+  // pointeur de porte en porte, aux positions où le jeu les dessine.
+  "trackpad-carnival": {
+    points: 20 * 2 + 3 * 20 + 50,
+    play: `async ({ until }) => {
+      const PARADES = [
+        [[0.14, 0.38], [0.86, 0.38], [0.82, 0.76], [0.16, 0.76], [0.5, 0.57], [0.33, 0.48]],
+        [[0.14, 0.55], [0.3, 0.4], [0.46, 0.68], [0.62, 0.42], [0.78, 0.65], [0.88, 0.5]],
+        [[0.5, 0.38], [0.66, 0.42], [0.74, 0.54], [0.68, 0.66], [0.52, 0.75], [0.35, 0.67], [0.28, 0.54], [0.34, 0.44]],
+      ];
+      const moveTo = ([x, y]) =>
+        window.dispatchEvent(
+          new PointerEvent("pointermove", { clientX: x * innerWidth, clientY: y * innerHeight, pointerType: "mouse" }),
+        );
+      for (let parade = 1; parade <= PARADES.length; parade++) {
+        const gates = PARADES[parade - 1];
+        for (let gate = 1; gate <= gates.length; gate++) {
+          await until(
+            () => roundValue.textContent === String(parade) && stepValue.textContent.startsWith(gate + " /"),
+            "porte " + gate + " de la parade " + parade,
+            600000,
+          );
+          // Le pointeur reste dans la porte jusqu'à ce qu'elle soit franchie
+          await until(
+            () => {
+              moveTo(gates[gate - 1]);
+              return gate === gates.length
+                ? stickerValue.textContent === String(parade)
+                : stepValue.textContent.startsWith(gate + 1 + " /");
+            },
+            "porte " + gate + " franchie",
+            600000,
+          );
+        }
+      }
+      // Le pointeur quitte le jeu : resté là, il franchirait la première
+      // porte de la parade suivante
+      moveTo([0.99, 0.02]);
+    }`,
+  },
 };

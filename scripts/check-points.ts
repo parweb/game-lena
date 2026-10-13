@@ -248,6 +248,9 @@ async function checkPoints(
     return Boolean(button);
   });
   if (replayed) {
+    // Un jeu peut attendre le premier geste pour repartir : on le fait
+    await page.mouse.move(640, 360);
+    await page.mouse.move(660, 380);
     await sleep(300);
     if (
       !bank.paid.slice(before).some((entry) => entry.event === "GAME_STARTED")
