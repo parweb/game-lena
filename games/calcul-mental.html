@@ -52,7 +52,7 @@
       #gameScreen {
         position: fixed;
         inset: 0;
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         /* sous la barre de score */
@@ -61,10 +61,6 @@
       }
 
       #hud {
-        display: flex;
-      }
-
-      #gameScreen.active {
         display: flex;
       }
 
@@ -407,10 +403,10 @@
 
     <!-- Barre de score -->
     <div id="hud">
-      <div class="hud-item">Niveau <span id="hudLevel">1</span></div>
+      <div class="hud-item">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="hudScore">0</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-item">Série <span id="hudStreak">0</span></div>
     </div>
@@ -441,9 +437,6 @@
         "use strict";
 
         // === Refs DOM ===
-        const gameScreen = document.getElementById("gameScreen");
-        const hudLevel = document.getElementById("hudLevel");
-        const hudScore = document.getElementById("hudScore");
         const hudStreak = document.getElementById("hudStreak");
         const progressLabel = document.getElementById("progressLabel");
         const progressFill = document.getElementById("progressFill");
@@ -534,24 +527,18 @@
           "Courage !",
         ];
 
-        let state = {
-          level: 1,
+        // Ce qui dure toute la partie. Le niveau en cours et les étoiles gagnées
+        // sont tenus par le kit (GameKit.level, la barre de score).
+        const newGame = () => ({
           questionIndex: 0,
-          starsEarned: 0,
           streak: 0,
           bestStreak: 0,
           levelCorrect: 0,
           correctAnswers: 0,
           currentQuestion: null,
           isAnswering: false,
-        };
-
-        // Les étoiles sont celles que l'application crédite : le jeu n'a pas de
-        // barème à lui (il comptait 10 par bonne réponse et 20 par série)
-        GameKit.onStars(function (earned) {
-          state.starsEarned += earned;
-          updateHud();
         });
+        let state = newGame();
 
         // === Generation de questions ===
         function randInt(min, max) {
@@ -652,8 +639,6 @@
 
         // === Mise a jour de l'interface ===
         function updateHud() {
-          hudLevel.textContent = state.level;
-          hudScore.textContent = state.starsEarned;
           hudStreak.textContent = state.streak;
           progressLabel.textContent =
             "Question " +
@@ -663,11 +648,11 @@
           progressFill.style.width =
             (state.questionIndex / QUESTIONS_PER_LEVEL) * 100 + "%";
           levelBadge.textContent =
-            "Niveau " + state.level + " - " + LEVEL_NAMES[state.level - 1];
+            "Niveau " + GameKit.level + " - " + LEVEL_NAMES[GameKit.level - 1];
         }
 
         function showQuestion() {
-          state.currentQuestion = generateQuestion(state.level);
+          state.currentQuestion = generateQuestion(GameKit.level);
           state.isAnswering = false;
 
           operationText.textContent = state.currentQuestion.operationStr;
@@ -786,7 +771,7 @@
 
         // === Fin de niveau ===
         function completeLevel() {
-          const last = state.level >= TOTAL_LEVELS;
+          const last = GameKit.level >= TOTAL_LEVELS;
           if (last) {
             playVictorySound();
           } else {
@@ -803,8 +788,6 @@
             last ? "Ce niveau" : "Bonnes réponses",
           ];
           GameKit.levelEnd({
-            level: state.level,
-            of: TOTAL_LEVELS,
             rating: ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1,
             stats: last
               ? [
@@ -817,13 +800,6 @@
                   ],
                 ]
               : [levelScore],
-            next: function () {
-              state.level += 1;
-              state.questionIndex = 0;
-              state.levelCorrect = 0;
-              showQuestion();
-            },
-            replay: resetGame,
           });
         }
 
@@ -870,35 +846,22 @@
           }
         }
 
-        // === Demarrage ===
-        function startGame() {
-          ensureAudio();
-          gameScreen.classList.add("active");
-          state = {
-            level: 1,
-            questionIndex: 0,
-            starsEarned: 0,
-            streak: 0,
-            bestStreak: 0,
-            levelCorrect: 0,
-            correctAnswers: 0,
-            currentQuestion: null,
-            isAnswering: false,
-          };
-          GameKit.start();
-          showQuestion();
-        }
-
-        function resetGame() {
-          gameScreen.classList.remove("active");
-          startGame();
-        }
-
         // === Init ===
+        ensureAudio();
         createFloatingShapes();
 
-        // La partie commence dès l'ouverture du jeu : son explication est dans l'aide
-        startGame();
+        // Le kit tient la partie : trois niveaux de dix questions
+        GameKit.game({
+          levels: TOTAL_LEVELS,
+          reset() {
+            state = newGame();
+          },
+          load() {
+            state.questionIndex = 0;
+            state.levelCorrect = 0;
+            showQuestion();
+          },
+        });
       })();
     </script>
   </body>

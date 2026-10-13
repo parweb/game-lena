@@ -697,7 +697,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "calcul-mental": {
     successes: 36,
     levels: 3,
-    score: "#hudScore",
+    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       const solve = () => {
         const [, left, sign, right] = operationText.textContent.match(
