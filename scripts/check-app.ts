@@ -292,7 +292,9 @@ async function visit(page: Page, path: string): Promise<void> {
     localStorage.setItem("game-lena-onboarding-done", "true");
     localStorage.setItem("game-lena-selected-user-id", "lena");
   });
-  await page.goto(`${BASE}${path}`, { waitUntil: "networkidle0" });
+  // Chaque étape attend ensuite ce dont elle a besoin : inutile d'attendre
+  // ici que le réseau se taise (une demi-seconde de silence à chaque visite)
+  await page.goto(`${BASE}${path}`, { waitUntil: "load" });
 }
 
 const currentPath = (page: Page) => new URL(page.url()).pathname;
