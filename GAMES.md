@@ -232,7 +232,7 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 
 ## Styles
 
-`_kit/kit.css` est la base de tous les jeux : la remise à zéro commune (`box-sizing`, page sans marge ni défilement, pas de sélection de texte) et les polices locales, **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres). Aucun jeu ne charge quoi que ce soit depuis Internet.
+`_kit/kit.css` est la base de tous les jeux, sans exception : la remise à zéro commune (`box-sizing`, page sans marge ni défilement, pas de sélection de texte), les polices locales, **Baloo 2** (texte), **Chewy** et **Rubik Bubbles** (titres), puis l'habillage de ce que le kit affiche lui-même : l'aide, le bilan et l'étoile gagnée. Aucun jeu ne charge quoi que ce soit depuis Internet.
 
 `_kit/template.css` contient le gabarit des jeux à écrans : boutons (`.btn`, `.btn-play`, `.btn-restart`), barre de score (`#hud`, `.hud-item`), canvas des confettis. Un jeu du gabarit ne redéfinit pas ces règles : il donne ses couleurs par des variables dans `:root`.
 
@@ -246,7 +246,7 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 | `--kit-hud-border`       | Bordure basse de la barre de score | `3px solid rgba(255, 255, 255, 0.9)`        |
 | `--kit-buttons-margin`   | Marge au-dessus des boutons de fin | `15px`                                      |
 
-`_kit/help.css` habille l'aide (`#help`, `.help-panel`, `.help-emojis`, `.rules`, son bouton) et contient la règle qui arrête les animations pendant la pause. `kit.css` l'importe. Un jeu de taille fixe qui ne veut pas de la remise à zéro de `kit.css` (Koala et Biquette, Cube qui tombe) inclut `help.css` seule. L'aide prend les couleurs du jeu par ces variables, toutes facultatives ; un jeu qui veut une aide à lui (Calcul Mental, Suites Logiques) remplace ces règles dans sa feuille.
+`kit.css` habille l'aide (`#help`, `.help-panel`, `.help-emojis`, `.rules`, son bouton) et contient la règle qui arrête les animations pendant la pause. L'aide prend les couleurs du jeu par ces variables, toutes facultatives ; un jeu qui veut une aide à lui (Calcul Mental, Suites Logiques) remplace ces règles dans sa feuille.
 
 | Variable                | Rôle                         | Valeur par défaut                    |
 | ----------------------- | ---------------------------- | ------------------------------------ |
@@ -260,7 +260,7 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 | `--kit-rules-bg`        | Fond de l'encadré des règles | `rgba(124, 77, 255, 0.1)`            |
 | `--kit-play-bg`         | Fond du bouton de l'aide     | un dégradé violet                    |
 
-Le bilan de fin de niveau ou de partie (`#kit-result`, créé par le kit) est habillé par la même feuille et prend les mêmes couleurs de panneau, plus `--kit-accent` pour ses chiffres (violet par défaut), `--kit-next-bg` pour le bouton « Niveau suivant » (vert par défaut) et `--kit-restart-bg` pour « Recommencer ».
+Le bilan de fin de niveau ou de partie (`#kit-result`, créé par le kit) prend les mêmes couleurs de panneau, plus `--kit-accent` pour ses chiffres (violet par défaut), `--kit-next-bg` pour le bouton « Niveau suivant » (vert par défaut) et `--kit-restart-bg` pour « Recommencer ».
 
 Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--panel` et `--panel-border`, que leurs propres règles utilisent.
 

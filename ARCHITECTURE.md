@@ -103,13 +103,12 @@ Le thème est dans `styles/globals.css` : couleurs (`foreground`, `gold`, `sun`,
 
 Chaque jeu reste un fichier HTML autonome : en ajouter un ne demande aucun outil de build. Ce qu'ils ont en commun vit dans `games/_kit/` :
 
-| Fichier        | Rôle                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| `kit.js`       | `GameKit` : la partie et ses étoiles, l'aide et la pause, les confettis, le son, les sauvegardes |
-| `kit.css`      | Remise à zéro commune, polices locales, et `help.css`                                            |
-| `help.css`     | Habillage de l'aide, arrêt des animations pendant la pause, étoile gagnée                        |
-| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                     |
-| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                            |
+| Fichier        | Rôle                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `kit.js`       | `GameKit` : la partie et ses étoiles, le bilan, l'aide et la pause, les confettis, le son, les sauvegardes |
+| `kit.css`      | Remise à zéro commune, polices locales, habillage de l'aide, du bilan et de l'étoile gagnée                |
+| `template.css` | Gabarit des jeux à écrans, thémé par des variables `--kit-*`                                               |
+| `fonts/`       | Fichiers de polices, utilisés aussi par l'application                                                      |
 
 Ce qui vaut pour tous les jeux se règle dans l'en-tête du lecteur (`features/play/GameControls.tsx`), pas dans chaque jeu : l'aide, le son et le plein écran. Un jeu s'ouvre directement sur la partie ; son explication est son élément `#help`, que le bouton d'aide fait ouvrir par le kit (`SHOW_HELP`). Pendant ce temps le kit suspend le jeu : il fournit lui-même `requestAnimationFrame`, les minuteries et les horloges, si bien qu'aucun jeu n'a de pause à écrire. En plein écran, il ne reste que le jeu, sur tout l'écran : l'en-tête et le cadre s'effacent, et un petit bouton pour en sortir prend le coin bas droit, qu'aucun jeu n'utilise. C'est la page entière qui passe en plein écran, pas l'iframe : la partie continue, et les points gagnés s'affichent toujours. Quitter le jeu quitte le plein écran. Ce que l'application affiche par-dessus le jeu (décor, notifications) ne lui prend aucun appui.
 

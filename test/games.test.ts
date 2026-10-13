@@ -90,13 +90,10 @@ describe("conventions des jeux", () => {
     expect(leftovers).toEqual([]);
   });
 
-  test("chaque jeu charge les styles de l'aide", () => {
+  test("chaque jeu charge la feuille du kit", () => {
+    // La remise à zéro, l'aide, la pause, le bilan et l'étoile gagnée
     const missing = sources
-      .filter(
-        ({ html }) =>
-          !html.includes('href="_kit/kit.css"') &&
-          !html.includes('href="_kit/help.css"'),
-      )
+      .filter(({ html }) => !html.includes('href="_kit/kit.css"'))
       .map(({ id }) => id);
     expect(missing).toEqual([]);
   });
@@ -105,18 +102,14 @@ describe("conventions des jeux", () => {
     // Une animation sans @keyframes ne signale rien : l'élément apparaît
     // simplement sans bouger. C'est arrivé en déplaçant des règles du gabarit.
     const kitCss: Record<string, string> = {};
-    for (const file of ["kit.css", "help.css", "template.css"]) {
+    for (const file of ["kit.css", "template.css"]) {
       kitCss[file] = await Bun.file(join(gamesDir, "_kit", file)).text();
     }
     const NOT_A_NAME =
       /^(?:none|ease|ease-in|ease-out|ease-in-out|linear|infinite|forwards|backwards|both|alternate|alternate-reverse|normal|reverse|running|paused|step-start|step-end|inherit|initial|unset|important)$/;
     const missing: string[] = [];
     for (const { id, html } of sources) {
-      let css = html;
-      if (html.includes('href="_kit/kit.css"')) {
-        css += kitCss["kit.css"]! + kitCss["help.css"]!;
-      }
-      if (html.includes('href="_kit/help.css"')) css += kitCss["help.css"]!;
+      let css = html + kitCss["kit.css"]!;
       if (html.includes('href="_kit/template.css"')) {
         css += kitCss["template.css"]!;
       }
