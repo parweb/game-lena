@@ -537,7 +537,7 @@
         let state = {
           level: 1,
           questionIndex: 0,
-          points: 0,
+          starsEarned: 0,
           streak: 0,
           bestStreak: 0,
           levelCorrect: 0,
@@ -546,10 +546,10 @@
           isAnswering: false,
         };
 
-        // Les points sont ceux que l'application crédite : le jeu n'a pas de
+        // Les étoiles sont celles que l'application crédite : le jeu n'a pas de
         // barème à lui (il comptait 10 par bonne réponse et 20 par série)
         GameKit.onStars(function (earned) {
-          state.points += earned;
+          state.starsEarned += earned;
           updateHud();
         });
 
@@ -653,7 +653,7 @@
         // === Mise a jour de l'interface ===
         function updateHud() {
           hudLevel.textContent = state.level;
-          hudScore.textContent = state.points;
+          hudScore.textContent = state.starsEarned;
           hudStreak.textContent = state.streak;
           progressLabel.textContent =
             "Question " +
@@ -877,7 +877,7 @@
           state = {
             level: 1,
             questionIndex: 0,
-            points: 0,
+            starsEarned: 0,
             streak: 0,
             bestStreak: 0,
             levelCorrect: 0,

@@ -884,7 +884,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "dessin-points": {
     successes: 70,
     levels: 6,
-    score: "#pointsDisplay",
+    score: "#starsDisplay",
     play: async ({ until, result }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
         const count = DRAWINGS[drawing].points.length;

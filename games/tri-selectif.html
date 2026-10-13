@@ -487,7 +487,7 @@
       let currentObjectIndex = 0;
       // Points crédités par l'application depuis le début de la partie : le jeu
       // n'en compte pas d'autres
-      let points = 0;
+      let starsEarned = 0;
       let correctCount = 0;
       let errorCount = 0;
       let lockBoard = false;
@@ -513,13 +513,13 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        points = 0;
+        starsEarned = 0;
         GameKit.start();
         loadLevel(currentLevel);
       }
 
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateHUD();
       });
 
@@ -704,7 +704,7 @@
 
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        scoreEl.textContent = points;
+        scoreEl.textContent = starsEarned;
         const total = currentObjects.length;
         progressEl.textContent = currentObjectIndex + " / " + total;
       }
@@ -746,7 +746,7 @@
           next: () => loadLevel(++currentLevel),
           retry: () => loadLevel(currentLevel),
           replay: () => {
-            points = 0;
+            starsEarned = 0;
             loadLevel((currentLevel = 0));
           },
         });

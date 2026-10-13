@@ -460,9 +460,9 @@
       let answerPosition = 0;
       // Points crédités par l'application depuis le début de la partie : le jeu
       // n'a pas de barème à lui
-      let points = 0;
+      let starsEarned = 0;
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateScore();
       });
       let wordsCompleted = 0;
@@ -492,7 +492,7 @@
       }
 
       function updateScore() {
-        document.getElementById("scoreDisplay").textContent = points;
+        document.getElementById("scoreDisplay").textContent = starsEarned;
       }
 
       function updateLevelBadge() {
@@ -504,7 +504,7 @@
       function startGame() {
         currentLevel = 0;
         currentWordIndex = 0;
-        points = 0;
+        starsEarned = 0;
         wordsCompleted = 0;
         GameKit.start();
         loadWord();

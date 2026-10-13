@@ -128,10 +128,10 @@
 
       // Game state
       let gameState = "playing";
-      // Le score est celui de l'application : les points qu'elle a crédités
+      // Le score est celui de l'application : les étoiles qu'elle a créditées
       // depuis le début de la partie, les mêmes que ceux qui montent dans son
       // en-tête. Le jeu n'en compte pas d'autres.
-      let points = 0;
+      let starsEarned = 0;
       let best = GameKit.storage.get("bestStars", 0);
       // Une vague se termine à la quinzième étoile. Chaque étoile est payée :
       // on reste sous le garde-fou du barème (shared/protocol.ts)
@@ -453,20 +453,20 @@
       }
 
       function updateHud() {
-        scoreEl.textContent = `⭐ ${points}`;
+        scoreEl.textContent = `⭐ ${starsEarned}`;
         // Le record suit le score dès qu'il est battu, sans attendre la fin de
         // la partie : il est gardé même si on quitte le jeu en cours de route
-        if (points > best) {
-          best = points;
+        if (starsEarned > best) {
+          best = starsEarned;
           GameKit.storage.set("bestStars", best);
         }
         highScoreEl.textContent = `Record : ${best}`;
         waveEl.textContent = `Vague ${wave} · ⭐ ${starsCaught} / ${STARS_PER_WAVE}`;
       }
 
-      // Les points arrivent de l'application, au moment où elle les crédite
+      // Les étoiles arrivent de l'application, au moment où elle les crédite
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateHud();
       });
 
@@ -477,7 +477,7 @@
         // gagnée. Ses vagues l'ont été en route.
         GameKit.gameEnd({
           title: "Perdu !",
-          score: `⭐ ${points}`,
+          score: `⭐ ${starsEarned}`,
           replay: restart,
         });
       }
@@ -485,7 +485,7 @@
       // Restart
       function restart() {
         gameState = "playing";
-        points = 0;
+        starsEarned = 0;
         wave = 1;
         starsCaught = 0;
         progress = 0;

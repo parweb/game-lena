@@ -768,10 +768,11 @@
       let questions = [];
       // Points crédités par l'application depuis le début de la partie : le jeu
       // n'a pas de barème à lui
-      let points = 0;
+      let starsEarned = 0;
       GameKit.onStars((earned) => {
-        points += earned;
-        document.getElementById("score-badge").textContent = "⭐ " + points;
+        starsEarned += earned;
+        document.getElementById("score-badge").textContent =
+          "⭐ " + starsEarned;
       });
       let streak = 0;
       let maxStreak = 0;
@@ -784,7 +785,7 @@
       function startGame() {
         document.getElementById("game-container").style.display = "flex";
         currentLevel = 1;
-        points = 0;
+        starsEarned = 0;
         streak = 0;
         maxStreak = 0;
         totalCorrect = 0;
@@ -814,7 +815,8 @@
       function updateUI() {
         document.getElementById("level-badge").textContent =
           "Niveau " + currentLevel;
-        document.getElementById("score-badge").textContent = "⭐ " + points;
+        document.getElementById("score-badge").textContent =
+          "⭐ " + starsEarned;
         document.getElementById("streak-badge").textContent = streak + "x";
         const totalInLevel = questions.length;
         const progress = (currentQuestionIndex / totalInLevel) * 100;

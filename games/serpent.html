@@ -280,9 +280,9 @@
       let fruitEmoji = "🍎";
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu, et ce que retient le record
-      let points = 0;
+      let starsEarned = 0;
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateHUD();
       });
       let fruitsEaten = 0;
@@ -341,7 +341,7 @@
         sizeCanvas();
 
         // Reset state
-        points = 0;
+        starsEarned = 0;
         fruitsEaten = 0;
         fruitsInRun = 0;
         speed = INITIAL_SPEED;
@@ -573,7 +573,7 @@
 
       // ===================== HUD =====================
       function updateHUD() {
-        scoreDisplay.textContent = points;
+        scoreDisplay.textContent = starsEarned;
         lengthDisplay.textContent = snake.length;
         bestDisplay.textContent = "Meilleur : " + bestScore;
       }
@@ -586,9 +586,9 @@
           gameLoop = null;
         }
 
-        const isNewRecord = points > bestScore;
+        const isNewRecord = starsEarned > bestScore;
         if (isNewRecord) {
-          bestScore = points;
+          bestScore = starsEarned;
           GameKit.storage.set("bestStars", bestScore);
         }
         updateHUD();
@@ -612,11 +612,11 @@
           title: title,
           message: message,
           note:
-            isNewRecord && points > 0
+            isNewRecord && starsEarned > 0
               ? "Nouveau record : " + bestScore + " !"
               : undefined,
           stats: [
-            [points, "Étoiles"],
+            [starsEarned, "Étoiles"],
             [snake.length, "Longueur"],
             [fruitsEaten, "Fruits"],
           ],

@@ -431,7 +431,7 @@
       let score = 0;
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu. `score` compte les séquences réussies.
-      let points = 0;
+      let starsEarned = 0;
       // La palette des confettis du jeu
       const CONFETTI = [
         "#ff4757",
@@ -443,7 +443,7 @@
         "#ffcc5c",
       ];
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateHUD();
       });
       let isShowingSequence = false;
@@ -472,7 +472,7 @@
 
         sequence = [];
         score = 0;
-        points = 0;
+        starsEarned = 0;
         updateHUD();
 
         GameKit.start();
@@ -483,7 +483,7 @@
       function restartGame() {
         sequence = [];
         score = 0;
-        points = 0;
+        starsEarned = 0;
         updateHUD();
         GameKit.start();
         nextRound();
@@ -651,7 +651,7 @@
       function updateHUD() {
         sequenceLabel.textContent = "Séquence : " + sequence.length;
         levelBadge.textContent = "Tour " + (score + 1);
-        scoreLabel.textContent = points;
+        scoreLabel.textContent = starsEarned;
         centerScore.textContent = score;
       }
 

@@ -402,9 +402,9 @@
       let playerInput = [];
       // Points crédités par l'application depuis le début de la partie : c'est
       // ce qu'affiche l'étoile du jeu, comme celle de l'en-tête
-      let points = 0;
+      let starsEarned = 0;
       GameKit.onStars((earned) => {
-        points += earned;
+        starsEarned += earned;
         updateHUD();
       });
       let totalErrors = 0;
@@ -545,7 +545,7 @@
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentLevel = 0;
-        points = 0;
+        starsEarned = 0;
         totalErrors = 0;
         buildPiano();
         GameKit.start();
@@ -767,7 +767,7 @@
           Math.min(currentSequenceIndex + 1, level.totalSequences) +
           " / " +
           level.totalSequences;
-        scoreEl.textContent = points;
+        scoreEl.textContent = starsEarned;
       }
 
       // ===================== NIVEAU TERMINE =====================
@@ -813,7 +813,7 @@
           next: () => loadLevel(++currentLevel),
           retry: () => loadLevel(currentLevel),
           replay: () => {
-            points = 0;
+            starsEarned = 0;
             totalErrors = 0;
             loadLevel((currentLevel = 0));
           },

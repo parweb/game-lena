@@ -236,7 +236,7 @@
       <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="pointsDisplay">0</span>
+        <span id="starsDisplay">0</span>
       </div>
     </div>
 
@@ -368,10 +368,10 @@
       let nextPointIndex = 0;
       // Étoiles créditées par l'application depuis le début de la partie :
       // une par point relié, même après avoir essayé d'autres numéros
-      let points = 0;
+      let starsEarned = 0;
       GameKit.onStars(function (earned) {
-        points += earned;
-        pointsDisplay.textContent = points;
+        starsEarned += earned;
+        starsDisplay.textContent = starsEarned;
       });
       let dotElements = [];
       let canvasW = 0;
@@ -386,15 +386,15 @@
       const drawingNameEl = document.getElementById("drawingName");
       const drawingProgressEl = document.getElementById("drawingProgress");
       const levelBadge = document.getElementById("levelBadge");
-      const pointsDisplay = document.getElementById("pointsDisplay");
+      const starsDisplay = document.getElementById("starsDisplay");
 
       // ===================== DEMARRAGE =====================
       function startGame() {
         hud.style.display = "flex";
         gameArea.style.display = "flex";
         currentDrawingIndex = 0;
-        points = 0;
-        pointsDisplay.textContent = "0";
+        starsEarned = 0;
+        starsDisplay.textContent = "0";
         GameKit.start();
         loadDrawing(currentDrawingIndex);
       }
@@ -665,8 +665,8 @@
           },
           replay: function () {
             currentDrawingIndex = 0;
-            points = 0;
-            pointsDisplay.textContent = "0";
+            starsEarned = 0;
+            starsDisplay.textContent = "0";
             loadDrawing(currentDrawingIndex);
           },
         });
