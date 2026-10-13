@@ -19,6 +19,14 @@
  *   Se tromper ne coûte rien et ne retire rien : on signale ce qui est réussi,
  *   quand c'est réussi, même après plusieurs essais.
  *
+ * LE BILAN
+ *   GameKit.levelEnd({ level, of, next, retry, replay })  un niveau est fini
+ *   GameKit.gameEnd({ won, replay })                      la partie est finie
+ *
+ *   Le même panneau dans tous les jeux. Le kit paie le niveau et la partie,
+ *   montre le bilan, et relance une manche quand on rejoue : un jeu qui passe
+ *   par lui n'appelle ni levelDone() ni win(), et start() seulement en ouvrant.
+ *
  * L'AIDE ET LA PAUSE
  *   L'explication du jeu est son élément #help. Le bouton « Aide » de
  *   l'application l'ouvre, et le jeu attend derrière sans rien avoir à faire.
@@ -339,6 +347,171 @@
   }
 
   // ============================================
+  // LE BILAN : FIN D'UN NIVEAU, FIN DE LA PARTIE
+  // ============================================
+  // Le même panneau dans tous les jeux, avec les mêmes boutons à la même place.
+  // Le jeu dit ce qui vient de se terminer ; le kit paie le niveau et la
+  // partie, montre le bilan, et relance une manche quand on rejoue.
+
+  var resultElement = null;
+
+  function child(parent, tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    parent.appendChild(node);
+    return node;
+  }
+
+  // Montrer un bilan. `options` :
+  //   title, message   ses textes
+  //   rating           de 1 à 3 : les étoiles du bilan
+  //   score            un nombre ou un texte court, écrit en grand
+  //   note             une phrase de plus, sous le message
+  //   stats            [[valeur, libellé], …]
+  //   buttons          [{ label, kind: "next" | "again", action }, …]
+  //   confetti         false pour ne pas fêter, { colors } pour la palette du jeu
+  function result(options) {
+    if (!resultElement) {
+      resultElement = document.createElement("div");
+      resultElement.id = "kit-result";
+      document.body.appendChild(resultElement);
+    }
+    resultElement.textContent = "";
+    var panel = child(resultElement, "div", "kit-result-panel");
+    child(panel, "h2", "", options.title);
+    if (options.rating) {
+      var rating = Math.max(1, Math.min(3, options.rating));
+      child(
+        panel,
+        "div",
+        "kit-result-rating",
+        "⭐".repeat(rating) + "☆".repeat(3 - rating),
+      );
+    }
+    if (options.score !== undefined) {
+      child(panel, "div", "kit-result-score", options.score);
+    }
+    if (options.message) child(panel, "p", "", options.message);
+    if (options.note) child(panel, "p", "kit-result-note", options.note);
+    if (options.stats && options.stats.length) {
+      var stats = child(panel, "div", "kit-result-stats");
+      options.stats.forEach(function (stat) {
+        var cell = child(stats, "div");
+        child(cell, "b", "", stat[0]);
+        child(cell, "span", "", stat[1]);
+      });
+    }
+    var buttons = child(panel, "div", "kit-result-buttons");
+    options.buttons.forEach(function (button) {
+      child(buttons, "button", "kit-" + button.kind, button.label).onclick =
+        function () {
+          resultElement.classList.remove("open");
+          button.action();
+        };
+    });
+    resultElement.classList.add("open");
+    if (options.confetti !== false) {
+      confetti(options.confetti === true ? undefined : options.confetti);
+    }
+  }
+
+  // Les options du bilan, telles que le jeu les a données
+  function resultOptions(options, defaults) {
+    return {
+      title: options.title || defaults.title,
+      message: options.message || defaults.message,
+      rating: options.rating,
+      score: options.score,
+      note: options.note,
+      stats: options.stats,
+      confetti: defaults.celebrate ? options.confetti : false,
+      buttons: defaults.buttons,
+    };
+  }
+
+  // Un niveau est fini. `options`, en plus de celles du bilan :
+  //   level, of        le numéro du niveau (à partir de 1) et leur nombre
+  //   next()           passer au niveau suivant
+  //   retry()          refaire ce niveau
+  //   replay()         tout reprendre au début : le kit a relancé la manche
+  //   lost             le niveau est raté : rien n'est payé, on le refait
+  //   unpaid           le niveau est fini sans être réussi : rien n'est payé
+  //   nextLabel        « Niveau suivant » par défaut
+  function levelEnd(options) {
+    var last = options.level >= options.of;
+    var paid = !options.lost && !options.unpaid;
+    if (paid) levelDone(options.level);
+    if (paid && last) win();
+
+    var buttons = [];
+    if (!options.lost && !last) {
+      buttons.push({
+        label: options.nextLabel || "Niveau suivant",
+        kind: "next",
+        action: options.next,
+      });
+    }
+    if (!options.lost && last) {
+      buttons.push({
+        label: "Rejouer",
+        kind: "again",
+        action: function () {
+          start();
+          options.replay();
+        },
+      });
+    } else {
+      buttons.push({
+        label: "Recommencer",
+        kind: "again",
+        action: options.retry,
+      });
+    }
+
+    result(
+      resultOptions(options, {
+        title: options.lost
+          ? "Essaie encore !"
+          : last
+            ? "🏆 Champion ! 🏆"
+            : "🎉 Bravo ! 🎉",
+        message: options.lost
+          ? ""
+          : last
+            ? "Tu as terminé tous les niveaux !"
+            : "Niveau " + options.level + " terminé ! Prêt pour la suite ?",
+        celebrate: !options.lost,
+        buttons: buttons,
+      }),
+    );
+  }
+
+  // La partie est finie. `options`, en plus de celles du bilan :
+  //   won              la partie est menée au bout : elle est payée
+  //   replay()         rejouer : le kit a relancé la manche
+  function gameEnd(options) {
+    if (options.won) win();
+    result(
+      resultOptions(options, {
+        title: options.won ? "🏆 Champion ! 🏆" : "Bien joué !",
+        message: "",
+        celebrate: Boolean(options.won),
+        buttons: [
+          {
+            label: "Rejouer",
+            kind: "again",
+            action: function () {
+              start();
+              options.replay();
+            },
+          },
+        ],
+      }),
+    );
+  }
+
+  // ============================================
   // CONFETTIS
   // ============================================
 
@@ -589,6 +762,9 @@
     levelDone: levelDone,
     win: win,
     onStars: onStars,
+    levelEnd: levelEnd,
+    gameEnd: gameEnd,
+    result: result,
     help: { open: openHelp, close: closeHelp },
     confetti: confetti,
     audio: audio,

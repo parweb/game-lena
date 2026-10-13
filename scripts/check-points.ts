@@ -127,18 +127,26 @@ async function openPage(
       // --- De quoi écrire un pilote ---
       const wait = (ms: number) =>
         new Promise<void>((resolve) => window.setTimeout(resolve, ms));
-      (window as any).__play = {
-        wait,
-        async until(test: () => unknown, what: string, timeout = 60000) {
-          const started = performance.now();
-          while (!test()) {
-            if (performance.now() - started > timeout) {
-              throw new Error("attendu en vain : " + what);
-            }
-            await wait(40);
+      const until = async (
+        test: () => unknown,
+        what: string,
+        timeout = 60000,
+      ) => {
+        const started = performance.now();
+        while (!test()) {
+          if (performance.now() - started > timeout) {
+            throw new Error("attendu en vain : " + what);
           }
-        },
+          await wait(40);
+        }
       };
+      // Le bilan que le kit montre en fin de niveau ou de partie
+      const result = async (what = "bilan") => {
+        const shown = () => document.querySelector("#kit-result.open");
+        await until(shown, what);
+        return shown();
+      };
+      (window as any).__play = { wait, until, result };
     },
     SPEED,
     gamePoints(0).type,

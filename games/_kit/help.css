@@ -139,6 +139,134 @@
   animation-play-state: paused !important;
 }
 
+/*
+ * Le bilan d'un niveau ou d'une partie : le kit le crée et le montre
+ * (GameKit.levelEnd, GameKit.gameEnd). Il prend les couleurs du jeu par les
+ * mêmes variables que l'aide, plus --kit-accent (ses chiffres) et
+ * --kit-next-bg (le bouton « Niveau suivant »).
+ */
+
+#kit-result,
+#kit-result * {
+  box-sizing: border-box;
+}
+
+#kit-result {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  padding: 20px;
+}
+
+#kit-result:not(.open) {
+  display: none;
+}
+
+.kit-result-panel {
+  background: var(--panel, rgba(255, 255, 255, 0.92));
+  border: 4px solid var(--panel-border, #ffffff);
+  border-radius: 32px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  padding: 30px 40px;
+  text-align: center;
+  max-width: 440px;
+  width: 90%;
+  max-height: 100%;
+  overflow-y: auto;
+  animation: help-in 0.5s ease-out;
+  font-family: "Baloo 2", cursive;
+  color: var(--ink, #3d1f5c);
+}
+
+.kit-result-panel h2 {
+  font-family: "Chewy", cursive;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-weight: 400;
+  margin: 0 0 10px;
+}
+
+.kit-result-panel p {
+  margin: 10px 0;
+  font-size: clamp(0.95rem, 2.8vw, 1.15rem);
+}
+
+.kit-result-rating {
+  font-size: 2rem;
+  margin: 10px 0;
+}
+
+.kit-result-score {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  color: var(--kit-accent, #7c4dff);
+}
+
+.kit-result-note {
+  opacity: 0.8;
+}
+
+.kit-result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin: 15px 0;
+}
+
+.kit-result-stats b {
+  display: block;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 800;
+  color: var(--kit-accent, #7c4dff);
+}
+
+.kit-result-stats span {
+  font-size: clamp(0.75rem, 2vw, 0.9rem);
+  opacity: 0.7;
+}
+
+.kit-result-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.kit-result-buttons button {
+  padding: 14px 40px;
+  border: none;
+  border-radius: 50px;
+  color: white;
+  font-family: "Baloo 2", cursive;
+  font-size: clamp(1.1rem, 3vw, 1.4rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease;
+}
+
+.kit-result-buttons button:hover {
+  transform: translateY(-2px);
+}
+
+.kit-result-buttons button:active {
+  transform: translateY(1px);
+}
+
+.kit-next {
+  background: var(--kit-next-bg, linear-gradient(135deg, #4caf50, #66bb6a));
+}
+
+.kit-again {
+  background: var(--kit-restart-bg, linear-gradient(135deg, #ff7043, #ff8a65));
+}
+
 /* L'étoile gagnée, que le kit montre là où l'enfant vient de réussir */
 
 .kit-star {

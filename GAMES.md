@@ -108,9 +108,50 @@ GameKit.onStars((earned) => {
 
 ### Manches et niveaux
 
-Une **manche** commence à `GameKit.start()` et se termine à `GameKit.win()` ; un **niveau** se termine à `GameKit.levelDone()`.
+Une **manche** commence à `GameKit.start()` et se termine à `GameKit.win()` ; un **niveau** se termine à `GameKit.levelDone()`. Un jeu à niveaux, ou qui a une fin, ne les appelle pas lui-même : il passe par le bilan du kit, qui les envoie au bon moment et relance la manche quand on rejoue.
 
-- **Rejouer, c'est une nouvelle manche.** Appelez `GameKit.start()` à chaque nouvelle partie, y compris depuis le bouton « Rejouer » de fin de partie.
+### Le bilan : fin d'un niveau, fin de la partie
+
+Le même panneau dans tous les jeux, avec les mêmes boutons à la même place. Le jeu dit ce qui vient de se terminer et ce que font ses boutons ; il n'a ni panneau, ni styles, ni compte à tenir.
+
+```js
+function onLevelComplete() {
+  GameKit.levelEnd({
+    level: currentLevel + 1, // le niveau terminé, à partir de 1
+    of: LEVELS.length, // leur nombre : au dernier, la partie est gagnée
+    rating: errors === 0 ? 3 : errors <= 2 ? 2 : 1,
+    stats: [
+      [formatTime(seconds), "Temps"],
+      [errors, "Erreurs"],
+    ],
+    next: () => loadLevel(++currentLevel),
+    retry: () => loadLevel(currentLevel),
+    replay: () => loadLevel((currentLevel = 0)),
+  });
+}
+```
+
+`GameKit.levelEnd()` paie le niveau, et la partie si c'était le dernier. Il propose « Niveau suivant » et « Recommencer », ou « Rejouer » après le dernier niveau : `replay` est alors appelé une fois la nouvelle manche ouverte. Un jeu sans niveaux appelle `GameKit.gameEnd({ won, replay })` quand la partie se termine, gagnée ou non.
+
+| Option             | Rôle                                                               |
+| ------------------ | ------------------------------------------------------------------ |
+| `level`, `of`      | Le niveau terminé et le nombre de niveaux (`levelEnd`)             |
+| `won`              | La partie est menée au bout : elle est payée (`gameEnd`)           |
+| `next`, `retry`    | Passer au niveau suivant, refaire celui-ci (`levelEnd`)            |
+| `replay`           | Tout reprendre au début                                            |
+| `lost`             | Le niveau est raté : rien n'est payé, on le refait (`levelEnd`)    |
+| `unpaid`           | Le niveau est fini sans être réussi : rien n'est payé (`levelEnd`) |
+| `title`, `message` | Les textes, si ceux du kit ne conviennent pas                      |
+| `rating`           | De 1 à 3 : les étoiles du bilan                                    |
+| `score`            | Un nombre ou un texte court, écrit en grand                        |
+| `stats`            | `[[valeur, libellé], …]`                                           |
+| `note`             | Une phrase de plus, sous le message                                |
+| `nextLabel`        | « Niveau suivant » par défaut (`levelEnd`)                         |
+| `confetti`         | `false` pour ne pas fêter, `{ colors }` pour la palette du jeu     |
+
+Les étoiles du bilan (`rating`) disent comment le niveau s'est passé ; elles ne changent rien à ce qu'il rapporte. Pour un panneau qui ne rentre dans aucun de ces deux cas (la manche de morpion, avec « Continuer »), `GameKit.result({ title, message, stats, buttons })` montre le même panneau avec les boutons qu'on lui donne.
+
+- **Rejouer, c'est une nouvelle manche.** Le bilan s'en charge ; un jeu qui rejoue sans lui (jeu sans fin, bouton à lui) appelle `GameKit.start()`.
 - **Numérotez les niveaux.** `levelDone(1)` répété ne donne ses étoiles qu'une fois par manche.
 - **Dans un jeu sans fin**, terminez une manche de temps en temps et commencez la suivante (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe).
 
@@ -218,6 +259,8 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 | `--kit-title-shadow`    | Ombre du titre               | `2px 2px 0 rgba(255, 255, 255, 0.5)` |
 | `--kit-rules-bg`        | Fond de l'encadré des règles | `rgba(124, 77, 255, 0.1)`            |
 | `--kit-play-bg`         | Fond du bouton de l'aide     | un dégradé violet                    |
+
+Le bilan de fin de niveau ou de partie (`#kit-result`, créé par le kit) est habillé par la même feuille et prend les mêmes couleurs de panneau, plus `--kit-accent` pour ses chiffres (violet par défaut), `--kit-next-bg` pour le bouton « Niveau suivant » (vert par défaut) et `--kit-restart-bg` pour « Recommencer ».
 
 Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--panel` et `--panel-border`, que leurs propres règles utilisent.
 
