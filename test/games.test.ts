@@ -146,6 +146,33 @@ describe("conventions des jeux", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
+  test("chaque variante de bouton utilisée par un jeu a son style", async () => {
+    // Un bouton « btn btn-replay » dont la règle .btn-replay a disparu garde
+    // sa forme mais perd son fond : texte blanc sur rien. C'est arrivé en
+    // retirant les styles d'un panneau qui partageait la règle.
+    const template = await Bun.file(
+      join(gamesDir, "_kit", "template.css"),
+    ).text();
+    const missing: string[] = [];
+    for (const { id, html } of sources) {
+      // Les classes posées dans le HTML (class="…") ou par le code (className = "…")
+      const used = new Set(
+        Array.from(html.matchAll(/class(?:Name\s*)?=\s*"([^"]*)"/g), (match) =>
+          match[1]!.split(/\s+/),
+        )
+          .flat()
+          .filter((name) => name.startsWith("btn-")),
+      );
+      for (const name of used) {
+        const rule = new RegExp(`\\.${name}\\b[^{};]*\\{`);
+        if (!rule.test(html) && !rule.test(template)) {
+          missing.push(`${id} : .${name}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   test("aucun jeu n'a son propre bouton de son ou de plein écran", () => {
     expect(
       offenders(/requestFullscreen|exitFullscreen|fullscreenElement/),
