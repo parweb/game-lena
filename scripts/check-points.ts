@@ -225,6 +225,27 @@ async function checkPoints(
     }
   }
 
+  // Rejouer ouvre une nouvelle manche : le bouton de fin de partie, s'il y en
+  // a un, la signale à l'application
+  const before = bank.paid.length;
+  const replayed = await page.evaluate(() => {
+    const button = Array.from(document.querySelectorAll("button")).find(
+      (candidate) =>
+        /rejouer/i.test(candidate.innerText) &&
+        candidate.getClientRects().length > 0,
+    );
+    button?.click();
+    return Boolean(button);
+  });
+  if (replayed) {
+    await sleep(300);
+    if (
+      !bank.paid.slice(before).some((entry) => entry.event === "GAME_STARTED")
+    ) {
+      problems.push("« Rejouer » ne signale pas de nouvelle manche");
+    }
+  }
+
   page.off("pageerror", onError);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${base}/manifest.json`);
