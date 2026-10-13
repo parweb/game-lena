@@ -109,7 +109,22 @@ Une manche vaut donc au plus 230 points, quel que soit le jeu.
 - **Un niveau réussi demande d'avoir réussi.** Dans un jeu à questions, ne signalez le niveau que si au moins la moitié des réponses sont bonnes.
 - **Numérotez les niveaux.** `levelCompleted(1)` répété ne paie qu'une fois par manche.
 - **Rejouer, c'est une nouvelle manche.** Appelez `gameStarted()` à chaque nouvelle partie.
-- **Dans un jeu sans fin**, terminez une manche de temps en temps (tous les cinq mots dans Koala et Biquette).
+- **Dans un jeu sans fin**, terminez une manche de temps en temps (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe). Passé les plafonds d'une manche, plus rien n'est payé : pour l'enfant, les points s'arrêtent.
+
+### Afficher les points
+
+Un jeu n'a pas de score en points à lui. S'il en affiche un, ce sont les points que l'application vient de créditer, les mêmes que ceux de son en-tête :
+
+```js
+let points = 0;
+GameKit.onPoints((earned) => {
+  // appelé chaque fois qu'un événement du jeu est payé
+  points += earned;
+  scoreEl.textContent = `⭐ ${points}`;
+});
+```
+
+Le jeu peut afficher ce qui lui appartient (coups joués, temps, étoiles attrapées), mais pas un nombre de points calculé avec son propre barème : l'enfant verrait deux comptes qui ne s'accordent pas. Ouvert hors de l'application, un jeu ne reçoit rien et son score reste à zéro.
 
 ## Le reste du kit : `GameKit`
 

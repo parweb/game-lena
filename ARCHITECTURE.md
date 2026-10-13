@@ -30,7 +30,7 @@ application (src/)                           jeu (games/<id>.html + games/_kit/)
 
 **`catalog.ts`** est le seul registre des jeux. L'id d'un jeu donne tout le reste : son fichier `games/<id>.html`, sa preview `public/previews/<id>.png`, sa route `/play/<id>`. Un id renommé garde son ancien nom dans `LEGACY_GAME_IDS`, pour que les anciens liens fonctionnent.
 
-**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu : `SHOW_HELP`, ouvrir son aide. Le détail est dans [GAMES.md](GAMES.md).
+**`protocol.ts`** définit ce qu'un jeu peut signaler (`GAME_EVENTS`), valide les messages reçus (`parseGameMessage`) et contient le barème : `START_BONUS`, `EVENT_POINTS`, et `scoreEvent`, qui applique les plafonds par manche. Un jeu n'envoie pas de points ; `games/_kit/kit.js` n'a donc pas de copie du barème. Dans l'autre sens, `GAME_COMMANDS` liste ce que l'application peut demander à un jeu (`SHOW_HELP`, ouvrir son aide), et elle répond à chaque événement payé par les points crédités (`GAME_POINTS`) : un jeu qui affiche un score affiche ceux-là. Le détail est dans [GAMES.md](GAMES.md).
 
 ## L'application (`src/`)
 
