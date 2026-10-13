@@ -444,7 +444,7 @@
   // Un niveau est fini. `options`, en plus de celles du bilan :
   //   level, of        le numéro du niveau (à partir de 1) et leur nombre
   //   next()           passer au niveau suivant
-  //   retry()          refaire ce niveau
+  //   retry()          refaire ce niveau (sans lui, pas de « Recommencer »)
   //   replay()         tout reprendre au début : le kit a relancé la manche
   //   lost             le niveau est raté : rien n'est payé, on le refait
   //   unpaid           le niveau est fini sans être réussi : rien n'est payé
@@ -472,7 +472,7 @@
           options.replay();
         },
       });
-    } else {
+    } else if (options.retry) {
       buttons.push({
         label: "Recommencer",
         kind: "again",
