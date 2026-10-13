@@ -218,4 +218,38 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Cinq mots : chaque lettre attrapée dans l'ordre, chaque mot, la victoire.
+  // Le nombre de lettres dépend des mots tirés
+  "attrape-mots": {
+    points: [5 * 3 * 2 + 5 * 20 + 50, 5 * 9 * 2 + 5 * 20 + 50],
+    play: `async ({ until, wait }) => {
+      for (let word = 0; word < TOTAL_WORDS; word++) {
+        await until(() => currentWordIndex === word && gameRunning, "mot " + (word + 1));
+        while (gameRunning && currentWordIndex === word) {
+          const letter = fallingLetters.find(
+            (candidate) => candidate.alive && candidate.letter === currentWord[nextLetterIndex],
+          );
+          if (letter) onLetterClick(letter);
+          else await wait(100);
+        }
+      }
+      await until(
+        () => [...document.querySelectorAll("button")].some((button) => /rejouer/i.test(button.innerText) && button.getClientRects().length > 0),
+        "écran de victoire",
+      );
+    }`,
+    poor: {
+      play: `async ({ until, wait }) => {
+        await until(() => gameRunning, "début");
+        while (gameRunning) {
+          const letter = fallingLetters.find(
+            (candidate) => candidate.alive && candidate.letter !== currentWord[nextLetterIndex],
+          );
+          if (letter) onLetterClick(letter);
+          await wait(150);
+        }
+      }`,
+    },
+  },
 };
