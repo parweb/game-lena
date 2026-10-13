@@ -659,7 +659,18 @@
       let currentLetters = [];
       let answerLetters = [];
       let answerPosition = 0;
-      let score = 0;
+      // Points crédités par l'application depuis le début de la partie : le jeu
+      // n'a pas de barème à lui
+      let points = 0;
+      GameKit.onPoints((earned) => {
+        points += earned;
+        updateScore();
+      });
+      // Un mot compte s'il est trouvé avec moins d'une erreur pour deux lettres :
+      // en essayant toutes les lettres une à une, on finit toujours par le former
+      let wordErrors = 0;
+      let wordsEarned = 0;
+      let levelEarned = 0;
       let wordsCompleted = 0;
 
       // === FONCTIONS D'AFFICHAGE ===
@@ -698,7 +709,9 @@
       }
 
       function updateScore() {
-        document.getElementById("scoreDisplay").textContent = score + " pts";
+        document.getElementById("scoreDisplay").textContent = points + " pts";
+        document.getElementById("winScore").textContent =
+          "⭐ " + points + " points · " + wordsEarned + " mots trouvés !";
       }
 
       function updateLevelBadge() {
@@ -710,8 +723,10 @@
       function startGame() {
         currentLevel = 0;
         currentWordIndex = 0;
-        score = 0;
+        points = 0;
         wordsCompleted = 0;
+        wordsEarned = 0;
+        levelEarned = 0;
         showScreen("gameScreen");
         GameAPI.gameStarted();
         loadWord();
@@ -728,6 +743,7 @@
         currentLetters = shuffleArray(currentWord.split(""));
         answerLetters = [];
         answerPosition = 0;
+        wordErrors = 0;
 
         // MAJ UI
         updateLevelBadge();
@@ -808,17 +824,13 @@
             encouragements[Math.floor(Math.random() * encouragements.length)];
           fb.className = "feedback";
 
-          score += 5;
-          updateScore();
-
-          GameAPI.actionPerformed("Lettre placée");
-
           // Verifier si mot complet
           if (answerPosition === currentWord.length) {
             wordCompleted();
           }
         } else {
           // Mauvaise lettre - animation de secousse, pas punitif
+          wordErrors++;
           bubble.classList.add("wrong");
           setTimeout(() => bubble.classList.remove("wrong"), 500);
 
@@ -836,11 +848,13 @@
 
       function wordCompleted() {
         wordsCompleted++;
-        score += 20;
-        updateScore();
 
         const wordData = LEVELS[currentLevel].words[currentWordIndex];
-        GameAPI.itemCollected("Mot reconstitué");
+        if (wordErrors * 2 < currentWord.length) {
+          wordsEarned++;
+          levelEarned++;
+          GameAPI.itemCollected("Mot reconstitué");
+        }
 
         // Petite animation de celebration
         const fb = document.getElementById("feedback");
@@ -873,9 +887,11 @@
 
       function levelCompleted() {
         const levelNum = currentLevel + 1;
-        GameAPI.levelCompleted(levelNum);
-        score += 30;
-        updateScore();
+        // Un niveau est réussi si la moitié au moins de ses mots a été trouvée
+        if (levelEarned * 2 >= LEVELS[currentLevel].words.length) {
+          GameAPI.levelCompleted(levelNum);
+        }
+        levelEarned = 0;
 
         const celeb = document.getElementById("celebration");
         document.getElementById("celebStars").textContent = "🌟🏆🌟";
@@ -915,14 +931,15 @@
       }
 
       function gameWon() {
-        GameAPI.gameCompleted();
+        const totalWords = LEVELS.reduce(
+          (sum, level) => sum + level.words.length,
+          0,
+        );
+        if (wordsEarned * 2 >= totalWords) {
+          GameAPI.gameCompleted();
+        }
         spawnConfetti(50);
-        document.getElementById("winScore").textContent =
-          "Score final : " +
-          score +
-          " points !  " +
-          wordsCompleted +
-          " mots trouvés !";
+        updateScore();
         showScreen("winScreen");
       }
 

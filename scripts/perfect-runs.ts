@@ -601,4 +601,50 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // 18 mots à reconstituer en trois niveaux : chaque mot, chaque niveau, la
+  // victoire. Les lettres ne sont pas payées une à une. Le jeu affiche les
+  // points de l'application. Mal joué : chaque lettre trouvée après une erreur
+  "mots-melanges": {
+    points: 18 * 10 + 3 * 20 + 50,
+    score: "#scoreDisplay",
+    play: `async ({ until }) => {
+      const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
+      const celebrating = () => document.getElementById("celebration").classList.contains("active");
+      for (let word = 0; word < total; word++) {
+        await until(
+          () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
+            document.querySelectorAll(".letterBubble:not(.used)").length === currentWord.length,
+          "mot " + (word + 1),
+        );
+        for (const letter of currentWord) {
+          [...document.querySelectorAll(".letterBubble:not(.used)")]
+            .find((bubble) => bubble.dataset.letter === letter)
+            .click();
+        }
+        await until(celebrating, "mot terminé");
+        nextStep();
+      }
+      await until(() => document.getElementById("winScreen").classList.contains("active"), "écran de victoire");
+    }`,
+    poor: {
+      play: `async ({ until }) => {
+        const celebrating = () => document.getElementById("celebration").classList.contains("active");
+        for (let word = 0; word < LEVELS[0].words.length; word++) {
+          await until(
+            () => wordsCompleted === word && answerPosition === 0 && !celebrating() &&
+              document.querySelectorAll(".letterBubble:not(.used)").length === currentWord.length,
+            "mot " + (word + 1),
+          );
+          for (const letter of currentWord) {
+            const free = [...document.querySelectorAll(".letterBubble:not(.used)")];
+            free.find((bubble) => bubble.dataset.letter !== letter)?.click();
+            free.find((bubble) => bubble.dataset.letter === letter).click();
+          }
+          await until(celebrating, "mot terminé");
+          if (word < LEVELS[0].words.length - 1) nextStep();
+        }
+      }`,
+    },
+  },
 };
