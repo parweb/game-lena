@@ -332,6 +332,7 @@ async function openPage(
   await page.evaluateOnNewDocument(() => {
     const events: string[] = [];
     let audioContexts = 0;
+    let notesPlayed = 0;
     const NativeAudioContext = window.AudioContext;
     window.AudioContext = class extends NativeAudioContext {
       constructor(options?: AudioContextOptions) {
@@ -339,9 +340,16 @@ async function openPage(
         audioContexts++;
       }
     };
+    // Une note jouée : un oscillateur démarré
+    const startOscillator = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when?: number) {
+      notesPlayed++;
+      return startOscillator.call(this, when);
+    };
     Object.assign(window, {
       __gameEvents: events,
       __audioContexts: () => audioContexts,
+      __notesPlayed: () => notesPlayed,
     });
     window.addEventListener("message", (event) => {
       if (event.data?.type === "GAME_EVENT") events.push(event.data.event);
@@ -530,6 +538,29 @@ async function checkGame(
     );
   }
   if (audio.contexts > 1) problems.push(`${audio.contexts} contextes audio`);
+
+  // Les sons du kit se jouent
+  const sounds = await page.evaluate(() => {
+    const kit = (window as any).GameKit;
+    const played = () => (window as any).__notesPlayed() as number;
+    const count = (play: () => void) => {
+      const before = played();
+      play();
+      return played() - before;
+    };
+    return [
+      count(() => kit.audio.tone(440)),
+      count(() => kit.audio.tone([600, 1200, 300], { at: [0.05, 0.15] })),
+      count(() => kit.audio.notes([523, 659, 784])),
+      count(kit.audio.success),
+      count(kit.audio.error),
+      count(kit.audio.level),
+      count(kit.audio.win),
+    ].join(" ");
+  });
+  if (sounds !== "1 1 3 1 1 4 6") {
+    problems.push(`sons du kit : ${sounds} notes jouées`);
+  }
 
   // Les sauvegardes du kit sont rangées par jeu et par joueur
   const saved = await page.evaluate(() => {

@@ -51,11 +51,22 @@
  *   L'explication du jeu est son élément #help. Le bouton « Aide » de
  *   l'application l'ouvre, et le jeu attend derrière sans rien avoir à faire.
  *
+ * LE SON
+ *   GameKit.audio.success()    l'enfant a réussi quelque chose
+ *   GameKit.audio.error()      ce n'est pas ça
+ *   GameKit.audio.level()      un palier est passé
+ *   GameKit.audio.win()        la partie est gagnée
+ *   GameKit.audio.tone(523)    une note à soi ; [600, 300] pour qu'elle glisse
+ *   GameKit.audio.notes([523, 659, 784])  une suite de notes
+ *
+ *   Les mêmes sons dans tous les jeux, coupés avec celui de l'application.
+ *   Un jeu n'écrit ses propres sons, avec tone() et notes(), que pour ce qui
+ *   n'est qu'à lui : une bulle qui éclate, la note d'une touche.
+ *
  * LE RESTE
  *   GameKit.shuffle(liste)     la même liste, dans le désordre
  *   GameKit.formatTime(65)     « 1:05 »
  *   GameKit.confetti()         fêter
- *   GameKit.audio              le son, coupé avec celui de l'application
  *   GameKit.storage            petites sauvegardes, par jeu et par joueur
  *   GameKit.fit(), GameKit.pointerPosition()  jeux de taille fixe
  */
@@ -776,9 +787,92 @@
     if (event.key === SOUND_MUTED_KEY || event.key === null) applyMute();
   });
 
+  // Une note qui s'éteint toute seule. `frequency` : sa hauteur en hertz, ou
+  // plusieurs pour glisser de l'une à l'autre. `options` :
+  //   duration   0.3 seconde par défaut
+  //   type       "sine" par défaut, "triangle", "square", "sawtooth"
+  //   volume     0.2 par défaut
+  //   delay      dans combien de secondes
+  //   at         quand atteindre chaque hauteur suivante ([0.05, 0.15]) ; à
+  //              intervalles égaux par défaut
+  function tone(frequency, options) {
+    options = options || {};
+    try {
+      var context = getAudioContext();
+      var pitches = [].concat(frequency);
+      var duration = options.duration || 0.3;
+      var start = context.currentTime + (options.delay || 0);
+      var oscillator = context.createOscillator();
+      var gain = context.createGain();
+      oscillator.type = options.type || "sine";
+      oscillator.frequency.setValueAtTime(pitches[0], start);
+      for (var i = 1; i < pitches.length; i++) {
+        oscillator.frequency.exponentialRampToValueAtTime(
+          pitches[i],
+          start +
+            (options.at
+              ? options.at[i - 1]
+              : (duration * i) / (pitches.length - 1)),
+        );
+      }
+      gain.gain.setValueAtTime(options.volume || 0.2, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(audioOutput);
+      oscillator.start(start);
+      oscillator.stop(start + duration);
+    } catch (error) {
+      // Pas de son sur cet appareil : le jeu continue sans
+    }
+  }
+
+  // Une suite de notes, l'une après l'autre. `options` : celles de tone(), et
+  //   step       l'écart entre deux notes, 0.12 seconde par défaut
+  function notes(frequencies, options) {
+    options = options || {};
+    frequencies.forEach(function (frequency, index) {
+      tone(
+        frequency,
+        Object.assign({}, options, {
+          delay: (options.delay || 0) + index * (options.step || 0.12),
+        }),
+      );
+    });
+  }
+
   var audio = {
+    // --- Les sons de tous les jeux ---
+    // L'enfant a réussi quelque chose
+    success: function () {
+      tone([523, 784], { at: [0.1], volume: 0.3 });
+    },
+    // Ce n'est pas ça : un son bref, qui ne gronde pas
+    error: function () {
+      tone([200, 120], {
+        at: [0.2],
+        type: "square",
+        duration: 0.25,
+        volume: 0.15,
+      });
+    },
+    // Un niveau ou un palier est passé
+    level: function () {
+      notes([523, 659, 784, 1047]);
+    },
+    // La partie est gagnée
+    win: function () {
+      notes([523, 659, 784, 659, 784, 1047], {
+        step: 0.15,
+        duration: 0.4,
+        volume: 0.25,
+      });
+    },
+    // --- Les sons d'un seul jeu ---
+    tone: tone,
+    notes: notes,
+    // Pour ce que tone() ne sait pas faire (un instrument, un filtre)
     context: getAudioContext,
-    // Nœud où brancher les sons, à la place de context.destination
+    // Nœud où brancher ces sons, à la place de context.destination
     get output() {
       getAudioContext();
       return audioOutput;
