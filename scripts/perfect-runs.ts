@@ -302,4 +302,59 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       }`,
     },
   },
+
+  // Cinq manches gagnées contre l'ordinateur (les nulles et les défaites ne
+  // rapportent rien), un palier à la troisième, la victoire à la cinquième
+  morpion: {
+    points: 5 * 10 + 20 + 50,
+    play: `async ({ until, wait }) => {
+      const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      // La case qui termine une ligne de ce symbole, s'il y en a une
+      const finish = (symbol) => {
+        for (const line of LINES) {
+          const cells = line.map((index) => board[index]);
+          if (cells.filter((cell) => cell === symbol).length === 2 && cells.includes(null)) {
+            return line[cells.indexOf(null)];
+          }
+        }
+        return null;
+      };
+      while (playerScore < 5) {
+        await until(
+          () => gameActive || getComputedStyle(btnReplay).display !== "none",
+          "tour du joueur ou manche finie",
+        );
+        if (!gameActive) {
+          newRound();
+          continue;
+        }
+        onCellClick(finish(PLAYER) ?? finish(COMPUTER) ?? [4, 0, 2, 6, 8, 1, 3, 5, 7].find((index) => board[index] === null));
+        await wait(50);
+      }
+      await until(() => getComputedStyle(resultOverlay).display !== "none", "bilan");
+    }`,
+    poor: {
+      play: `async ({ until, wait }) => {
+        const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+        const wins = (index) =>
+          LINES.some((line) => line.includes(index) && line.every((cell) => cell === index || board[cell] === PLAYER));
+        for (let round = 0; round < 3; round++) {
+          while (true) {
+            await until(
+              () => gameActive || getComputedStyle(btnReplay).display !== "none",
+              "tour du joueur ou manche finie",
+            );
+            if (!gameActive) break;
+            const free = board.map((cell, index) => (cell === null ? index : -1)).filter((index) => index >= 0);
+            // S'il ne reste que des cases gagnantes, la manche est abandonnée
+            const safe = free.find((index) => !wins(index));
+            if (safe === undefined) break;
+            onCellClick(safe);
+            await wait(50);
+          }
+          newRound();
+        }
+      }`,
+    },
+  },
 };

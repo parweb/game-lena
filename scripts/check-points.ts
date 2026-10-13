@@ -228,13 +228,21 @@ async function checkPoints(
   }
 
   // Rejouer ouvre une nouvelle manche : le bouton de fin de partie, s'il y en
-  // a un, la signale à l'application
+  // a un, la signale à l'application. On prend celui qu'un doigt atteindrait,
+  // pas un bouton resté dessous (« manche suivante » du morpion, par exemple).
   const before = bank.paid.length;
   const replayed = await page.evaluate(() => {
     const button = Array.from(document.querySelectorAll("button")).find(
-      (candidate) =>
-        /rejouer/i.test(candidate.innerText) &&
-        candidate.getClientRects().length > 0,
+      (candidate) => {
+        if (!/rejouer|recommencer/i.test(candidate.innerText)) return false;
+        const rect = candidate.getBoundingClientRect();
+        if (rect.width === 0) return false;
+        const top = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        );
+        return top !== null && candidate.contains(top);
+      },
     );
     button?.click();
     return Boolean(button);
