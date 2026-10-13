@@ -70,69 +70,6 @@
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
       }
 
-      #gameOver {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-        display: none;
-        pointer-events: all;
-      }
-
-      #gameOver.show {
-        display: block;
-        animation: fadeIn 0.3s ease-out;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translate(-50%, -50%) scale(0.8);
-        }
-        to {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1);
-        }
-      }
-
-      #gameOver h1 {
-        font-size: 64px;
-        margin-bottom: 10px;
-        color: #ff6b6b;
-        text-shadow: 0 4px 20px rgba(255, 107, 107, 0.6);
-      }
-
-      #gameOver p {
-        font-size: 24px;
-        margin-bottom: 30px;
-        opacity: 0.9;
-      }
-
-      #restartBtn {
-        padding: 15px 40px;
-        font-size: 20px;
-        font-weight: bold;
-        color: white;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border: none;
-        border-radius: 50px;
-        cursor: pointer;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        transition:
-          transform 0.2s,
-          box-shadow 0.2s;
-      }
-
-      #restartBtn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-      }
-
-      #restartBtn:active {
-        transform: translateY(0);
-      }
-
       #instructions {
         position: absolute;
         bottom: 20px;
@@ -160,11 +97,6 @@
         <div id="score">⭐ 0</div>
         <div id="highScore">Record : 0</div>
         <div id="wave"></div>
-        <div id="gameOver">
-          <h1>PERDU!</h1>
-          <p id="finalScore">⭐ 0</p>
-          <button id="restartBtn">REJOUER</button>
-        </div>
         <div id="instructions">
           🖱️ Souris / Trackpad ou ← → Flèches pour bouger | Esquive les cubes
           rouges | Attrape les étoiles jaunes
@@ -194,9 +126,6 @@
       const ctx = canvas.getContext("2d");
       const scoreEl = document.getElementById("score");
       const highScoreEl = document.getElementById("highScore");
-      const gameOverEl = document.getElementById("gameOver");
-      const finalScoreEl = document.getElementById("finalScore");
-      const restartBtn = document.getElementById("restartBtn");
       const waveEl = document.getElementById("wave");
 
       // Game state
@@ -260,14 +189,6 @@
           Math.min(canvas.width - player.width, x - player.width / 2),
         );
       });
-
-      canvas.addEventListener("pointerdown", (e) => {
-        if (gameState === "gameOver") {
-          restart();
-        }
-      });
-
-      restartBtn.addEventListener("click", restart);
 
       // Particle creation
       function createParticles(x, y, color, count = 10) {
@@ -554,8 +475,13 @@
       // Game over
       function gameOver() {
         gameState = "gameOver";
-        gameOverEl.classList.add("show");
-        finalScoreEl.textContent = `⭐ ${points}`;
+        // Un cube rouge a touché le joueur : la partie s'arrête là, sans être
+        // gagnée. Ses vagues l'ont été en route.
+        GameKit.gameEnd({
+          title: "Perdu !",
+          score: `⭐ ${points}`,
+          replay: restart,
+        });
       }
 
       // Restart
@@ -570,7 +496,6 @@
         stars.length = 0;
         particles.length = 0;
         player.x = canvas.width / 2;
-        gameOverEl.classList.remove("show");
         updateHud();
 
         GameKit.start();
