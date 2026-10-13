@@ -177,7 +177,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 30,
     levels: 3,
     score: "#score",
-    play: `async ({ until }) => {
+    play: `async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let index = 0; index < LEVELS[level].count; index++) {
           await until(
@@ -186,20 +186,19 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           );
           document.querySelector('.bin[data-bin="' + currentObjects[index].bin + '"]').click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
-        document.querySelector(".btn-next")?.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
         await until(() => level === LEVELS.length - 1 || currentLevel === level + 1, "niveau suivant");
       }
     }`,
     poor: {
-      play: `async ({ until }) => {
+      play: `async ({ until, result }) => {
         for (let index = 0; index < LEVELS[0].count; index++) {
           await until(() => currentObjectIndex === index && !lockBoard, "objet " + (index + 1));
           [...document.querySelectorAll(".bin")]
             .find((bin) => bin.dataset.bin !== currentObjects[index].bin)
             .click();
         }
-        await until(() => getComputedStyle(levelOverlay).display !== "none", "bilan du niveau");
+        await result("bilan du niveau");
       }`,
     },
   },
