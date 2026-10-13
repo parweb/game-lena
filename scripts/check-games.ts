@@ -372,6 +372,22 @@ async function closePage(
   idlePages.set(device, [...(idlePages.get(device) ?? []), page]);
 }
 
+// Le réglage du son est le même pour toutes les pages (une clé de
+// localStorage) : quand plusieurs jeux sont vérifiés à la fois, un seul le
+// change à la fois, sans quoi l'un relit le réglage que l'autre vient d'écrire
+let soundSetting: Promise<unknown> = Promise.resolve();
+async function withSoundSetting<T>(task: () => Promise<T>): Promise<T> {
+  const previous = soundSetting;
+  let release = () => {};
+  soundSetting = new Promise<void>((resolve) => (release = resolve));
+  await previous;
+  try {
+    return await task();
+  } finally {
+    release();
+  }
+}
+
 async function checkGame(
   browser: Browser,
   base: string,
@@ -516,22 +532,24 @@ async function checkGame(
   }
 
   // La sortie audio du kit se coupe et se rétablit avec le réglage de l'application
-  const audio = await page.evaluate(() => {
-    const { audio } = (window as any).GameKit;
-    const setMuted = (muted: boolean) => {
-      localStorage.setItem("game-lena-sound-muted", String(muted));
-      window.dispatchEvent(
-        new StorageEvent("storage", { key: "game-lena-sound-muted" }),
-      );
-      return audio.output.gain.value as number;
-    };
-    return {
-      initial: audio.output.gain.value as number,
-      muted: setMuted(true),
-      restored: setMuted(false),
-      contexts: (window as any).__audioContexts() as number,
-    };
-  });
+  const audio = await withSoundSetting(() =>
+    page.evaluate(() => {
+      const { audio } = (window as any).GameKit;
+      const setMuted = (muted: boolean) => {
+        localStorage.setItem("game-lena-sound-muted", String(muted));
+        window.dispatchEvent(
+          new StorageEvent("storage", { key: "game-lena-sound-muted" }),
+        );
+        return audio.output.gain.value as number;
+      };
+      return {
+        initial: audio.output.gain.value as number,
+        muted: setMuted(true),
+        restored: setMuted(false),
+        contexts: (window as any).__audioContexts() as number,
+      };
+    }),
+  );
   if (audio.initial !== 1 || audio.muted !== 0 || audio.restored !== 1) {
     problems.push(
       `sortie audio ${audio.initial} → ${audio.muted} → ${audio.restored}`,
