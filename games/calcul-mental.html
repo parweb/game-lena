@@ -17,6 +17,11 @@
         --vert: #34d399;
         --rouge: #fb7185;
         --jaune: #fbbf24;
+
+        /* Le bilan du kit, aux couleurs du jeu */
+        --kit-accent: #a855f7;
+        --kit-next-bg: linear-gradient(135deg, #a855f7, #6366f1);
+        --kit-restart-bg: linear-gradient(135deg, #f472b6, #ec4899);
       }
 
       body {
@@ -500,162 +505,6 @@
         }
       }
 
-      /* Ecran de fin de niveau */
-      #levelCompleteOverlay {
-        position: fixed;
-        inset: 0;
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 80;
-        background: rgba(100, 40, 160, 0.5);
-        backdrop-filter: blur(6px);
-        padding: 24px;
-      }
-
-      #levelCompleteOverlay.active {
-        display: flex;
-        animation: overlayIn 400ms ease;
-      }
-
-      @keyframes overlayIn {
-        0% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
-
-      .levelCompleteCard {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        padding: 32px 40px;
-        max-width: 480px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 20px 50px rgba(80, 20, 100, 0.3);
-        animation: cardPop 500ms ease;
-      }
-
-      @keyframes cardPop {
-        0% {
-          transform: scale(0.7);
-          opacity: 0;
-        }
-        60% {
-          transform: scale(1.05);
-        }
-        100% {
-          transform: scale(1);
-          opacity: 1;
-        }
-      }
-
-      .levelCompleteCard h2 {
-        font-family: "Rubik Bubbles", cursive;
-        font-size: clamp(24px, 4vw, 38px);
-        margin: 0 0 8px;
-      }
-
-      .levelCompleteCard .scoreText {
-        font-size: clamp(18px, 2.5vw, 24px);
-        font-weight: 700;
-        margin: 8px 0 20px;
-      }
-
-      .levelCompleteCard .starsDisplay {
-        font-size: 40px;
-        margin: 8px 0 20px;
-        letter-spacing: 4px;
-      }
-
-      .nextBtn,
-      .replayBtn {
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(18px, 2.5vw, 24px);
-        font-weight: 800;
-        padding: 12px 36px;
-        border: 3px solid rgba(255, 255, 255, 0.9);
-        border-radius: 999px;
-        cursor: pointer;
-        transition:
-          transform 150ms ease,
-          box-shadow 150ms ease;
-        color: #fff;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-        margin: 6px;
-      }
-
-      .nextBtn {
-        background: linear-gradient(135deg, #a855f7, #6366f1);
-      }
-
-      .replayBtn {
-        background: linear-gradient(135deg, #f472b6, #ec4899);
-      }
-
-      .nextBtn:hover,
-      .replayBtn:hover {
-        transform: scale(1.06);
-      }
-
-      .nextBtn:active,
-      .replayBtn:active {
-        transform: scale(0.95);
-      }
-
-      /* Ecran de fin de jeu */
-      #gameCompleteOverlay {
-        position: fixed;
-        inset: 0;
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        z-index: 90;
-        background: rgba(60, 20, 120, 0.6);
-        backdrop-filter: blur(8px);
-        padding: 24px;
-      }
-
-      #gameCompleteOverlay.active {
-        display: flex;
-        animation: overlayIn 400ms ease;
-      }
-
-      .gameCompleteCard {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        padding: 36px 44px;
-        max-width: 520px;
-        width: 100%;
-        text-align: center;
-        box-shadow: 0 24px 60px rgba(80, 20, 100, 0.35);
-        animation: cardPop 600ms ease;
-      }
-
-      .gameCompleteCard h2 {
-        font-family: "Rubik Bubbles", cursive;
-        font-size: clamp(28px, 5vw, 44px);
-        margin: 0 0 8px;
-      }
-
-      .gameCompleteCard .finalScore {
-        font-size: clamp(20px, 3vw, 28px);
-        font-weight: 800;
-        margin: 12px 0 24px;
-      }
-
-      .gameCompleteCard .trophyEmoji {
-        font-size: 64px;
-        display: block;
-        margin-bottom: 12px;
-      }
-
       /* Particules flottantes en arriere-plan */
       .floatingShape {
         position: fixed;
@@ -771,27 +620,6 @@
     <!-- Feedback texte -->
     <div class="feedback" id="feedback"></div>
 
-    <!-- Overlay fin de niveau -->
-    <div id="levelCompleteOverlay">
-      <div class="levelCompleteCard">
-        <h2 id="levelTitle">Niveau terminé !</h2>
-        <div class="starsDisplay" id="starsDisplay"></div>
-        <div class="scoreText" id="levelScoreText"></div>
-        <button class="nextBtn" id="nextLevelBtn">Niveau suivant</button>
-      </div>
-    </div>
-
-    <!-- Overlay fin de jeu -->
-    <div id="gameCompleteOverlay">
-      <div class="gameCompleteCard">
-        <span class="trophyEmoji">🏆</span>
-        <h2>Bravo, champion !</h2>
-        <div class="finalScore" id="finalScoreText"></div>
-        <div class="starsDisplay" id="finalStarsDisplay"></div>
-        <button class="replayBtn" id="replayBtn">Rejouer</button>
-      </div>
-    </div>
-
     <script>
       (() => {
         "use strict";
@@ -808,19 +636,6 @@
         const operationText = document.getElementById("operationText");
         const answersGrid = document.getElementById("answersGrid");
         const feedback = document.getElementById("feedback");
-        const levelCompleteOverlay = document.getElementById(
-          "levelCompleteOverlay",
-        );
-        const levelTitle = document.getElementById("levelTitle");
-        const starsDisplay = document.getElementById("starsDisplay");
-        const levelScoreText = document.getElementById("levelScoreText");
-        const nextLevelBtn = document.getElementById("nextLevelBtn");
-        const gameCompleteOverlay = document.getElementById(
-          "gameCompleteOverlay",
-        );
-        const finalScoreText = document.getElementById("finalScoreText");
-        const finalStarsDisplay = document.getElementById("finalStarsDisplay");
-        const replayBtn = document.getElementById("replayBtn");
 
         // === Audio ===
         let audioCtx = null;
@@ -920,7 +735,6 @@
         GameKit.onStars(function (earned) {
           state.points += earned;
           updateHud();
-          renderFinalScore();
         });
 
         // === Generation de questions ===
@@ -1182,88 +996,47 @@
           }, 1100);
         }
 
-        function spawnMassConfetti() {
-          spawnConfetti(40);
-          setTimeout(function () {
-            spawnConfetti(30);
-          }, 300);
-          setTimeout(function () {
-            spawnConfetti(20);
-          }, 600);
-        }
-
         // === Fin de niveau ===
         function completeLevel() {
-          playLevelSound();
-          GameKit.levelDone(state.level);
-
-          // Calculer les etoiles (sur 3)
-          const ratio = state.levelCorrect / QUESTIONS_PER_LEVEL;
-          let stars = 1;
-          if (ratio >= 0.7) stars = 2;
-          if (ratio >= 0.9) stars = 3;
-
-          levelTitle.textContent = "Niveau " + state.level + " terminé !";
-          starsDisplay.textContent =
-            "\u2b50".repeat(stars) + "\u2606".repeat(3 - stars);
-          levelScoreText.textContent =
-            state.levelCorrect +
-            " / " +
-            QUESTIONS_PER_LEVEL +
-            " bonnes réponses";
-
-          spawnMassConfetti();
-
-          if (state.level >= TOTAL_LEVELS) {
-            // Jeu termine
-            nextLevelBtn.textContent = "Voir le résultat final";
-            nextLevelBtn.onclick = function () {
-              levelCompleteOverlay.classList.remove("active");
-              showGameComplete();
-            };
+          const last = state.level >= TOTAL_LEVELS;
+          if (last) {
+            playVictorySound();
           } else {
-            nextLevelBtn.textContent = "Niveau suivant";
-            nextLevelBtn.onclick = function () {
-              levelCompleteOverlay.classList.remove("active");
+            playLevelSound();
+          }
+
+          // Les étoiles du bilan suivent les bonnes réponses : celles du niveau, ou
+          // de toute la partie au dernier
+          const ratio = last
+            ? state.correctAnswers / (TOTAL_LEVELS * QUESTIONS_PER_LEVEL)
+            : state.levelCorrect / QUESTIONS_PER_LEVEL;
+          const levelScore = [
+            state.levelCorrect + " / " + QUESTIONS_PER_LEVEL,
+            last ? "Ce niveau" : "Bonnes réponses",
+          ];
+          GameKit.levelEnd({
+            level: state.level,
+            of: TOTAL_LEVELS,
+            rating: ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1,
+            stats: last
+              ? [
+                  levelScore,
+                  [
+                    state.correctAnswers +
+                      " / " +
+                      TOTAL_LEVELS * QUESTIONS_PER_LEVEL,
+                    "En tout",
+                  ],
+                ]
+              : [levelScore],
+            next: function () {
               state.level += 1;
               state.questionIndex = 0;
               state.levelCorrect = 0;
               showQuestion();
-            };
-          }
-
-          levelCompleteOverlay.classList.add("active");
-        }
-
-        // Bilan : les bonnes réponses, et les points gagnés. Remis à jour quand
-        // les points de la victoire arrivent, juste après l'affichage.
-        function renderFinalScore() {
-          finalScoreText.textContent =
-            state.correctAnswers +
-            " / " +
-            TOTAL_LEVELS * QUESTIONS_PER_LEVEL +
-            " bonnes réponses · ⭐ " +
-            state.points;
-        }
-
-        // === Fin de jeu ===
-        function showGameComplete() {
-          playVictorySound();
-          GameKit.win();
-
-          const ratio =
-            state.correctAnswers / (TOTAL_LEVELS * QUESTIONS_PER_LEVEL);
-          let finalStars = 1;
-          if (ratio >= 0.6) finalStars = 2;
-          if (ratio >= 0.85) finalStars = 3;
-
-          renderFinalScore();
-          finalStarsDisplay.textContent =
-            "\u2b50".repeat(finalStars) + "\u2606".repeat(3 - finalStars);
-
-          spawnMassConfetti();
-
-          gameCompleteOverlay.classList.add("active");
+            },
+            replay: resetGame,
+          });
         }
 
         // === Formes flottantes decoratives ===
@@ -1329,14 +1102,9 @@
         }
 
         function resetGame() {
-          gameCompleteOverlay.classList.remove("active");
-          levelCompleteOverlay.classList.remove("active");
           gameScreen.classList.remove("active");
           startGame();
         }
-
-        // === Evenements ===
-        replayBtn.addEventListener("click", resetGame);
 
         // === Init ===
         createFloatingShapes();

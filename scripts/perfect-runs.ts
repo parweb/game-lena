@@ -537,8 +537,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 36,
     levels: 3,
     score: "#hudScore",
-    play: `async ({ until }) => {
-      const active = (id) => document.getElementById(id).classList.contains("active");
+    play: `async ({ until, result }) => {
       const solve = () => {
         const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
         const a = Number(left);
@@ -554,15 +553,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           );
           [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) === solve()).click();
         }
-        await until(() => active("levelCompleteOverlay"), "bilan du niveau");
-        nextLevelBtn.click();
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
-      await until(() => active("gameCompleteOverlay"), "bilan final");
     }`,
     poor: {
-      play: `async ({ until }) => {
-        const active = (id) => document.getElementById(id).classList.contains("active");
-        const solve = () => {
+      play: `async ({ until, result }) => {
+          const solve = () => {
           const [, left, sign, right] = operationText.textContent.match(/(\\d+)\\s*([^\\d\\s])\\s*(\\d+)/);
           const a = Number(left);
           const b = Number(right);
@@ -576,7 +572,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           );
           [...answersGrid.querySelectorAll(".answerBtn")].find((button) => Number(button.textContent) !== solve()).click();
         }
-        await until(() => active("levelCompleteOverlay"), "bilan du niveau");
+        await result("bilan du niveau");
       }`,
       levels: 1,
     },
