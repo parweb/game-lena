@@ -279,7 +279,7 @@
       <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
-        <span id="pointsDisplay">Points : 0</span>
+        <span id="pointsDisplay">0</span>
       </div>
     </div>
 
@@ -418,18 +418,13 @@
       // ===================== ETAT DU JEU =====================
       let currentDrawingIndex = 0;
       let nextPointIndex = 0;
-      // Points crédités par l'application depuis le début de la partie : le jeu
-      // les recopiait avec son propre compte (2, 20, 50), qui s'en écartait
+      // Étoiles créditées par l'application depuis le début de la partie :
+      // une par point relié, même après avoir essayé d'autres numéros
       let points = 0;
       GameKit.onStars(function (earned) {
         points += earned;
-        pointsDisplay.textContent = "Points : " + points;
+        pointsDisplay.textContent = points;
       });
-      // Un point compte s'il est relié du premier coup, sans avoir d'abord
-      // essayé un mauvais numéro
-      let missed = false;
-      let firstTryInDrawing = 0;
-      let drawingsEarned = 0;
       let dotElements = [];
       let canvasW = 0;
       let canvasH = 0;
@@ -452,8 +447,7 @@
         gameArea.style.display = "flex";
         currentDrawingIndex = 0;
         points = 0;
-        drawingsEarned = 0;
-        pointsDisplay.textContent = "Points : 0";
+        pointsDisplay.textContent = "0";
         GameKit.start();
         loadDrawing(currentDrawingIndex);
       }
@@ -470,8 +464,6 @@
       function loadDrawing(index) {
         var drawing = DRAWINGS[index];
         nextPointIndex = 0;
-        missed = false;
-        firstTryInDrawing = 0;
 
         // Canvas size
         var size = computeCanvasSize();
@@ -531,7 +523,6 @@
           connectPoint(clickedIndex);
         } else if (clickedIndex > nextPointIndex) {
           // Wrong - shake
-          missed = true;
           dot.classList.add("wrong");
           setTimeout(function () {
             dot.classList.remove("wrong");
@@ -561,11 +552,7 @@
         }
 
         // Report action
-        if (!missed) {
-          firstTryInDrawing++;
-          GameKit.star("Point relié");
-        }
-        missed = false;
+        GameKit.star("Point relié");
 
         nextPointIndex++;
         updateProgress();
@@ -694,13 +681,7 @@
         drawingNameEl.textContent = drawing.name + " !";
         drawingNameEl.classList.add("visible");
 
-        // Le dessin est réussi si la moitié au moins de ses points a été
-        // reliée du premier coup
-        if (firstTryInDrawing * 2 >= drawing.points.length) {
-          drawingsEarned++;
-          GameKit.levelDone(currentDrawingIndex + 1);
-        }
-        firstTryInDrawing = 0;
+        GameKit.levelDone(currentDrawingIndex + 1);
 
         // Launch confetti
         GameKit.confetti({
@@ -746,9 +727,7 @@
           };
           buttonsEl.appendChild(nextBtn);
         } else {
-          if (drawingsEarned * 2 >= DRAWINGS.length) {
-            GameKit.win();
-          }
+          GameKit.win();
         }
 
         var restartBtn = document.createElement("button");
@@ -760,8 +739,7 @@
             // Rejouer après la victoire : une nouvelle manche
             currentDrawingIndex = 0;
             points = 0;
-            drawingsEarned = 0;
-            pointsDisplay.textContent = "Points : 0";
+            pointsDisplay.textContent = "0";
             GameKit.start();
           }
           loadDrawing(currentDrawingIndex);

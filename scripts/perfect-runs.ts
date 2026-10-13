@@ -673,8 +673,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Six dessins : chaque point relié dans l'ordre, chaque dessin révélé, la
-  // victoire. Le jeu affiche les points de l'application. Mal joué : un mauvais
-  // numéro avant chaque bon
+  // victoire. Le jeu affiche les étoiles de l'application. Joué autrement : un
+  // mauvais numéro avant chaque bon, ce qui ne change rien aux étoiles
   "dessin-points": {
     successes: 70,
     levels: 6,
@@ -701,8 +701,9 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await until(() => getComputedStyle(levelOverlay).display !== "none", "dessin révélé");
       }`,
-      // Le dernier point ne peut pas être manqué : il ne reste que lui
-      successes: 1,
+      // Le premier dessin a dix points
+      successes: 10,
+      levels: 1,
     },
   },
 
