@@ -6,6 +6,7 @@
     <title>Suites Logiques - Trouve le suivant !</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
         /* Fond des écrans du jeu, repris par son aide */
@@ -15,6 +16,20 @@
           rgba(11, 0, 51, 0.98) 100%
         );
         --kit-help-bg: var(--overlay-bg);
+
+        /* Thème du gabarit : la nuit du jeu */
+        --kit-page-bg: linear-gradient(
+          160deg,
+          var(--bg-deep) 0%,
+          var(--bg-mid) 50%,
+          var(--bg-accent) 100%
+        );
+        --kit-play-bg: linear-gradient(135deg, #a78bfa, #7c3aed);
+        --kit-hud-bg: rgba(255, 255, 255, 0.08);
+        --kit-hud-border: 2px solid rgba(255, 255, 255, 0.2);
+        --kit-rules-bg: rgba(255, 255, 255, 0.08);
+        --kit-title-shadow: 0 0 30px rgba(167, 139, 250, 0.7);
+        --kit-panel-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
         --bg-deep: #0b0033;
         --bg-mid: #1a0a4e;
         --bg-accent: #2d1b69;
@@ -33,23 +48,6 @@
         --btn4: #74c0fc;
       }
 
-      body {
-        font-family: "Baloo 2", cursive;
-        background: linear-gradient(
-          160deg,
-          var(--bg-deep) 0%,
-          var(--bg-mid) 50%,
-          var(--bg-accent) 100%
-        );
-        color: var(--ink);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        min-height: 100vh;
-        position: relative;
-      }
-
       /* ---- Etoiles en fond ---- */
       #stars-canvas {
         position: fixed;
@@ -66,38 +64,16 @@
         z-index: 1;
         width: 100%;
         max-width: 800px;
-        padding: 16px;
+        padding: 64px 16px 16px;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 16px;
       }
 
-      /* ---- Header ---- */
-      #header {
-        width: 100%;
+      /* ---- Barre de score ---- */
+      #hud {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      h1 {
-        font-family: "Rubik Bubbles", cursive;
-        font-size: clamp(20px, 4.5vw, 38px);
-        margin: 0;
-        text-shadow:
-          0 0 20px rgba(167, 139, 250, 0.6),
-          0 2px 4px rgba(0, 0, 0, 0.5);
-        letter-spacing: 1px;
-      }
-
-      .stats-bar {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        flex-wrap: wrap;
       }
 
       .stat-badge {
@@ -381,94 +357,6 @@
         }
       }
 
-      /* ---- Confetti ---- */
-      .confetti {
-        position: fixed;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        z-index: 101;
-        pointer-events: none;
-        animation: confetti-fall linear forwards;
-      }
-
-      @keyframes confetti-fall {
-        0% {
-          opacity: 1;
-          transform: translateY(0) rotate(0deg);
-        }
-        100% {
-          opacity: 0;
-          transform: translateY(100vh) rotate(720deg);
-        }
-      }
-
-      /* ---- Ecrans aide/fin ---- */
-      .screen-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: var(--overlay-bg);
-        backdrop-filter: blur(8px);
-        gap: 20px;
-        padding: 20px;
-        text-align: center;
-      }
-
-      .screen-overlay h2 {
-        font-family: "Rubik Bubbles", cursive;
-        font-size: clamp(28px, 6vw, 52px);
-        margin: 0;
-        text-shadow:
-          0 0 30px rgba(167, 139, 250, 0.7),
-          0 2px 8px rgba(0, 0, 0, 0.5);
-      }
-
-      .screen-overlay p {
-        font-size: clamp(16px, 3vw, 26px);
-        margin: 0;
-        opacity: 0.85;
-        max-width: 500px;
-      }
-
-      .big-btn {
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(18px, 3vw, 28px);
-        font-weight: 800;
-        padding: 14px 40px;
-        border: none;
-        border-radius: 50px;
-        cursor: pointer;
-        background: linear-gradient(135deg, #a78bfa, #7c3aed);
-        color: white;
-        box-shadow:
-          0 8px 25px rgba(124, 58, 237, 0.5),
-          inset 0 -3px 0 rgba(0, 0, 0, 0.2);
-        transition:
-          transform 0.15s ease,
-          box-shadow 0.15s ease;
-        margin-top: 10px;
-      }
-
-      .big-btn:hover {
-        transform: translateY(-3px) scale(1.05);
-        box-shadow:
-          0 12px 35px rgba(124, 58, 237, 0.6),
-          inset 0 -3px 0 rgba(0, 0, 0, 0.2);
-      }
-
-      .big-btn:active {
-        transform: translateY(1px) scale(0.97);
-      }
-
-      .emoji-big {
-        font-size: clamp(50px, 12vw, 100px);
-      }
-
       /* ---- Le bilan du kit, sur le fond de nuit du jeu ---- */
       #kit-result {
         background: var(--overlay-bg);
@@ -502,7 +390,7 @@
       /* ---- Responsive ---- */
       @media (max-width: 480px) {
         #game-container {
-          padding: 10px;
+          padding: 58px 10px 10px;
           gap: 10px;
         }
         #sequence-area {
@@ -546,30 +434,29 @@
     <canvas id="stars-canvas"></canvas>
 
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
-    <div id="help" class="screen-overlay">
-      <div class="emoji-big">🧩</div>
-      <h2>Suites Logiques</h2>
-      <p>
-        Trouve l'élément manquant dans chaque suite ! Observe bien le motif et
-        choisis la bonne réponse.
-      </p>
-      <p style="font-size: clamp(13px, 2vw, 18px); opacity: 0.65">
-        3 niveaux - 8 questions par niveau
-      </p>
-      <button class="big-btn">Jouer !</button>
+    <div id="help">
+      <div class="help-panel">
+        <h1>Suites Logiques</h1>
+        <p class="subtitle">Trouve l'élément manquant dans chaque suite !</p>
+        <div class="help-emojis">🍎 🍌 🍎 ❓</div>
+        <div class="rules">
+          <p>👀 Observe bien le motif de la suite</p>
+          <p>👆 Choisis l'élément qui remplace le « ? »</p>
+          <p>⭐ 3 niveaux, 8 questions par niveau</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="stat-badge level" id="level-badge">Niveau 1</div>
+      <div class="stat-badge score" id="score-badge">0</div>
+      <div class="stat-badge streak" id="streak-badge">0x</div>
     </div>
 
     <!-- Ecran de jeu -->
     <div id="game-container" style="display: none">
-      <div id="header">
-        <h1>Suites Logiques</h1>
-        <div class="stats-bar">
-          <div class="stat-badge level" id="level-badge">Niveau 1</div>
-          <div class="stat-badge score" id="score-badge">0</div>
-          <div class="stat-badge streak" id="streak-badge">0x</div>
-        </div>
-      </div>
-
       <div id="progress-bar-container">
         <div id="progress-bar"></div>
       </div>
@@ -639,35 +526,6 @@
         resize();
         starAnimId = requestAnimationFrame(draw);
       })();
-
-      // ---- Confetti ----
-      function spawnConfetti(count) {
-        const colors = [
-          "#ff6b9d",
-          "#ffd700",
-          "#51cf66",
-          "#74c0fc",
-          "#a78bfa",
-          "#ffa94d",
-          "#ff4757",
-        ];
-        for (let i = 0; i < count; i++) {
-          const el = document.createElement("div");
-          el.className = "confetti";
-          el.style.left = Math.random() * 100 + "vw";
-          el.style.top = "-10px";
-          el.style.background =
-            colors[Math.floor(Math.random() * colors.length)];
-          el.style.width = Math.random() * 8 + 6 + "px";
-          el.style.height = Math.random() * 8 + 6 + "px";
-          el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
-          const dur = Math.random() * 1.5 + 1.5;
-          el.style.animationDuration = dur + "s";
-          el.style.animationDelay = Math.random() * 0.5 + "s";
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), (dur + 0.5) * 1000);
-        }
-      }
 
       // ---- Feedback ----
       function showFeedback(isCorrect) {
@@ -1033,7 +891,7 @@
           totalCorrect++;
           levelCorrect++;
           showFeedback(true);
-          spawnConfetti(25);
+          GameKit.confetti({ count: 25 });
           GameKit.star("Bonne réponse");
 
           if (streak > 0 && streak % 3 === 0) {
