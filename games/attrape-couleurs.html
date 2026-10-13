@@ -305,7 +305,6 @@
       let targetColor = null;
       let availableColors = [];
       let gameRunning = false;
-      let audioCtx = null;
 
       // ===================== ELEMENTS DOM =====================
       const hud = document.getElementById("hud");
@@ -314,49 +313,14 @@
       const timerEl = document.getElementById("timer");
       const scoreEl = document.getElementById("score");
 
-      // ===================== AUDIO =====================
-      function initAudio() {
-        if (!audioCtx) {
-          audioCtx = GameKit.audio.context();
-        }
-      }
-
-      function playSound(type) {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(GameKit.audio.output);
-
-        if (type === "good") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(523, audioCtx.currentTime);
-          osc.frequency.linearRampToValueAtTime(
-            784,
-            audioCtx.currentTime + 0.1,
-          );
-          gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(
-            0.01,
-            audioCtx.currentTime + 0.3,
-          );
-          osc.start(audioCtx.currentTime);
-          osc.stop(audioCtx.currentTime + 0.3);
-        } else if (type === "poof") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-          osc.frequency.linearRampToValueAtTime(
-            100,
-            audioCtx.currentTime + 0.15,
-          );
-          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(
-            0.01,
-            audioCtx.currentTime + 0.15,
-          );
-          osc.start(audioCtx.currentTime);
-          osc.stop(audioCtx.currentTime + 0.15);
-        }
+      // ===================== SONS =====================
+      // Une bulle de la mauvaise couleur s'évanouit : une note qui tombe
+      function playPoofSound() {
+        GameKit.audio.tone([300, 100], {
+          type: "triangle",
+          duration: 0.15,
+          volume: 0.15,
+        });
       }
 
       // ===================== CHARGEMENT NIVEAU =====================
@@ -502,7 +466,7 @@
           // Bonne bulle !
           score++;
           bubble.el.classList.add("good-catch");
-          playSound("good");
+          GameKit.audio.success();
           GameKit.star("Bonne bulle");
 
           // Score popup
@@ -521,7 +485,7 @@
         } else {
           // Mauvaise bulle - juste un petit poof
           bubble.el.classList.add("poof");
-          playSound("poof");
+          playPoofSound();
         }
 
         setTimeout(() => {
@@ -667,8 +631,6 @@
           },
         });
       }
-
-      initAudio();
 
       // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
       // relance tout quand on rejoue
