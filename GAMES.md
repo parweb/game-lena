@@ -246,7 +246,7 @@ Utilisez les événements `pointer*` (souris et doigt), et `touch-action: none` 
 | `--kit-hud-border`       | Bordure basse de la barre de score | `3px solid rgba(255, 255, 255, 0.9)`        |
 | `--kit-buttons-margin`   | Marge au-dessus des boutons de fin | `15px`                                      |
 
-`kit.css` habille l'aide (`#help`, `.help-panel`, `.help-emojis`, `.rules`, son bouton) et contient la règle qui arrête les animations pendant la pause. L'aide prend les couleurs du jeu par ces variables, toutes facultatives ; un jeu qui veut une aide à lui (Calcul Mental, Suites Logiques) remplace ces règles dans sa feuille.
+`kit.css` habille l'aide (`#help`, `.help-panel`, `.help-emojis`, `.rules`, son bouton) et contient la règle qui arrête les animations pendant la pause. L'aide prend les couleurs du jeu par ces variables, toutes facultatives ; aucun jeu n'a plus d'aide à lui.
 
 | Variable                | Rôle                         | Valeur par défaut                    |
 | ----------------------- | ---------------------------- | ------------------------------------ |

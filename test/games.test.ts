@@ -54,7 +54,23 @@ describe("conventions des jeux", () => {
   });
 
   test("aucun jeu ne recopie les confettis du kit", () => {
-    expect(offenders(/function (?:launch|animate)Confetti/)).toEqual([]);
+    // Ni fonction qui les lance, ni morceaux de papier dessinés en CSS : trois
+    // jeux en avaient sous un autre nom (spawnConfetti, .confetti)
+    expect(offenders(/function \w*confetti/i)).toEqual([]);
+    expect(offenders(/^\s*\.confetti\b[^{};]*\{/m)).toEqual([]);
+  });
+
+  test("les jeux à écrans sont bâtis sur le gabarit", () => {
+    // Trois jeux n'en sont pas : deux dessinés dans un canvas de taille fixe,
+    // et le carnaval du trackpad, qui a sa propre scène
+    const off = sources
+      .filter(({ html }) => !html.includes('href="_kit/template.css"'))
+      .map(({ id }) => id);
+    expect(off.sort()).toEqual([
+      "falling-cube",
+      "koala-biquette",
+      "trackpad-carnival",
+    ]);
   });
 
   test("aucun jeu ne crée son contexte audio ni ne contourne la sortie du kit", () => {
