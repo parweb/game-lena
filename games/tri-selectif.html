@@ -535,7 +535,7 @@
         clearItemTimer();
 
         // Pick random objects for this level
-        currentObjects = shuffle([...OBJECTS]).slice(0, level.count);
+        currentObjects = GameKit.shuffle([...OBJECTS]).slice(0, level.count);
 
         // Update HUD
         levelBadge.textContent = level.label;
@@ -750,16 +750,6 @@
             loadLevel((currentLevel = 0));
           },
         });
-      }
-
-      // ===================== MELANGE (Fisher-Yates) =====================
-      function shuffle(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

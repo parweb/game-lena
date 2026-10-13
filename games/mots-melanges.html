@@ -468,17 +468,14 @@
       let wordsCompleted = 0;
 
       function shuffleArray(arr) {
-        const a = [...arr];
-        // Fisher-Yates shuffle, on s'assure que le melange est different de l'original
+        // Les lettres dans le désordre, mais jamais dans l'ordre du mot
+        let mixed;
         let attempts = 0;
         do {
-          for (let i = a.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [a[i], a[j]] = [a[j], a[i]];
-          }
+          mixed = GameKit.shuffle(arr);
           attempts++;
-        } while (a.join("") === arr.join("") && attempts < 10);
-        return a;
+        } while (mixed.join("") === arr.join("") && attempts < 10);
+        return mixed;
       }
 
       function updateProgressDots() {

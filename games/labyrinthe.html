@@ -574,7 +574,7 @@
               : undefined,
           rating: ratio >= 0.7 ? 3 : ratio >= 0.4 ? 2 : 1,
           stats: [
-            [formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(timerSeconds), "Temps"],
             [moveCount, "Pas"],
           ],
           confetti: {
@@ -600,7 +600,7 @@
         timerSeconds = 0;
         timerInterval = setInterval(function () {
           timerSeconds++;
-          timerEl.textContent = formatTime(timerSeconds);
+          timerEl.textContent = GameKit.formatTime(timerSeconds);
         }, 1000);
       }
 
@@ -611,15 +611,9 @@
         }
       }
 
-      function formatTime(s) {
-        const min = Math.floor(s / 60);
-        const sec = s % 60;
-        return min + ":" + (sec < 10 ? "0" : "") + sec;
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = formatTime(timerSeconds);
+        timerEl.textContent = GameKit.formatTime(timerSeconds);
         movesEl.textContent = moveCount + " pas";
       }
 

@@ -330,7 +330,7 @@
         // Pick emojis
         const emojis = ALL_EMOJIS.slice(0, level.pairs);
         let deck = [...emojis, ...emojis];
-        deck = shuffle(deck);
+        deck = GameKit.shuffle(deck);
 
         // Build grid
         grid.innerHTML = "";
@@ -444,7 +444,7 @@
           of: LEVELS.length,
           rating: ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1,
           stats: [
-            [formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(timerSeconds), "Temps"],
             [moveCount, "Coups"],
           ],
           next: () => loadLevel(++currentLevel),
@@ -459,7 +459,7 @@
         timerSeconds = 0;
         timerInterval = setInterval(() => {
           timerSeconds++;
-          timerEl.textContent = formatTime(timerSeconds);
+          timerEl.textContent = GameKit.formatTime(timerSeconds);
         }, 1000);
       }
 
@@ -470,27 +470,11 @@
         }
       }
 
-      function formatTime(s) {
-        const min = Math.floor(s / 60);
-        const sec = s % 60;
-        return min + ":" + (sec < 10 ? "0" : "") + sec;
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = formatTime(timerSeconds);
+        timerEl.textContent = GameKit.formatTime(timerSeconds);
         movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
         pairsFoundEl.textContent = matchedPairs + " / " + totalPairs;
-      }
-
-      // ===================== MELANGE (Fisher-Yates) =====================
-      function shuffle(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
       }
 
       // ===================== RESIZE =====================

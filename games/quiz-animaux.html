@@ -728,7 +728,7 @@
         quizArea.style.display = "flex";
 
         // Pick 10 random questions
-        questions = shuffle(ALL_QUESTIONS).slice(0, QUESTIONS_PER_GAME);
+        questions = GameKit.shuffle(ALL_QUESTIONS).slice(0, QUESTIONS_PER_GAME);
         currentQuestion = 0;
         correctCount = 0;
         answered = false;
@@ -874,18 +874,6 @@
           confetti: ratio >= 0.6,
           replay: startGame,
         });
-      }
-
-      // ===================== SHUFFLE (Fisher-Yates) =====================
-      function shuffle(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var temp = a[i];
-          a[i] = a[j];
-          a[j] = temp;
-        }
-        return a;
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

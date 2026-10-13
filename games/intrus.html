@@ -529,9 +529,9 @@
         var medium = ALL_QUESTIONS.slice(5, 10);
         var hard = ALL_QUESTIONS.slice(10);
 
-        easy = shuffle(easy);
-        medium = shuffle(medium);
-        hard = shuffle(hard);
+        easy = GameKit.shuffle(easy);
+        medium = GameKit.shuffle(medium);
+        hard = GameKit.shuffle(hard);
 
         // 3 easy, 4 medium, 3 hard = 10
         var picked = [];
@@ -574,7 +574,7 @@
         categoryLabel.classList.add("visible");
 
         // Build 4 emoji cards (3 items + 1 intrus, shuffled)
-        var choices = shuffle([...q.items, q.intrus]);
+        var choices = GameKit.shuffle([...q.items, q.intrus]);
 
         emojiGrid.innerHTML = "";
         choices.forEach(function (emoji) {
@@ -674,18 +674,6 @@
           confetti: firstTry >= 5,
           replay: restartGame,
         });
-      }
-
-      // ===================== SHUFFLE (Fisher-Yates) =====================
-      function shuffle(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var temp = a[i];
-          a[i] = a[j];
-          a[j] = temp;
-        }
-        return a;
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

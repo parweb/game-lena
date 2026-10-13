@@ -624,7 +624,7 @@
             distractors: ["🎈", "🎊", "🎉"],
           },
         ];
-        return shuffleArray(patterns).slice(0, 8);
+        return GameKit.shuffle(patterns).slice(0, 8);
       }
 
       // NIVEAU 2: motifs plus complexes (croissants, alternance double, triple)
@@ -691,7 +691,7 @@
             distractors: ["🌈", "🌤️", "⛅"],
           },
         ];
-        return shuffleArray(patterns).slice(0, 8);
+        return GameKit.shuffle(patterns).slice(0, 8);
       }
 
       // NIVEAU 3: suites combinees complexes (logique num+emoji, croissante, etc.)
@@ -759,16 +759,7 @@
           },
         ];
 
-        return shuffleArray(patterns).slice(0, 8);
-      }
-
-      function shuffleArray(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
+        return GameKit.shuffle(patterns).slice(0, 8);
       }
 
       // ---- Etat du jeu ----
@@ -859,7 +850,7 @@
         });
 
         // Preparer les choix
-        const choices = shuffleArray([q.answer, ...q.distractors]);
+        const choices = GameKit.shuffle([q.answer, ...q.distractors]);
         const buttons = document.querySelectorAll(".choice-btn");
         buttons.forEach((btn, i) => {
           btn.textContent = choices[i];

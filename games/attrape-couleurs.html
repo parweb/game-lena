@@ -629,10 +629,10 @@
       function startTimer() {
         stopTimer();
         timeLeft = LEVEL_TIME;
-        timerEl.textContent = formatTime(timeLeft);
+        timerEl.textContent = GameKit.formatTime(timeLeft);
         timerInterval = setInterval(() => {
           timeLeft--;
-          timerEl.textContent = formatTime(timeLeft);
+          timerEl.textContent = GameKit.formatTime(timeLeft);
 
           if (timeLeft <= 10) {
             timerEl.style.color = "#FF4444";
@@ -672,17 +672,11 @@
         }
       }
 
-      function formatTime(s) {
-        const min = Math.floor(s / 60);
-        const sec = Math.max(0, s % 60);
-        return min + ":" + (sec < 10 ? "0" : "") + sec;
-      }
-
       // ===================== HUD =====================
       function updateHUD() {
         const level = LEVELS[currentLevel];
         scoreEl.textContent = score + " / " + level.goal;
-        timerEl.textContent = formatTime(timeLeft);
+        timerEl.textContent = GameKit.formatTime(timeLeft);
       }
 
       // ===================== NIVEAU TERMINE =====================
@@ -712,7 +706,7 @@
           rating: !success ? 0 : timeLeft >= 20 ? 3 : timeLeft >= 10 ? 2 : 1,
           stats: [
             [score + " / " + level.goal, "Bulles attrapées"],
-            [formatTime(timeLeft), "Temps restant"],
+            [GameKit.formatTime(timeLeft), "Temps restant"],
           ],
           confetti: {
             colors: [

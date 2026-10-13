@@ -184,6 +184,15 @@ Un jeu sans manche parfaite fait échouer la vérification. La commande affiche,
 
 ## Le reste du kit : `GameKit`
 
+### Petits outils
+
+```js
+GameKit.shuffle(cartes); // une copie de la liste, dans le désordre
+GameKit.formatTime(65); // « 1:05 »
+```
+
+Un jeu n'écrit pas les siens : sept jeux avaient leur mélange, cinq leur chronomètre.
+
 ### Confettis
 
 ```js
@@ -271,7 +280,7 @@ Les jeux du gabarit déclarent aussi `--bg-top`, `--bg-bottom`, `--ink`, `--pane
 - il charge le kit ;
 - il ne dépend d'aucun serveur extérieur ;
 - il parle à l'application par `GameKit`, sans enveloppe ni garde ;
-- il ne recopie pas les confettis, ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
+- il ne recopie ni les confettis ni les petits outils du kit (mélange, chronomètre), ne crée pas son contexte audio, n'écrit pas dans `localStorage` ;
 - il n'a pas son propre bouton de son ou de plein écran ;
 - il n'affiche pas de « points », et une étoile dans sa barre de score compte celles de l'application ;
 - chaque animation qu'il utilise est définie, chaque variante de bouton (`btn-…`) a son style ;

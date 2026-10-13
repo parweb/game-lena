@@ -384,10 +384,10 @@
         // Pick emojis from the level's categories
         const pool = [];
         level.categories.forEach((cat) => pool.push(...EMOJI_SETS[cat]));
-        levelEmojis = shuffle(pool).slice(0, level.count);
+        levelEmojis = GameKit.shuffle(pool).slice(0, level.count);
 
         // Shuffled order for shadows
-        const shuffledShadows = shuffle([...levelEmojis]);
+        const shuffledShadows = GameKit.shuffle([...levelEmojis]);
 
         // Update HUD
         levelBadge.textContent = level.label;
@@ -491,7 +491,7 @@
           // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
           rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
           stats: [
-            [formatTime(timerSeconds), "Temps"],
+            [GameKit.formatTime(timerSeconds), "Temps"],
             [errorCount, "Erreurs"],
           ],
           confetti: {
@@ -517,7 +517,7 @@
         timerSeconds = 0;
         timerInterval = setInterval(() => {
           timerSeconds++;
-          timerEl.textContent = formatTime(timerSeconds);
+          timerEl.textContent = GameKit.formatTime(timerSeconds);
         }, 1000);
       }
 
@@ -528,27 +528,11 @@
         }
       }
 
-      function formatTime(s) {
-        const min = Math.floor(s / 60);
-        const sec = s % 60;
-        return min + ":" + (sec < 10 ? "0" : "") + sec;
-      }
-
       // ===================== MISE A JOUR DU HUD =====================
       function updateHUD() {
-        timerEl.textContent = formatTime(timerSeconds);
+        timerEl.textContent = GameKit.formatTime(timerSeconds);
         pairsFoundEl.textContent = matchedCount + " / " + totalCount;
         errorsEl.textContent = errorCount;
-      }
-
-      // ===================== MELANGE (Fisher-Yates) =====================
-      function shuffle(arr) {
-        const a = [...arr];
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [a[i], a[j]] = [a[j], a[i]];
-        }
-        return a;
       }
 
       // La partie commence dès l'ouverture du jeu : son explication est dans l'aide

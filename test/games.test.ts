@@ -60,6 +60,15 @@ describe("conventions des jeux", () => {
     expect(offenders(/^\s*\.confetti\b[^{};]*\{/m)).toEqual([]);
   });
 
+  test("aucun jeu ne réécrit les petits outils du kit", () => {
+    // GameKit.shuffle et GameKit.formatTime
+    expect(offenders(/function (?:shuffle|formatTime)\(/)).toEqual([]);
+    // Un tri au hasard n'est pas un mélange : il favorise certains ordres
+    expect(
+      offenders(/sort\(\s*\(\)\s*=>\s*(?:0\.5\s*-\s*)?Math\.random\(\)/),
+    ).toEqual([]);
+  });
+
   test("les jeux à écrans sont bâtis sur le gabarit", () => {
     // Trois jeux n'en sont pas : deux dessinés dans un canvas de taille fixe,
     // et le carnaval du trackpad, qui a sa propre scène
