@@ -321,7 +321,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   morpion: {
     successes: 0,
     levels: 5,
-    play: `async ({ until, wait }) => {
+    play: `async ({ until, wait, result }) => {
       const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
       // La case qui termine une ligne de ce symbole, s'il y en a une
       const finish = (symbol) => {
@@ -345,7 +345,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         onCellClick(finish(PLAYER) ?? finish(COMPUTER) ?? [4, 0, 2, 6, 8, 1, 3, 5, 7].find((index) => board[index] === null));
         await wait(50);
       }
-      await until(() => getComputedStyle(resultOverlay).display !== "none", "bilan");
+      await result("bilan");
     }`,
     poor: {
       play: `async ({ until, wait }) => {

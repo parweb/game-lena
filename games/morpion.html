@@ -62,11 +62,6 @@
         color: var(--ink);
       }
 
-      .btn-replay {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
-      }
-
       /* ===================== HUD ===================== */
 
       .score-player {
@@ -195,66 +190,6 @@
         }
       }
 
-      /* ===================== OVERLAY RESULTAT ===================== */
-      #resultOverlay {
-        position: fixed;
-        inset: 0;
-        z-index: 200;
-        display: none;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(6px);
-        padding: 20px;
-      }
-
-      .result-panel {
-        background: var(--panel);
-        border: 4px solid var(--panel-border);
-        border-radius: 32px;
-        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
-        padding: 30px 40px;
-        text-align: center;
-        max-width: 440px;
-        width: 90%;
-        animation: floatIn 0.5s ease-out;
-      }
-
-      .result-panel h2 {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        margin: 0 0 10px;
-        color: var(--ink);
-      }
-
-      .result-panel p {
-        font-size: clamp(0.95rem, 2.5vw, 1.15rem);
-        margin: 5px 0 15px;
-        opacity: 0.85;
-      }
-
-      .result-scores {
-        display: flex;
-        justify-content: center;
-        gap: 30px;
-        margin: 15px 0;
-      }
-
-      .result-score {
-        text-align: center;
-      }
-
-      .result-score .value {
-        font-size: clamp(1.8rem, 5vw, 2.5rem);
-        font-weight: 800;
-      }
-
-      .result-score .label {
-        font-size: clamp(0.75rem, 2vw, 0.9rem);
-        opacity: 0.7;
-      }
-
       /* ===================== CONFETTIS ===================== */
 
       /* ===================== GAME COMPLETED BANNER ===================== */
@@ -351,32 +286,6 @@
       </div>
     </div>
 
-    <!-- Overlay resultat -->
-    <div id="resultOverlay">
-      <div class="result-panel">
-        <h2 id="resultTitle"></h2>
-        <p id="resultMessage"></p>
-        <div class="result-scores">
-          <div class="result-score">
-            <div class="value score-player" id="resultPlayerScore">0</div>
-            <div class="label">Toi ❌</div>
-          </div>
-          <div class="result-score">
-            <div class="value score-computer" id="resultComputerScore">0</div>
-            <div class="label">Ordi ⭕</div>
-          </div>
-        </div>
-        <div class="buttons-row">
-          <button class="btn btn-replay" onclick="closeOverlayAndContinue()">
-            Continuer
-          </button>
-          <button class="btn btn-restart" onclick="resetAll()">
-            Recommencer
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Completed banner -->
     <div id="completedBanner">🏆 Champion ! 5 victoires !</div>
 
@@ -441,7 +350,6 @@
       const scoreComputerEl = document.getElementById("scoreComputer");
       const drawsEl = document.getElementById("draws");
       const btnReplay = document.getElementById("btnReplay");
-      const resultOverlay = document.getElementById("resultOverlay");
       const winLineOverlay = document.getElementById("winLineOverlay");
       const completedBanner = document.getElementById("completedBanner");
 
@@ -655,12 +563,7 @@
           GameKit.win();
           completedBanner.style.display = "block";
           // Laisser voir la ligne gagnante avant le bilan
-          setTimeout(() => {
-            showResultOverlay(
-              "🏆 Champion !",
-              "Tu as gagné 5 manches contre l'ordinateur !",
-            );
-          }, 1200);
+          setTimeout(showResultOverlay, 1200);
         }
 
         GameKit.confetti({
@@ -742,23 +645,25 @@
         drawsEl.textContent = drawCount;
       }
 
-      // ===================== OVERLAY RESULTAT (pour 5 victoires) =====================
-      function showResultOverlay(title, message) {
-        document.getElementById("resultTitle").textContent = title;
-        document.getElementById("resultMessage").textContent = message;
-        document.getElementById("resultPlayerScore").textContent = playerScore;
-        document.getElementById("resultComputerScore").textContent =
-          computerScore;
-        resultOverlay.style.display = "flex";
-      }
-
-      function closeOverlayAndContinue() {
-        resultOverlay.style.display = "none";
-        newRound();
+      // ===================== BILAN DES CINQ VICTOIRES =====================
+      function showResultOverlay() {
+        GameKit.result({
+          title: "🏆 Champion ! 🏆",
+          message: "Tu as gagné 5 manches contre l'ordinateur !",
+          stats: [
+            [playerScore, "Toi ❌"],
+            [computerScore, "Ordi ⭕"],
+          ],
+          // Les confettis sont déjà tombés avec la manche gagnée
+          confetti: false,
+          buttons: [
+            { label: "Continuer", kind: "next", action: newRound },
+            { label: "Recommencer", kind: "again", action: resetAll },
+          ],
+        });
       }
 
       function resetAll() {
-        resultOverlay.style.display = "none";
         playerScore = 0;
         computerScore = 0;
         drawCount = 0;

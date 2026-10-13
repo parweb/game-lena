@@ -80,7 +80,7 @@ describe("conventions des jeux", () => {
     // Un reste de l'ancien panneau (une garde au clavier, par exemple) ne
     // casse rien tant qu'on ne passe pas dessus : il est cherché ici
     const leftovers = sources
-      .filter(({ html }) => /GameKit\.(?:levelEnd|gameEnd)\(/.test(html))
+      .filter(({ html }) => /GameKit\.(?:levelEnd|gameEnd|result)\(/.test(html))
       .filter(({ html }) =>
         /levelOverlay|levelCompleteOverlay|resultOverlay|overlayButtons|overlayTitle|btn-next/.test(
           html,
