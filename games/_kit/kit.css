@@ -40,8 +40,8 @@ body {
  *     </div>
  *   </div>
  *
- * Elle prend les couleurs du jeu par les variables ci-dessous ; un jeu qui veut
- * une aide à lui remplace ces règles dans sa propre feuille.
+ * Elle prend les couleurs du jeu par les variables ci-dessous : aucun jeu n'a
+ * d'aide à lui.
  */
 
 #help {
@@ -144,6 +144,23 @@ body {
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Sur un écran bas (téléphone couché), l'aide se resserre */
+@media (max-height: 500px) {
+  .help-panel {
+    padding: 15px 25px;
+  }
+  .help-panel h1 {
+    font-size: 1.6rem;
+  }
+  .rules {
+    padding: 8px 12px;
+    margin: 8px 0;
+  }
+  :where(.help-panel) button {
+    padding: 10px 30px;
+  }
 }
 
 /*
