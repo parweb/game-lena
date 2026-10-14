@@ -57,7 +57,8 @@ export function gameCommand(command: GameCommandName): GameCommand {
 
 // Réponse du shell à un événement qu'il vient de payer : les étoiles créditées.
 // Un jeu qui affiche des étoiles affiche celles-là (GameKit.onStars), pas un
-// compte à lui : c'est le même nombre qui monte dans le jeu et dans l'en-tête.
+// compte à lui. La barre du jeu montre ainsi les étoiles de la partie (étoile
+// de lancement comprise), l'en-tête de l'application le total du joueur.
 export interface GameStarsMessage {
   type: "GAME_STARS";
   stars: number;
