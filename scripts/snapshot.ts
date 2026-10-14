@@ -16,7 +16,9 @@ import { tmpdir } from "os";
 import { join } from "path";
 import { games } from "../shared/catalog";
 import { getISOWeek, dateKey } from "../src/lib/dates";
+import { STORAGE_KEYS } from "../src/lib/storageKeys";
 import { launchBrowser, sleep, startServer } from "./lib/browser";
+import { DESKTOP_VIEWPORT, portFor, requestedGameIds } from "./lib/options";
 
 type Styles = Record<string, string>;
 interface Shot {
@@ -24,21 +26,18 @@ interface Shot {
   rules: string[];
 }
 
-const PORT = Number(process.env.CHECK_PORT) || 10198;
+const PORT = portFor("snapshot");
 const SNAPSHOT_DIR = join(tmpdir(), "game-lena-snapshots");
-const VIEWPORTS = [
-  { width: 1280, height: 720 },
-  { width: 480, height: 420 },
-];
+const VIEWPORTS = [DESKTOP_VIEWPORT, { width: 480, height: 420 }];
 
 const [mode, name, ...rest] = process.argv.slice(2);
 if ((mode !== "save" && mode !== "compare") || !name) {
   console.error(
     "Usage : bun run snapshot <save|compare> <nom> [--app] [--games] [ids...]",
   );
-  process.exit(2);
+  process.exit(1);
 }
-const gameIds = rest.filter((arg) => !arg.startsWith("--"));
+const gameIds = requestedGameIds(rest);
 const explicit =
   rest.includes("--app") || rest.includes("--games") || gameIds.length > 0;
 const withApp = !explicit || rest.includes("--app");
@@ -192,14 +191,14 @@ async function seedStorage(
   const { week, year } = getISOWeek();
   await page.goto(`${base}/manifest.json`);
   await page.evaluate(
-    (selectedUserId, week, year, today) => {
+    (selectedUserId, week, year, today, keys) => {
       const now = Date.now();
       const day = 86400000;
       localStorage.clear();
-      localStorage.setItem("game-lena-schema-version", "3");
-      localStorage.setItem("game-lena-onboarding-done", "true");
+      localStorage.setItem(keys.schemaVersion, "3");
+      localStorage.setItem(keys.onboardingDone, "true");
       localStorage.setItem(
-        "game-lena-users",
+        keys.users,
         JSON.stringify({
           lena: {
             id: "lena",
@@ -239,7 +238,7 @@ async function seedStorage(
         }),
       );
       localStorage.setItem(
-        "game-lena-challenges",
+        keys.challenges,
         JSON.stringify({
           lena: {
             weekNumber: week,
@@ -260,7 +259,7 @@ async function seedStorage(
         }),
       );
       localStorage.setItem(
-        "game-lena-history",
+        keys.history,
         JSON.stringify({
           lena: [
             { gameId: "memoire", timestamp: now - day, starsEarned: 45 },
@@ -270,13 +269,14 @@ async function seedStorage(
         }),
       );
       if (selectedUserId) {
-        localStorage.setItem("game-lena-selected-user-id", selectedUserId);
+        localStorage.setItem(keys.selectedUserId, selectedUserId);
       }
     },
     selectedUserId,
     week,
     year,
     dateKey(),
+    STORAGE_KEYS,
   );
 }
 

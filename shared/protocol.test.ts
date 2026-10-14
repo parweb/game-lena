@@ -1,5 +1,4 @@
 import { test, expect, describe } from "bun:test";
-import { join } from "path";
 import {
   GAME_EVENTS,
   EVENT_STARS,
@@ -91,18 +90,6 @@ describe("barème", () => {
   test("ne paie le lancement qu'une fois, par le bonus du shell", () => {
     expect(START_BONUS).toBe(1);
     expect(EVENT_STARS.GAME_STARTED).toBe(0);
-  });
-});
-
-describe("games/_kit/kit.js", () => {
-  test("émet exactement les événements du contrat", async () => {
-    const source = await Bun.file(
-      join(import.meta.dir, "..", "games", "_kit", "kit.js"),
-    ).text();
-    const emitted = [...source.matchAll(/\bsend\("([A-Z_]+)"/g)].map(
-      (match) => match[1]!,
-    );
-    expect(emitted.sort()).toEqual([...GAME_EVENTS].sort());
   });
 });
 

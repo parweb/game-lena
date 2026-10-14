@@ -1,4 +1,4 @@
-import { test, expect, describe, beforeEach } from "bun:test";
+import { test, expect, describe, beforeEach, spyOn } from "bun:test";
 import { installBrowserEnv } from "../../../test/browser-env";
 import { EVENT_STARS, START_BONUS } from "../../../shared/protocol";
 import { awardStars, startGameSession } from "./progress";
@@ -44,7 +44,11 @@ describe("awardStars", () => {
 
   test("ne fait rien pour 0 étoile ou un joueur inconnu", () => {
     expect(awardStars("lena", 0)).toBeNull();
+    // L'erreur signalée est attendue : elle ne doit pas encombrer la sortie
+    const logged = spyOn(console, "error").mockImplementation(() => {});
     expect(awardStars("personne", 10)).toBeNull();
+    expect(logged).toHaveBeenCalledTimes(1);
+    logged.mockRestore();
     expect(loadUser("lena")?.stars).toBe(0);
   });
 });

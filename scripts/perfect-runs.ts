@@ -18,11 +18,17 @@
 // la longueur des mots par exemple) et de niveaux terminés. La victoire s'y
 // ajoute. Ce sont les valeurs de référence du jeu : les changer se décide.
 //
-// `score` désigne l'élément où le jeu affiche des étoiles, s'il en affiche :
-// ce sont alors celles de l'application, à l'unité près.
+// Les étoiles qu'un jeu affiche sont celles de l'application, à l'unité près :
+// check-stars le vérifie de lui-même dans la barre du kit ([data-kit="stars"]).
+// `score` désigne un autre élément où le jeu en affiche, s'il en a un.
 //
 // `poor` joue la même manche autrement (mauvaises réponses, essais au
-// hasard) et dit ce qu'elle rapporte : rien par défaut.
+// hasard) et dit ce qu'elle rapporte : rien si rien n'est précisé, une partie
+// (quelques réussites, des niveaux), ou autant qu'une manche parfaite quand
+// le jeu laisse essayer jusqu'à réussir.
+//
+// La forme des entrées (clés, types, un jeu du catalogue par entrée et une
+// entrée par jeu) est vérifiée par scripts/lib/perfect-runs-check.ts.
 export interface Tools {
   wait(ms: number): Promise<void>;
   until(test: () => unknown, what: string, timeout?: number): Promise<void>;
@@ -134,7 +140,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "quiz-animaux": {
     successes: 10,
     levels: 2,
-    play: async ({ until }) => {
+    play: async ({ until, result }) => {
       for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
         await until(
           () =>
@@ -145,10 +151,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         );
         answersGrid.children[questions[question].correct].click();
       }
-      await until(() => hud.style.display === "none", "résultats");
+      await result("résultats");
     },
+    // Une mauvaise image avant la bonne, à chaque question : on réessaie
+    // jusqu'à trouver, et chaque réponse trouvée rapporte autant
     poor: {
-      play: async ({ until }) => {
+      play: async ({ until, result }) => {
         for (let question = 0; question < QUESTIONS_PER_GAME; question++) {
           await until(
             () =>
@@ -160,15 +168,17 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           answersGrid.children[
             (questions[question].correct + 1) % answersGrid.children.length
           ].click();
+          answersGrid.children[questions[question].correct].click();
         }
-        await until(() => hud.style.display === "none", "résultats");
+        await result("résultats");
       },
+      successes: 10,
       levels: 2,
       win: true,
     },
   },
 
-  // Dix intrus trouvés, deux paliers de cinq, la victoire. Trouvés après une
+  // Dix intrus trouvés, deux niveaux de cinq, la victoire. Trouvés après une
   // erreur, ils rapportent autant : on a le droit d'essayer
   intrus: {
     successes: 10,
@@ -187,8 +197,11 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             (card) => card.textContent.trim() === questions[question].intrus,
           )
           .click();
+        // Le bilan du niveau, et son bouton « Niveau suivant »
+        if ((question + 1) % QUESTIONS_PER_LEVEL === 0) {
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
       }
-      await result("écran de fin");
     },
     poor: {
       play: async ({ until, result }) => {
@@ -207,8 +220,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           cards.find((card) => card !== right).click();
           await until(() => !lockBoard, "nouvel essai");
           right.click();
+          if ((question + 1) % QUESTIONS_PER_LEVEL === 0) {
+            (await result("bilan du niveau"))
+              .querySelector(".kit-next")
+              ?.click();
+          }
         }
-        await result("écran de fin");
       },
       successes: 10,
       levels: 2,
@@ -221,7 +238,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "tri-selectif": {
     successes: 30,
     levels: 3,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let index = 0; index < LEVELS[level].count; index++) {
@@ -244,6 +260,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         );
       }
     },
+    // Le premier niveau en se trompant d'abord à chaque objet : on réessaie
+    // jusqu'à trouver, et chaque objet trié rapporte autant
     poor: {
       play: async ({ until, result }) => {
         for (let index = 0; index < LEVELS[0].count; index++) {
@@ -254,9 +272,14 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           [...document.querySelectorAll(".bin")]
             .find((bin) => bin.dataset.bin !== currentObjects[index].bin)
             .click();
+          document
+            .querySelector('.bin[data-bin="' + currentObjects[index].bin + '"]')
+            .click();
         }
         await result("bilan du niveau");
       },
+      successes: 8,
+      levels: 1,
     },
   },
 
@@ -274,22 +297,29 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           const bubble = bubbles.find(
             (candidate) => candidate.alive && candidate.color === targetColor,
           );
-          if (bubble) onBubbleClick({}, bubble);
+          if (bubble) onBubbleClick(bubble);
           else await wait(100);
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    // Vingt bulles de la mauvaise couleur : rien n'est gagné, rien n'est
+    // perdu, le niveau attend toujours ses bulles (il n'a plus de limite de temps)
     poor: {
       play: async ({ until, wait }) => {
         await until(() => gameRunning, "début");
-        while (gameRunning) {
+        let popped = 0;
+        while (popped < 20) {
           const bubble = bubbles.find(
             (candidate) => candidate.alive && candidate.color !== targetColor,
           );
-          if (bubble) onBubbleClick({}, bubble);
-          await wait(200);
+          if (bubble) {
+            onBubbleClick(bubble);
+            popped++;
+          }
+          await wait(100);
         }
+        if (!gameRunning) throw new Error("niveau terminé sans réussite");
       },
     },
   },
@@ -299,7 +329,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "attrape-mots": {
     successes: [15, 45],
     levels: 5,
-    play: async ({ until, wait }) => {
+    play: async ({ until, wait, result }) => {
       for (let word = 0; word < TOTAL_WORDS; word++) {
         await until(
           () => currentWordIndex === word && gameRunning,
@@ -314,29 +344,29 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           if (letter) onLetterClick(letter);
           else await wait(100);
         }
+        // Chaque mot a son bilan, et son bouton « Mot suivant »
+        (await result("bilan du mot")).querySelector(".kit-next")?.click();
       }
-      await until(
-        () =>
-          [...document.querySelectorAll("button")].some(
-            (button) =>
-              /rejouer/i.test(button.innerText) &&
-              button.getClientRects().length > 0,
-          ),
-        "écran de victoire",
-      );
     },
+    // Trente lettres qui ne sont pas la bonne : rien n'est gagné, et la
+    // partie continue (il n'y a plus de vies à perdre)
     poor: {
       play: async ({ until, wait }) => {
         await until(() => gameRunning, "début");
-        while (gameRunning) {
+        let wrong = 0;
+        while (wrong < 30) {
           const letter = fallingLetters.find(
             (candidate) =>
               candidate.alive &&
               candidate.letter !== currentWord[nextLetterIndex],
           );
-          if (letter) onLetterClick(letter);
-          await wait(150);
+          if (letter) {
+            onLetterClick(letter);
+            wrong++;
+          }
+          await wait(100);
         }
+        if (!gameRunning) throw new Error("partie arrêtée sans réussite");
       },
     },
   },
@@ -346,7 +376,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   "piano-animaux": {
     successes: 15,
     levels: 3,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 0; level < LEVELS.length; level++) {
         for (let melody = 0; melody < LEVELS[level].totalSequences; melody++) {
@@ -382,7 +411,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   simon: {
     successes: 10,
     levels: 2,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let round = 1; round <= MAX_SEQUENCE; round++) {
         await until(
@@ -508,11 +536,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // Cinq labyrinthes : les étoiles ramassées en chemin (deux puis trois par
-  // niveau), chaque sortie atteinte, la victoire. Une étoile placée derrière
-  // la sortie ne peut pas être ramassée : d'où la fourchette
+  // Cinq labyrinthes : les diamants ramassés en chemin (1, 1, 2, 2 puis 3,
+  // jamais derrière le château), chaque château atteint, la victoire
   labyrinthe: {
-    successes: [9, 14],
+    successes: 9,
     levels: 5,
     play: async ({ until, result }) => {
       // Plus court chemin d'une case à une autre, sans passer par la sortie
@@ -552,13 +579,13 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           () =>
             GameKit.level - 1 === level &&
             maze.length === LEVELS[level].rows &&
-            playerRow === 0 &&
-            playerCol === 0 &&
-            moveCount === 0,
+            maze[0].length === LEVELS[level].cols &&
+            visitedCells.size === 1 &&
+            !finished,
           "labyrinthe " + (level + 1),
         );
         const targets = [
-          ...starCells.map((star) => [star.row, star.col]),
+          ...gemCells.map((gem) => [gem.row, gem.col]),
           [goalRow, goalCol],
         ];
         for (const target of targets) {
@@ -579,7 +606,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     levels: 3,
     play: async ({ until, result }) => {
       let trail = [];
+      // Un mélange neuf, que le pilote n'a pas encore remonté
+      let shuffled = false;
       shuffleBoard = (moves) => {
+        shuffled = true;
         trail = [[emptyRow, emptyCol]];
         for (let move = 0; move < moves; move++) {
           const around = [
@@ -605,9 +635,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           () =>
             GameKit.level - 1 === level &&
             gridSize === LEVELS[level].size &&
-            moveCount === 0,
+            shuffled,
           "puzzle " + (level + 1),
         );
+        shuffled = false;
         for (const [row, col] of trail.slice(0, -1).reverse()) {
           await until(() => !isAnimating, "pièce posée");
           // Le mélange a pu repasser par la solution : on s'y arrête
@@ -626,7 +657,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   serpent: {
     successes: 25,
     levels: 5,
-    score: '[data-kit="stars"]',
     play: async ({ until }) => {
       const MOVES = [
         { x: 1, y: 0 },
@@ -691,36 +721,23 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // Trois niveaux de dix calculs : chaque bonne réponse, une étoile toutes les
-  // cinq bonnes réponses d'affilée, chaque niveau, la victoire. Le pilote lit
-  // le calcul affiché, comme un joueur. Le jeu affiche les étoiles de l'application
+  // Trois niveaux de dix calculs (compter, ajouter, enlever, jusqu'à 10) :
+  // chaque bonne réponse, chaque niveau, la victoire. Le pilote compte les
+  // objets dessinés qui restent, comme un joueur. Le jeu affiche les étoiles
+  // de l'application
   "calcul-mental": {
-    successes: 36,
+    successes: 30,
     levels: 3,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
-      const solve = () => {
-        const [, left, sign, right] = operationText.textContent.match(
-          /(\d+)\s*([^\d\s])\s*(\d+)/,
-        );
-        const a = Number(left);
-        const b = Number(right);
-        return sign === "+"
-          ? a + b
-          : sign === "-" || sign === "−"
-            ? a - b
-            : a * b;
-      };
+      const solve = () => things.querySelectorAll(".thing:not(.gone)").length;
       for (let level = 1; level <= 3; level++) {
-        for (let question = 1; question <= 10; question++) {
+        for (let question = 0; question < 10; question++) {
           await until(
             () =>
-              progressLabel.textContent.startsWith(
-                "Question " + question + " ",
-              ) &&
+              progress.textContent === question + " / 10" &&
               answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
                 0,
-            "question " + question + " du niveau " + level,
+            "question " + (question + 1) + " du niveau " + level,
           );
           [...answersGrid.querySelectorAll(".answerBtn")]
             .find((button) => Number(button.textContent) === solve())
@@ -729,47 +746,39 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    // Le premier niveau en essayant d'abord les mauvais nombres : on réessaie
+    // jusqu'à trouver, et chaque bonne réponse rapporte autant
     poor: {
       play: async ({ until, result }) => {
-        const solve = () => {
-          const [, left, sign, right] = operationText.textContent.match(
-            /(\d+)\s*([^\d\s])\s*(\d+)/,
-          );
-          const a = Number(left);
-          const b = Number(right);
-          return sign === "+"
-            ? a + b
-            : sign === "-" || sign === "−"
-              ? a - b
-              : a * b;
-        };
-        for (let question = 1; question <= 10; question++) {
+        const solve = () => things.querySelectorAll(".thing:not(.gone)").length;
+        for (let question = 0; question < 10; question++) {
           await until(
             () =>
-              progressLabel.textContent.startsWith(
-                "Question " + question + " ",
-              ) &&
+              progress.textContent === question + " / 10" &&
               answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
                 0,
-            "question " + question,
+            "question " + (question + 1),
           );
-          [...answersGrid.querySelectorAll(".answerBtn")]
-            .find((button) => Number(button.textContent) !== solve())
+          const buttons = [...answersGrid.querySelectorAll(".answerBtn")];
+          for (const button of buttons) {
+            if (Number(button.textContent) !== solve()) button.click();
+          }
+          buttons
+            .find((button) => Number(button.textContent) === solve())
             .click();
         }
         await result("bilan du niveau");
       },
+      successes: 10,
       levels: 1,
     },
   },
 
-  // Trois niveaux de huit suites : chaque bonne réponse, une série toutes les
-  // trois d'affilée, chaque niveau, la victoire. Le jeu affiche les étoiles de
-  // l'application
+  // Trois niveaux de huit suites : chaque bonne réponse, chaque niveau, la
+  // victoire. Le jeu affiche les étoiles de l'application
   "suite-logique": {
-    successes: 32,
+    successes: 24,
     levels: 3,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let level = 1; level <= 3; level++) {
         await until(
@@ -796,6 +805,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           ?.click();
       }
     },
+    // Le premier niveau en essayant d'abord les mauvais choix : on réessaie
+    // jusqu'à trouver, et chaque suite trouvée rapporte autant
     poor: {
       play: async ({ until, result }) => {
         await until(() => currentQuestionIndex === 0 && !isAnswering, "début");
@@ -805,36 +816,35 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             () => currentQuestionIndex === question && !isAnswering,
             "suite " + (question + 1),
           );
-          [...document.querySelectorAll(".choice-btn")]
-            .find(
-              (button) => button.dataset.value !== questions[question].answer,
-            )
-            .click();
+          const buttons = [...document.querySelectorAll(".choice-btn")];
+          const answer = questions[question].answer;
+          for (const button of buttons) {
+            if (button.dataset.value !== answer) button.click();
+          }
+          buttons.find((button) => button.dataset.value === answer).click();
         }
         await result("fin du niveau");
       },
+      successes: 8,
       levels: 1,
     },
   },
 
   // 18 mots à reconstituer en trois niveaux : chacune de leurs 110 lettres,
   // chaque niveau, la victoire. Le jeu affiche les étoiles de l'application.
-  // Joué autrement : une mauvaise lettre avant chaque bonne, au premier
-  // niveau, ce qui ne change rien aux étoiles
+  // Les mots s'enchaînent seuls, le bilan vient à la fin du niveau. Joué
+  // autrement : une mauvaise lettre avant chaque bonne, au premier niveau, ce
+  // qui ne change rien aux étoiles
   "mots-melanges": {
     successes: 110,
     levels: 3,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       const total = LEVELS.reduce((sum, level) => sum + level.words.length, 0);
-      const celebrating = () =>
-        document.querySelector("#kit-result.open") !== null;
       for (let word = 0; word < total; word++) {
         await until(
           () =>
             wordsCompleted === word &&
             answerPosition === 0 &&
-            !celebrating() &&
             document.querySelectorAll(".letterBubble:not(.used)").length ===
               currentWord.length,
           "mot " + (word + 1),
@@ -844,19 +854,17 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             .find((bubble) => bubble.dataset.letter === letter)
             .click();
         }
-        (await result("mot terminé")).querySelector(".kit-next")?.click();
+        if (currentWordIndex === LEVELS[GameKit.level - 1].words.length)
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
     poor: {
       play: async ({ until, result }) => {
-        const celebrating = () =>
-          document.querySelector("#kit-result.open") !== null;
         for (let word = 0; word < LEVELS[0].words.length; word++) {
           await until(
             () =>
               wordsCompleted === word &&
               answerPosition === 0 &&
-              !celebrating() &&
               document.querySelectorAll(".letterBubble:not(.used)").length ===
                 currentWord.length,
             "mot " + (word + 1),
@@ -868,23 +876,21 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             free.find((bubble) => bubble.dataset.letter !== letter)?.click();
             free.find((bubble) => bubble.dataset.letter === letter).click();
           }
-          const bilan = await result("mot terminé");
-          if (word < LEVELS[0].words.length - 1)
-            bilan.querySelector(".kit-next").click();
         }
+        await result("bilan du niveau");
       },
       successes: 27,
       levels: 1,
     },
   },
 
-  // Six dessins : chaque point relié dans l'ordre, chaque dessin révélé, la
-  // victoire. Le jeu affiche les étoiles de l'application. Joué autrement : un
-  // mauvais numéro avant chaque bon, ce qui ne change rien aux étoiles
+  // Six dessins de 5 à 10 points : chaque point relié dans l'ordre, chaque
+  // dessin révélé, la victoire. Le jeu affiche les étoiles de l'application.
+  // Joué autrement : un mauvais numéro avant chaque bon, ce qui ne change rien
+  // aux étoiles
   "dessin-points": {
-    successes: 70,
+    successes: 48,
     levels: 6,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       for (let drawing = 0; drawing < DRAWINGS.length; drawing++) {
         const count = DRAWINGS[drawing].points.length;
@@ -912,8 +918,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         await result("dessin révélé");
       },
-      // Le premier dessin a dix points
-      successes: 10,
+      // Le premier dessin a cinq points
+      successes: 5,
       levels: 1,
     },
   },
@@ -1024,9 +1030,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
               choicesRow.children.length === 3,
             "question " + (question + 1) + " du niveau " + level,
           );
-          // On compte les animaux, puis on touche le bon nombre
-          for (const thing of meadow.querySelectorAll(".thing"))
-            countThing(thing);
+          // On touche chaque animal pour le compter, puis le bon nombre
+          for (const thing of meadow.querySelectorAll(".thing")) {
+            thing.dispatchEvent(
+              new PointerEvent("pointerdown", { bubbles: true }),
+            );
+          }
           choicesRow.querySelector('[data-value="' + answer + '"]').click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
@@ -1068,18 +1077,36 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 24,
     levels: 5,
     play: async ({ until, result }) => {
-      for (let level = 0; level < LEVELS.length; level++) {
+      // Un vrai geste : le doigt prend l'objet et le lâche sur la cible
+      const drag = (from, to) => {
+        const at = (el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+            pointerId: 1,
+            pointerType: "touch",
+            isPrimary: true,
+            bubbles: true,
+          };
+        };
+        from.dispatchEvent(new PointerEvent("pointerdown", at(from)));
+        to.dispatchEvent(new PointerEvent("pointermove", at(to)));
+        to.dispatchEvent(new PointerEvent("pointerup", at(to)));
+      };
+      for (let level = 1; level <= LEVELS.length; level++) {
         await until(
           () =>
-            GameKit.level === level + 1 &&
-            tray.querySelectorAll(".piece").length === LEVELS[level].count &&
+            GameKit.level === level &&
+            tray.querySelectorAll(".piece").length ===
+              LEVELS[level - 1].count &&
             placedCount === 0 &&
             !busy,
-          "formes du niveau " + (level + 1),
+          "formes du niveau " + level,
         );
         for (const piece of [...tray.querySelectorAll(".piece")]) {
           await until(() => !busy, "forme rangée");
-          placePiece(
+          drag(
             piece,
             box.querySelector(
               '.hole[data-shape="' + piece.dataset.shape + '"]',
@@ -1091,14 +1118,15 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
     poor: {
       play: async ({ until, result }) => {
-        for (let level = 0; level < LEVELS.length; level++) {
+        for (let level = 1; level <= LEVELS.length; level++) {
           await until(
             () =>
-              GameKit.level === level + 1 &&
-              tray.querySelectorAll(".piece").length === LEVELS[level].count &&
+              GameKit.level === level &&
+              tray.querySelectorAll(".piece").length ===
+                LEVELS[level - 1].count &&
               placedCount === 0 &&
               !busy,
-            "formes du niveau " + (level + 1),
+            "formes du niveau " + level,
           );
           for (const piece of [...tray.querySelectorAll(".piece")]) {
             const wrong = box.querySelector(
@@ -1133,22 +1161,39 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 14,
     levels: 4,
     play: async ({ until, result }) => {
-      for (let level = 0; level < LEVELS.length; level++) {
+      // Un vrai geste : le doigt prend l'objet et le lâche sur la cible
+      const drag = (from, to) => {
+        const at = (el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+            pointerId: 1,
+            pointerType: "touch",
+            isPrimary: true,
+            bubbles: true,
+          };
+        };
+        from.dispatchEvent(new PointerEvent("pointerdown", at(from)));
+        to.dispatchEvent(new PointerEvent("pointermove", at(to)));
+        to.dispatchEvent(new PointerEvent("pointerup", at(to)));
+      };
+      for (let level = 1; level <= LEVELS.length; level++) {
         await until(
           () =>
-            GameKit.level === level + 1 &&
-            animalsRow.children.length === LEVELS[level].count &&
+            GameKit.level === level &&
+            animalsRow.children.length === LEVELS[level - 1].count &&
             fedCount === 0 &&
             !busy,
-          "animaux du niveau " + (level + 1),
+          "animaux du niveau " + level,
         );
         for (const animal of [...animalsRow.children]) {
           await until(() => !busy, "animal servi");
-          feed(
+          drag(
             basket.querySelector(
               '.food[data-food="' + animal.dataset.food + '"]',
             ),
-            animal,
+            animal.querySelector(".critter"),
           );
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
@@ -1156,14 +1201,14 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
     poor: {
       play: async ({ until, result }) => {
-        for (let level = 0; level < LEVELS.length; level++) {
+        for (let level = 1; level <= LEVELS.length; level++) {
           await until(
             () =>
-              GameKit.level === level + 1 &&
-              animalsRow.children.length === LEVELS[level].count &&
+              GameKit.level === level &&
+              animalsRow.children.length === LEVELS[level - 1].count &&
               fedCount === 0 &&
               !busy,
-            "animaux du niveau " + (level + 1),
+            "animaux du niveau " + level,
           );
           for (const animal of [...animalsRow.children]) {
             const wrong = basket.querySelector(
@@ -1190,38 +1235,41 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // 3, 4, 5, 5 puis 6 cibles trouvées, cinq niveaux, la victoire
+  // 3, 4, 5, 5 puis 6 cibles trouvées, cinq niveaux, la victoire. Trouvée
+  // après des distracteurs touchés, la cible rapporte autant : on a le droit
+  // d'essayer
   "cherche-trouve": {
     successes: 23,
     levels: 5,
     play: async ({ until, result }) => {
-      for (let level = 0; level < LEVELS.length; level++) {
+      for (let level = 1; level <= LEVELS.length; level++) {
         await until(
           () =>
+            GameKit.level === level &&
             playing &&
-            current === LEVELS[level] &&
             found === 0 &&
-            scene.querySelectorAll(".target").length === LEVELS[level].count,
-          "scène du niveau " + (level + 1),
+            scene.querySelectorAll(".target").length ===
+              LEVELS[level - 1].count,
+          "scène du niveau " + level,
         );
         for (const target of [...scene.querySelectorAll(".target")]) {
+          await until(() => playing, "scène ouverte");
           target.click();
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
-    // Des distracteurs touchés d'abord : chaque cible trouvée ensuite
-    // rapporte autant
     poor: {
       play: async ({ until, result }) => {
-        for (let level = 0; level < LEVELS.length; level++) {
+        for (let level = 1; level <= LEVELS.length; level++) {
           await until(
             () =>
+              GameKit.level === level &&
               playing &&
-              current === LEVELS[level] &&
               found === 0 &&
-              scene.querySelectorAll(".target").length === LEVELS[level].count,
-            "scène du niveau " + (level + 1),
+              scene.querySelectorAll(".target").length ===
+                LEVELS[level - 1].count,
+            "scène du niveau " + level,
           );
           const others = [...scene.querySelectorAll(".thing:not(.target)")];
           for (const target of [...scene.querySelectorAll(".target")]) {
@@ -1239,23 +1287,42 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // 3, 3, 3 puis 4, 4, 4 images posées à leur place, six niveaux, la victoire
+  // 3, 3, 3 puis 4, 4, 4 images posées à leur place, six niveaux, la
+  // victoire. Posée d'abord dans une mauvaise case, l'image rapporte autant
+  // une fois à sa place : on a le droit d'essayer
   histoires: {
     successes: 21,
     levels: 6,
     play: async ({ until, result }) => {
-      for (let level = 0; level < LEVEL_COUNT; level++) {
+      // Un vrai geste : le doigt prend l'objet et le lâche sur la cible
+      const drag = (from, to) => {
+        const at = (el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+            pointerId: 1,
+            pointerType: "touch",
+            isPrimary: true,
+            bubbles: true,
+          };
+        };
+        from.dispatchEvent(new PointerEvent("pointerdown", at(from)));
+        to.dispatchEvent(new PointerEvent("pointermove", at(to)));
+        to.dispatchEvent(new PointerEvent("pointerup", at(to)));
+      };
+      for (let level = 1; level <= LEVEL_COUNT; level++) {
         await until(
           () =>
+            GameKit.level === level &&
             playing &&
-            GameKit.level === level + 1 &&
             placed === 0 &&
             tray.querySelectorAll(".card").length === story.length,
-          "histoire du niveau " + (level + 1),
+          "histoire du niveau " + level,
         );
         const cards = [...tray.querySelectorAll(".card")];
         for (const slot of slots()) {
-          tryPlace(
+          drag(
             cards.find((card) => card.dataset.step === slot.dataset.step),
             slot,
           );
@@ -1263,18 +1330,16 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
-    // Chaque image d'abord posée dans une mauvaise case : elle rapporte autant
-    // une fois à sa place
     poor: {
       play: async ({ until, result }) => {
-        for (let level = 0; level < LEVEL_COUNT; level++) {
+        for (let level = 1; level <= LEVEL_COUNT; level++) {
           await until(
             () =>
+              GameKit.level === level &&
               playing &&
-              GameKit.level === level + 1 &&
               placed === 0 &&
               tray.querySelectorAll(".card").length === story.length,
-            "histoire du niveau " + (level + 1),
+            "histoire du niveau " + level,
           );
           const cards = [...tray.querySelectorAll(".card")];
           const all = slots();
@@ -1303,6 +1368,23 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 19,
     levels: 5,
     play: async ({ until, result }) => {
+      // Un vrai geste : le doigt prend l'objet et le lâche sur la cible
+      const drag = (from, to) => {
+        const at = (el) => {
+          const rect = el.getBoundingClientRect();
+          return {
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+            pointerId: 1,
+            pointerType: "touch",
+            isPrimary: true,
+            bubbles: true,
+          };
+        };
+        from.dispatchEvent(new PointerEvent("pointerdown", at(from)));
+        to.dispatchEvent(new PointerEvent("pointermove", at(to)));
+        to.dispatchEvent(new PointerEvent("pointerup", at(to)));
+      };
       for (let level = 1; level <= LEVELS.length; level++) {
         await until(
           () =>
@@ -1312,7 +1394,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             placedCount === 0,
           "objets du niveau " + level,
         );
-        for (const item of items) tryPlace(item, slots[item.rank]);
+        for (const item of items) {
+          await until(() => !lockBoard, "étagère libre");
+          drag(item.el, slots[item.rank].el);
+        }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
@@ -1413,11 +1498,11 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // 4, 5, 6 puis 8 taches sur deux animaux par niveau, un rinçage par animal aux
-  // niveaux 3 et 4, quatre niveaux, la victoire
+  // niveaux 3 et 4, quatre niveaux, la victoire. Des tapes dans l'eau, à côté
+  // de l'animal, ne coûtent rien : tâtonner rapporte autant
   bain: {
     successes: 50,
     levels: 4,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       // Une tape au milieu d'une tache, comme un doigt
       const tap = (el) => {
@@ -1452,8 +1537,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
-    // Des tapes dans l'eau, à côté de l'animal, puis le bain : tâtonner ne
-    // coûte rien, la manche rapporte autant
     poor: {
       play: async ({ until, result }) => {
         const tapAt = (x, y) => {
@@ -1557,11 +1640,12 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     },
   },
 
-  // 3, 4, 5, 6, 7 puis 8 parties coloriées sur six dessins, six niveaux, la victoire
+  // 3, 4, 5, 6, 7 puis 8 parties coloriées sur six dessins, six niveaux, la
+  // victoire. Coloriée d'abord d'une mauvaise couleur, la partie rapporte
+  // autant une fois de la bonne : on a le droit d'essayer
   coloriage: {
     successes: 33,
     levels: 6,
-    score: '[data-kit="stars"]',
     play: async ({ until, result }) => {
       const tap = (region) =>
         region.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -1583,8 +1667,6 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
-    // Une mauvaise couleur d'abord sur chaque partie, puis la bonne : les
-    // erreurs ne coûtent rien, la manche rapporte autant
     poor: {
       play: async ({ until, result }) => {
         const tap = (region) =>

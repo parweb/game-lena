@@ -3,13 +3,7 @@
 import { test, expect, describe } from "bun:test";
 import { join } from "path";
 import { games, gameFileName } from "../shared/catalog";
-import { STORAGE_KEYS } from "../src/lib/storageKeys";
-import {
-  GAME_COMMANDS,
-  MAX_STARS_PER_LEVEL,
-  gameCommand,
-  gameStars,
-} from "../shared/protocol";
+import { MAX_STARS_PER_LEVEL } from "../shared/protocol";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -59,8 +53,17 @@ describe("conventions des jeux", () => {
     // … ni ne numérote ses paliers…
     expect(offenders(/GameKit\.levelDone\([^)]/)).toEqual([]);
     // … ni ne dit au bilan où l'on en est et ce que font ses boutons
-    expect(offenders(/^\s*(?:level|of|next|replay):/m)).toEqual([]);
-    expect(offenders(/^\s*retry: (?!false\b)/m)).toEqual([]);
+    const resultCalls = /GameKit\.(?:levelEnd|gameEnd)\(\{[^]*?\}\);/g;
+    const resultOptions = (pattern: RegExp) =>
+      sources
+        .filter(({ html }) =>
+          Array.from(html.matchAll(resultCalls)).some(([call]) =>
+            pattern.test(call),
+          ),
+        )
+        .map(({ id }) => id);
+    expect(resultOptions(/^\s*(?:level|of|next|replay):/m)).toEqual([]);
+    expect(resultOptions(/^\s*retry: (?!false\b)/m)).toEqual([]);
   });
 
   test("aucun jeu ne recopie les confettis du kit", () => {
@@ -87,8 +90,10 @@ describe("conventions des jeux", () => {
   });
 
   test("aucun jeu ne réécrit les petits outils du kit", () => {
-    // GameKit.shuffle et GameKit.formatTime
-    expect(offenders(/function (?:shuffle|formatTime)\(/)).toEqual([]);
+    // GameKit.shuffle
+    expect(offenders(/function shuffle\(/)).toEqual([]);
+    // GameKit.audio.say : la voix du kit se tait avec le son, l'aide et le bilan
+    expect(offenders(/speechSynthesis|SpeechSynthesisUtterance/)).toEqual([]);
     // Un tri au hasard n'est pas un mélange : il favorise certains ordres
     expect(
       offenders(/sort\(\s*\(\)\s*=>\s*(?:0\.5\s*-\s*)?Math\.random\(\)/),
@@ -338,40 +343,22 @@ describe("barème dans les jeux", () => {
   });
 });
 
-describe("kit", () => {
-  test("partage les clés de stockage de l'application", async () => {
-    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
-    expect(kit).toContain(`"${STORAGE_KEYS.soundMuted}"`);
-    expect(kit).toContain(`"${STORAGE_KEYS.selectedUserId}"`);
-    expect(kit).toContain(`"${STORAGE_KEYS.gameDataPrefix}"`);
-  });
-
-  test("répond aux demandes de l'application", async () => {
-    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
-    expect(kit).toContain(`"${gameCommand("SHOW_HELP").type}"`);
-    for (const command of GAME_COMMANDS) {
-      expect(kit).toContain(`"${command}"`);
-    }
-  });
-
-  test("reçoit les étoiles créditées par l'application", async () => {
-    const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
-    expect(kit).toContain(`"${gameStars(0).type}"`);
-  });
-});
-
 describe("pour des enfants de 3 à 6 ans", () => {
-  const titleOf = (id: string) => games.find((game) => game.id === id)!.title;
+  // Les espaces comparées telles qu'on les voit : une espace insécable du
+  // catalogue (« fait-il ? ») vaut une espace dans la page
+  const plain = (text?: string) => text?.replace(/\s+/g, " ").trim();
+  const titleOf = (id: string) =>
+    plain(games.find((game) => game.id === id)!.title);
 
   test("le titre d'un jeu est le même partout", () => {
     // Le catalogue, l'onglet (<title>) et l'aide (<h1>) disent le même nom
     const differing = sources
       .filter(({ id, html }) => {
-        const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim();
+        const title = plain(html.match(/<title>([^<]*)<\/title>/)?.[1]);
         const help = html.match(
           /<div id="help">[\s\S]*?<h1>([^<]*)<\/h1>/,
         )?.[1];
-        return title !== titleOf(id) || help?.trim() !== titleOf(id);
+        return title !== titleOf(id) || plain(help) !== titleOf(id);
       })
       .map(({ id }) => id);
     expect(differing).toEqual([]);

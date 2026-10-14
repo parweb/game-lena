@@ -6,26 +6,36 @@
 // par jeu et par joueur.
 //
 //   bun run check-games [ids de jeux...]
+//   bun run check-games --desktop [ids...]    écran de bureau, souris et clavier (par défaut)
 //   bun run check-games --tablet [ids...]     tablette émulée (iPad en paysage), appuis tactiles
 //   bun run check-games --portrait [ids...]   la même, tenue en portrait
 //   bun run check-games --all [ids...]        les trois, dans le même navigateur
 //
+// Les modes se combinent (--desktop --tablet). Un id absent du catalogue est refusé.
 // Plusieurs jeux sont vérifiés à la fois (CHECK_JOBS pour en changer le nombre).
 // CHECK_PROFILE=1 affiche où passe le temps de chaque vérification.
 import type { Browser, Device, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { gameCommand, gameStars } from "../shared/protocol";
+import { STORAGE_KEYS } from "../src/lib/storageKeys";
 import {
   TABLET,
   TABLET_PORTRAIT,
   launchBrowser,
+  openIsolatedPage,
   runPool,
   sleep,
   startServer,
   tapElement,
 } from "./lib/browser";
+import {
+  DESKTOP_VIEWPORT,
+  PROFILE,
+  portFor,
+  requestedGameIds,
+} from "./lib/options";
 
-const PORT = Number(process.env.CHECK_PORT) || 10197;
+const PORT = portFor("check-games");
 
 // Un jeu de taille fixe tient dans une petite fenêtre, et un pointeur placé au
 // centre de son canvas à l'écran correspond bien au centre du canvas
@@ -56,7 +66,7 @@ async function fitsSmallWindow(page: Page): Promise<string[]> {
   });
   if (!measure.fits) problems.push("le jeu dépasse d'une petite fenêtre");
   if (!measure.centered) problems.push("le pointeur ne tombe pas juste");
-  await page.setViewport({ width: 1280, height: 720 });
+  await page.setViewport(DESKTOP_VIEWPORT);
   await sleep(200);
   return problems;
 }
@@ -205,7 +215,7 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
       shown: document.getElementById("highScore")!.textContent,
       saved: (window as any).GameKit.storage.get("bestStars", 0) as number,
     }));
-    if (record.shown !== "Record : 12" || record.saved !== 12) {
+    if (record.shown !== "🏆 Record : 12" || record.saved !== 12) {
       problems.push(
         `record « ${record.shown} », enregistré ${record.saved}, après 12 étoiles`,
       );
@@ -277,10 +287,13 @@ const SCENARIOS: Record<string, (page: Page) => Promise<string[]>> = {
     return shown ? [] : ["mot à former non affiché"];
   },
 
-  // Intrus : « Rejouer » réaffiche la grille
+  // Intrus : « Rejouer », après le dernier niveau, réaffiche la grille
   intrus: async (page) => {
     await page.evaluate(
-      'endGame(); document.querySelector("#kit-result .kit-again").click();',
+      `onLevelComplete();
+      document.querySelector("#kit-result .kit-next").click();
+      onLevelComplete();
+      document.querySelector("#kit-result .kit-again").click();`,
     );
     const visible = await page.evaluate(() => {
       const area = document.getElementById("gameArea")!;
@@ -308,7 +321,7 @@ const modes = flags.includes("--all")
   : chosen.length > 0
     ? chosen
     : [ALL_MODES[0]!];
-const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
+const requested = requestedGameIds(process.argv.slice(2));
 const ids = requested.length > 0 ? requested : games.map((game) => game.id);
 
 // Les pages sont gardées d'un jeu à l'autre : en ouvrir une coûte plus cher que
@@ -321,13 +334,7 @@ async function openPage(
 ): Promise<Page> {
   const idle = idlePages.get(device)?.pop();
   if (idle) return idle;
-  const context = await browser.createBrowserContext();
-  const page = await context.newPage();
-  if (device) {
-    await page.emulate(device);
-  } else {
-    await page.setViewport({ width: 1280, height: 720 });
-  }
+  const page = await openIsolatedPage(browser, device);
   // Ouvert seul, le jeu est sa propre fenêtre parente : ses messages lui reviennent
   await page.evaluateOnNewDocument(() => {
     const events: string[] = [];
@@ -365,7 +372,7 @@ async function closePage(
   base: string,
 ): Promise<void> {
   await page.evaluate(() => localStorage.clear());
-  if (!device) await page.setViewport({ width: 1280, height: 720 });
+  if (!device) await page.setViewport(DESKTOP_VIEWPORT);
   // Une page en attente ne doit pas continuer à faire tourner le dernier jeu.
   // Elle reste sur le même site : en changer ferait relancer son processus.
   await page.goto(`${base}/manifest.json`);
@@ -544,13 +551,11 @@ async function checkGame(
 
   // La sortie audio du kit se coupe et se rétablit avec le réglage de l'application
   const audio = await withSoundSetting(() =>
-    page.evaluate(() => {
+    page.evaluate((key) => {
       const { audio } = (window as any).GameKit;
       const setMuted = (muted: boolean) => {
-        localStorage.setItem("game-lena-sound-muted", String(muted));
-        window.dispatchEvent(
-          new StorageEvent("storage", { key: "game-lena-sound-muted" }),
-        );
+        localStorage.setItem(key, String(muted));
+        window.dispatchEvent(new StorageEvent("storage", { key }));
         return audio.output.gain.value as number;
       };
       return {
@@ -559,7 +564,7 @@ async function checkGame(
         restored: setMuted(false),
         contexts: (window as any).__audioContexts() as number,
       };
-    }),
+    }, STORAGE_KEYS.soundMuted),
   );
   if (audio.initial !== 1 || audio.muted !== 0 || audio.restored !== 1) {
     problems.push(
@@ -608,7 +613,7 @@ async function checkGame(
     if (key) localStorage.removeItem(key);
     return { key, value: value?.n, missing: storage.get("absent", "défaut") };
   });
-  if (saved.key !== `game-lena-game:${id}:invite:essai`) {
+  if (saved.key !== `${STORAGE_KEYS.gameDataPrefix}${id}:invite:essai`) {
     problems.push(`clé de sauvegarde ${saved.key}`);
   }
   if (saved.value !== 7 || saved.missing !== "défaut") {
@@ -617,13 +622,12 @@ async function checkGame(
 
   // Les petits outils du kit
   const tools = await page.evaluate(() => {
-    const { shuffle, formatTime } = (window as any).GameKit;
+    const { shuffle, audio } = (window as any).GameKit;
     const list = [1, 2, 3, 4, 5, 6, 7, 8];
     const mixed: number[] = shuffle(list);
     return {
-      times: [0, 9, 65, 600, -3]
-        .map((seconds) => formatTime(seconds))
-        .join(" "),
+      voice:
+        typeof audio.say === "function" && typeof audio.hush === "function",
       sameItems: [...mixed].sort().join() === list.join(),
       copy: mixed !== list && list.join() === "1,2,3,4,5,6,7,8",
       // Vingt mélanges de huit éléments ne redonnent pas vingt fois le même ordre
@@ -632,9 +636,7 @@ async function checkGame(
       letters: shuffle("abc").length,
     };
   });
-  if (tools.times !== "0:00 0:09 1:05 10:00 0:00") {
-    problems.push(`formatTime rend « ${tools.times} »`);
-  }
+  if (!tools.voice) problems.push("pas de voix (GameKit.audio.say, hush)");
   if (
     !tools.sameItems ||
     !tools.copy ||
@@ -644,9 +646,8 @@ async function checkGame(
     problems.push("shuffle ne mélange pas une copie de la liste");
   }
 
-  // La barre de score est remplie par le kit : ce qu'elle montre est ce qu'il
-  // tient, et le chronomètre d'un jeu qui en a un compte bien les secondes
-  const bar = await page.evaluate(async () => {
+  // La barre de score est remplie par le kit : ce qu'elle montre est ce qu'il tient
+  const bar = await page.evaluate(() => {
     const kit = (window as any).GameKit;
     const shown = (name: string) =>
       Array.from(
@@ -659,27 +660,6 @@ async function checkGame(
     }
     if (shown("stars").some((text) => text !== String(kit.stars))) {
       wrong.push(`étoiles (${shown("stars")} au lieu de ${kit.stars})`);
-    }
-    if (shown("time").length > 0) {
-      kit.timer.reset();
-      if (shown("time").some((text) => text !== "0:00")) {
-        wrong.push(`chronomètre remis à zéro (${shown("time")})`);
-      }
-      kit.timer.start();
-      for (
-        let attempt = 0;
-        attempt < 100 && kit.timer.seconds === 0;
-        attempt++
-      ) {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
-      const counted = kit.timer.seconds;
-      if (
-        counted === 0 ||
-        shown("time").some((text) => text !== kit.formatTime(counted))
-      ) {
-        wrong.push(`chronomètre (${shown("time")} après ${counted} s)`);
-      }
     }
     return wrong;
   });
@@ -758,14 +738,14 @@ async function checkGame(
   page.off("pageerror", onError);
   await closePage(page, device, base);
   mark("fermeture");
-  if (process.env.CHECK_PROFILE) {
+  if (PROFILE) {
     console.log(`⏱  ${id} : ${phases.join(" · ")} ms`);
   }
   return problems;
 }
 
-// Trois à la fois : mesuré sur 8 cœurs, c'est le plus rapide (47 s pour les 66
-// vérifications, contre 82 s une par une et 63 s à six, où Chrome sature)
+// Trois à la fois : mesuré sur 8 cœurs avec 22 jeux dans les trois modes, c'est
+// le plus rapide (47 s, contre 82 s une par une et 63 s à six, où Chrome sature)
 const JOBS = Number(process.env.CHECK_JOBS) || 3;
 const started = Date.now();
 const server = await startServer(PORT);

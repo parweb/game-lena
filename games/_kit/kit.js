@@ -18,13 +18,16 @@
  *   partie commence.
  *
  * LES ÉTOILES
- *   GameKit.star("Paire trouvée")  l'enfant a réussi quelque chose : une étoile
- *   GameKit.levelDone()        un palier est franchi sans bilan : trois étoiles
- *   GameKit.runDone()          une manche est gagnée et le jeu continue : cinq
- *   GameKit.stars              les étoiles gagnées depuis le début de la partie
+ *   GameKit.star("Paire trouvée")  l'enfant a réussi quelque chose
+ *   GameKit.levelDone()        un palier est franchi sans bilan
+ *   GameKit.runDone()          une manche est gagnée et le jeu continue
+ *   GameKit.stars              les étoiles créditées depuis le début de la partie
  *   GameKit.onStars((n) => …)  l'application vient de créditer n étoiles
  *
- *   Le jeu dit ce qui s'est passé, l'application compte (shared/protocol.ts).
+ *   Le jeu dit ce qui s'est passé, l'application décide de ce que ça vaut :
+ *   le barème n'est que dans shared/protocol.ts, le kit ne le connaît pas. Les
+ *   étoiles que le kit montre et compte sont celles que l'application lui
+ *   renvoie (GAME_STARS).
  *   Se tromper ne coûte rien et ne retire rien : on signale ce qui est réussi,
  *   quand c'est réussi, même après plusieurs essais.
  *
@@ -42,14 +45,15 @@
  * LA BARRE DE SCORE
  *   <span data-kit="stars">    les étoiles de la partie
  *   <span data-kit="level">    le niveau en cours
- *   <span data-kit="time">     le chronomètre du niveau
- *   GameKit.timer.start(), .stop(), .seconds
  *
  *   Le kit remplit ces éléments ; le jeu n'a ni compte ni affichage à tenir.
+ *   Aucun jeu ne chronomètre l'enfant.
  *
  * L'AIDE ET LA PAUSE
  *   L'explication du jeu est son élément #help. Le bouton « Aide » de
  *   l'application l'ouvre, et le jeu attend derrière sans rien avoir à faire.
+ *   GameKit.help.open(), GameKit.help.close()  pour les outils de
+ *   vérification (scripts/), pas pour les jeux
  *
  * LE SON
  *   GameKit.audio.success()    l'enfant a réussi quelque chose
@@ -58,15 +62,24 @@
  *   GameKit.audio.win()        la partie est gagnée
  *   GameKit.audio.tone(523)    une note à soi ; [600, 300] pour qu'elle glisse
  *   GameKit.audio.notes([523, 659, 784])  une suite de notes
+ *   GameKit.audio.say("Que mange le lapin ?")  une phrase lue à voix haute,
+ *                              qui se tait avec le son, l'aide et le bilan
+ *   GameKit.audio.hush()       la voix se tait
  *
  *   Les mêmes sons dans tous les jeux, coupés avec celui de l'application. Le
  *   bilan sonne tout seul : un niveau réussi, une partie gagnée. Un jeu
  *   n'écrit ses propres sons, avec tone() et notes(), que pour ce qui n'est
  *   qu'à lui : une bulle qui éclate, la note d'une touche.
  *
+ *   GameKit.audio.context()    le contexte audio du jeu, le seul (un instrument,
+ *                              un filtre : ce que tone() ne sait pas faire)
+ *   GameKit.audio.output       le nœud où brancher ces sons-là, à la place de
+ *                              context.destination : il se coupe avec le son
+ *                              de l'application
+ *   GameKit.audio.muted        le son est-il coupé
+ *
  * LE RESTE
- *   GameKit.shuffle(liste)     la même liste, dans le désordre
- *   GameKit.formatTime(65)     « 1:05 »
+ *   GameKit.shuffle(liste)     une copie de la liste, dans le désordre
  *   GameKit.confetti()         fêter
  *   GameKit.storage            petites sauvegardes, par jeu et par joueur
  *   GameKit.fit(), GameKit.pointerPosition()  jeux de taille fixe
@@ -211,6 +224,7 @@
     if (audioContext && audioContext.state === "running") {
       audioContext.suspend();
     }
+    hush();
   }
 
   function resumeGame() {
@@ -297,6 +311,11 @@
 
   var lastGesture = null; // { x, y } du dernier appui ou déplacement
 
+  // Autant d'étoiles à l'écran que l'application en crédite, mais pas plus que
+  // ce qu'un enfant compte d'un coup d'œil. Ce n'est pas le barème : un crédit
+  // plus grand s'ajoute tout entier au compte (data-kit="stars", GameKit.stars).
+  var MAX_STARS_SHOWN = 5;
+
   ["pointerdown", "pointermove"].forEach(function (type) {
     window.addEventListener(
       type,
@@ -310,8 +329,7 @@
   function showStars(count) {
     var x = lastGesture ? lastGesture.x : window.innerWidth / 2;
     var y = lastGesture ? lastGesture.y : window.innerHeight / 2;
-    // Au plus cinq : c'est ce que rapporte une partie finie, et ce qu'on compte
-    var shown = Math.min(count, 5);
+    var shown = Math.min(count, MAX_STARS_SHOWN);
     for (var i = 0; i < shown; i++) {
       var star = document.createElement("div");
       star.className = "kit-star";
@@ -420,7 +438,7 @@
   //
   // Le kit ouvre la manche et appelle load(1). C'est lui qui passe au niveau
   // suivant, refait un niveau ou relance tout quand on rejoue : le jeu ne tient
-  // ni le numéro du niveau, ni le compte de ses étoiles, ni son chronomètre.
+  // ni le numéro du niveau, ni le compte de ses étoiles.
 
   var game = null; // ce que le jeu a déclaré
   var level = 1; // le niveau en cours, à partir de 1
@@ -428,48 +446,15 @@
   var earned = 0; // étoiles créditées depuis que le joueur a (re)commencé
 
   // Écrire une valeur dans les éléments qui la demandent :
-  //   <span data-kit="stars">, <span data-kit="level">, <span data-kit="time">
+  //   <span data-kit="stars">, <span data-kit="level">
   function show(name, value) {
     var elements = document.querySelectorAll('[data-kit="' + name + '"]');
     for (var i = 0; i < elements.length; i++) elements[i].textContent = value;
   }
 
-  // --- Le chronomètre du niveau : il s'arrête avec le jeu pendant l'aide ---
-
-  var timerSeconds = 0;
-  var timerId = null;
-
-  function stopTimer() {
-    if (timerId !== null) window.clearInterval(timerId);
-    timerId = null;
-  }
-
-  var timer = {
-    // Compter à partir de maintenant, sans repartir de zéro
-    start: function () {
-      if (timerId !== null) return;
-      timerId = window.setInterval(function () {
-        timerSeconds++;
-        show("time", formatTime(timerSeconds));
-      }, 1000);
-    },
-    stop: stopTimer,
-    reset: function () {
-      stopTimer();
-      timerSeconds = 0;
-      show("time", formatTime(0));
-    },
-  };
-  Object.defineProperty(timer, "seconds", {
-    get: function () {
-      return timerSeconds;
-    },
-  });
-
-  // Lancer un niveau : son numéro s'affiche, son chronomètre repart de zéro
+  // Lancer un niveau : son numéro s'affiche
   function loadLevel(number) {
     level = number;
-    timer.reset();
     show("level", level);
     if (game.load) game.load(level);
   }
@@ -512,7 +497,6 @@
 
   // Montrer un bilan. `options` :
   //   title, message   ses textes
-  //   rating           de 1 à 3 : les étoiles du bilan
   //   score            un nombre ou un texte court, écrit en grand
   //   note             une phrase de plus, sous le message
   //   stats            [[valeur, libellé], …]
@@ -528,15 +512,6 @@
     resultElement.textContent = "";
     var panel = child(resultElement, "div", "kit-result-panel");
     child(panel, "h2", "", options.title);
-    if (options.rating) {
-      var rating = Math.max(1, Math.min(3, options.rating));
-      child(
-        panel,
-        "div",
-        "kit-result-rating",
-        "⭐".repeat(rating) + "☆".repeat(3 - rating),
-      );
-    }
     if (options.score !== undefined) {
       child(panel, "div", "kit-result-score", options.score);
     }
@@ -559,6 +534,7 @@
         };
     });
     resultElement.classList.add("open");
+    hush();
     if (options.confetti !== false) {
       confetti(options.confetti === true ? undefined : options.confetti);
     }
@@ -570,7 +546,6 @@
     return {
       title: options.title || defaults.title,
       message: options.message || defaults.message,
-      rating: options.rating,
       score: options.score,
       note: options.note,
       stats: options.stats,
@@ -587,7 +562,6 @@
   //   nextLabel        « Niveau suivant » par défaut
   function levelEnd(options) {
     options = options || {};
-    timer.stop();
     var last = level >= game.levels;
     var paid = !options.lost && !options.unpaid;
     if (paid) payLevel(level);
@@ -640,7 +614,6 @@
   //   won              la partie est menée au bout : elle est payée
   function gameEnd(options) {
     options = options || {};
-    timer.stop();
     if (options.won) win();
     result(
       resultOptions(options, {
@@ -772,6 +745,23 @@
 
   function applyMute() {
     if (audioOutput) audioOutput.gain.value = isMuted() ? 0 : 1;
+    if (isMuted()) hush();
+  }
+
+  // Une phrase lue à voix haute, en français, pour l'enfant qui ne lit pas.
+  // Elle se tait d'elle-même quand le son est coupé, pendant l'aide et au
+  // bilan ; une nouvelle phrase coupe la précédente.
+  function say(text) {
+    hush();
+    if (isMuted() || paused || !window.speechSynthesis) return;
+    var voice = new SpeechSynthesisUtterance(text);
+    voice.lang = "fr-FR";
+    voice.rate = 0.9;
+    window.speechSynthesis.speak(voice);
+  }
+
+  function hush() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
   // Contexte audio partagé, créé au premier appel
@@ -824,7 +814,7 @@
     try {
       var context = getAudioContext();
       var pitches = [].concat(frequency);
-      var duration = options.duration || 0.3;
+      var duration = options.duration > 0 ? options.duration : 0.3;
       var start = context.currentTime + (options.delay || 0);
       var oscillator = context.createOscillator();
       var gain = context.createGain();
@@ -839,7 +829,10 @@
               : (duration * i) / (pitches.length - 1)),
         );
       }
-      gain.gain.setValueAtTime(options.volume || 0.2, start);
+      gain.gain.setValueAtTime(
+        options.volume !== undefined ? Math.max(options.volume, 0.0001) : 0.2,
+        start,
+      );
       gain.gain.exponentialRampToValueAtTime(0.01, start + duration);
       oscillator.connect(gain);
       gain.connect(audioOutput);
@@ -894,6 +887,9 @@
     // --- Les sons d'un seul jeu ---
     tone: tone,
     notes: notes,
+    // Une phrase lue à voix haute (say), et la voix qui se tait (hush)
+    say: say,
+    hush: hush,
     // Pour ce que tone() ne sait pas faire (un instrument, un filtre)
     context: getAudioContext,
     // Nœud où brancher ces sons, à la place de context.destination
@@ -966,13 +962,6 @@
     return copy;
   }
 
-  // Une durée en secondes, comme un chronomètre : « 1:05 »
-  function formatTime(seconds) {
-    var whole = Math.max(0, Math.floor(seconds));
-    var rest = whole % 60;
-    return Math.floor(whole / 60) + ":" + (rest < 10 ? "0" : "") + rest;
-  }
-
   // ============================================
   // JEUX DE TAILLE FIXE
   // ============================================
@@ -1029,11 +1018,9 @@
     levelEnd: levelEnd,
     gameEnd: gameEnd,
     result: result,
-    timer: timer,
     onStars: onStars,
     help: { open: openHelp, close: closeHelp },
     shuffle: shuffle,
-    formatTime: formatTime,
     confetti: confetti,
     audio: audio,
     storage: storage,

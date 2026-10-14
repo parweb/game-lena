@@ -450,38 +450,10 @@
       const answersGrid = document.getElementById("answersGrid");
       const questionNum = document.getElementById("questionNum");
 
-      // ===================== LA VOIX =====================
-      // La question est lue à voix haute, sauf si le son est coupé
-      function say(text) {
-        hush();
-        if (GameKit.audio.muted || !window.speechSynthesis) return;
-        const voice = new SpeechSynthesisUtterance(text);
-        voice.lang = "fr-FR";
-        voice.rate = 0.9;
-        speechSynthesis.speak(voice);
-      }
-
-      // La voix se tait : nouvelle question, bilan, aide ouverte, son coupé
-      function hush() {
-        if (window.speechSynthesis) speechSynthesis.cancel();
-      }
-
-      // Le kit ne prévient pas le jeu de la pause ni du son coupé : on suit la
-      // classe qu'il pose pendant l'aide, et le réglage du son de l'application
-      new MutationObserver(() => {
-        if (document.documentElement.classList.contains("kit-paused")) hush();
-      }).observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-      window.addEventListener("storage", () => {
-        if (GameKit.audio.muted) hush();
-      });
-
       document
         .getElementById("listenBtn")
         .addEventListener("click", () =>
-          say(questions[currentQuestion].question),
+          GameKit.audio.say(questions[currentQuestion].question),
         );
 
       // ===================== DÉBUT DE PARTIE =====================
@@ -493,7 +465,7 @@
 
       // ===================== AFFICHER UNE QUESTION =====================
       function showQuestion() {
-        hush();
+        GameKit.audio.hush();
         answered = false;
         const q = questions[currentQuestion];
 
@@ -506,7 +478,7 @@
 
         questionText.textContent = q.question;
         // Une minuterie du kit : la voix attend si l'aide est ouverte
-        setTimeout(() => say(q.question), 300);
+        setTimeout(() => GameKit.audio.say(q.question), 300);
 
         answersGrid.innerHTML = "";
         q.answers.forEach((answer, index) => {
@@ -560,7 +532,6 @@
       // ===================== FIN DU QUIZ =====================
       // Aller au bout du quiz, c'est le gagner : il est toujours fêté
       function showResults() {
-        hush();
         GameKit.gameEnd({
           won: true,
           title: "🏆 Champion des animaux ! 🏆",

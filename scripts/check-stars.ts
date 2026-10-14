@@ -5,12 +5,18 @@
 //   - tout ce que le jeu signale est payé (aucun garde-fou atteint) ;
 //   - la manche se termine par une victoire payée ;
 //   - elle rapporte ce qui est prévu pour ce jeu (scripts/perfect-runs.ts) ;
-//   - si le jeu affiche des étoiles, ce sont celles de l'application ;
+//   - si le jeu affiche des étoiles (un élément [data-kit="stars"], ou celui
+//     que désigne `score`), ce sont celles de l'application ;
 //   - « Rejouer » ouvre une nouvelle manche : l'application repart de zéro ;
-//   - la même manche mal jouée ne rapporte rien.
+//   - la même manche jouée autrement (`poor`) rapporte ce qui est prévu : rien,
+//     une partie seulement, ou autant quand le jeu laisse essayer jusqu'à réussir.
 //
 //   bun run check-stars [ids de jeux...]
-import type { Page } from "puppeteer-core";
+//
+// Un id absent du catalogue est refusé, comme une manche parfaite mal écrite
+// dans scripts/perfect-runs.ts. CHECK_JOBS : jeux joués à la fois ;
+// CHECK_SPEED : accélération du temps ; CHECK_PROFILE=1 : où passe le temps.
+import type { Browser, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import {
   EVENT_STARS,
@@ -20,11 +26,19 @@ import {
   scoreEvent,
 } from "../shared/protocol";
 import type { GameEventName } from "../shared/protocol";
-import { launchBrowser, sleep, startServer } from "./lib/browser";
+import {
+  launchBrowser,
+  openIsolatedPage,
+  runPool,
+  sleep,
+  startServer,
+} from "./lib/browser";
+import { PROFILE, portFor, requestedGameIds } from "./lib/options";
+import { perfectRunProblems } from "./lib/perfect-runs-check";
 import { PERFECT_RUNS } from "./perfect-runs";
 import type { Driver } from "./perfect-runs";
 
-const PORT = Number(process.env.CHECK_PORT) || 10195;
+const PORT = portFor("check-stars");
 // Le temps du jeu passe tant de fois plus vite que le temps réel
 const SPEED = Number(process.env.CHECK_SPEED) || 20;
 const JOBS = Number(process.env.CHECK_JOBS) || 3;
@@ -40,13 +54,8 @@ interface Bank {
   paid: Paid[];
 }
 
-async function openPage(
-  browser: Awaited<ReturnType<typeof launchBrowser>>,
-  bank: () => Bank,
-): Promise<Page> {
-  const context = await browser.createBrowserContext();
-  const page = await context.newPage();
-  await page.setViewport({ width: 1280, height: 720 });
+async function openPage(browser: Browser, bank: () => Bank): Promise<Page> {
+  const page = await openIsolatedPage(browser);
 
   await page.exposeFunction("__appScore", (raw: unknown) => {
     const message = parseGameMessage(raw);
@@ -179,6 +188,13 @@ async function checkStars(
   const started = Date.now();
   const problems: string[] = [];
   const perfect = PERFECT_RUNS[id]!;
+  // CHECK_PROFILE=1 : où passe le temps de la vérification, étape par étape
+  const phases: string[] = [];
+  let phaseStart = Date.now();
+  const mark = (label: string) => {
+    phases.push(`${label} ${Date.now() - phaseStart}`);
+    phaseStart = Date.now();
+  };
   const onError = (error: unknown) => {
     problems.push(`erreur JavaScript : ${error}`);
   };
@@ -197,6 +213,7 @@ async function checkStars(
   }
   // Les derniers événements finissent d'être payés
   await sleep(200);
+  mark("manche parfaite");
 
   const paid = bank.paid;
   const counts: Partial<Record<GameEventName, number>> = {};
@@ -235,9 +252,17 @@ async function checkStars(
       `${levels} niveaux dans la manche, ${perfect.levels} attendus`,
     );
   }
-  // Si le jeu affiche des étoiles, ce sont celles de l'application
+  // Si le jeu affiche des étoiles, ce sont celles de l'application : dans
+  // la barre du kit dès qu'il en a une, et là où `score` le dit
   let shown: string | undefined;
-  if (perfect.score) {
+  const kitStars = '[data-kit="stars"]';
+  const scoreSelectors = [
+    ...new Set([
+      ...(perfect.score ? [perfect.score] : []),
+      ...((await page.$(kitStars)) ? [kitStars] : []),
+    ]),
+  ];
+  for (const selector of scoreSelectors) {
     // Le dernier crédit met un instant à revenir au jeu : on attend qu'il
     // s'affiche plutôt qu'un délai fixe, trop court sur une machine chargée
     let number = NaN;
@@ -246,16 +271,17 @@ async function checkStars(
       shown = await page.evaluate(
         (selector) =>
           document.querySelector(selector)?.textContent ?? "(absent)",
-        perfect.score,
+        selector,
       );
       number = Number(shown.replace(/[^\d]/g, ""));
     }
     if (number !== stars) {
       problems.push(
-        `le jeu affiche « ${shown?.trim()} » pour ${stars} étoiles créditées`,
+        `le jeu affiche « ${shown?.trim()} » (${selector}) pour ${stars} étoiles créditées`,
       );
     }
   }
+  mark("score affiché");
 
   // Rejouer ouvre une nouvelle manche : après le bouton de fin de partie, s'il
   // y en a un, l'application n'a plus rien en compte (sinon un niveau déjà
@@ -307,8 +333,11 @@ async function checkStars(
     return true;
   };
   let replayed = await tryReplay("rejouer|recommencer", true);
+  mark("rejouer");
 
-  // Mal jouée, la manche ne rapporte rien : seule la réussite est payée
+  // Jouée autrement (mauvaises réponses, essais au hasard), la manche rapporte
+  // ce que dit `poor` : rien, une partie seulement, ou autant qu'une manche
+  // parfaite quand le jeu laisse essayer jusqu'à réussir
   if (perfect.poor) {
     const from = bank.paid.length;
     bank.run = newRun();
@@ -352,10 +381,12 @@ async function checkStars(
   // sans fin n'a d'ailleurs ce bouton qu'à ce moment-là). « Recommencer » un
   // niveau raté, lui, continue la manche.
   if (perfect.poor && (await tryReplay("rejouer"))) replayed = true;
+  mark("manche jouée autrement");
 
   page.off("pageerror", onError);
   await page.evaluate(() => localStorage.clear());
   await page.goto(`${base}/manifest.json`);
+  if (PROFILE) console.log(`⏱  ${id} : ${phases.join(" · ")} ms`);
   return {
     id,
     problems,
@@ -367,46 +398,70 @@ async function checkStars(
   };
 }
 
-const requested = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
-const ids = (
-  requested.length > 0 ? requested : games.map((game) => game.id)
-).filter((id) => PERFECT_RUNS[id]);
-const missing = (
-  requested.length > 0 ? requested : games.map((game) => game.id)
-).filter((id) => !PERFECT_RUNS[id]);
+const requested = requestedGameIds(process.argv.slice(2));
+const wanted = requested.length > 0 ? requested : games.map((game) => game.id);
+const ids = wanted.filter((id) => PERFECT_RUNS[id]);
+const missing = wanted.filter((id) => !PERFECT_RUNS[id]);
+
+// Une manche parfaite mal écrite (clé inconnue, mauvais type, jeu absent du
+// catalogue) est refusée avant de lancer quoi que ce soit
+const invalid = perfectRunProblems(PERFECT_RUNS).filter(
+  (problem) => !problem.startsWith("sans manche parfaite"),
+);
+if (invalid.length > 0) {
+  console.error(
+    `❌ scripts/perfect-runs.ts :\n${invalid.map((p) => "   " + p).join("\n")}`,
+  );
+  process.exit(1);
+}
+
+// Une page par vérification en cours : elle est gardée d'un jeu à l'autre (en
+// ouvrir une coûte cher), avec la banque où l'application paie ses événements
+interface Slot {
+  page: Page;
+  bank: Bank;
+}
+const idle: Slot[] = [];
+async function takeSlot(browser: Browser): Promise<Slot> {
+  const reused = idle.pop();
+  if (reused) return reused;
+  const slot: Slot = { page: undefined!, bank: { run: newRun(), paid: [] } };
+  slot.page = await openPage(browser, () => slot.bank);
+  return slot;
+}
 
 const started = Date.now();
 const server = await startServer(PORT);
 const browser = await launchBrowser();
-const results: Result[] = [];
+let results: Result[];
 try {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(JOBS, ids.length) }, async () => {
-      let bank: Bank = { run: newRun(), paid: [] };
-      const page = await openPage(browser, () => bank);
-      while (next < ids.length) {
-        const id = ids[next++]!;
-        bank = { run: newRun(), paid: [] };
-        results.push(
-          await checkStars(page, server.base, id, bank).catch((error) => ({
-            id,
-            problems: [`vérification interrompue : ${error}`],
-            counts: {},
-            stars: 0,
-            replayed: false,
-            seconds: 0,
-          })),
-        );
-      }
+  results = await runPool(
+    ids.map((id) => async () => {
+      const slot = await takeSlot(browser);
+      slot.bank = { run: newRun(), paid: [] };
+      const result = await checkStars(
+        slot.page,
+        server.base,
+        id,
+        slot.bank,
+      ).catch((error) => ({
+        id,
+        problems: [`vérification interrompue : ${error}`],
+        counts: {},
+        stars: 0,
+        replayed: false,
+        seconds: 0,
+      }));
+      idle.push(slot);
+      return result;
     }),
+    JOBS,
   );
 } finally {
   await browser.close();
   server.stop();
 }
 
-results.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 const pad = (text: string | number, width: number) =>
   String(text).padEnd(width);
 console.log(

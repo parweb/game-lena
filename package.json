@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot --watch server/index.ts",
+    "dev": "bun --hot server/index.ts",
     "start": "NODE_ENV=production bun server/index.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write src shared server scripts test games",
-    "verify": "tsc --noEmit && prettier --check --log-level warn src shared server scripts test games && bun test",
+    "format": "bun run format:files --write",
+    "format:check": "bun run format:files --check --log-level warn",
+    "format:files": "prettier src shared server scripts test games",
+    "verify": "bun run typecheck && bun run format:check && bun test",
     "previews": "bun scripts/previews.ts",
     "check-app": "bun scripts/check-app.ts",
     "check": "bun scripts/check.ts",
@@ -21,15 +23,15 @@
     "bun-plugin-tailwind": "^0.1.2",
     "react": "^19",
     "react-dom": "^19",
-    "react-router-dom": "7.12.0"
+    "react-router-dom": "7.12.0",
+    "tailwindcss": "^4.1.11"
   },
   "devDependencies": {
-    "@types/bun": "latest",
+    "@types/bun": "1.4.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "prettier": "^3.9.10",
     "puppeteer-core": "24.34.0",
-    "tailwindcss": "^4.1.11",
     "typescript": "^7.0.2"
   }
 }

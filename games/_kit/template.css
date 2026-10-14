@@ -70,11 +70,6 @@ body {
   margin-top: 10px;
 }
 
-.btn-restart {
-  background: var(--kit-restart-bg, linear-gradient(135deg, #ff7043, #ff8a65));
-  color: white;
-}
-
 #hud {
   position: fixed;
   top: 0;
@@ -100,6 +95,17 @@ body {
 
 .hud-icon {
   font-size: 1.3em;
+}
+
+/* Le niveau en cours, au milieu de la barre */
+.hud-level {
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: var(--kit-level-bg, linear-gradient(135deg, #7c4dff, #b388ff));
+  color: var(--kit-level-ink, white);
+  font-family: "Baloo 2", sans-serif;
+  font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+  font-weight: 800;
 }
 
 .buttons-row {

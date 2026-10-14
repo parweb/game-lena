@@ -12,6 +12,7 @@ import type { Browser, Frame, Page } from "puppeteer-core";
 import { games } from "../shared/catalog";
 import { EVENT_STARS, START_BONUS } from "../shared/protocol";
 import { getISOWeek } from "../src/lib/dates";
+import { LEGACY_STORAGE_KEYS, STORAGE_KEYS } from "../src/lib/storageKeys";
 import {
   TABLET,
   launchBrowser,
@@ -19,10 +20,18 @@ import {
   startServer,
   tapElement,
 } from "./lib/browser";
+import { PROFILE, portFor } from "./lib/options";
 
-const PORT = Number(process.env.CHECK_PORT) || 10199;
 const production = process.argv.includes("--production");
 const tablet = process.argv.includes("--tablet");
+// Chaque mode a son port : on peut les lancer en même temps
+const PORT = portFor(
+  production
+    ? "check-app --production"
+    : tablet
+      ? "check-app --tablet"
+      : "check-app",
+);
 // Éléments qu'un doigt n'a pas pu toucher normalement (mode tablette)
 const tapProblems: string[] = [];
 let BASE = "";
@@ -117,7 +126,7 @@ const stored = (page: Page, key: string) =>
   page.evaluate((key) => localStorage.getItem(key), key);
 
 async function starsOf(page: Page, userId: string): Promise<number> {
-  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  const users = JSON.parse((await stored(page, STORAGE_KEYS.users)) ?? "{}");
   return users[userId]?.stars ?? 0;
 }
 
@@ -178,9 +187,9 @@ async function legacyData(browser: Browser): Promise<void> {
   // Page sans code applicatif, pour écrire le stockage avant le premier chargement
   await page.goto(`${BASE}/manifest.json`);
   await page.evaluate(
-    (week, year) => {
+    (week, year, keys, legacy) => {
       localStorage.setItem(
-        "game-lena-users",
+        keys.users,
         JSON.stringify({
           lena: {
             id: "lena",
@@ -198,10 +207,10 @@ async function legacyData(browser: Browser): Promise<void> {
           },
         }),
       );
-      localStorage.setItem("game-lena-selected-user-id", "lena");
-      localStorage.setItem("game-lena-onboarding-done", "true");
+      localStorage.setItem(keys.selectedUserId, "lena");
+      localStorage.setItem(keys.onboardingDone, "true");
       localStorage.setItem(
-        "game-lena-game-history",
+        legacy.gameHistory,
         JSON.stringify([
           { userId: "lena", gameId: "pendu", timestamp: 1, pointsEarned: 5 },
           { userId: "noah", gameId: "memoire", timestamp: 2, pointsEarned: 5 },
@@ -215,7 +224,7 @@ async function legacyData(browser: Browser): Promise<void> {
         ]),
       );
       localStorage.setItem(
-        "game-lena-challenge-progress-lena",
+        legacy.challengeProgressPrefix + "lena",
         JSON.stringify({
           weekNumber: week,
           year,
@@ -228,6 +237,8 @@ async function legacyData(browser: Browser): Promise<void> {
     },
     week,
     year,
+    STORAGE_KEYS,
+    LEGACY_STORAGE_KEYS,
   );
 
   await page.goto(`${BASE}/games`, { waitUntil: "networkidle0" });
@@ -238,10 +249,10 @@ async function legacyData(browser: Browser): Promise<void> {
     true,
   );
   const challenges = JSON.parse(
-    (await stored(page, "game-lena-challenges")) ?? "{}",
+    (await stored(page, STORAGE_KEYS.challenges)) ?? "{}",
   );
   check("anciennes données : défis repris", challenges.lena?.starsEarned, 60);
-  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  const users = JSON.parse((await stored(page, STORAGE_KEYS.users)) ?? "{}");
   check(
     "anciennes données : les points sont devenus des étoiles",
     JSON.stringify([users.lena?.stars, users.lena?.points, users.noah?.stars]),
@@ -254,24 +265,26 @@ async function legacyData(browser: Browser): Promise<void> {
   );
   check(
     "anciennes données : ancienne clé retirée",
-    await stored(page, "game-lena-challenge-progress-lena"),
+    await stored(page, LEGACY_STORAGE_KEYS.challengeProgressPrefix + "lena"),
     null,
   );
 
-  const history = JSON.parse((await stored(page, "game-lena-history")) ?? "{}");
+  const history = JSON.parse(
+    (await stored(page, STORAGE_KEYS.history)) ?? "{}",
+  );
   check("anciennes données : historique par joueur", history.lena?.length, 3);
   check(
     "anciennes données : statistiques affichées",
     await page.evaluate(
       () =>
         document.body.innerText.includes("3 parties") &&
-        document.body.innerText.includes("Le Pendu"),
+        document.body.innerText.includes("Le pendu"),
     ),
     true,
   );
   check(
     "anciennes données : ancien historique retiré",
-    await stored(page, "game-lena-game-history"),
+    await stored(page, LEGACY_STORAGE_KEYS.gameHistory),
     null,
   );
 
@@ -288,10 +301,10 @@ async function legacyData(browser: Browser): Promise<void> {
 
 // Aller à une page de l'application avec LÉNA pour joueuse et l'accueil déjà vu
 async function visit(page: Page, path: string): Promise<void> {
-  await page.evaluate(() => {
-    localStorage.setItem("game-lena-onboarding-done", "true");
-    localStorage.setItem("game-lena-selected-user-id", "lena");
-  });
+  await page.evaluate((keys) => {
+    localStorage.setItem(keys.onboardingDone, "true");
+    localStorage.setItem(keys.selectedUserId, "lena");
+  }, STORAGE_KEYS);
   // Chaque étape attend ensuite ce dont elle a besoin : inutile d'attendre
   // ici que le réseau se taise (une demi-seconde de silence à chaque visite)
   await page.goto(`${BASE}${path}`, { waitUntil: "load" });
@@ -366,7 +379,7 @@ async function firstVisit(page: Page): Promise<void> {
   );
   check(
     "onboarding mémorisé",
-    await stored(page, "game-lena-onboarding-done"),
+    await stored(page, STORAGE_KEYS.onboardingDone),
     "true",
   );
 
@@ -375,7 +388,7 @@ async function firstVisit(page: Page): Promise<void> {
   await waitForPath(page, "/games");
   check(
     "joueur sélectionné",
-    await stored(page, "game-lena-selected-user-id"),
+    await stored(page, STORAGE_KEYS.selectedUserId),
     "lena",
   );
 }
@@ -413,7 +426,7 @@ async function stars(page: Page): Promise<void> {
   if (currentPath(page) !== "/games") await visit(page, "/games");
   await page.waitForSelector(GAME_CARDS);
   let expected = (await starsOf(page, "lena")) + START_BONUS;
-  await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
+  await clickSelector(page, 'button[aria-label="Jouer à Jeu de mémoire"]');
   await waitForPath(page, "/play/memoire");
   const frame = await gameFrame(page, "memoire");
   check(
@@ -520,7 +533,7 @@ async function stars(page: Page): Promise<void> {
   await sleep(300);
   check("niveau rejoué non repayé", await starsOf(page, "lena"), expected);
   const weekly = JSON.parse(
-    (await stored(page, "game-lena-challenges")) ?? "{}",
+    (await stored(page, STORAGE_KEYS.challenges)) ?? "{}",
   );
   check("défis de la semaine alimentés", weekly.lena?.starsEarned, expected);
 }
@@ -700,7 +713,7 @@ async function fullscreen(page: Page): Promise<void> {
   // En plein écran, on ne quitte le jeu que par le retour du navigateur : le
   // plein écran s'arrête avec lui. La liste des jeux doit être la page d'avant.
   await visit(page, "/games");
-  await clickSelector(page, 'button[aria-label="Jouer à Jeu de Mémoire"]');
+  await clickSelector(page, 'button[aria-label="Jouer à Jeu de mémoire"]');
   await waitForPath(page, "/play/memoire");
   await memoire(page);
   await press(page, 'button[aria-label="Plein écran"]');
@@ -741,17 +754,17 @@ async function backToList(page: Page): Promise<void> {
   await page.waitForSelector('button[aria-label="Activer le son"]');
   check(
     "son coupé mémorisé",
-    await stored(page, "game-lena-sound-muted"),
+    await stored(page, STORAGE_KEYS.soundMuted),
     "true",
   );
   await clickSelector(page, 'button[aria-label="Activer le son"]');
   await page.waitForSelector('button[aria-label="Couper le son"]');
-  check("son réactivé", await stored(page, "game-lena-sound-muted"), "false");
+  check("son réactivé", await stored(page, STORAGE_KEYS.soundMuted), "false");
 }
 
 async function parents(page: Page): Promise<void> {
   await visit(page, "/parents");
-  const users = JSON.parse((await stored(page, "game-lena-users")) ?? "{}");
+  const users = JSON.parse((await stored(page, STORAGE_KEYS.users)) ?? "{}");
   const family = Object.values<{ stars?: number }>(users).reduce(
     (sum, user) => sum + (user.stars ?? 0),
     0,
@@ -773,7 +786,7 @@ async function parents(page: Page): Promise<void> {
   await waitForText(page, "Code modifié");
   check(
     "code parental changé",
-    await stored(page, "game-lena-parental-pin"),
+    await stored(page, STORAGE_KEYS.parentalPin),
     "4321",
   );
 
@@ -798,7 +811,7 @@ async function players(page: Page): Promise<void> {
   await waitForPath(page, "/");
   check(
     "retour à l'accueil désélectionne",
-    await stored(page, "game-lena-selected-user-id"),
+    await stored(page, STORAGE_KEYS.selectedUserId),
     null,
   );
   const before = await playerCards(page);
@@ -826,6 +839,12 @@ async function players(page: Page): Promise<void> {
   await openProfileEditor(page, "ZOÉ");
   await clickText(page, "Supprimer le joueur");
   await clickText(page, "Oui, supprimer");
+  // Supprimer un joueur demande le code parental (changé par l'étape
+  // « Espace parents »)
+  await typeCode(
+    page,
+    (await stored(page, STORAGE_KEYS.parentalPin)) ?? "1234",
+  );
   await waitForPath(page, "/");
   await page.waitForFunction(
     () => !document.querySelector('button[aria-label="Choisir ZOÉ"]'),
@@ -835,8 +854,9 @@ async function players(page: Page): Promise<void> {
 }
 
 // Un jeu qui affiche un score affiche les étoiles de l'application : dans Cube
-// qui tombe, le nombre du jeu et celui de l'en-tête montent ensemble, et ne
-// s'arrêtent pas de monter d'une vague d'étoiles à la suivante
+// qui tombe, le nombre du jeu (les étoiles de la partie, étoile de lancement
+// comprise) et celui de l'en-tête montent ensemble, et ne s'arrêtent pas de
+// monter d'une vague d'étoiles à la suivante
 async function gameScore(page: Page): Promise<void> {
   const beforeLaunch = await starsOf(page, "lena");
   await visit(page, "/play/falling-cube");
@@ -855,7 +875,7 @@ async function gameScore(page: Page): Promise<void> {
   check(
     "cube : le score du jeu est celui de l'application",
     await cube.evaluate(() => document.getElementById("score")!.textContent),
-    `⭐ ${earnedInCube}`,
+    `⭐ ${START_BONUS + earnedInCube}`,
   );
 }
 
@@ -884,12 +904,12 @@ async function switchPlayer(page: Page): Promise<void> {
   await waitForPath(page, "/play/koala-basic");
   check(
     "retour au jeu après changement de joueur",
-    await stored(page, "game-lena-selected-user-id"),
+    await stored(page, STORAGE_KEYS.selectedUserId),
     "noah",
   );
   check(
     "chemin de retour consommé",
-    await stored(page, "game-lena-return-path"),
+    await stored(page, STORAGE_KEYS.returnPath),
     null,
   );
 }
@@ -995,7 +1015,7 @@ try {
       interrupted.push(name);
       console.log(`❌ étape interrompue : ${String(error).split("\n")[0]}`);
     }
-    if (process.env.CHECK_PROFILE) {
+    if (PROFILE) {
       console.log(`⏱  ${((Date.now() - started) / 1000).toFixed(1)} s`);
     }
   }
