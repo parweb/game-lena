@@ -147,9 +147,18 @@
       }
 
       /* ===================== ZONE DE JEU (LETTRES QUI TOMBENT) ===================== */
-      .falling-letter {
+      /* Sous la barre de score et le mot : les lettres y naissent et y tombent */
+      #playArea {
         position: fixed;
-        z-index: 35;
+        top: 140px;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow: hidden;
+      }
+
+      .falling-letter {
+        position: absolute;
         width: 68px;
         height: 68px;
         border-radius: 50%;
@@ -251,6 +260,9 @@
       <div class="target-word" id="targetWord"></div>
     </div>
 
+    <!-- Zone où tombent les lettres -->
+    <div id="playArea"></div>
+
     <script>
       // ===================== BANQUE DE MOTS =====================
       const WORD_BANK = [
@@ -328,6 +340,18 @@
 
       // ===================== ÉLÉMENTS DOM =====================
       const targetWordEl = document.getElementById("targetWord");
+      const targetWordArea = document.getElementById("targetWordArea");
+      const playArea = document.getElementById("playArea");
+
+      // Le mot à former se place sous la barre de score, et les lettres tombent
+      // sous le mot, qui peut tenir sur deux lignes
+      function fitPlayArea() {
+        targetWordArea.style.top =
+          document.getElementById("hud").getBoundingClientRect().bottom + "px";
+        playArea.style.top =
+          targetWordArea.getBoundingClientRect().bottom + "px";
+      }
+      window.addEventListener("resize", fitPlayArea);
       const letterCountEl = document.getElementById("letterCount");
 
       // ===================== ÉTOILES DE FOND =====================
@@ -373,6 +397,7 @@
         }
 
         updateHUD();
+        fitPlayArea();
         clearFallingLetters();
         gameRunning = true;
         startSpawning();
@@ -421,7 +446,7 @@
         const margin = 10;
         const x =
           margin +
-          Math.random() * (window.innerWidth - LETTER_SIZE - margin * 2);
+          Math.random() * (playArea.clientWidth - LETTER_SIZE - margin * 2);
         const speed = getBaseSpeed() + Math.random() * 0.6;
         const colorIndex = Math.floor(Math.random() * BUBBLE_COLORS.length);
 
@@ -443,7 +468,7 @@
 
         el.addEventListener("pointerdown", () => onLetterClick(letterObj));
 
-        document.body.appendChild(el);
+        playArea.appendChild(el);
         fallingLetters.push(letterObj);
       }
 
@@ -523,7 +548,7 @@
           obj.el.style.top = obj.y + "px";
 
           // Sortie de l'écran
-          if (obj.y > window.innerHeight + 20) {
+          if (obj.y > playArea.clientHeight + 20) {
             removeLetter(obj);
           }
         }

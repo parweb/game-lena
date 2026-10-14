@@ -243,60 +243,48 @@
 
     <script>
       // ===================== QUESTIONS =====================
-      // Trois images qui vont ensemble, et l'intrus. Du plus facile au plus
-      // difficile
+      // Trois images qui vont ensemble, et l'intrus. Des groupes qu'un enfant
+      // voit sans explication, du plus facile au plus difficile
       const ALL_QUESTIONS = [
-        // --- Faciles : l'intrus saute aux yeux ---
+        // --- Faciles : l'intrus n'a rien à voir avec les autres ---
         // Fruits
         { items: ["🍎", "🍊", "🍇"], intrus: "🚗" },
-        // Animaux de la ferme
-        { items: ["🐄", "🐷", "🐔"], intrus: "🐙" },
+        // Animaux
+        { items: ["🐶", "🐱", "🐰"], intrus: "🚂" },
         // Véhicules
         { items: ["🚗", "🚌", "🚲"], intrus: "🌸" },
-        // Animaux de la mer
-        { items: ["🐟", "🐠", "🦀"], intrus: "🐘" },
         // Vêtements
         { items: ["👕", "👗", "🧢"], intrus: "🍕" },
-        // --- Moyennes ---
-        // Légumes
-        { items: ["🥕", "🥦", "🌽"], intrus: "🍓" },
-        // Instruments de musique
-        { items: ["🎸", "🎹", "🎺"], intrus: "🎨" },
-        // Insectes
-        { items: ["🐛", "🦋", "🐝"], intrus: "🐌" },
-        // Météo
-        { items: ["☀️", "🌧️", "❄️"], intrus: "🌍" },
-        // Sports avec un ballon
-        { items: ["⚽", "🏀", "🏐"], intrus: "🏊" },
-        // --- Difficiles ---
-        // Félins
-        { items: ["🐱", "🦁", "🐯"], intrus: "🐺" },
+        // Ballons
+        { items: ["⚽", "🏀", "🏐"], intrus: "🍦" },
+        // --- Moyennes : une couleur, un endroit ---
+        // Animaux de la mer
+        { items: ["🐟", "🐠", "🐬"], intrus: "🐘" },
+        // Tout rouge
+        { items: ["🍎", "🍓", "🚒"], intrus: "🍌" },
+        // Tout jaune
+        { items: ["🍌", "🌻", "🐥"], intrus: "🐸" },
+        // Tout vert
+        { items: ["🐸", "🥦", "🍀"], intrus: "🍓" },
         // Oiseaux
-        { items: ["🦅", "🐦", "🦜"], intrus: "🦇" },
-        // Fruits rouges
-        { items: ["🍓", "🍒", "🫐"], intrus: "🍑" },
-        // Boissons chaudes
-        { items: ["☕", "🍵", "🧉"], intrus: "🧃" },
-        // Astres dans le ciel
-        { items: ["🌟", "🌙", "☀️"], intrus: "🌈" },
-        // Fleurs
-        { items: ["🌸", "🌻", "🌹"], intrus: "🌵" },
-        // Arbres
-        { items: ["🌳", "🌴", "🎄"], intrus: "🌿" },
-        // Desserts
-        { items: ["🍰", "🍩", "🧁"], intrus: "🥖" },
-        // Formes rondes
+        { items: ["🐦", "🦜", "🦆"], intrus: "🐶" },
+        // --- Difficiles : il faut bien regarder ---
+        // Ballons ronds
         { items: ["⚽", "🏀", "🎱"], intrus: "🏈" },
-        // Animaux nocturnes
-        { items: ["🦉", "🦇", "🐺"], intrus: "🐓" },
-        // Couleurs chaudes
-        { items: ["❤️", "🧡", "💛"], intrus: "💙" },
-        // Petit déjeuner
-        { items: ["🥐", "🥣", "🍳"], intrus: "🍣" },
-        // Animaux domestiques
-        { items: ["🐶", "🐱", "🐹"], intrus: "🦈" },
-        // Transport terrestre
-        { items: ["🚗", "🚂", "🚌"], intrus: "✈️" },
+        // Ronds
+        { items: ["🔴", "🟠", "🟡"], intrus: "🟦" },
+        // Chaussures
+        { items: ["👟", "👢", "👠"], intrus: "🧤" },
+        // Arbres
+        { items: ["🌳", "🌲", "🌴"], intrus: "🌷" },
+        // Chats
+        { items: ["🐱", "🦁", "🐯"], intrus: "🐶" },
+        // Gâteaux
+        { items: ["🍰", "🧁", "🍩"], intrus: "🥖" },
+        // Chiffres
+        { items: ["1️⃣", "2️⃣", "3️⃣"], intrus: "🅰️" },
+        // Ils roulent
+        { items: ["🚗", "🚌", "🚂"], intrus: "✈️" },
       ];
 
       // ===================== ÉTAT DU JEU =====================

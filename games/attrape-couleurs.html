@@ -49,11 +49,14 @@
       }
 
       /* ===================== ZONE DE JEU ===================== */
+      /* Sous la barre de score : les bulles y naissent et y tombent */
       #gameArea {
         display: block;
         position: fixed;
-        inset: 0;
-        padding-top: 55px;
+        top: 62px;
+        left: 0;
+        right: 0;
+        bottom: 0;
         overflow: hidden;
       }
 
@@ -251,6 +254,14 @@
 
       // ===================== ÉLÉMENTS DOM =====================
       const gameArea = document.getElementById("gameArea");
+      const hud = document.getElementById("hud");
+
+      // La zone de jeu commence sous la barre de score, quelle que soit sa hauteur
+      function fitGameArea() {
+        gameArea.style.top = hud.getBoundingClientRect().bottom + "px";
+      }
+      fitGameArea();
+      window.addEventListener("resize", fitGameArea);
       const colorWord = document.getElementById("colorWord");
       const scoreEl = document.getElementById("score");
 
@@ -334,7 +345,7 @@
             ? targetColor
             : others[Math.floor(Math.random() * others.length)];
         const size = 64 + Math.random() * 24;
-        const areaWidth = window.innerWidth;
+        const areaWidth = gameArea.clientWidth;
         const x = size / 2 + Math.random() * (areaWidth - size);
         const y = -size;
         const baseSpeed = level.speed;
@@ -423,7 +434,7 @@
       function gameLoop() {
         if (!gameRunning) return;
 
-        const areaHeight = window.innerHeight;
+        const areaHeight = gameArea.clientHeight;
 
         for (let i = bubbles.length - 1; i >= 0; i--) {
           const b = bubbles[i];
