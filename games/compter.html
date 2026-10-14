@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compte avec moi</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --bg-top: #6ec6ff;
+        --bg-bottom: #d4f1ff;
+        --ink: #2b3a55;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-border: #ffffff;
+        --grass-light: #8be06a;
+        --grass-dark: #4caf50;
+        --badge: #ffd23f;
+
+        /* Thème du gabarit : un ciel clair, un soleil et deux nuages */
+        --kit-page-bg:
+          radial-gradient(
+            circle at 90% 14%,
+            #fff59d 0,
+            #ffe066 5%,
+            rgba(255, 224, 102, 0.35) 9%,
+            transparent 14%
+          ),
+          radial-gradient(ellipse 9% 5% at 14% 16%, #fff 60%, transparent 62%),
+          radial-gradient(ellipse 7% 4% at 20% 13%, #fff 60%, transparent 62%),
+          radial-gradient(
+            ellipse 8% 4% at 62% 10%,
+            rgba(255, 255, 255, 0.9) 60%,
+            transparent 62%
+          ),
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        --kit-help-bg: linear-gradient(180deg, #6ec6ff 0%, #b8f28f 100%);
+        --kit-play-bg: linear-gradient(135deg, #43a047, #7cd85a);
+        --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-rules-bg: rgba(76, 175, 80, 0.12);
+        --kit-accent: #43a047;
+      }
+
+      /* ===================== AIDE ===================== */
+      .help-demo {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        font-size: 2.4rem;
+        margin: 6px 0;
+      }
+
+      .help-demo span {
+        position: relative;
+      }
+
+      .help-demo b {
+        position: absolute;
+        top: -6px;
+        right: -10px;
+        width: 1.4rem;
+        height: 1.4rem;
+        border-radius: 50%;
+        background: var(--badge);
+        font-size: 0.9rem;
+        line-height: 1.4rem;
+        color: var(--ink);
+      }
+
+      /* ===================== HUD ===================== */
+      .hud-level {
+        background: linear-gradient(135deg, #43a047, #7cd85a);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #game {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(8px, 1.6vh, 16px);
+        padding: clamp(58px, 9vh, 72px) clamp(10px, 2.5vw, 30px)
+          clamp(10px, 2vh, 22px);
+      }
+
+      /* La question : « Combien de 🐞 ? » */
+      #prompt {
+        display: flex;
+        align-items: center;
+        gap: 0.35em;
+        padding: 2px 26px;
+        background: var(--panel);
+        border-radius: 999px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        font-family: "Chewy", cursive;
+        font-size: clamp(1.4rem, 3.6vmin, 2.2rem);
+        color: var(--ink);
+      }
+
+      #promptEmoji {
+        font-size: 1.5em;
+        line-height: 1.2;
+      }
+
+      /* La prairie où sont posés les animaux */
+      #meadow {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        max-width: 1200px;
+        min-height: 0;
+        container-type: size;
+        border-radius: clamp(24px, 5vmin, 50px);
+        border: 5px solid rgba(255, 255, 255, 0.7);
+        box-shadow:
+          inset 0 -18px 0 rgba(0, 0, 0, 0.06),
+          0 10px 30px rgba(46, 125, 50, 0.25);
+        background:
+          radial-gradient(circle at 8% 82%, #fff 0 4px, transparent 5px),
+          radial-gradient(circle at 92% 70%, #ffeb3b 0 5px, transparent 6px),
+          radial-gradient(circle at 76% 90%, #ff8fab 0 5px, transparent 6px),
+          radial-gradient(circle at 30% 92%, #fff 0 4px, transparent 5px),
+          radial-gradient(circle at 52% 8%, #ffeb3b 0 4px, transparent 5px),
+          radial-gradient(circle at 4% 20%, #ff8fab 0 4px, transparent 5px),
+          radial-gradient(
+            ellipse 70% 40% at 20% 0%,
+            rgba(255, 255, 255, 0.35),
+            transparent 70%
+          ),
+          linear-gradient(180deg, var(--grass-light) 0%, var(--grass-dark) 100%);
+      }
+
+      /* Un animal (ou un fruit) à compter */
+      .thing {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* La taille suit la place d'une case de la prairie */
+        width: min(
+          calc(100cqw / var(--cols) * 0.8),
+          calc(100cqh / var(--rows) * 0.8),
+          210px
+        );
+        aspect-ratio: 1;
+        min-width: 72px;
+        font-size: min(
+          calc(100cqw / var(--cols) * 0.5),
+          calc(100cqh / var(--rows) * 0.52),
+          140px
+        );
+        line-height: 1;
+        border-radius: 50%;
+        cursor: pointer;
+        touch-action: manipulation;
+        filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.18));
+        animation: dropIn 0.45s ease backwards;
+      }
+
+      .thing .glyph {
+        display: block;
+        pointer-events: none;
+      }
+
+      .thing.counted {
+        background: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.6);
+      }
+
+      .thing.counted .glyph {
+        animation: kit-pop 0.45s ease;
+      }
+
+      .thing.cheer .glyph {
+        animation: hop 0.6s ease;
+        animation-delay: var(--delay, 0s);
+      }
+
+      /* Le numéro posé sur un animal compté */
+      .badge {
+        position: absolute;
+        top: -4%;
+        right: -4%;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: var(--badge);
+        border: 3px solid #fff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        font-family: "Chewy", cursive;
+        font-size: 26px;
+        line-height: 34px;
+        text-align: center;
+        color: var(--ink);
+        animation: kit-pop 0.4s ease;
+        pointer-events: none;
+      }
+
+      /* La petite main qui montre quoi faire au tout début */
+      .hint {
+        position: absolute;
+        left: 55%;
+        top: 55%;
+        font-size: 56px;
+        pointer-events: none;
+        animation: tapHint 1.2s ease-in-out infinite;
+      }
+
+      /* ===================== BOUTONS-NOMBRES ===================== */
+      #choices {
+        display: flex;
+        justify-content: center;
+        gap: clamp(14px, 4vw, 44px);
+      }
+
+      .number-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: clamp(96px, 20vw, 180px);
+        height: clamp(96px, 19vh, 160px);
+        border: 5px solid rgba(255, 255, 255, 0.85);
+        border-radius: 30px;
+        background: var(--btn-bg);
+        color: #fff;
+        cursor: pointer;
+        box-shadow:
+          0 8px 0 var(--btn-edge),
+          0 12px 22px rgba(0, 0, 0, 0.2);
+        font-family: "Chewy", cursive;
+        touch-action: manipulation;
+        transition:
+          transform 0.12s ease,
+          opacity 0.3s ease;
+      }
+
+      .number-btn:active {
+        transform: translateY(5px);
+        box-shadow:
+          0 3px 0 var(--btn-edge),
+          0 6px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      .number-btn .digit {
+        font-size: clamp(2.6rem, 8vmin, 4.6rem);
+        line-height: 0.9;
+        text-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      }
+
+      /* Les points sous le chiffre, rangés par cinq comme sur les doigts d'une main */
+      .number-btn .dots {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        gap: 4px;
+      }
+
+      .number-btn .dots i {
+        width: clamp(9px, 1.6vmin, 14px);
+        height: clamp(9px, 1.6vmin, 14px);
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .number-btn.c0 {
+        --btn-bg: linear-gradient(160deg, #ff8a80, #ff5252);
+        --btn-edge: #d32f2f;
+      }
+      .number-btn.c1 {
+        --btn-bg: linear-gradient(160deg, #82b1ff, #448aff);
+        --btn-edge: #1e5fcf;
+      }
+      .number-btn.c2 {
+        --btn-bg: linear-gradient(160deg, #ffd166, #ffa000);
+        --btn-edge: #d17f00;
+      }
+
+      .number-btn.wrong {
+        animation: kit-shake 0.4s ease;
+      }
+
+      /* Un nombre déjà essayé pâlit : on voit ce qui reste à essayer */
+      .number-btn.tried {
+        opacity: 0.45;
+      }
+
+      .number-btn.correct {
+        animation: kit-pop 0.5s ease;
+        box-shadow:
+          0 0 0 8px rgba(255, 255, 255, 0.9),
+          0 0 30px 10px rgba(255, 235, 59, 0.9);
+      }
+
+      /* ===================== ANIMATIONS ===================== */
+      @keyframes dropIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -110%) scale(0.4);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+
+      @keyframes hop {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-30%) rotate(-8deg);
+        }
+        70% {
+          transform: translateY(0) rotate(4deg);
+        }
+      }
+
+      @keyframes tapHint {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+          opacity: 0.95;
+        }
+        50% {
+          transform: translate(-10px, -12px) scale(0.88);
+          opacity: 1;
+        }
+      }
+
+      /* ===================== RESPONSIVE ===================== */
+      @media (max-height: 520px) {
+        #prompt {
+          font-size: 1.2rem;
+        }
+        .number-btn {
+          height: 84px;
+        }
+        .number-btn .digit {
+          font-size: 2.2rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Compte avec moi</h1>
+        <p class="subtitle">Combien y en a-t-il ?</p>
+        <div class="help-demo">
+          <span>🐞<b>1</b></span>
+          <span>🐞<b>2</b></span>
+          <span>🐞<b>3</b></span>
+        </div>
+        <div class="rules">
+          <p>👆 Touche chaque animal pour le compter</p>
+          <p>🔢 Touche le bon nombre en bas</p>
+          <p>🔁 Pas grave si tu te trompes : réessaie !</p>
+          <p>⭐ Une étoile pour chaque bon compte</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- La barre de score du gabarit -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span id="progress">1 / 4</span>
+      </div>
+    </div>
+
+    <div id="game">
+      <div id="prompt">
+        <span>Combien de</span>
+        <span id="promptEmoji">🐞</span>
+        <span>?</span>
+      </div>
+      <div id="meadow"></div>
+      <div id="choices"></div>
+    </div>
+
+    <script>
+      // ===================== CONFIGURATION =====================
+      // Les quantités à compter grandissent d'un niveau à l'autre
+      const LEVELS = [
+        { min: 1, max: 3 },
+        { min: 1, max: 5 },
+        { min: 3, max: 7 },
+        { min: 4, max: 9 },
+        { min: 5, max: 10 },
+      ];
+      const QUESTIONS_PER_LEVEL = 4;
+
+      const THINGS = [
+        "🐞",
+        "🐥",
+        "🐸",
+        "🐟",
+        "🍎",
+        "🍓",
+        "🐝",
+        "🦋",
+        "🐢",
+        "🐰",
+        "🍌",
+        "🐌",
+        "🌸",
+        "🍄",
+        "🐱",
+        "🐶",
+        "🐷",
+        "🍒",
+      ];
+
+      // Une note qui monte à chaque animal compté : do, ré, mi…
+      const COUNT_NOTES = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319];
+
+      // ===================== ÉTAT =====================
+      let questionIndex = 0; // la question en cours dans le niveau
+      let answer = 0; // le nombre d'animaux à trouver
+      let counted = 0; // les animaux déjà touchés
+      let lockBoard = true;
+      let levelErrors = 0;
+      let lastAnswer = 0;
+      let emojiBag = [];
+
+      const meadow = document.getElementById("meadow");
+      const choicesRow = document.getElementById("choices");
+      const promptEmoji = document.getElementById("promptEmoji");
+      const progressEl = document.getElementById("progress");
+
+      // ===================== UN NIVEAU =====================
+      function loadLevel(level) {
+        questionIndex = 0;
+        levelErrors = 0;
+        showQuestion();
+      }
+
+      function randomInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
+
+      // Un emoji différent à chaque question, sans redite avant d'avoir tout vu
+      function nextEmoji() {
+        if (emojiBag.length === 0) emojiBag = GameKit.shuffle(THINGS);
+        return emojiBag.pop();
+      }
+
+      // ===================== UNE QUESTION =====================
+      function showQuestion() {
+        const range = LEVELS[GameKit.level - 1];
+        do {
+          answer = randomInt(range.min, range.max);
+        } while (answer === lastAnswer && range.max > range.min);
+        lastAnswer = answer;
+        counted = 0;
+
+        const emoji = nextEmoji();
+        promptEmoji.textContent = emoji;
+        progressEl.textContent =
+          questionIndex + 1 + " / " + QUESTIONS_PER_LEVEL;
+
+        placeThings(emoji, answer);
+        buildChoices();
+        lockBoard = false;
+      }
+
+      // Les animaux sont posés dans une grille invisible, un par case, un peu
+      // décalés pour faire naturel : ils ne se chevauchent jamais
+      function placeThings(emoji, count) {
+        meadow.innerHTML = "";
+        const { width, height } = meadow.getBoundingClientRect();
+        let best = { cols: count, rows: 1, cell: 0 };
+        for (let rows = 1; rows <= 4; rows++) {
+          const cols = Math.ceil(count / rows);
+          const cell = Math.min(width / cols, height / rows);
+          if (cell > best.cell) best = { cols, rows, cell };
+        }
+        meadow.style.setProperty("--cols", best.cols);
+        meadow.style.setProperty("--rows", best.rows);
+
+        const cells = [];
+        for (let row = 0; row < best.rows; row++) {
+          for (let col = 0; col < best.cols; col++) cells.push([col, row]);
+        }
+        const chosen = GameKit.shuffle(cells).slice(0, count);
+        chosen.forEach(([col, row], index) => {
+          const jitterX = (Math.random() - 0.5) * 0.2;
+          const jitterY = (Math.random() - 0.5) * 0.16;
+          const el = document.createElement("div");
+          el.className = "thing";
+          el.style.left = ((col + 0.5 + jitterX) / best.cols) * 100 + "%";
+          el.style.top = ((row + 0.5 + jitterY) / best.rows) * 100 + "%";
+          el.style.animationDelay = index * 0.06 + "s";
+          el.innerHTML = '<span class="glyph"></span>';
+          el.firstChild.textContent = emoji;
+          el.addEventListener("pointerdown", () => countThing(el));
+          meadow.appendChild(el);
+        });
+
+        // Tout au début, une petite main montre qu'on peut toucher un animal
+        if (GameKit.level === 1 && questionIndex === 0) {
+          const hint = document.createElement("div");
+          hint.className = "hint";
+          hint.textContent = "👆";
+          meadow.firstChild.appendChild(hint);
+        }
+      }
+
+      // Trois nombres : le bon et deux voisins, du plus petit au plus grand
+      function buildChoices() {
+        const values = new Set([answer]);
+        const nearby = GameKit.shuffle([-2, -1, 1, 2]);
+        for (const delta of nearby) {
+          const value = answer + delta;
+          if (values.size < 3 && value >= 1 && value <= 10) values.add(value);
+        }
+        const sorted = [...values].sort((a, b) => a - b);
+
+        choicesRow.innerHTML = "";
+        sorted.forEach((value, index) => {
+          const btn = document.createElement("button");
+          btn.className = "number-btn c" + index;
+          btn.dataset.value = value;
+          const digit = document.createElement("span");
+          digit.className = "digit";
+          digit.textContent = value;
+          const dots = document.createElement("span");
+          dots.className = "dots";
+          for (let i = 0; i < value; i++) {
+            dots.appendChild(document.createElement("i"));
+          }
+          btn.append(digit, dots);
+          btn.addEventListener("click", () => chooseNumber(btn));
+          choicesRow.appendChild(btn);
+        });
+      }
+
+      // Rejouer une animation déjà posée sur l'élément
+      function replay(el, className) {
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+      }
+
+      // ===================== COMPTER =====================
+      // Toucher un animal le compte : c'est une aide, elle ne rapporte rien
+      function countThing(el) {
+        if (lockBoard) return;
+        const hint = meadow.querySelector(".hint");
+        if (hint) hint.remove();
+
+        if (el.classList.contains("counted")) {
+          // Déjà compté : il resaute et redit son nombre
+          replay(el, "counted");
+          GameKit.audio.tone(COUNT_NOTES[Number(el.dataset.count) - 1], {
+            type: "triangle",
+          });
+          return;
+        }
+
+        counted++;
+        el.dataset.count = counted;
+        el.classList.add("counted");
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = counted;
+        el.appendChild(badge);
+        GameKit.audio.tone(COUNT_NOTES[counted - 1], {
+          type: "triangle",
+          volume: 0.25,
+        });
+      }
+
+      // ===================== RÉPONDRE =====================
+      function chooseNumber(btn) {
+        if (lockBoard || btn.classList.contains("tried")) return;
+        const value = Number(btn.dataset.value);
+
+        if (value !== answer) {
+          levelErrors++;
+          GameKit.audio.error();
+          replay(btn, "wrong");
+          btn.classList.add("tried");
+          return;
+        }
+
+        // Le bon nombre : l'étoile, et tous les animaux sautent de joie
+        lockBoard = true;
+        btn.classList.add("correct");
+        GameKit.star("Bien compté");
+        GameKit.audio.success();
+        [...meadow.querySelectorAll(".thing")].forEach((el, index) => {
+          el.style.setProperty("--delay", index * 0.07 + "s");
+          el.classList.add("cheer");
+        });
+
+        setTimeout(() => {
+          questionIndex++;
+          if (questionIndex < QUESTIONS_PER_LEVEL) {
+            showQuestion();
+          } else {
+            onLevelComplete();
+          }
+        }, 1300);
+      }
+
+      // ===================== FIN DU NIVEAU =====================
+      function onLevelComplete() {
+        GameKit.levelEnd({
+          message:
+            GameKit.level === LEVELS.length
+              ? "Tu sais compter jusqu'à 10 !"
+              : undefined,
+          rating: levelErrors === 0 ? 3 : levelErrors <= 2 ? 2 : 1,
+          confetti: {
+            colors: ["#43a047", "#ffd23f", "#ff5252", "#448aff", "#ff8fab"],
+          },
+        });
+      }
+
+      GameKit.game({
+        levels: LEVELS.length,
+        reset() {
+          lastAnswer = 0;
+          emojiBag = [];
+        },
+        load: loadLevel,
+      });
+    </script>
+  </body>
+</html>

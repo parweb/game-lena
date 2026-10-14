@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La Boîte à Formes</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --bg-top: #bfe6ff;
+        --bg-bottom: #e7f6ff;
+        --floor: #e8b77c;
+        --ink: #4a2a12;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-border: #ffffff;
+        --accent: #e53935;
+
+        /* Taille d'une forme et d'un trou */
+        --s: clamp(72px, min(12vw, 17vh), 140px);
+        --h: calc(var(--s) * 1.16);
+
+        /* Thème du gabarit */
+        --kit-page-bg:
+          radial-gradient(
+            circle at 12% 18%,
+            rgba(255, 255, 255, 0.9) 0 4%,
+            transparent 4.5%
+          ),
+          linear-gradient(
+            180deg,
+            var(--bg-top) 0%,
+            var(--bg-bottom) 58%,
+            #d9a466 58%,
+            var(--floor) 100%
+          );
+        --kit-help-bg: linear-gradient(180deg, #bfe6ff, #fff3e0);
+        --kit-play-bg: linear-gradient(135deg, #ef5350, #ff8a65);
+        --kit-next-bg: linear-gradient(135deg, #43a047, #7cb342);
+        --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-hud-border: 3px solid rgba(255, 255, 255, 0.95);
+        --kit-rules-bg: rgba(229, 57, 53, 0.08);
+        --kit-accent: var(--accent);
+      }
+
+      /* ===================== AIDE ===================== */
+
+      .help-panel {
+        color: var(--ink);
+      }
+
+      .help-demo {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        margin: 6px 0 4px;
+      }
+
+      .help-demo svg {
+        width: 54px;
+        height: 54px;
+      }
+
+      /* ===================== BARRE DE SCORE ===================== */
+
+      .hud-level {
+        background: linear-gradient(135deg, #ef5350, #ff8a65);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== DÉCOR ===================== */
+
+      /* Planches du parquet et fenêtre */
+      body::before {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 58%;
+        bottom: 0;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 calc(16vw - 3px),
+          rgba(120, 70, 30, 0.18) calc(16vw - 3px) 16vw
+        );
+        pointer-events: none;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        right: 6vw;
+        top: 12vh;
+        width: 16vw;
+        height: 22vh;
+        border: 8px solid #fff;
+        border-radius: 14px;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 47%,
+            #fff 47% 53%,
+            transparent 53%
+          ),
+          linear-gradient(
+            180deg,
+            transparent 47%,
+            #fff 47% 53%,
+            transparent 53%
+          ),
+          linear-gradient(180deg, #81d4fa, #e1f5fe);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        opacity: 0.8;
+        pointer-events: none;
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+
+      #gameArea {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(14px, 4vh, 40px);
+        width: 100%;
+        height: 100%;
+        padding: clamp(62px, 10vh, 80px) 12px 16px;
+      }
+
+      /* La boîte : un couvercle en bois sur un cube rouge */
+      #box {
+        display: grid;
+        grid-template-columns: repeat(var(--cols, 3), var(--h));
+        gap: clamp(14px, 3vw, 34px);
+        padding: clamp(18px, 3.5vh, 34px) clamp(22px, 4vw, 46px);
+        border-radius: 28px;
+        background:
+          repeating-linear-gradient(
+            172deg,
+            rgba(160, 100, 40, 0.08) 0 6px,
+            transparent 6px 22px
+          ),
+          linear-gradient(180deg, #f7d29c, #e9b675);
+        border: 5px solid #f9e0b8;
+        box-shadow:
+          0 clamp(14px, 3vh, 26px) 0 #d32f2f,
+          0 clamp(14px, 3vh, 26px) 0 5px #b71c1c,
+          0 clamp(24px, 5vh, 42px) 30px rgba(80, 30, 0, 0.3);
+        margin-bottom: clamp(14px, 3vh, 26px);
+      }
+
+      @media (max-aspect-ratio: 1/1) {
+        #box {
+          grid-template-columns: repeat(var(--cols-portrait, 3), var(--h));
+        }
+      }
+
+      .hole {
+        position: relative;
+        width: var(--h);
+        height: var(--h);
+        cursor: pointer;
+        border-radius: 18px;
+        transition: background 0.2s ease;
+      }
+
+      .hole svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .hole .rim {
+        stroke-width: 6;
+        stroke-linejoin: round;
+      }
+
+      .hole .fill {
+        opacity: 0;
+        transform: scale(0.86);
+        transform-origin: 50% 50%;
+        transition: opacity 0.2s ease;
+      }
+
+      .hole.filled .fill {
+        opacity: 1;
+      }
+
+      /* Une forme prise ou choisie : les trous l'attendent */
+      .hole.target {
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      .hole.over {
+        background: rgba(255, 235, 59, 0.6);
+        box-shadow: 0 0 0 4px #fff59d;
+      }
+
+      .hole.filled {
+        cursor: default;
+        background: none;
+        box-shadow: none;
+      }
+
+      .hole.wrong {
+        animation: kit-shake 0.4s ease;
+        background: rgba(239, 83, 80, 0.35);
+      }
+
+      .hole.correct {
+        animation: kit-pop 0.5s ease;
+      }
+
+      /* Le tapis où attendent les formes */
+      #tray {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: clamp(12px, 3vw, 36px);
+        max-width: 96vw;
+        padding: clamp(12px, 2.5vh, 26px) clamp(18px, 4vw, 48px);
+        border-radius: 999px;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.25) 0 14px,
+            transparent 14px 28px
+          ),
+          linear-gradient(180deg, #7e57c2, #5e35b1);
+        border: 5px dashed rgba(255, 255, 255, 0.55);
+        box-shadow: 0 10px 0 rgba(60, 20, 120, 0.25);
+      }
+
+      .slot {
+        width: var(--s);
+        height: var(--s);
+      }
+
+      .piece {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+        transition: transform 0.28s ease;
+        z-index: 1;
+      }
+
+      .piece.dragging {
+        transition: none;
+        cursor: grabbing;
+        z-index: 40;
+      }
+
+      .piece.flying {
+        z-index: 40;
+      }
+
+      .piece.placed {
+        visibility: hidden;
+      }
+
+      .piece-body {
+        width: 100%;
+        height: 100%;
+        filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.22));
+        transition: filter 0.2s ease;
+      }
+
+      .piece.dragging .piece-body,
+      .piece.selected .piece-body {
+        filter: drop-shadow(0 14px 8px rgba(0, 0, 0, 0.3));
+      }
+
+      .piece.selected .piece-body {
+        animation: wiggle 0.9s ease-in-out infinite;
+      }
+
+      .piece svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .piece.wrong .piece-body {
+        animation: kit-shake 0.4s ease;
+      }
+
+      .piece.sinking .piece-body {
+        animation: sinkIn 0.45s ease-in forwards;
+      }
+
+      /* La forme choisie se balance doucement */
+      @keyframes wiggle {
+        0%,
+        100% {
+          transform: rotate(-6deg) scale(1.08);
+        }
+        50% {
+          transform: rotate(6deg) scale(1.08);
+        }
+      }
+
+      /* La forme tombe dans le trou */
+      @keyframes sinkIn {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        60% {
+          transform: scale(0.55);
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(0.15);
+          opacity: 0;
+        }
+      }
+
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+
+      @media (max-height: 500px) {
+        #gameArea {
+          gap: 10px;
+          padding-top: 56px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Les dégradés des formes et l'ombre intérieure des trous -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.55" />
+          <stop offset="0.45" stop-color="#fff" stop-opacity="0" />
+          <stop offset="1" stop-color="#000" stop-opacity="0.18" />
+        </linearGradient>
+        <linearGradient id="holeFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1e0f06" />
+          <stop offset="1" stop-color="#4a2a14" />
+        </linearGradient>
+        <filter id="inset" x="-20%" y="-20%" width="140%" height="140%">
+          <feComponentTransfer in="SourceAlpha" result="inverse">
+            <feFuncA type="table" tableValues="1 0" />
+          </feComponentTransfer>
+          <feGaussianBlur in="inverse" stdDeviation="4" />
+          <feOffset dy="7" result="offset" />
+          <feFlood flood-color="#000" flood-opacity="0.85" />
+          <feComposite operator="in" in2="offset" />
+          <feComposite operator="in" in2="SourceAlpha" result="shadow" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="shadow" />
+          </feMerge>
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>La Boîte à Formes</h1>
+        <p class="subtitle">Chaque forme a son trou !</p>
+        <div class="help-demo" id="helpDemo"></div>
+        <div class="rules">
+          <p>✋ Prends une forme</p>
+          <p>🕳️ Pose-la sur le trou qui a la même forme</p>
+          <p>👆 Ou touche la forme, puis le trou</p>
+          <p>⭐ Range toutes les formes !</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span id="leftCount">0</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu : la boîte et ses trous, le tapis et ses formes -->
+    <div id="gameArea">
+      <div id="box"></div>
+      <div id="tray"></div>
+    </div>
+
+    <div id="hand">👆</div>
+
+    <script>
+      // ===================== LES FORMES =====================
+
+      // Un polygone régulier (ou une étoile, avec un rayon intérieur), centré
+      function polygon(sides, radius, inner, turn) {
+        const points = [];
+        const total = inner ? sides * 2 : sides;
+        for (let i = 0; i < total; i++) {
+          const r = inner && i % 2 === 1 ? inner : radius;
+          const angle = turn + (i * 2 * Math.PI) / total;
+          points.push(
+            (50 + r * Math.cos(angle)).toFixed(1) +
+              " " +
+              (50 + r * Math.sin(angle)).toFixed(1),
+          );
+        }
+        return "M" + points.join("L") + "Z";
+      }
+
+      // Chemins dans un carré de 100 × 100 ; chaque forme a sa couleur
+      const SHAPES = {
+        cercle: {
+          path: "M6 50a44 44 0 1 0 88 0a44 44 0 1 0 -88 0Z",
+          color: "#ef5350",
+        },
+        carre: { path: "M10 10H90V90H10Z", color: "#42a5f5" },
+        triangle: { path: "M50 6L95 88H5Z", color: "#ffca28" },
+        etoile: { path: polygon(5, 48, 21, -Math.PI / 2), color: "#ff9800" },
+        coeur: {
+          path: "M50 90C22 70 5 52 6 32C7 16 20 7 33 8C42 9 47 15 50 21C53 15 58 9 67 8C80 7 93 16 94 32C95 52 78 70 50 90Z",
+          color: "#ec407a",
+        },
+        losange: { path: "M50 2L86 50L50 98L14 50Z", color: "#66bb6a" },
+        hexagone: { path: polygon(6, 46, 0, 0), color: "#ab47bc" },
+        lune: { path: "M4 74A46 46 0 0 1 96 74Z", color: "#26c6da" },
+        croix: {
+          path: "M35 6H65V35H94V65H65V94H35V65H6V35H35Z",
+          color: "#5c6bc0",
+        },
+      };
+
+      // Ce que montre chaque niveau : les formes, l'aide d'un bord coloré,
+      // des couleurs mélangées et des formes un peu tournées
+      const LEVELS = [
+        { count: 3, pool: ["cercle", "carre", "triangle"], hint: true },
+        {
+          count: 4,
+          pool: ["cercle", "carre", "triangle", "etoile", "coeur"],
+          hint: true,
+        },
+        {
+          count: 5,
+          pool: ["cercle", "carre", "triangle", "etoile", "coeur", "losange"],
+          hint: false,
+        },
+        {
+          count: 6,
+          pool: Object.keys(SHAPES),
+          hint: false,
+          mixColors: true,
+        },
+        {
+          count: 6,
+          pool: Object.keys(SHAPES),
+          hint: false,
+          mixColors: true,
+          tilt: 18,
+        },
+      ];
+
+      // ===================== ÉTAT DU JEU =====================
+      let placedCount = 0;
+      let totalCount = 0;
+      let busy = false; // une forme tombe ou revient
+      let selected = null; // la forme touchée, en attente d'un trou
+      let drag = null; // la forme qu'on glisse
+
+      const box = document.getElementById("box");
+      const tray = document.getElementById("tray");
+      const hand = document.getElementById("hand");
+      const leftCount = document.getElementById("leftCount");
+
+      function shapeSvg(name, color, cls) {
+        const d = SHAPES[name].path;
+        if (cls === "hole") {
+          return (
+            '<svg viewBox="0 0 100 100">' +
+            '<path class="rim" d="' +
+            d +
+            '" fill="url(#holeFill)" filter="url(#inset)" stroke="' +
+            color +
+            '"/>' +
+            '<path class="fill" d="' +
+            d +
+            '" fill="' +
+            SHAPES[name].color +
+            '"/></svg>'
+          );
+        }
+        return (
+          '<svg viewBox="0 0 100 100">' +
+          '<path d="' +
+          d +
+          '" fill="' +
+          color +
+          '" stroke="rgba(0,0,0,0.22)" stroke-width="4" stroke-linejoin="round"/>' +
+          '<path d="' +
+          d +
+          '" fill="url(#shine)"/></svg>'
+        );
+      }
+
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function loadLevel(number) {
+        const setup = LEVELS[number - 1];
+        placedCount = 0;
+        totalCount = setup.count;
+        busy = false;
+        selected = null;
+        drag = null;
+        hideHand();
+
+        const names = GameKit.shuffle(setup.pool).slice(0, setup.count);
+        // Aux derniers niveaux, les couleurs ne disent plus rien de la forme
+        const palette = GameKit.shuffle(names.map((n) => SHAPES[n].color));
+
+        box.innerHTML = "";
+        box.style.setProperty("--cols", names.length);
+        box.style.setProperty(
+          "--cols-portrait",
+          names.length >= 5 ? Math.ceil(names.length / 2) : names.length,
+        );
+        for (const name of GameKit.shuffle(names)) {
+          const hole = document.createElement("div");
+          hole.className = "hole";
+          hole.dataset.shape = name;
+          hole.innerHTML = shapeSvg(
+            name,
+            setup.hint ? SHAPES[name].color : "#b07a3e",
+            "hole",
+          );
+          hole.addEventListener("click", () => onHoleTap(hole));
+          box.appendChild(hole);
+        }
+
+        tray.innerHTML = "";
+        names.forEach((name, i) => {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          const piece = document.createElement("div");
+          piece.className = "piece";
+          piece.dataset.shape = name;
+          const color = setup.mixColors ? palette[i] : SHAPES[name].color;
+          const body = document.createElement("div");
+          body.className = "piece-body";
+          body.innerHTML = shapeSvg(name, color, "piece");
+          // Le cercle tournerait pour rien, le carré et le losange se confondraient
+          if (setup.tilt && !["cercle", "carre", "losange"].includes(name)) {
+            const angle = (Math.random() < 0.5 ? -1 : 1) * setup.tilt;
+            body.querySelector("svg").style.transform = `rotate(${angle}deg)`;
+          }
+          piece.appendChild(body);
+          piece.addEventListener("pointerdown", (e) => onPieceDown(e, piece));
+          slot.appendChild(piece);
+          tray.appendChild(slot);
+        });
+
+        updateCount();
+        // Au premier niveau, une main montre le geste
+        if (number === 1) setTimeout(showHand, 700);
+      }
+
+      function updateCount() {
+        leftCount.textContent = totalCount - placedCount;
+      }
+
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      function showHand() {
+        if (placedCount > 0 || drag || selected) return;
+        const piece = tray.querySelector(".piece:not(.placed)");
+        if (!piece) return;
+        const hole = box.querySelector(
+          '.hole[data-shape="' + piece.dataset.shape + '"]',
+        );
+        const from = center(piece);
+        const to = center(hole);
+        // Le bout du doigt (en haut de l'emoji) sur la forme
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", from.x - offset + "px");
+        hand.style.setProperty("--y0", from.y - 10 + "px");
+        hand.style.setProperty("--x1", to.x - offset + "px");
+        hand.style.setProperty("--y1", to.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
+
+      // ===================== GLISSER OU TOUCHER =====================
+      function markTargets(on) {
+        for (const hole of box.querySelectorAll(".hole:not(.filled)")) {
+          hole.classList.toggle("target", on);
+          if (!on) hole.classList.remove("over");
+        }
+      }
+
+      function onPieceDown(e, piece) {
+        if (busy || drag || piece.classList.contains("placed")) return;
+        e.preventDefault();
+        hideHand();
+        drag = {
+          piece,
+          id: e.pointerId,
+          x0: e.clientX,
+          y0: e.clientY,
+          moved: false,
+        };
+        piece.setPointerCapture?.(e.pointerId);
+      }
+
+      // Le trou sous le doigt, avec un peu de marge
+      function holeAt(x, y) {
+        let best = null;
+        let bestDistance = Infinity;
+        for (const hole of box.querySelectorAll(".hole:not(.filled)")) {
+          const rect = hole.getBoundingClientRect();
+          const margin = rect.width * 0.25;
+          if (
+            x < rect.left - margin ||
+            x > rect.right + margin ||
+            y < rect.top - margin ||
+            y > rect.bottom + margin
+          ) {
+            continue;
+          }
+          const c = center(hole);
+          const distance = Math.hypot(c.x - x, c.y - y);
+          if (distance < bestDistance) {
+            best = hole;
+            bestDistance = distance;
+          }
+        }
+        return best;
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x0;
+        const dy = e.clientY - drag.y0;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 12) return;
+          drag.moved = true;
+          select(null);
+          drag.piece.classList.add("dragging");
+          markTargets(true);
+          GameKit.audio.tone(520, { duration: 0.08, volume: 0.12 });
+        }
+        drag.piece.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+        const over = holeAt(e.clientX, e.clientY);
+        for (const hole of box.querySelectorAll(".hole")) {
+          hole.classList.toggle("over", hole === over);
+        }
+      });
+
+      function endDrag(e, cancelled) {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { piece, moved } = drag;
+        drag = null;
+        piece.classList.remove("dragging");
+        if (!moved) {
+          // Un simple toucher : la forme est choisie, on attend le trou
+          if (!cancelled) select(selected === piece ? null : piece);
+          return;
+        }
+        markTargets(false);
+        const hole = cancelled ? null : holeAt(e.clientX, e.clientY);
+        if (hole) placePiece(piece, hole);
+        else piece.style.transform = "";
+      }
+
+      window.addEventListener("pointerup", (e) => endDrag(e, false));
+      window.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+      function select(piece) {
+        if (selected) selected.classList.remove("selected");
+        selected = piece;
+        if (piece) {
+          piece.classList.add("selected");
+          GameKit.audio.tone(600, { duration: 0.1, volume: 0.12 });
+        }
+        markTargets(Boolean(piece));
+      }
+
+      function onHoleTap(hole) {
+        if (busy || !selected || hole.classList.contains("filled")) return;
+        const piece = selected;
+        select(null);
+        placePiece(piece, hole);
+      }
+
+      // ===================== LA FORME ARRIVE SUR UN TROU =====================
+      function placePiece(piece, hole) {
+        if (busy || piece.classList.contains("placed")) return;
+        hideHand();
+        busy = true;
+        const from = center(piece.parentElement);
+        const to = center(hole);
+        const move = `translate(${to.x - from.x}px, ${to.y - from.y}px)`;
+
+        if (piece.dataset.shape === hole.dataset.shape) {
+          // La bonne forme : elle glisse au-dessus du trou et tombe dedans
+          placedCount++;
+          updateCount();
+          GameKit.star("Forme rangée");
+          piece.classList.add("flying");
+          piece.style.transform = move;
+          setTimeout(() => {
+            piece.classList.add("sinking");
+            GameKit.audio.tone([700, 220], { duration: 0.22, volume: 0.25 });
+          }, 260);
+          setTimeout(() => {
+            piece.classList.add("placed");
+            hole.classList.add("filled", "correct");
+            GameKit.audio.notes([660, 880], { step: 0.08, duration: 0.15 });
+          }, 680);
+          setTimeout(() => {
+            hole.classList.remove("correct");
+            busy = false;
+            if (placedCount === totalCount) onLevelComplete();
+          }, 1150);
+        } else {
+          // Pas ce trou-là : la forme tremble et retourne sur le tapis
+          GameKit.audio.error();
+          piece.classList.add("flying");
+          piece.style.transform = move;
+          setTimeout(() => {
+            piece.classList.add("wrong");
+            hole.classList.add("wrong");
+          }, 260);
+          setTimeout(() => {
+            piece.style.transform = "";
+            hole.classList.remove("wrong");
+          }, 680);
+          setTimeout(() => {
+            piece.classList.remove("wrong", "flying");
+            busy = false;
+          }, 980);
+        }
+      }
+
+      // ===================== NIVEAU TERMINÉ =====================
+      function onLevelComplete() {
+        GameKit.levelEnd({
+          message:
+            GameKit.level === LEVELS.length
+              ? "Toutes les formes sont rangées !"
+              : undefined,
+          rating: 3,
+          stats: [[totalCount, "Formes rangées"]],
+          confetti: {
+            colors: [
+              "#ef5350",
+              "#42a5f5",
+              "#ffca28",
+              "#66bb6a",
+              "#ab47bc",
+              "#ff9800",
+            ],
+          },
+        });
+      }
+
+      // Les formes de l'aide
+      document.getElementById("helpDemo").innerHTML = [
+        "cercle",
+        "carre",
+        "triangle",
+        "etoile",
+        "coeur",
+      ]
+        .map((name) => shapeSvg(name, SHAPES[name].color, "piece"))
+        .join("");
+
+      // Le kit tient la partie : il lance chaque niveau et relance tout quand on rejoue
+      GameKit.game({ levels: LEVELS.length, load: loadLevel });
+    </script>
+  </body>
+</html>

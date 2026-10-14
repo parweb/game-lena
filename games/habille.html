@@ -1,0 +1,1218 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quel Temps Fait-il ? - Habille l'ourson</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --ink: #2b3a67;
+        --panel: rgba(255, 255, 255, 0.95);
+        --panel-border: #ffffff;
+        --fur: #c68642;
+        --fur-dark: #9c6430;
+        --fur-light: #f1d2a6;
+        --good: #43a047;
+        --bad: #e53935;
+
+        /* Thème du gabarit */
+        --kit-page-bg: linear-gradient(180deg, #fdf3e1 0%, #f6dfc0 100%);
+        --kit-help-bg: linear-gradient(160deg, #bfe6ff, #fff3c4);
+        --kit-play-bg: linear-gradient(135deg, #ff9800, #ffc107);
+        --kit-accent: #ff9800;
+        --kit-rules-bg: rgba(33, 150, 243, 0.08);
+        --kit-title-shadow: 2px 2px 0 rgba(255, 152, 0, 0.25);
+        --kit-hud-bg: rgba(255, 255, 255, 0.85);
+        --kit-hud-border: 3px solid #ffc107;
+      }
+
+      /* ===================== HUD ===================== */
+
+      .hud-level {
+        background: linear-gradient(135deg, #ff9800, #ffc107);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== MISE EN PAGE ===================== */
+
+      #room {
+        width: 100%;
+        height: 100%;
+        padding: 66px clamp(8px, 2vw, 24px) clamp(8px, 1.6vh, 16px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(8px, 1.6vh, 16px);
+      }
+
+      /* ===================== LA SCÈNE ET SA MÉTÉO ===================== */
+
+      #stage {
+        --bear: min(3.2vh, 2.4vw);
+        position: relative;
+        flex: 1;
+        width: min(100%, 1100px);
+        min-height: 0;
+        border-radius: 32px;
+        border: 8px solid #ffffff;
+        box-shadow:
+          0 0 0 4px #e0b98a,
+          0 14px 30px rgba(90, 50, 10, 0.25);
+        overflow: hidden;
+        isolation: isolate;
+        background: linear-gradient(180deg, #5ec2ff, #c4ecff);
+        transition: background 0.6s;
+      }
+
+      #stage.w-pluie {
+        background: linear-gradient(180deg, #7d8fa3, #c3d0dc);
+      }
+      #stage.w-neige {
+        background: linear-gradient(180deg, #a9c3e3, #eef4fb);
+      }
+      #stage.w-vent {
+        background: linear-gradient(180deg, #7fc8f8, #dff3ff);
+      }
+      #stage.w-plage {
+        background: linear-gradient(180deg, #34b4ff, #bdf0ff);
+      }
+      #stage.w-orage {
+        background: linear-gradient(180deg, #2f3a55, #66708a);
+      }
+
+      /* Les décors de chaque météo : cachés, sauf ceux du temps qu'il fait */
+      .sun,
+      .clouds,
+      .rain,
+      .snow,
+      .leaves,
+      .sea,
+      .bolt {
+        display: none;
+      }
+
+      .w-soleil .sun,
+      .w-plage .sun,
+      .w-vent .clouds,
+      .w-pluie .clouds,
+      .w-orage .clouds,
+      .w-neige .clouds,
+      .w-pluie .rain,
+      .w-orage .rain,
+      .w-neige .snow,
+      .w-vent .leaves,
+      .w-plage .sea,
+      .w-orage .bolt {
+        display: block;
+      }
+
+      /* Le soleil, qui tourne et rayonne */
+      .sun {
+        position: absolute;
+        top: 8%;
+        right: 7%;
+        width: clamp(70px, 16vh, 140px);
+        height: clamp(70px, 16vh, 140px);
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, #fff8c4, #ffd600 60%);
+        box-shadow: 0 0 40px 10px rgba(255, 214, 0, 0.6);
+        animation: sunGlow 2.4s ease-in-out infinite;
+      }
+
+      .sun::before {
+        content: "";
+        position: absolute;
+        inset: -45%;
+        z-index: -1;
+        border-radius: 50%;
+        background: repeating-conic-gradient(
+          rgba(255, 224, 70, 0.95) 0 12deg,
+          transparent 12deg 30deg
+        );
+        -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+        mask: radial-gradient(circle, #000 30%, transparent 70%);
+        animation: spin 10s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes sunGlow {
+        50% {
+          box-shadow: 0 0 60px 22px rgba(255, 214, 0, 0.7);
+        }
+      }
+
+      /* Les nuages, qui dérivent */
+      .cloud {
+        position: absolute;
+        width: clamp(110px, 20vw, 230px);
+        height: clamp(40px, 7vw, 80px);
+        border-radius: 100px;
+        background: #ffffff;
+        animation: drift 7s ease-in-out infinite alternate;
+      }
+
+      .cloud::before,
+      .cloud::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: inherit;
+      }
+
+      .cloud::before {
+        width: 50%;
+        height: 140%;
+        left: 12%;
+        bottom: 30%;
+      }
+
+      .cloud::after {
+        width: 40%;
+        height: 110%;
+        right: 12%;
+        bottom: 35%;
+      }
+
+      .cloud:nth-child(1) {
+        top: 14%;
+        left: 8%;
+      }
+      .cloud:nth-child(2) {
+        top: 8%;
+        left: 58%;
+        animation-duration: 9s;
+        animation-delay: -3s;
+      }
+      .cloud:nth-child(3) {
+        top: 26%;
+        left: 78%;
+        transform: scale(0.7);
+        animation-duration: 8s;
+      }
+
+      .w-pluie .cloud {
+        background: #dfe6ee;
+      }
+      .w-orage .cloud {
+        background: #4a5470;
+      }
+      .w-neige .cloud {
+        background: #f4f8fd;
+      }
+      .w-vent .cloud {
+        animation-duration: 2.5s;
+      }
+
+      @keyframes drift {
+        from {
+          translate: -20px 0;
+        }
+        to {
+          translate: 30px 0;
+        }
+      }
+
+      /* La pluie : des traits qui tombent, en deux couches */
+      .rain,
+      .rain::before {
+        position: absolute;
+        inset: -60px -15% 0;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 26px,
+          rgba(225, 240, 255, 0.85) 26px 29px
+        );
+        -webkit-mask: repeating-linear-gradient(
+          180deg,
+          #000 0 18px,
+          transparent 18px 52px
+        );
+        mask: repeating-linear-gradient(
+          180deg,
+          #000 0 18px,
+          transparent 18px 52px
+        );
+        animation: rainFall 0.45s linear infinite;
+      }
+
+      .rain::before {
+        content: "";
+        inset: -30px 0 0 13px;
+        animation: none;
+      }
+
+      @keyframes rainFall {
+        from {
+          transform: skewX(-12deg) translateY(0);
+        }
+        to {
+          transform: skewX(-12deg) translateY(52px);
+        }
+      }
+
+      /* La neige : des flocons qui tombent doucement */
+      .snow {
+        position: absolute;
+        inset: 0;
+        background-image:
+          radial-gradient(circle, #fff 0 4px, transparent 5px),
+          radial-gradient(circle, #fff 0 3px, transparent 4px),
+          radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.8) 0 2px,
+            transparent 3px
+          );
+        background-size:
+          70px 70px,
+          47px 53px,
+          31px 37px;
+        background-position:
+          0 0,
+          20px 15px,
+          9px 4px;
+        animation: snowFall 3s linear infinite;
+      }
+
+      @keyframes snowFall {
+        to {
+          background-position:
+            0 70px,
+            20px 68px,
+            9px 78px;
+        }
+      }
+
+      /* Le vent : des feuilles qui traversent la scène */
+      .leaf {
+        position: absolute;
+        left: -10%;
+        font-size: clamp(28px, 5vh, 46px);
+        animation: leafFly 3.2s linear infinite;
+      }
+
+      .leaf:nth-child(1) {
+        top: 18%;
+      }
+      .leaf:nth-child(2) {
+        top: 42%;
+        animation-delay: -1.1s;
+      }
+      .leaf:nth-child(3) {
+        top: 28%;
+        animation-delay: -2.2s;
+        animation-duration: 2.6s;
+      }
+      .leaf:nth-child(4) {
+        top: 58%;
+        animation-delay: -0.5s;
+        animation-duration: 3.8s;
+      }
+
+      @keyframes leafFly {
+        0% {
+          left: -10%;
+          transform: translateY(0) rotate(0);
+        }
+        50% {
+          transform: translateY(-40px) rotate(220deg);
+        }
+        100% {
+          left: 110%;
+          transform: translateY(10px) rotate(480deg);
+        }
+      }
+
+      /* La mer, et ses vagues qui roulent */
+      .sea {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 18%;
+        height: 18%;
+        background: linear-gradient(180deg, #1e88e5, #4fc3f7);
+      }
+
+      .sea::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -14px;
+        height: 28px;
+        background: radial-gradient(
+            circle at 20px 28px,
+            #1e88e5 0 18px,
+            transparent 19px
+          )
+          0 0 / 40px 28px repeat-x;
+        animation: waves 1.6s linear infinite;
+      }
+
+      @keyframes waves {
+        to {
+          background-position: 40px 0;
+        }
+      }
+
+      /* L'orage : un éclair, et le ciel qui s'illumine */
+      .bolt {
+        position: absolute;
+        top: 22%;
+        left: 64%;
+        font-size: clamp(50px, 11vh, 100px);
+        animation: lightning 3s steps(1) infinite;
+      }
+
+      @keyframes lightning {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        14% {
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        30% {
+          opacity: 0;
+        }
+      }
+
+      .w-orage .sky-flash {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        animation: skyFlash 3s steps(1) infinite;
+      }
+
+      @keyframes skyFlash {
+        8%,
+        20% {
+          opacity: 0.35;
+        }
+        0%,
+        14%,
+        30%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* Le sol : herbe, neige ou sable */
+      .ground {
+        position: absolute;
+        left: -5%;
+        right: -5%;
+        bottom: 0;
+        height: 22%;
+        border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+        background: linear-gradient(180deg, #7ccf5c, #4caf50);
+      }
+
+      .w-pluie .ground,
+      .w-orage .ground {
+        background: linear-gradient(180deg, #6aa457, #3f7d3a);
+      }
+      .w-neige .ground {
+        background: linear-gradient(180deg, #ffffff, #dbe7f5);
+      }
+      .w-plage .ground {
+        border-radius: 0;
+        height: 20%;
+        background: linear-gradient(180deg, #ffe39a, #f5c96a);
+      }
+
+      /* Le temps qu'il fait, en grand */
+      #weatherBadge {
+        position: absolute;
+        top: 4%;
+        left: 3%;
+        width: clamp(70px, 14vh, 120px);
+        height: clamp(70px, 14vh, 120px);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(42px, 9vh, 76px);
+        line-height: 1;
+        z-index: 3;
+      }
+
+      .w-vent #weatherBadge,
+      .w-neige #weatherBadge {
+        background: rgba(214, 236, 255, 0.95);
+      }
+
+      /* ===================== L'OURSON ===================== */
+      /* Dessiné en CSS, en em : il grandit avec la scène */
+
+      .bear {
+        position: absolute;
+        left: 58%;
+        bottom: 5%;
+        width: 12em;
+        height: 15em;
+        margin-left: -6em;
+        font-size: var(--bear);
+        z-index: 2;
+        transform-origin: 50% 100%;
+      }
+
+      .bear > div {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .bear .ear {
+        top: 0.5em;
+        width: 3.2em;
+        height: 3.2em;
+        background: radial-gradient(
+          circle,
+          var(--fur-light) 0 32%,
+          var(--fur) 34%
+        );
+      }
+      .bear .ear.l {
+        left: 1.2em;
+      }
+      .bear .ear.r {
+        right: 1.2em;
+      }
+
+      .bear .head {
+        left: 2em;
+        top: 1.3em;
+        width: 8em;
+        height: 7.4em;
+        background: radial-gradient(circle at 40% 35%, #d99a5b, var(--fur) 70%);
+        z-index: 2;
+      }
+
+      .bear .muzzle {
+        left: 4.2em;
+        top: 5.2em;
+        width: 3.6em;
+        height: 2.7em;
+        background: var(--fur-light);
+        z-index: 3;
+      }
+
+      .bear .nose {
+        left: 5.35em;
+        top: 5.4em;
+        width: 1.3em;
+        height: 0.9em;
+        background: #3b2314;
+        z-index: 4;
+      }
+
+      .bear .mouth {
+        left: 5.2em;
+        top: 5.9em;
+        width: 1.6em;
+        height: 1.1em;
+        border-radius: 0 0 50% 50%;
+        border-bottom: 0.22em solid #3b2314;
+        z-index: 4;
+      }
+
+      .bear .eye {
+        top: 3.9em;
+        width: 0.95em;
+        height: 1.05em;
+        background: radial-gradient(circle at 35% 30%, #fff 0 18%, #2a1a0e 22%);
+        z-index: 4;
+      }
+      .bear .eye.l {
+        left: 4em;
+      }
+      .bear .eye.r {
+        right: 4em;
+      }
+
+      .bear .cheek {
+        top: 5.4em;
+        width: 1.3em;
+        height: 0.8em;
+        background: rgba(255, 120, 120, 0.45);
+        z-index: 4;
+      }
+      .bear .cheek.l {
+        left: 2.9em;
+      }
+      .bear .cheek.r {
+        right: 2.9em;
+      }
+
+      .bear .body {
+        left: 2.3em;
+        top: 7.6em;
+        width: 7.4em;
+        height: 6.6em;
+        background: radial-gradient(circle at 45% 35%, #d99a5b, var(--fur) 70%);
+      }
+
+      .bear .belly {
+        left: 3.8em;
+        top: 9.1em;
+        width: 4.4em;
+        height: 4em;
+        background: var(--fur-light);
+      }
+
+      .bear .arm {
+        top: 8.6em;
+        width: 2.4em;
+        height: 4.2em;
+        background: var(--fur);
+      }
+      .bear .arm.l {
+        left: 1em;
+        transform: rotate(28deg);
+      }
+      .bear .arm.r {
+        right: 1em;
+        transform: rotate(-28deg);
+      }
+
+      .bear .foot {
+        top: 12.9em;
+        width: 3.2em;
+        height: 2.1em;
+        background: radial-gradient(
+          ellipse at 50% 60%,
+          var(--fur-light) 0 35%,
+          var(--fur-dark) 38%
+        );
+      }
+      .bear .foot.l {
+        left: 2.4em;
+      }
+      .bear .foot.r {
+        right: 2.4em;
+      }
+
+      /* Ce que l'ourson porte, posé sur lui */
+      .bear .worn {
+        position: absolute;
+        line-height: 1;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+      }
+
+      .bear .worn span {
+        display: block;
+        animation: kit-pop 0.5s ease;
+      }
+
+      /* L'ourson est prêt : il danse */
+      .bear.dance {
+        animation: bearDance 0.6s ease-in-out 3;
+      }
+
+      @keyframes bearDance {
+        0%,
+        100% {
+          transform: rotate(0) translateY(0);
+        }
+        25% {
+          transform: rotate(-8deg) translateY(-14%);
+        }
+        50% {
+          transform: rotate(0) translateY(0);
+        }
+        75% {
+          transform: rotate(8deg) translateY(-14%);
+        }
+      }
+
+      .pop {
+        animation: kit-pop 0.45s ease;
+      }
+
+      .bear.no {
+        animation: kit-shake 0.4s ease;
+      }
+
+      /* ===================== LES DEUX CASES ===================== */
+
+      #slots {
+        position: absolute;
+        left: 30%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 2.4vh, 22px);
+        z-index: 3;
+      }
+
+      .slot {
+        width: clamp(76px, 15vh, 128px);
+        height: clamp(76px, 15vh, 128px);
+        border-radius: 24px;
+        border: 5px dashed rgba(255, 255, 255, 0.95);
+        background: rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chewy", cursive;
+        font-size: clamp(40px, 8vh, 70px);
+        color: rgba(255, 255, 255, 0.95);
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        line-height: 1;
+      }
+
+      .slot.filled {
+        border: 5px solid var(--good);
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 0 20px rgba(67, 160, 71, 0.6);
+        text-shadow: none;
+        animation: kit-pop 0.5s ease;
+      }
+
+      /* Sur la neige, les cases vides se voient mieux en bleu */
+      .w-neige .slot:not(.filled) {
+        border-color: #6f8fc7;
+        color: #6f8fc7;
+        background: rgba(255, 255, 255, 0.6);
+        text-shadow: none;
+      }
+
+      /* Un objet glissé au-dessus de l'ourson : la zone s'éclaire */
+      #stage.dropping .slot:not(.filled) {
+        background: rgba(255, 255, 255, 0.7);
+        border-color: #ffc107;
+      }
+
+      /* ===================== LA PENDERIE ===================== */
+
+      #wardrobe {
+        flex: none;
+        width: min(100%, 1100px);
+        padding: clamp(8px, 1.4vh, 14px);
+        border-radius: 26px;
+        background:
+          linear-gradient(180deg, transparent 82%, rgba(0, 0, 0, 0.12) 82%),
+          linear-gradient(180deg, #c8884a, #a96a30);
+        box-shadow:
+          inset 0 4px 0 rgba(255, 255, 255, 0.25),
+          0 8px 18px rgba(90, 50, 10, 0.25);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: clamp(8px, 1.4vw, 16px);
+      }
+
+      .item {
+        width: clamp(74px, min(13vh, 11vw), 112px);
+        height: clamp(74px, min(13vh, 11vw), 112px);
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: radial-gradient(circle at 40% 35%, #ffffff, #fff1d6 75%);
+        box-shadow: 0 6px 0 #7d4a1c;
+        font-size: clamp(44px, min(8vh, 6.6vw), 70px);
+        line-height: 1;
+        cursor: grab;
+        touch-action: none;
+        transition:
+          transform 0.15s,
+          opacity 0.3s;
+      }
+
+      .item:hover {
+        transform: translateY(-4px);
+      }
+
+      /* Pris par le doigt : il reste en place, pâle */
+      .item.lifted {
+        opacity: 0.35;
+      }
+
+      /* Déjà sur l'ourson */
+      .item.used {
+        opacity: 0;
+        transform: scale(0.4);
+        pointer-events: none;
+      }
+
+      /* Pas adapté au temps qu'il fait */
+      .item.nope {
+        border-color: var(--bad);
+        background: radial-gradient(circle, #ffffff, #ffd6d6 75%);
+        animation: kit-shake 0.4s ease;
+      }
+
+      /* L'objet qui suit le doigt */
+      .ghost {
+        position: fixed;
+        z-index: 100;
+        pointer-events: none;
+        font-size: clamp(56px, 11vh, 90px);
+        line-height: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+        filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.3));
+      }
+
+      .note {
+        position: absolute;
+        bottom: 60%;
+        font-size: clamp(26px, 5vh, 42px);
+        z-index: 7;
+        pointer-events: none;
+        animation: noteUp 1.3s ease-out forwards;
+      }
+
+      @keyframes noteUp {
+        from {
+          opacity: 1;
+          transform: translateY(0) scale(0.6);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-110px) scale(1.2);
+        }
+      }
+
+      /* ===================== PORTRAIT (tablette debout) ===================== */
+
+      @media (max-aspect-ratio: 1/1) {
+        #stage {
+          --bear: min(2.7vh, 3.3vw);
+        }
+
+        .bear {
+          left: 62%;
+        }
+
+        #slots {
+          left: 22%;
+        }
+
+        .slot {
+          width: clamp(76px, 15vw, 128px);
+          height: clamp(76px, 15vw, 128px);
+          font-size: clamp(40px, 8vw, 70px);
+        }
+
+        .item {
+          width: clamp(74px, 15vw, 112px);
+          height: clamp(74px, 15vw, 112px);
+          font-size: clamp(44px, 9vw, 70px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Quel Temps Fait-il ?</h1>
+        <p class="subtitle">Habille l'ourson pour sortir !</p>
+        <div class="help-emojis">☀️🕶️ 🌧️☂️ ❄️🧣</div>
+        <div class="rules">
+          <p>👀 Regarde le temps qu'il fait</p>
+          <p>👆 Touche ou glisse un habit vers l'ourson</p>
+          <p>❓❓ Trouve 2 habits qui vont bien</p>
+          <p>🧸 Habillé, l'ourson danse !</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🧸</span>
+        <span id="roundValue">1 / 3</span>
+      </div>
+    </div>
+
+    <main id="room">
+      <section id="stage">
+        <div class="sun"></div>
+        <div class="clouds">
+          <div class="cloud"></div>
+          <div class="cloud"></div>
+          <div class="cloud"></div>
+        </div>
+        <div class="sea"></div>
+        <div class="ground"></div>
+        <div class="rain"></div>
+        <div class="snow"></div>
+        <div class="leaves">
+          <span class="leaf">🍃</span><span class="leaf">🍂</span
+          ><span class="leaf">🍃</span><span class="leaf">🍂</span>
+        </div>
+        <div class="sky-flash"></div>
+        <div class="bolt">⚡</div>
+        <div id="weatherBadge">☀️</div>
+        <div id="slots"></div>
+        <div class="bear" id="bear">
+          <div class="ear l"></div>
+          <div class="ear r"></div>
+          <div class="arm l"></div>
+          <div class="arm r"></div>
+          <div class="foot l"></div>
+          <div class="foot r"></div>
+          <div class="body"></div>
+          <div class="belly"></div>
+          <div class="head"></div>
+          <div class="muzzle"></div>
+          <div class="nose"></div>
+          <div class="mouth"></div>
+          <div class="eye l"></div>
+          <div class="eye r"></div>
+          <div class="cheek l"></div>
+          <div class="cheek r"></div>
+        </div>
+      </section>
+      <section id="wardrobe"></section>
+    </main>
+
+    <script>
+      // ===================== CONFIGURATION =====================
+      // Chaque temps : son emoji, ce qui va bien, ce qui ne va pas du tout
+      const WEATHERS = {
+        soleil: {
+          icon: "☀️",
+          good: ["🕶️", "🧢", "👒", "🩳", "🧴"],
+          bad: ["🧣", "🧤", "🎿", "🧥", "🛷"],
+        },
+        pluie: {
+          icon: "🌧️",
+          good: ["☂️", "🥾", "🧥"],
+          bad: ["🩱", "🕶️", "🧴", "🛷", "🎿"],
+        },
+        neige: {
+          icon: "❄️",
+          good: ["🧣", "🧤", "🧥", "🎿", "🛷"],
+          bad: ["🩱", "🩳", "👒", "🕶️", "🧴"],
+        },
+        vent: {
+          icon: "🌬️",
+          good: ["🪁", "🧥", "🧣"],
+          bad: ["🩱", "🧴", "🎿", "🛷", "👒"],
+        },
+        plage: {
+          icon: "🏖️",
+          good: ["🩱", "🧴", "👒", "🕶️", "🩳"],
+          bad: ["🧣", "🧤", "🎿", "🥾", "🛷"],
+        },
+        orage: {
+          icon: "⛈️",
+          good: ["☂️", "🧥", "🥾"],
+          bad: ["🩱", "🕶️", "🧴", "🪁", "🛷"],
+        },
+      };
+
+      // Où chaque objet se pose sur l'ourson (en em, dans sa boîte de 12 × 15) :
+      // une ou deux copies, et une taille
+      const SPOTS = {
+        head: { at: [[6, 1.4]], size: 5.2 },
+        eyes: { at: [[6, 4.4]], size: 4.6 },
+        neck: { at: [[6, 8.2]], size: 4.6 },
+        body: { at: [[6, 10.9]], size: 7 },
+        legs: { at: [[6, 13]], size: 4.6 },
+        feet: {
+          at: [
+            [4, 14.2],
+            [8, 14.2],
+          ],
+          size: 3,
+        },
+        hands: {
+          at: [
+            [1.2, 12.2],
+            [10.8, 12.2],
+          ],
+          size: 2.8,
+        },
+        hold: { at: [[11.6, 9.4]], size: 5 },
+        above: { at: [[10.6, 3]], size: 7 },
+        sky: { at: [[13.2, 0.6]], size: 5.4 },
+        front: { at: [[1.6, 13.4]], size: 5 },
+      };
+      const WEAR = {
+        "🕶️": ["eyes"],
+        "🧢": ["head", "hold"],
+        "👒": ["head", "hold"],
+        "🩳": ["legs"],
+        "🧴": ["hold", "front"],
+        "☂️": ["above"],
+        "🥾": ["feet"],
+        "🧥": ["body"],
+        "🧣": ["neck"],
+        "🧤": ["hands"],
+        "🎿": ["hold", "front"],
+        "🩱": ["body", "legs"],
+        "🪁": ["sky"],
+        "🛷": ["front", "hold"],
+      };
+
+      // weathers : les temps du niveau ; goodShown / badShown : objets proposés
+      const STAGES = [
+        { weathers: ["soleil", "pluie", "neige"], goodShown: 2, badShown: 2 },
+        { weathers: ["vent", "plage", "orage"], goodShown: 3, badShown: 2 },
+        { weathers: null, goodShown: 3, badShown: 5 },
+      ];
+      const ROUNDS_PER_LEVEL = 3;
+      const NEEDED = 2;
+
+      // ===================== ÉTAT DU JEU =====================
+      let plan = STAGES[0];
+      let roundWeathers = [];
+      let roundIndex = 0;
+      let weather = WEATHERS.soleil;
+      let filled = 0;
+      let usedSpots = [];
+      let busy = false; // l'ourson danse : on attend la manche suivante
+      let errorCount = 0;
+      let drag = null; // l'objet qu'on glisse
+      let skipClick = false; // un glisser qui finit ne compte pas comme un toucher
+
+      // ===================== ÉLÉMENTS =====================
+      const stageEl = document.getElementById("stage");
+      const bearEl = document.getElementById("bear");
+      const slotsEl = document.getElementById("slots");
+      const wardrobeEl = document.getElementById("wardrobe");
+      const badgeEl = document.getElementById("weatherBadge");
+      const roundValue = document.getElementById("roundValue");
+
+      // Rejouer une animation sur un élément
+      function replay(element, className) {
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+      }
+
+      // ===================== NIVEAU =====================
+      function loadLevel(number) {
+        plan = STAGES[number - 1];
+        roundWeathers = GameKit.shuffle(
+          plan.weathers || Object.keys(WEATHERS),
+        ).slice(0, ROUNDS_PER_LEVEL);
+        roundIndex = 0;
+        errorCount = 0;
+        startRound();
+      }
+
+      function startRound() {
+        busy = false;
+        filled = 0;
+        usedSpots = [];
+        const name = roundWeathers[roundIndex];
+        weather = WEATHERS[name];
+        stageEl.className = "w-" + name;
+        badgeEl.textContent = weather.icon;
+        replay(badgeEl, "pop");
+        roundValue.textContent = roundIndex + 1 + " / " + ROUNDS_PER_LEVEL;
+
+        // L'ourson se déshabille, les cases se vident
+        bearEl.classList.remove("dance");
+        bearEl.querySelectorAll(".worn").forEach((worn) => worn.remove());
+        slotsEl.innerHTML = "";
+        for (let i = 0; i < NEEDED; i++) {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          slot.textContent = "?";
+          slotsEl.appendChild(slot);
+        }
+
+        // La penderie : des objets qui vont bien, d'autres pas du tout
+        const choices = GameKit.shuffle([
+          ...GameKit.shuffle(weather.good).slice(0, plan.goodShown),
+          ...GameKit.shuffle(weather.bad).slice(0, plan.badShown),
+        ]);
+        wardrobeEl.innerHTML = "";
+        choices.forEach((emoji) => {
+          const item = document.createElement("button");
+          item.className = "item";
+          item.textContent = emoji;
+          item.dataset.emoji = emoji;
+          item.dataset.good = weather.good.includes(emoji) ? "1" : "0";
+          item.addEventListener("click", () => {
+            if (!skipClick) tryItem(item);
+          });
+          item.addEventListener("pointerdown", (event) => grab(event, item));
+          wardrobeEl.appendChild(item);
+        });
+      }
+
+      // ===================== ESSAYER UN OBJET =====================
+      function tryItem(item) {
+        if (busy || item.classList.contains("used")) return;
+        const emoji = item.dataset.emoji;
+
+        if (item.dataset.good !== "1") {
+          errorCount++;
+          GameKit.audio.error();
+          replay(item, "nope");
+          replay(bearEl, "no");
+          setTimeout(() => item.classList.remove("nope"), 700);
+          return;
+        }
+
+        item.classList.add("used");
+        setTimeout(() => (item.style.display = "none"), 300);
+        const slot = slotsEl.children[filled];
+        slot.textContent = emoji;
+        slot.classList.add("filled");
+        filled++;
+        wear(emoji);
+        GameKit.star("Bien habillé");
+        GameKit.audio.success();
+
+        if (filled === NEEDED) roundComplete();
+      }
+
+      // Poser l'objet sur l'ourson, à la première place libre qui lui va
+      function wear(emoji) {
+        const spotName =
+          WEAR[emoji].find((name) => !usedSpots.includes(name)) ||
+          WEAR[emoji][0];
+        usedSpots.push(spotName);
+        const spot = SPOTS[spotName];
+        spot.at.forEach(([x, y]) => {
+          const worn = document.createElement("div");
+          worn.className = "worn";
+          worn.style.left = x + "em";
+          worn.style.top = y + "em";
+
+          const inner = document.createElement("span");
+          inner.textContent = emoji;
+          // La taille sur l'emoji : left et top restent dans les em de l'ourson
+          inner.style.fontSize = spot.size + "em";
+          worn.appendChild(inner);
+          bearEl.appendChild(worn);
+        });
+      }
+
+      function roundComplete() {
+        busy = true;
+        setTimeout(() => {
+          replay(bearEl, "dance");
+          GameKit.audio.notes([523, 659, 784, 659, 784, 1047], {
+            step: 0.14,
+            duration: 0.22,
+            type: "triangle",
+          });
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => {
+              const note = document.createElement("span");
+              note.className = "note";
+              note.textContent = ["🎵", "🎶", "💖", "🎵"][i];
+              note.style.left = 45 + Math.random() * 30 + "%";
+              stageEl.appendChild(note);
+              setTimeout(() => note.remove(), 1400);
+            }, i * 220);
+          }
+        }, 450);
+
+        setTimeout(() => {
+          roundIndex++;
+          if (roundIndex >= ROUNDS_PER_LEVEL) levelComplete();
+          else startRound();
+        }, 2600);
+      }
+
+      function levelComplete() {
+        GameKit.levelEnd({
+          message:
+            GameKit.level === STAGES.length
+              ? "L'ourson est prêt pour tous les temps !"
+              : undefined,
+          rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
+          confetti: {
+            colors: ["#ff9800", "#ffc107", "#29b6f6", "#66bb6a", "#ffffff"],
+          },
+        });
+      }
+
+      // ===================== GLISSER =====================
+      // Un objet se glisse jusqu'à l'ourson ; le toucher suffit aussi
+      function grab(event, item) {
+        if (busy || item.classList.contains("used")) return;
+        drag = {
+          item,
+          x: event.clientX,
+          y: event.clientY,
+          ghost: null,
+        };
+      }
+
+      function overStage(event) {
+        const rect = stageEl.getBoundingClientRect();
+        return (
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom
+        );
+      }
+
+      window.addEventListener("pointermove", (event) => {
+        if (!drag) return;
+        if (!drag.ghost) {
+          // Un petit tremblement du doigt reste un toucher
+          if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 14)
+            return;
+          drag.ghost = document.createElement("div");
+          drag.ghost.className = "ghost";
+          drag.ghost.textContent = drag.item.dataset.emoji;
+          document.body.appendChild(drag.ghost);
+          drag.item.classList.add("lifted");
+        }
+        drag.ghost.style.left = event.clientX + "px";
+        drag.ghost.style.top = event.clientY + "px";
+        stageEl.classList.toggle("dropping", overStage(event));
+      });
+
+      function drop(event, cancelled) {
+        if (!drag) return;
+        const { item, ghost } = drag;
+        drag = null;
+        if (!ghost) return;
+        ghost.remove();
+        item.classList.remove("lifted");
+        stageEl.classList.remove("dropping");
+        skipClick = true;
+        setTimeout(() => (skipClick = false), 0);
+        if (!cancelled && overStage(event)) tryItem(item);
+      }
+
+      window.addEventListener("pointerup", (event) => drop(event, false));
+      window.addEventListener("pointercancel", (event) => drop(event, true));
+
+      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
+      // relance tout quand on rejoue
+      GameKit.game({ levels: STAGES.length, load: loadLevel });
+    </script>
+  </body>
+</html>

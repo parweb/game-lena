@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Raconte dans l'Ordre</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --bg-top: #ffe9c7;
+        --bg-bottom: #ffd0dc;
+        --ink: #4a2a1a;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-border: #ffffff;
+        --gold: #ffc400;
+        --good: #43c463;
+
+        /* Thème du gabarit */
+        --kit-page-bg:
+          radial-gradient(circle at 85% 8%, #fff8e1 0 10%, transparent 35%),
+          radial-gradient(circle at 10% 90%, #ffe0ec 0 15%, transparent 45%),
+          linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+        --kit-help-bg: linear-gradient(180deg, #ffe9c7, #ffd0dc);
+        --kit-play-bg: linear-gradient(135deg, #ff9800, #ff5c8a);
+        --kit-rules-bg: rgba(255, 152, 0, 0.12);
+        --kit-hud-bg: rgba(255, 255, 255, 0.82);
+        --kit-hud-border: 3px solid rgba(255, 152, 0, 0.35);
+        --kit-accent: #ff7a00;
+      }
+
+      /* ===================== AIDE ===================== */
+
+      .help-demo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 2.3rem;
+        margin: 4px 0 8px;
+      }
+
+      .help-demo i {
+        font-style: normal;
+        font-size: 1.4rem;
+        color: #ff7a00;
+      }
+
+      /* ===================== HUD ===================== */
+
+      .hud-level {
+        background: linear-gradient(135deg, #ff9800, #ff5c8a);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+
+      #gameArea {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+        width: 100%;
+        height: 100%;
+        padding: clamp(58px, 9vh, 70px) 12px 12px;
+        gap: clamp(10px, 2.5vh, 28px);
+        /* Taille d'une carte : plus grande quand l'histoire est courte */
+        --card: clamp(80px, min(24vw, 30vh), 220px);
+        --gap: clamp(4px, 1vw, 12px);
+      }
+
+      #gameArea.long {
+        --card: clamp(76px, min(19vw, 29vh), 200px);
+      }
+
+      /* La rangée des cases numérotées, comme une bande dessinée */
+      #strip {
+        display: flex;
+        align-items: center;
+        gap: var(--gap);
+        padding: clamp(18px, 3.5vh, 30px) clamp(10px, 2vw, 22px)
+          clamp(10px, 2vh, 18px);
+        background: var(--panel);
+        border: 4px solid var(--panel-border);
+        border-radius: 28px;
+        box-shadow: 0 10px 28px rgba(120, 60, 20, 0.18);
+      }
+
+      .arrow {
+        font-size: calc(var(--card) * 0.22);
+        font-weight: 700;
+        color: #ffb74d;
+        line-height: 1;
+      }
+
+      .slot {
+        position: relative;
+        width: var(--card);
+        height: var(--card);
+        border: 4px dashed #ffb74d;
+        border-radius: 22px;
+        background: #fff7ea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Les points de la case : ●, ●●, ●●● pour qui ne lit pas les chiffres */
+      .slot-dots {
+        font-size: calc(var(--card) * 0.16);
+        letter-spacing: 0.05em;
+        color: #ffcc80;
+        line-height: 1;
+      }
+
+      .slot-num {
+        position: absolute;
+        top: calc(var(--card) * -0.13);
+        left: 50%;
+        z-index: 3;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: calc(var(--card) * 0.26);
+        height: calc(var(--card) * 0.26);
+        padding: 0 0.3em;
+        font-family: "Chewy", cursive;
+        font-size: calc(var(--card) * 0.18);
+        color: white;
+        background: linear-gradient(135deg, #ff9800, #ff5c8a);
+        border: 3px solid white;
+        border-radius: 999px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      /* La prochaine case à remplir respire doucement */
+      .slot.next {
+        animation: slotGlow 1.6s ease-in-out infinite;
+      }
+
+      @keyframes slotGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 152, 0, 0);
+        }
+        50% {
+          box-shadow: 0 0 0 calc(var(--card) * 0.05) rgba(255, 152, 0, 0.35);
+        }
+      }
+
+      .slot.over {
+        background: #fff0c2;
+        border-color: var(--gold);
+        border-style: solid;
+      }
+
+      .slot.filled {
+        border: 4px solid var(--good);
+        background: #e8fbe9;
+        cursor: default;
+      }
+
+      .slot.filled .slot-dots {
+        display: none;
+      }
+
+      .slot.wrong {
+        animation: kit-shake 0.4s ease;
+      }
+
+      /* Le plateau des cartes à ranger */
+      #tray {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: calc(var(--gap) * 2);
+        padding: clamp(12px, 2.5vh, 22px) clamp(14px, 3vw, 30px);
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.07) 0 3%,
+            transparent 3% 7%
+          ),
+          linear-gradient(180deg, #c98a52, #a8693a);
+        border-radius: 28px;
+        border-bottom: 8px solid #7d4a24;
+        box-shadow: 0 10px 24px rgba(90, 45, 10, 0.3);
+      }
+
+      .spot {
+        width: var(--card);
+        height: var(--card);
+        border-radius: 22px;
+        background: rgba(0, 0, 0, 0.12);
+      }
+
+      /* ===================== LES CARTES ===================== */
+
+      .card {
+        position: relative;
+        width: var(--card);
+        height: var(--card);
+        border-radius: 20px;
+        border: 4px solid white;
+        background: var(--card-bg, #fffdf6);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+        cursor: grab;
+        touch-action: none;
+        transition: transform 0.25s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .card.dragging {
+        transition: none;
+        z-index: 100;
+        cursor: grabbing;
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .card.selected {
+        border-color: var(--gold);
+        box-shadow:
+          0 0 0 4px rgba(255, 196, 0, 0.6),
+          0 12px 24px rgba(0, 0, 0, 0.3);
+        transform: translateY(-8%) scale(1.04);
+      }
+
+      .card.wrong {
+        animation: kit-shake 0.4s ease;
+      }
+
+      .card.placed {
+        position: absolute;
+        inset: -4px;
+        width: auto;
+        height: auto;
+        cursor: default;
+        border-color: var(--good);
+        animation: kit-pop 0.5s ease;
+      }
+
+      /* L'histoire se raconte : chaque image saute à son tour */
+      .card.placed.tell {
+        animation: storyJump 0.5s ease;
+      }
+
+      @keyframes storyJump {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        40% {
+          transform: translateY(-14%) scale(1.08);
+        }
+        70% {
+          transform: translateY(0) scale(0.97);
+        }
+      }
+
+      /* Les fonds des cartes */
+      .bg-soil {
+        --card-bg: linear-gradient(180deg, #e3f6ff 0 72%, #8d6e63 72%);
+      }
+      /* Dans la terre, la plante pousse depuis le sol */
+      .bg-soil .pic {
+        align-items: flex-end;
+        padding-bottom: 25%;
+      }
+      .bg-soil .main {
+        transform-origin: 50% 100%;
+      }
+      .bg-soil .fx-small {
+        transform: scale(0.45);
+      }
+      .bg-soil .fx-mid {
+        transform: scale(0.75);
+      }
+      .bg-soil .fx-grow {
+        transform: scale(0.98);
+      }
+      .bg-sky {
+        --card-bg: linear-gradient(180deg, #bbdefb, #e3f2fd);
+      }
+      .bg-pink {
+        --card-bg: linear-gradient(180deg, #fce4ec, #f8bbd0);
+      }
+      .bg-green {
+        --card-bg: linear-gradient(180deg, #f1f8e9, #c5e1a5);
+      }
+      .bg-cream {
+        --card-bg: linear-gradient(180deg, #fff8e1, #ffe0b2);
+      }
+      .bg-straw {
+        --card-bg:
+          repeating-linear-gradient(160deg, #ffd54f 0 4%, #ffca28 4% 8%) 0
+            100% / 100% 30% no-repeat,
+          linear-gradient(180deg, #e1f5fe, #fff8e1);
+      }
+      .bg-snow {
+        --card-bg: linear-gradient(180deg, #90caf9 0 70%, #ffffff 70%);
+      }
+      .bg-party {
+        --card-bg: linear-gradient(180deg, #ede7f6, #d1c4e9);
+      }
+
+      /* L'image : un emoji principal, parfois un fond et un détail */
+      .pic {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .pic .main {
+        font-size: calc(var(--card) * 0.6);
+        line-height: 1;
+        filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+      }
+
+      .pic .pair {
+        font-size: calc(var(--card) * 0.4);
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+
+      .pic .back {
+        position: absolute;
+        font-size: calc(var(--card) * 0.75);
+        line-height: 1;
+        opacity: 0.9;
+      }
+
+      .pic .extra {
+        position: absolute;
+        top: 6%;
+        right: 6%;
+        font-size: calc(var(--card) * 0.26);
+        line-height: 1;
+      }
+
+      /* Les transformations des images de l'histoire */
+      .fx-small {
+        transform: scale(0.55) translateY(20%);
+      }
+      .fx-mid {
+        transform: scale(0.8) translateY(6%);
+      }
+      .fx-grow {
+        transform: scale(1.12) translateY(-4%);
+      }
+      /* Croquée : une bouchée en moins sur le côté */
+      .fx-bite {
+        -webkit-mask: radial-gradient(
+          circle at 96% 42%,
+          transparent 0 22%,
+          #000 23%
+        );
+        mask: radial-gradient(circle at 96% 42%, transparent 0 22%, #000 23%);
+      }
+      /* Le trognon : mangée des deux côtés */
+      .fx-core {
+        clip-path: polygon(
+          22% 0,
+          78% 0,
+          63% 28%,
+          58% 68%,
+          74% 100%,
+          26% 100%,
+          42% 68%,
+          37% 28%
+        );
+      }
+      /* La glace à moitié mangée, puis le cornet vide */
+      .fx-half {
+        clip-path: inset(38% 0 0 0);
+      }
+      .fx-cone {
+        clip-path: inset(56% 0 0 0);
+      }
+      /* Le bonhomme de neige qui fond */
+      .fx-melt {
+        transform: translateY(28%) scaleY(0.45) scaleX(1.15);
+        opacity: 0.8;
+      }
+      /* Le cocon accroché à sa branche */
+      .pic .cocoon {
+        display: block;
+        width: 28%;
+        height: 50%;
+        margin-top: 8%;
+        border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+        background:
+          repeating-linear-gradient(
+            165deg,
+            transparent 0 14%,
+            rgba(85, 139, 47, 0.35) 14% 18%
+          ),
+          radial-gradient(circle at 35% 30%, #dcedc8, #9ccc65 60%, #689f38);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      }
+      .bg-twig {
+        --card-bg:
+          linear-gradient(#6d4c41, #6d4c41) 50% 0 / 4% 26% no-repeat,
+          linear-gradient(#795548, #795548) 0 8% / 100% 6% no-repeat,
+          linear-gradient(180deg, #f1f8e9, #c5e1a5);
+      }
+
+      @media (max-height: 500px) {
+        #gameArea {
+          padding-top: 52px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Raconte dans l'Ordre</h1>
+        <p class="subtitle">Range les images de l'histoire !</p>
+        <div class="help-demo">
+          <span>🥚</span><i>➜</i><span>🐣</span><i>➜</i><span>🐥</span><i>➜</i
+          ><span>🐔</span>
+        </div>
+        <div class="rules">
+          <p>👀 Regarde les images en bas</p>
+          <p>☝️ Que se passe-t-il d'abord ?</p>
+          <p>👆 Glisse-la (ou touche-la) vers la case 1 ●</p>
+          <p>🎬 Puis la 2 ●●, la 3 ●●●…</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span id="placedCount">0 / 3</span>
+      </div>
+    </div>
+
+    <!-- Zone de jeu -->
+    <div id="gameArea">
+      <div id="strip"></div>
+      <div id="tray"></div>
+    </div>
+
+    <script>
+      // ===================== LES HISTOIRES =====================
+      // Une image : son emoji (ou deux), son effet (fx), le fond de la carte
+      // (bg), un fond (back) et un petit détail dans le coin (extra)
+      const pic = (e, fx = "", bg = "cream", extra = "", back = "") => ({
+        e,
+        fx,
+        bg,
+        extra,
+        back,
+      });
+
+      // Trois images, pour les niveaux 1 à 3
+      const SHORT_STORIES = [
+        [
+          pic("🌱", "fx-small", "soil"),
+          pic("🌿", "fx-mid", "soil"),
+          pic("🌷", "fx-grow", "soil"),
+        ],
+        [
+          pic("☁️", "", "sky"),
+          pic("🌧️", "", "sky"),
+          pic("🌈", "", "sky", "☀️"),
+        ],
+        [
+          pic("🍦", "", "pink"),
+          pic("🍦", "fx-half", "pink"),
+          pic("🍦", "fx-cone", "pink"),
+        ],
+        [
+          pic("🍎", "", "green"),
+          pic("🍎", "fx-bite", "green"),
+          pic("🍎", "fx-core", "green"),
+        ],
+        [
+          pic("🥛🍫", "pair", "cream"),
+          pic("☕", "", "cream", "🥄"),
+          pic("😋", "", "cream", "☕"),
+        ],
+      ];
+
+      // Quatre images, pour les niveaux 4 à 6
+      const LONG_STORIES = [
+        [
+          pic("🥚", "", "straw"),
+          pic("🐣", "", "straw"),
+          pic("🐥", "", "straw"),
+          pic("🐔", "", "straw"),
+        ],
+        [
+          pic("🥚", "fx-small", "green", "", "🍃"),
+          pic("🐛", "", "green"),
+          pic("", "cocoon", "twig"),
+          pic("🦋", "", "green", "🌸"),
+        ],
+        [
+          pic("❄️", "", "snow", "❄️"),
+          pic("⚪", "fx-mid", "snow"),
+          pic("⛄", "", "snow"),
+          pic("⛄", "fx-melt", "snow", "☀️"),
+        ],
+        [
+          pic("🥚🥛", "pair", "party"),
+          pic("🎂", "", "party"),
+          pic("🍰", "", "party"),
+          pic("🍽️", "", "party"),
+        ],
+      ];
+
+      const LEVEL_COUNT = 6;
+      // Les notes qui montent quand l'histoire se raconte
+      const STORY_NOTES = [523, 659, 784, 1047];
+
+      // ===================== ÉTAT DU JEU =====================
+      let stories = []; // les six histoires de la partie, tirées au hasard
+      let story = [];
+      let placed = 0;
+      let errors = 0;
+      let playing = false;
+      let selected = null; // la carte touchée, en attente de sa case
+      let drag = null; // le glisser en cours
+
+      // ===================== ÉLÉMENTS DOM =====================
+      const gameArea = document.getElementById("gameArea");
+      const strip = document.getElementById("strip");
+      const tray = document.getElementById("tray");
+      const placedCountEl = document.getElementById("placedCount");
+
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function newGame() {
+        stories = [
+          ...GameKit.shuffle(SHORT_STORIES).slice(0, 3),
+          ...GameKit.shuffle(LONG_STORIES).slice(0, 3),
+        ];
+      }
+
+      function loadLevel(index) {
+        story = stories[index];
+        placed = 0;
+        errors = 0;
+        playing = true;
+        selected = null;
+        drag = null;
+        gameArea.classList.toggle("long", story.length === 4);
+
+        // Les cases numérotées, reliées par des flèches
+        strip.innerHTML = "";
+        story.forEach((_, step) => {
+          if (step > 0) {
+            const arrow = document.createElement("div");
+            arrow.className = "arrow";
+            arrow.textContent = "➜";
+            strip.appendChild(arrow);
+          }
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          slot.dataset.step = step;
+          slot.innerHTML =
+            '<div class="slot-num">' +
+            (step + 1) +
+            '</div><div class="slot-dots">' +
+            "●".repeat(step + 1) +
+            "</div>";
+          slot.addEventListener("click", () => {
+            if (selected) tryPlace(selected, slot);
+          });
+          strip.appendChild(slot);
+        });
+
+        // Les cartes mélangées, jamais déjà dans l'ordre
+        let order = GameKit.shuffle(story.map((_, step) => step));
+        while (order.every((step, i) => step === i)) {
+          order = GameKit.shuffle(order);
+        }
+        tray.innerHTML = "";
+        order.forEach((step) => {
+          const spot = document.createElement("div");
+          spot.className = "spot";
+          spot.appendChild(makeCard(story[step], step));
+          tray.appendChild(spot);
+        });
+
+        updateProgress();
+      }
+
+      function makeCard(image, step) {
+        const card = document.createElement("div");
+        card.className = "card bg-" + image.bg;
+        card.dataset.step = step;
+        const isPair = image.fx === "pair";
+        card.innerHTML =
+          '<div class="pic">' +
+          (image.back ? '<span class="back">' + image.back + "</span>" : "") +
+          '<span class="' +
+          (isPair
+            ? "pair"
+            : image.fx === "cocoon"
+              ? "cocoon"
+              : "main " + image.fx) +
+          '">' +
+          image.e +
+          "</span>" +
+          (image.extra
+            ? '<span class="extra">' + image.extra + "</span>"
+            : "") +
+          "</div>";
+        card.addEventListener("pointerdown", (event) => startDrag(event, card));
+        card.addEventListener("pointermove", moveDrag);
+        card.addEventListener("pointerup", endDrag);
+        card.addEventListener("pointercancel", cancelDrag);
+        return card;
+      }
+
+      function slots() {
+        return [...strip.querySelectorAll(".slot")];
+      }
+
+      // La prochaine case vide est mise en avant ; le compteur suit
+      function updateProgress() {
+        placedCountEl.textContent = placed + " / " + story.length;
+        const next = slots().find((slot) => !slot.classList.contains("filled"));
+        slots().forEach((slot) => slot.classList.toggle("next", slot === next));
+      }
+
+      // ===================== GLISSER OU TOUCHER =====================
+      function startDrag(event, card) {
+        if (!playing || card.classList.contains("placed")) return;
+        card.setPointerCapture(event.pointerId);
+        drag = {
+          card,
+          pointer: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          moved: false,
+        };
+      }
+
+      function slotAt(x, y) {
+        return slots().find((slot) => {
+          const rect = slot.getBoundingClientRect();
+          return (
+            x >= rect.left &&
+            x <= rect.right &&
+            y >= rect.top &&
+            y <= rect.bottom
+          );
+        });
+      }
+
+      function moveDrag(event) {
+        if (!drag || event.pointerId !== drag.pointer) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 10) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          select(null);
+          drag.card.classList.add("dragging");
+        }
+        drag.card.style.transform =
+          "translate(" + dx + "px, " + dy + "px) scale(1.08)";
+        const over = slotAt(event.clientX, event.clientY);
+        slots().forEach((slot) =>
+          slot.classList.toggle(
+            "over",
+            slot === over && !slot.classList.contains("filled"),
+          ),
+        );
+      }
+
+      function endDrag(event) {
+        if (!drag || event.pointerId !== drag.pointer) return;
+        const { card, moved } = drag;
+        drag = null;
+        slots().forEach((slot) => slot.classList.remove("over"));
+        if (!moved) {
+          // Un simple toucher : la carte attend sa case
+          select(selected === card ? null : card);
+          return;
+        }
+        card.classList.remove("dragging");
+        const slot = slotAt(event.clientX, event.clientY);
+        if (slot && !slot.classList.contains("filled")) tryPlace(card, slot);
+        else card.style.transform = "";
+      }
+
+      function cancelDrag() {
+        if (!drag) return;
+        drag.card.classList.remove("dragging");
+        drag.card.style.transform = "";
+        drag = null;
+        slots().forEach((slot) => slot.classList.remove("over"));
+      }
+
+      function select(card) {
+        if (selected) selected.classList.remove("selected");
+        selected = card;
+        if (card) {
+          card.classList.add("selected");
+          GameKit.audio.tone(660, { duration: 0.12 });
+        }
+      }
+
+      // ===================== POSER UNE CARTE =====================
+      function tryPlace(card, slot) {
+        if (!playing || slot.classList.contains("filled")) return;
+        select(null);
+        card.classList.remove("dragging", "wrong");
+        card.style.transform = "";
+
+        if (card.dataset.step === slot.dataset.step) {
+          // La bonne case : la carte s'y fixe
+          card.classList.add("placed");
+          slot.appendChild(card);
+          slot.classList.add("filled");
+          placed++;
+          updateProgress();
+          GameKit.audio.success();
+          GameKit.star("Bonne image");
+          if (placed === story.length) finishStory();
+        } else {
+          // Pas cette case : la carte revient à sa place et tremble
+          errors++;
+          GameKit.audio.error();
+          slot.classList.remove("wrong");
+          void slot.offsetWidth;
+          slot.classList.add("wrong");
+          setTimeout(() => {
+            card.classList.remove("wrong");
+            void card.offsetWidth;
+            card.classList.add("wrong");
+          }, 250);
+          setTimeout(() => {
+            card.classList.remove("wrong");
+            slot.classList.remove("wrong");
+          }, 700);
+        }
+      }
+
+      // ===================== L'HISTOIRE SE RACONTE =====================
+      function finishStory() {
+        playing = false;
+        const cards = slots().map((slot) => slot.querySelector(".card"));
+        cards.forEach((card, i) => {
+          setTimeout(
+            () => {
+              card.classList.add("tell");
+              GameKit.audio.tone(STORY_NOTES[i], { duration: 0.35 });
+            },
+            500 + i * 500,
+          );
+        });
+        setTimeout(
+          () => {
+            GameKit.levelEnd({
+              message:
+                GameKit.level === LEVEL_COUNT
+                  ? "Tu sais raconter toutes les histoires !"
+                  : undefined,
+              rating: errors <= 1 ? 3 : errors <= 3 ? 2 : 1,
+              confetti: {
+                colors: ["#ff9800", "#ff5c8a", "#ffc400", "#43c463", "#29b6f6"],
+              },
+            });
+          },
+          1100 + cards.length * 500,
+        );
+      }
+
+      // Le kit tient la partie : il lance chaque niveau et relance tout
+      // quand on rejoue
+      GameKit.game({
+        levels: LEVEL_COUNT,
+        reset: newGame,
+        load: (n) => loadLevel(n - 1),
+      });
+    </script>
+  </body>
+</html>

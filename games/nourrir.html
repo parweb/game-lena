@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>À Table les Animaux</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --sky-top: #7fd3ff;
+        --sky-bottom: #d8f3ff;
+        --grass: #7cc94f;
+        --grass-dark: #5aa834;
+        --ink: #3b2a14;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-border: #ffffff;
+        --accent: #ff7043;
+
+        /* Taille d'un animal et d'un aliment */
+        --a: clamp(72px, min(13vw, 18vh), 150px);
+        --f: clamp(76px, min(11vw, 15vh), 118px);
+
+        /* Thème du gabarit */
+        --kit-page-bg:
+          radial-gradient(
+            circle at 88% 16%,
+            #fff59d 0 5%,
+            #ffee58 5.5% 7%,
+            transparent 7.5%
+          ),
+          radial-gradient(
+            ellipse 60% 30% at 15% 62%,
+            #9ad86b 0 98%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse 70% 32% at 85% 64%,
+            #8fd160 0 98%,
+            transparent 100%
+          ),
+          linear-gradient(
+            180deg,
+            var(--sky-top) 0%,
+            var(--sky-bottom) 55%,
+            var(--grass) 55%,
+            var(--grass-dark) 100%
+          );
+        --kit-help-bg: linear-gradient(180deg, #7fd3ff, #c5eaa8);
+        --kit-play-bg: linear-gradient(135deg, #ff7043, #ffa726);
+        --kit-next-bg: linear-gradient(135deg, #43a047, #7cb342);
+        --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-hud-border: 3px solid rgba(255, 255, 255, 0.95);
+        --kit-rules-bg: rgba(255, 112, 67, 0.1);
+        --kit-accent: var(--accent);
+      }
+
+      /* ===================== AIDE ===================== */
+
+      .help-panel {
+        color: var(--ink);
+      }
+
+      /* ===================== BARRE DE SCORE ===================== */
+
+      .hud-level {
+        background: linear-gradient(135deg, #ff7043, #ffa726);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== DÉCOR ===================== */
+
+      /* Deux nuages qui passent */
+      .cloud {
+        position: fixed;
+        width: 16vw;
+        height: 5vw;
+        min-height: 34px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        pointer-events: none;
+        animation: drift 40s linear infinite alternate;
+      }
+
+      .cloud::before {
+        content: "";
+        position: absolute;
+        left: 22%;
+        bottom: 40%;
+        width: 45%;
+        height: 140%;
+        border-radius: 50%;
+        background: inherit;
+      }
+
+      .cloud.one {
+        top: 13vh;
+        left: 8vw;
+      }
+
+      .cloud.two {
+        top: 22vh;
+        left: 58vw;
+        transform: scale(0.7);
+        animation-duration: 55s;
+      }
+
+      @keyframes drift {
+        from {
+          translate: 0 0;
+        }
+        to {
+          translate: 12vw 0;
+        }
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+
+      #gameArea {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-evenly;
+        width: 100%;
+        height: 100%;
+        padding: clamp(62px, 10vh, 80px) 10px 14px;
+      }
+
+      #animals {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-end;
+        gap: clamp(6px, 2.5vw, 34px);
+        max-width: 98vw;
+      }
+
+      /* La barrière de la ferme, derrière les animaux */
+      #animals::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: calc(var(--a) * 0.25);
+        width: 100vw;
+        height: calc(var(--a) * 0.45);
+        translate: -50% 0;
+        background:
+          linear-gradient(
+            180deg,
+            transparent 20%,
+            #fff 20% 34%,
+            transparent 34% 62%,
+            #fff 62% 76%,
+            transparent 76%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent 0 calc(var(--a) * 0.9),
+            #fff calc(var(--a) * 0.9) calc(var(--a) * 1)
+          );
+        opacity: 0.8;
+        z-index: -1;
+        pointer-events: none;
+      }
+
+      .animal {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: calc(var(--a) * 1.3);
+        padding-bottom: calc(var(--a) * 0.1);
+        cursor: pointer;
+      }
+
+      /* La bulle de pensée : ce que l'animal voudrait manger */
+      .bubble {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(var(--a) * 0.8);
+        height: calc(var(--a) * 0.66);
+        margin-bottom: calc(var(--a) * 0.12);
+        margin-left: calc(var(--a) * 0.45);
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        font-size: calc(var(--a) * 0.38);
+        line-height: 1;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+      }
+
+      .bubble::before,
+      .bubble::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .bubble::before {
+        width: 22%;
+        height: 22%;
+        left: 4%;
+        bottom: -12%;
+      }
+
+      .bubble::after {
+        width: 12%;
+        height: 12%;
+        left: -10%;
+        bottom: -28%;
+      }
+
+      .bubble span {
+        opacity: 0.85;
+      }
+
+      /* Sans aide, la bulle reste cachée : elle revient un instant après une erreur */
+      .animal.secret .bubble {
+        opacity: 0;
+        transform: scale(0.4);
+      }
+
+      .animal.secret.peek .bubble,
+      .animal.fed .bubble {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .critter {
+        position: relative;
+        font-size: var(--a);
+        line-height: 1.05;
+        transform-origin: 50% 90%;
+        animation: sway 2.4s ease-in-out infinite;
+      }
+
+      /* L'ombre sur l'herbe */
+      .animal::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 18%;
+        width: 64%;
+        height: calc(var(--a) * 0.16);
+        border-radius: 50%;
+        background: rgba(30, 70, 10, 0.28);
+        z-index: -1;
+        transition: background 0.2s ease;
+      }
+
+      .animal.over::after,
+      .animal.target::after {
+        background: rgba(255, 235, 59, 0.75);
+        box-shadow: 0 0 18px 6px rgba(255, 245, 157, 0.8);
+      }
+
+      .animal.fed .critter {
+        animation: none;
+      }
+
+      .animal.chewing .critter {
+        animation: chew 0.3s ease-in-out 4;
+      }
+
+      .animal.correct {
+        animation: kit-pop 0.5s ease;
+      }
+
+      .animal.wrong .critter {
+        animation: kit-shake 0.4s ease 2;
+      }
+
+      /* Un animal affamé se balance en attendant */
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotate(-4deg);
+        }
+        50% {
+          transform: rotate(4deg);
+        }
+      }
+
+      /* L'animal mâche */
+      @keyframes chew {
+        0%,
+        100% {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: scale(1.08, 0.9);
+        }
+      }
+
+      /* Les cœurs qui s'envolent */
+      .heart {
+        position: absolute;
+        left: 50%;
+        bottom: 40%;
+        font-size: calc(var(--a) * 0.3);
+        pointer-events: none;
+        animation: heartUp 1.2s ease-out forwards;
+      }
+
+      @keyframes heartUp {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 0) scale(0.4);
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(calc(-50% + var(--dx)), calc(var(--a) * -1.4))
+            scale(1.2);
+        }
+      }
+
+      /* Le panier, et sa nappe à carreaux */
+      #basket {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: clamp(8px, 2vw, 22px);
+        max-width: 96vw;
+        padding: clamp(10px, 2vh, 20px) clamp(16px, 3vw, 34px);
+        border: clamp(10px, 1.8vw, 18px) solid #b7793b;
+        border-top-color: #d39a55;
+        border-radius: 26px 26px 70px 70px;
+        background:
+          linear-gradient(90deg, rgba(229, 57, 53, 0.45) 50%, transparent 50%),
+          linear-gradient(rgba(229, 57, 53, 0.45) 50%, #fff 50%);
+        background-size: 32px 32px;
+        box-shadow:
+          inset 0 6px 12px rgba(0, 0, 0, 0.15),
+          0 10px 0 #8d5524,
+          0 16px 22px rgba(0, 0, 0, 0.25);
+      }
+
+      .slot {
+        width: var(--f);
+        height: var(--f);
+      }
+
+      .food {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #fff, #fff3e0);
+        box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        font-size: calc(var(--f) * 0.62);
+        line-height: 1;
+        cursor: grab;
+        touch-action: none;
+        transition: transform 0.3s ease;
+        z-index: 1;
+      }
+
+      .food.dragging {
+        transition: none;
+        cursor: grabbing;
+        z-index: 40;
+        box-shadow: 0 16px 18px rgba(0, 0, 0, 0.3);
+      }
+
+      .food.flying {
+        z-index: 40;
+      }
+
+      .food.selected {
+        box-shadow:
+          0 0 0 6px #ffeb3b,
+          0 10px 16px rgba(0, 0, 0, 0.25);
+        animation: lift 0.9s ease-in-out infinite;
+      }
+
+      .food.eaten {
+        animation: gulp 0.35s ease-in forwards;
+      }
+
+      .food.gone {
+        visibility: hidden;
+      }
+
+      /* L'aliment choisi se soulève */
+      @keyframes lift {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -8px;
+        }
+      }
+
+      /* L'aliment disparaît dans la bouche */
+      @keyframes gulp {
+        to {
+          scale: 0.1;
+          opacity: 0;
+        }
+      }
+
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>À Table les Animaux</h1>
+        <p class="subtitle">Les animaux ont faim !</p>
+        <div class="help-emojis">🐰 🥕 · 🐵 🍌 · 🐶 🦴</div>
+        <div class="rules">
+          <p>🧺 Prends un aliment dans le panier</p>
+          <p>😋 Donne-le à l'animal qui l'aime</p>
+          <p>👆 Ou touche l'aliment, puis l'animal</p>
+          <p>💭 La bulle montre ce qu'il veut</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- Barre de score -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">😋</span>
+        <span id="hungryCount">0</span>
+      </div>
+    </div>
+
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+
+    <!-- Les animaux, puis le panier -->
+    <div id="gameArea">
+      <div id="animals"></div>
+      <div id="basket"></div>
+    </div>
+
+    <div id="hand">👆</div>
+
+    <script>
+      // ===================== LES REPAS =====================
+
+      // Chaque animal et ce qu'il aime ; `also`, ce qu'il pourrait aimer
+      // aussi : ces aliments-là ne viennent pas le tromper
+      const PAIRS = [
+        { animal: "🐰", food: "🥕", easy: true },
+        { animal: "🐵", food: "🍌", easy: true },
+        { animal: "🐶", food: "🦴", easy: true },
+        { animal: "🐱", food: "🐟", easy: true },
+        { animal: "🐭", food: "🧀", easy: true },
+        { animal: "🐼", food: "🎋" },
+        { animal: "🐝", food: "🌻" },
+        { animal: "🐿️", food: "🌰" },
+        { animal: "🐮", food: "🌾" },
+        { animal: "🐦", food: "🐛" },
+        { animal: "🐻", food: "🍯", also: ["🐟"] },
+        { animal: "🐴", food: "🍎", also: ["🥕", "🌾"] },
+      ];
+
+      // Animaux, aide de la bulle, aliments en trop
+      const LEVELS = [
+        { count: 2, bubble: true, extra: 0, easyOnly: true },
+        { count: 3, bubble: true, extra: 0, easyOnly: true },
+        { count: 4, bubble: false, extra: 1 },
+        { count: 5, bubble: false, extra: 2 },
+      ];
+
+      // ===================== ÉTAT DU JEU =====================
+      let fedCount = 0;
+      let totalCount = 0;
+      let busy = false; // un animal mange, ou un aliment revient
+      let selected = null; // l'aliment touché, en attente d'un animal
+      let drag = null; // l'aliment qu'on glisse
+
+      const animalsRow = document.getElementById("animals");
+      const basket = document.getElementById("basket");
+      const hand = document.getElementById("hand");
+      const hungryCount = document.getElementById("hungryCount");
+
+      // Deux repas qui ne se confondent pas
+      function compatible(a, b) {
+        return (
+          !(a.also || []).includes(b.food) && !(b.also || []).includes(a.food)
+        );
+      }
+
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function loadLevel(number) {
+        const setup = LEVELS[number - 1];
+        fedCount = 0;
+        totalCount = setup.count;
+        busy = false;
+        selected = null;
+        drag = null;
+        hideHand();
+
+        const pool = GameKit.shuffle(
+          PAIRS.filter((pair) => !setup.easyOnly || pair.easy),
+        );
+        const chosen = [];
+        for (const pair of pool) {
+          if (chosen.length === setup.count) break;
+          if (chosen.every((other) => compatible(pair, other)))
+            chosen.push(pair);
+        }
+        const extras = GameKit.shuffle(
+          PAIRS.filter(
+            (pair) =>
+              !chosen.includes(pair) &&
+              chosen.every((other) => compatible(pair, other)),
+          ),
+        ).slice(0, setup.extra);
+
+        animalsRow.innerHTML = "";
+        for (const pair of chosen) {
+          const animal = document.createElement("div");
+          animal.className = "animal" + (setup.bubble ? "" : " secret");
+          animal.dataset.food = pair.food;
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+          bubble.innerHTML = "<span></span>";
+          bubble.firstChild.textContent = pair.food;
+          const critter = document.createElement("div");
+          critter.className = "critter";
+          critter.textContent = pair.animal;
+          // Chacun son rythme
+          critter.style.animationDelay = -Math.random() * 2 + "s";
+          animal.append(bubble, critter);
+          animal.addEventListener("click", () => onAnimalTap(animal));
+          animalsRow.appendChild(animal);
+        }
+
+        basket.innerHTML = "";
+        for (const pair of GameKit.shuffle([...chosen, ...extras])) {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          const food = document.createElement("div");
+          food.className = "food";
+          food.dataset.food = pair.food;
+          food.textContent = pair.food;
+          food.addEventListener("pointerdown", (e) => onFoodDown(e, food));
+          slot.appendChild(food);
+          basket.appendChild(slot);
+        }
+
+        updateCount();
+        // Au premier niveau, une main montre le geste
+        if (number === 1) setTimeout(showHand, 700);
+      }
+
+      function updateCount() {
+        hungryCount.textContent = totalCount - fedCount;
+      }
+
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      function showHand() {
+        if (fedCount > 0 || drag || selected) return;
+        const animal = animalsRow.querySelector(".animal");
+        if (!animal) return;
+        const food = basket.querySelector(
+          '.food[data-food="' + animal.dataset.food + '"]',
+        );
+        const from = center(food);
+        const to = center(animal.querySelector(".critter"));
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", from.x - offset + "px");
+        hand.style.setProperty("--y0", from.y - 10 + "px");
+        hand.style.setProperty("--x1", to.x - offset + "px");
+        hand.style.setProperty("--y1", to.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
+
+      // ===================== GLISSER OU TOUCHER =====================
+      function markTargets(on) {
+        for (const animal of animalsRow.querySelectorAll(".animal")) {
+          animal.classList.toggle(
+            "target",
+            on && !animal.classList.contains("fed"),
+          );
+          if (!on) animal.classList.remove("over");
+        }
+      }
+
+      function onFoodDown(e, food) {
+        if (busy || drag || food.classList.contains("gone")) return;
+        e.preventDefault();
+        hideHand();
+        drag = {
+          food,
+          id: e.pointerId,
+          x0: e.clientX,
+          y0: e.clientY,
+          moved: false,
+        };
+        food.setPointerCapture?.(e.pointerId);
+      }
+
+      // L'animal sous le doigt, avec un peu de marge
+      function animalAt(x, y) {
+        let best = null;
+        let bestDistance = Infinity;
+        for (const animal of animalsRow.querySelectorAll(".animal:not(.fed)")) {
+          const rect = animal.getBoundingClientRect();
+          const margin = rect.width * 0.15;
+          if (
+            x < rect.left - margin ||
+            x > rect.right + margin ||
+            y < rect.top - margin ||
+            y > rect.bottom + margin
+          ) {
+            continue;
+          }
+          const c = center(animal.querySelector(".critter"));
+          const distance = Math.hypot(c.x - x, c.y - y);
+          if (distance < bestDistance) {
+            best = animal;
+            bestDistance = distance;
+          }
+        }
+        return best;
+      }
+
+      window.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x0;
+        const dy = e.clientY - drag.y0;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < 12) return;
+          drag.moved = true;
+          select(null);
+          drag.food.classList.add("dragging");
+          markTargets(true);
+          GameKit.audio.tone(520, { duration: 0.08, volume: 0.12 });
+        }
+        drag.food.style.transform = `translate(${dx}px, ${dy}px) scale(1.15)`;
+        const over = animalAt(e.clientX, e.clientY);
+        for (const animal of animalsRow.querySelectorAll(".animal")) {
+          animal.classList.toggle("over", animal === over);
+        }
+      });
+
+      function endDrag(e, cancelled) {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { food, moved } = drag;
+        drag = null;
+        food.classList.remove("dragging");
+        if (!moved) {
+          // Un simple toucher : l'aliment est choisi, on attend l'animal
+          if (!cancelled) select(selected === food ? null : food);
+          return;
+        }
+        markTargets(false);
+        const animal = cancelled ? null : animalAt(e.clientX, e.clientY);
+        if (animal) feed(food, animal);
+        else food.style.transform = "";
+      }
+
+      window.addEventListener("pointerup", (e) => endDrag(e, false));
+      window.addEventListener("pointercancel", (e) => endDrag(e, true));
+
+      function select(food) {
+        if (selected) selected.classList.remove("selected");
+        selected = food;
+        if (food) {
+          food.classList.add("selected");
+          GameKit.audio.tone(600, { duration: 0.1, volume: 0.12 });
+        }
+        markTargets(Boolean(food));
+      }
+
+      function onAnimalTap(animal) {
+        if (busy || !selected || animal.classList.contains("fed")) return;
+        const food = selected;
+        select(null);
+        feed(food, animal);
+      }
+
+      // ===================== L'ANIMAL REÇOIT UN ALIMENT =====================
+      function feed(food, animal) {
+        if (busy || food.classList.contains("gone")) return;
+        if (animal.classList.contains("fed")) {
+          food.style.transform = "";
+          return;
+        }
+        hideHand();
+        busy = true;
+        const from = center(food.parentElement);
+        const mouth = center(animal.querySelector(".critter"));
+        food.classList.add("flying");
+        food.style.transform = `translate(${mouth.x - from.x}px, ${mouth.y - from.y}px)`;
+
+        if (food.dataset.food === animal.dataset.food) {
+          // Le bon repas : il l'avale, mâche, et des cœurs s'envolent
+          fedCount++;
+          updateCount();
+          GameKit.star("Miam !");
+          setTimeout(() => {
+            food.classList.add("eaten");
+            animal.classList.add("fed", "chewing");
+            animal.querySelector(".bubble span").textContent = "❤️";
+            for (let i = 0; i < 4; i++) {
+              GameKit.audio.tone([320, 160], {
+                duration: 0.1,
+                type: "triangle",
+                volume: 0.18,
+                delay: i * 0.3,
+              });
+            }
+          }, 300);
+          setTimeout(() => {
+            food.classList.add("gone");
+            animal.classList.remove("chewing");
+            animal.classList.add("correct");
+            GameKit.audio.notes([523, 659, 784, 1047], {
+              step: 0.09,
+              duration: 0.18,
+            });
+            for (let i = 0; i < 4; i++) {
+              const heart = document.createElement("span");
+              heart.className = "heart";
+              heart.textContent = "❤️";
+              heart.style.setProperty("--dx", (i - 1.5) * 26 + "px");
+              heart.style.animationDelay = i * 0.12 + "s";
+              animal.appendChild(heart);
+              setTimeout(() => heart.remove(), 1700);
+            }
+          }, 1500);
+          setTimeout(() => {
+            animal.classList.remove("correct");
+            busy = false;
+            if (fedCount === totalCount) onLevelComplete();
+          }, 2300);
+        } else {
+          // Pas celui-là : l'animal secoue la tête, l'aliment retourne au panier,
+          // et la bulle se montre un instant pour aider
+          GameKit.audio.error();
+          setTimeout(() => {
+            animal.classList.add("wrong", "peek");
+            food.style.transform = "";
+          }, 300);
+          setTimeout(() => {
+            animal.classList.remove("wrong");
+            food.classList.remove("flying");
+            busy = false;
+          }, 1100);
+          setTimeout(() => animal.classList.remove("peek"), 2600);
+        }
+      }
+
+      // ===================== NIVEAU TERMINÉ =====================
+      function onLevelComplete() {
+        GameKit.levelEnd({
+          message:
+            GameKit.level === LEVELS.length
+              ? "Tous les animaux ont bien mangé !"
+              : undefined,
+          rating: 3,
+          stats: [[totalCount, "Animaux nourris"]],
+          confetti: {
+            colors: ["#ff7043", "#ffca28", "#7cc94f", "#ec407a", "#42a5f5"],
+          },
+        });
+      }
+
+      // Le kit tient la partie : il lance chaque niveau et relance tout quand on rejoue
+      GameKit.game({ levels: LEVELS.length, load: loadLevel });
+    </script>
+  </body>
+</html>

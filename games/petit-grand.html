@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Du Plus Petit au Plus Grand</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --bg-top: #ffe3f1;
+        --bg-bottom: #e4dcff;
+        --ink: #4a2a6b;
+        --panel: rgba(255, 255, 255, 0.94);
+        --panel-border: #ffffff;
+        --wood-light: #e0a96d;
+        --wood-dark: #b07040;
+        --gold: #ffcc33;
+
+        /* Thème du gabarit : le mur d'une chambre d'enfant, à pois */
+        --kit-page-bg:
+          radial-gradient(
+              circle at 25% 25%,
+              rgba(255, 255, 255, 0.55) 0 6px,
+              transparent 7px
+            )
+            0 0 / 64px 64px,
+          radial-gradient(
+              circle at 75% 75%,
+              rgba(255, 182, 213, 0.45) 0 5px,
+              transparent 6px
+            )
+            0 0 / 64px 64px,
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        --kit-help-bg: linear-gradient(180deg, #ffd6ea 0%, #d9ccff 100%);
+        --kit-play-bg: linear-gradient(135deg, #8e5cf7, #c084fc);
+        --kit-hud-bg: rgba(255, 255, 255, 0.72);
+        --kit-rules-bg: rgba(142, 92, 247, 0.1);
+        --kit-accent: #8e5cf7;
+      }
+
+      /* ===================== AIDE ===================== */
+      .help-demo {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: 10px;
+        margin: 6px 0 10px;
+        line-height: 1;
+      }
+
+      /* ===================== HUD ===================== */
+      .hud-level {
+        background: linear-gradient(135deg, #8e5cf7, #c084fc);
+        color: white;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+      }
+
+      /* ===================== ZONE DE JEU ===================== */
+      #game {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(24px, 6vh, 70px);
+        padding: 64px 16px 12px;
+      }
+
+      /* L'étagère : les objets mélangés, posés sur une planche */
+      #shelf {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: var(--gap, 14px);
+        min-width: min(90vw, 700px);
+        padding: 10px 24px 0;
+        border-bottom: 18px solid var(--wood-dark);
+        border-image: linear-gradient(
+            180deg,
+            var(--wood-light),
+            var(--wood-dark)
+          )
+          1;
+        filter: drop-shadow(0 10px 8px rgba(74, 42, 107, 0.18));
+      }
+
+      /* L'escalier : une place par taille, de la plus petite à la plus grande */
+      #stairs {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: var(--gap, 14px);
+        padding: 14px 24px 0;
+        border-bottom: 10px solid rgba(74, 42, 107, 0.25);
+        border-radius: 4px;
+      }
+
+      /* Un objet à ranger */
+      .piece {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: var(--box);
+        height: var(--tall);
+        font-size: var(--size);
+        line-height: 1;
+        cursor: grab;
+        touch-action: none;
+        z-index: 1;
+      }
+
+      /* L'arrivée sur l'étagère, une seule fois */
+      .piece.entering {
+        animation: dropIn 0.45s ease backwards;
+      }
+
+      .piece .glyph {
+        display: block;
+        pointer-events: none;
+        filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.2));
+      }
+
+      .piece.dragging {
+        z-index: 100;
+        cursor: grabbing;
+      }
+
+      .piece.dragging .glyph {
+        transform: scale(1.1);
+        filter: drop-shadow(0 14px 10px rgba(0, 0, 0, 0.3));
+      }
+
+      .piece.returning {
+        transition: transform 0.3s ease;
+      }
+
+      .piece.selected .glyph {
+        transform: translateY(-8px);
+        filter: drop-shadow(0 0 10px var(--gold))
+          drop-shadow(0 0 4px var(--gold));
+      }
+
+      .piece.wrong {
+        animation: kit-shake 0.4s ease;
+      }
+
+      .piece.placed {
+        cursor: default;
+        animation: none;
+      }
+
+      .piece.placed .glyph {
+        animation: kit-pop 0.5s ease;
+      }
+
+      .piece.cheer .glyph {
+        animation: hop 0.6s ease;
+        animation-delay: var(--delay, 0s);
+      }
+
+      /* Une place de l'escalier : la silhouette pâle de l'objet attendu */
+      .slot {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: calc(var(--box) + 10px);
+        height: calc(var(--tall) + 22px);
+        padding-bottom: 2px;
+        font-size: var(--size);
+        line-height: 1;
+        border: 4px dashed var(--step);
+        border-bottom: 12px solid var(--step);
+        border-radius: 18px 18px 6px 6px;
+        background: rgba(255, 255, 255, 0.55);
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .slot .ghost {
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: none;
+        filter: grayscale(1) brightness(0);
+        opacity: 0.12;
+      }
+
+      .slot.filled {
+        border-style: solid;
+        background: rgba(255, 255, 255, 0.85);
+      }
+
+      .slot.filled .ghost {
+        display: none;
+      }
+
+      /* Pendant qu'on tient un objet, les places libres s'éclairent */
+      #stairs.waiting .slot:not(.filled) {
+        background: rgba(255, 249, 196, 0.85);
+        box-shadow: 0 0 0 4px rgba(255, 204, 51, 0.5);
+      }
+
+      .slot.over:not(.filled) {
+        background: rgba(255, 236, 140, 0.95);
+        box-shadow: 0 0 0 6px var(--gold);
+      }
+
+      .slot.nope {
+        animation: kit-shake 0.4s ease;
+        box-shadow: 0 0 0 6px rgba(244, 67, 54, 0.6);
+      }
+
+      /* Les couleurs des marches, de la plus petite à la plus grande */
+      .slot.s0 {
+        --step: #ff6b6b;
+      }
+      .slot.s1 {
+        --step: #ffa94d;
+      }
+      .slot.s2 {
+        --step: #ffd43b;
+      }
+      .slot.s3 {
+        --step: #69db7c;
+      }
+      .slot.s4 {
+        --step: #4dabf7;
+      }
+
+      /* ===================== ANIMATIONS ===================== */
+      @keyframes dropIn {
+        from {
+          opacity: 0;
+          transform: translateY(-60px) scale(0.5);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes hop {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-28%) rotate(-6deg);
+        }
+        70% {
+          transform: translateY(0) rotate(4deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>Du Plus Petit au Plus Grand</h1>
+        <p class="subtitle">Range du plus petit au plus grand !</p>
+        <div class="help-demo">
+          <span style="font-size: 1.4rem">🐻</span>
+          <span style="font-size: 2.3rem">🐻</span>
+          <span style="font-size: 3.4rem">🐻</span>
+        </div>
+        <div class="rules">
+          <p>✋ Glisse chaque objet sur sa marche</p>
+          <p>👆 Ou touche l'objet, puis sa place</p>
+          <p>🐜 ➡️ 🐘 Le plus petit à gauche, le plus grand à droite</p>
+          <p>⭐ Une étoile pour chaque objet bien rangé</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <!-- La barre de score du gabarit -->
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span id="progress">0 / 3</span>
+      </div>
+    </div>
+
+    <div id="game">
+      <div id="shelf"></div>
+      <div id="stairs"></div>
+    </div>
+
+    <script>
+      // ===================== CONFIGURATION =====================
+      // Le nombre d'objets à ranger à chaque niveau
+      const LEVELS = [3, 3, 4, 4, 5];
+      const OBJECTS = ["🐻", "🌳", "🎈", "🐟", "🏠", "🪆", "🐘", "🌻"];
+      // Une note par marche : plus l'objet est grand, plus elle est grave
+      const STEP_NOTES = [1047, 880, 784, 659, 523];
+      const MIN_SIZE = 44;
+
+      // ===================== ÉTAT =====================
+      let items = []; // { el, rank, placed }, rank 0 = le plus petit
+      let slots = []; // { el, rank, filled }
+      let selected = null; // l'objet touché, qui attend sa place
+      let dragging = null;
+      let placedCount = 0;
+      let levelErrors = 0;
+      let lockBoard = true;
+      let objectOrder = [];
+
+      const shelf = document.getElementById("shelf");
+      const stairs = document.getElementById("stairs");
+      const progressEl = document.getElementById("progress");
+
+      // ===================== UN NIVEAU =====================
+      function loadLevel(level) {
+        const count = LEVELS[level - 1];
+        const emoji = objectOrder[(level - 1) % objectOrder.length];
+        placedCount = 0;
+        levelErrors = 0;
+        selected = null;
+        dragging = null;
+        stairs.classList.remove("waiting");
+
+        // L'escalier, dans l'ordre des tailles
+        stairs.innerHTML = "";
+        slots = [];
+        for (let rank = 0; rank < count; rank++) {
+          const el = document.createElement("div");
+          el.className = "slot s" + rank;
+          const ghost = document.createElement("span");
+          ghost.className = "ghost";
+          ghost.textContent = emoji;
+          el.appendChild(ghost);
+          const slot = { el, rank, filled: false };
+          el.addEventListener("click", () => {
+            if (selected) tryPlace(selected, slot);
+          });
+          stairs.appendChild(el);
+          slots.push(slot);
+        }
+
+        // Les objets, mélangés sur l'étagère (jamais déjà rangés)
+        let order;
+        do {
+          order = GameKit.shuffle([...Array(count).keys()]);
+        } while (order.every((rank, index) => rank === index));
+        shelf.innerHTML = "";
+        items = [];
+        order.forEach((rank, index) => {
+          const el = document.createElement("div");
+          el.className = "piece entering";
+          el.style.animationDelay = index * 0.08 + "s";
+          el.addEventListener("animationend", (event) => {
+            if (event.animationName === "dropIn") {
+              el.classList.remove("entering");
+              el.style.animationDelay = "";
+            }
+          });
+          const glyph = document.createElement("span");
+          glyph.className = "glyph";
+          glyph.textContent = emoji;
+          el.appendChild(glyph);
+          const item = { el, rank, placed: false };
+          el.addEventListener("pointerdown", (event) => grab(event, item));
+          shelf.appendChild(el);
+          items.push(item);
+        });
+
+        layout();
+        updateProgress();
+        lockBoard = false;
+      }
+
+      // ===================== LES TAILLES =====================
+      // Le plus grand objet prend presque toute la hauteur d'une rangée ; le
+      // plus petit fait MIN_SIZE. Entre les deux, des écarts réguliers
+      function layout() {
+        const count = slots.length;
+        if (!count) return;
+        const gap = Math.max(10, Math.min(24, innerWidth * 0.02));
+        const availableHeight = innerHeight - 64 - 12;
+        let biggest = Math.min(320, (availableHeight - 150) / 2.44);
+        const sizeOf = (rank, max) =>
+          MIN_SIZE + ((max - MIN_SIZE) * rank) / (count - 1);
+        // La largeur et la hauteur d'un objet : l'emoji, et de quoi le toucher
+        const boxOf = (size) => Math.max(size * 1.12, 76);
+        const tallOf = (size) => Math.max(size * 1.22, 76);
+        const rowWidth = (max) => {
+          let width = 48 + gap * (count - 1) + 10 * count;
+          for (let rank = 0; rank < count; rank++) {
+            width += boxOf(sizeOf(rank, max));
+          }
+          return width;
+        };
+        while (biggest > 100 && rowWidth(biggest) > innerWidth - 24) {
+          biggest -= 4;
+        }
+
+        const apply = (el, rank) => {
+          const size = sizeOf(rank, biggest);
+          el.style.setProperty("--size", size + "px");
+          el.style.setProperty("--box", boxOf(size) + "px");
+          el.style.setProperty("--tall", tallOf(size) + "px");
+        };
+        shelf.style.setProperty("--gap", gap + "px");
+        stairs.style.setProperty("--gap", gap + "px");
+        slots.forEach((slot) => apply(slot.el, slot.rank));
+        items.forEach((item) => apply(item.el, item.rank));
+      }
+
+      function updateProgress() {
+        progressEl.textContent = placedCount + " / " + items.length;
+      }
+
+      // Rejouer une animation déjà posée sur l'élément
+      function replay(el, className) {
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+      }
+
+      // ===================== PRENDRE ET GLISSER =====================
+      function grab(event, item) {
+        if (lockBoard || item.placed || dragging) return;
+        event.preventDefault();
+        item.el.setPointerCapture(event.pointerId);
+        item.el.classList.remove("returning", "wrong", "entering");
+        dragging = {
+          item,
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+          moved: false,
+        };
+      }
+
+      function slotAt(x, y) {
+        // Un peu de marge autour de chaque place : les petits doigts visent large
+        return slots.find((slot) => {
+          const rect = slot.el.getBoundingClientRect();
+          return (
+            x > rect.left - 20 &&
+            x < rect.right + 20 &&
+            y > rect.top - 30 &&
+            y < rect.bottom + 20
+          );
+        });
+      }
+
+      window.addEventListener("pointermove", (event) => {
+        if (!dragging || event.pointerId !== dragging.id) return;
+        const dx = event.clientX - dragging.x;
+        const dy = event.clientY - dragging.y;
+        if (!dragging.moved && Math.hypot(dx, dy) < 10) return;
+        if (!dragging.moved) {
+          dragging.moved = true;
+          select(null);
+          dragging.item.el.classList.add("dragging");
+          stairs.classList.add("waiting");
+        }
+        dragging.item.el.style.transform =
+          "translate(" + dx + "px, " + dy + "px)";
+        const over = slotAt(event.clientX, event.clientY);
+        slots.forEach((slot) =>
+          slot.el.classList.toggle("over", slot === over),
+        );
+      });
+
+      function release(event, cancelled) {
+        if (!dragging || event.pointerId !== dragging.id) return;
+        const { item, moved } = dragging;
+        dragging = null;
+        item.el.classList.remove("dragging");
+        slots.forEach((slot) => slot.el.classList.remove("over"));
+        stairs.classList.remove("waiting");
+
+        if (!moved) {
+          // Un simple toucher : l'objet attend qu'on touche sa place
+          select(selected === item ? null : item);
+          return;
+        }
+        const slot = cancelled ? null : slotAt(event.clientX, event.clientY);
+        if (slot && !slot.filled) tryPlace(item, slot);
+        else goHome(item);
+      }
+
+      window.addEventListener("pointerup", (event) => release(event, false));
+      window.addEventListener("pointercancel", (event) => release(event, true));
+
+      function select(item) {
+        if (selected) selected.el.classList.remove("selected");
+        selected = item;
+        if (item) {
+          item.el.classList.add("selected");
+          GameKit.audio.tone(STEP_NOTES[item.rank], { duration: 0.15 });
+        }
+        stairs.classList.toggle("waiting", Boolean(item));
+      }
+
+      // L'objet glisse jusqu'à sa place sur l'étagère
+      function goHome(item) {
+        item.el.classList.add("returning");
+        item.el.style.transform = "";
+      }
+
+      // ===================== POSER =====================
+      function tryPlace(item, slot) {
+        if (lockBoard || item.placed || slot.filled) return;
+        select(null);
+
+        if (slot.rank !== item.rank) {
+          // Pas sa place : il revient sur l'étagère en tremblant
+          levelErrors++;
+          GameKit.audio.error();
+          replay(slot.el, "nope");
+          goHome(item);
+          setTimeout(() => {
+            if (!item.placed) replay(item.el, "wrong");
+          }, 250);
+          return;
+        }
+
+        // Sa place : il s'y pose en sautant
+        item.placed = true;
+        slot.filled = true;
+        item.el.classList.remove("returning", "wrong", "dragging", "entering");
+        item.el.style.transform = "";
+        item.el.style.animationDelay = "";
+        item.el.classList.add("placed");
+        slot.el.classList.add("filled");
+        slot.el.appendChild(item.el);
+        placedCount++;
+        updateProgress();
+        GameKit.star("Bien rangé");
+        GameKit.audio.success();
+        GameKit.audio.tone(STEP_NOTES[item.rank], { delay: 0.2 });
+
+        if (placedCount === items.length) {
+          lockBoard = true;
+          setTimeout(celebrate, 500);
+        }
+      }
+
+      // ===================== FIN DU NIVEAU =====================
+      // Les objets sautent l'un après l'autre, du plus petit au plus grand
+      function celebrate() {
+        slots.forEach((slot, index) => {
+          const piece = slot.el.querySelector(".piece");
+          piece.style.setProperty("--delay", index * 0.15 + "s");
+          piece.classList.add("cheer");
+        });
+        GameKit.audio.notes(STEP_NOTES.slice(0, slots.length), {
+          step: 0.15,
+          duration: 0.25,
+        });
+        setTimeout(onLevelComplete, 1000 + slots.length * 150);
+      }
+
+      function onLevelComplete() {
+        GameKit.levelEnd({
+          message:
+            GameKit.level === LEVELS.length
+              ? "Tout est bien rangé !"
+              : undefined,
+          rating: levelErrors === 0 ? 3 : levelErrors <= 2 ? 2 : 1,
+          confetti: {
+            colors: ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7"],
+          },
+        });
+      }
+
+      window.addEventListener("resize", layout);
+
+      GameKit.game({
+        levels: LEVELS.length,
+        reset() {
+          objectOrder = GameKit.shuffle(OBJECTS);
+        },
+        load: loadLevel,
+      });
+    </script>
+  </body>
+</html>

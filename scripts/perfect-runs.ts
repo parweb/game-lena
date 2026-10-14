@@ -1007,4 +1007,616 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       moveTo([0.99, 0.02]);
     },
   },
+
+  // Quatre collections comptées par niveau, cinq niveaux, la victoire. Trouvé
+  // après un mauvais nombre, le compte rapporte autant : on a le droit d'essayer
+  compter: {
+    successes: 20,
+    levels: 5,
+    play: async ({ until, result }) => {
+      for (let level = 1; level <= LEVELS.length; level++) {
+        for (let question = 0; question < QUESTIONS_PER_LEVEL; question++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              questionIndex === question &&
+              !lockBoard &&
+              choicesRow.children.length === 3,
+            "question " + (question + 1) + " du niveau " + level,
+          );
+          // On compte les animaux, puis on touche le bon nombre
+          for (const thing of meadow.querySelectorAll(".thing"))
+            countThing(thing);
+          choicesRow.querySelector('[data-value="' + answer + '"]').click();
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 1; level <= LEVELS.length; level++) {
+          for (let question = 0; question < QUESTIONS_PER_LEVEL; question++) {
+            await until(
+              () =>
+                GameKit.level === level &&
+                questionIndex === question &&
+                !lockBoard &&
+                choicesRow.children.length === 3,
+              "question " + (question + 1) + " du niveau " + level,
+            );
+            // Les deux mauvais nombres d'abord, puis le bon
+            const buttons = [...choicesRow.children];
+            for (const button of buttons) {
+              if (Number(button.dataset.value) !== answer) button.click();
+            }
+            buttons
+              .find((button) => Number(button.dataset.value) === answer)
+              .click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 20,
+      levels: 5,
+      win: true,
+    },
+  },
+
+  // 3, 4, 5, 6 puis 6 formes rangées, cinq niveaux, la victoire. Rangées après
+  // une erreur, elles rapportent autant : on a le droit d'essayer
+  "boite-formes": {
+    successes: 24,
+    levels: 5,
+    play: async ({ until, result }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () =>
+            GameKit.level === level + 1 &&
+            tray.querySelectorAll(".piece").length === LEVELS[level].count &&
+            placedCount === 0 &&
+            !busy,
+          "formes du niveau " + (level + 1),
+        );
+        for (const piece of [...tray.querySelectorAll(".piece")]) {
+          await until(() => !busy, "forme rangée");
+          placePiece(
+            piece,
+            box.querySelector(
+              '.hole[data-shape="' + piece.dataset.shape + '"]',
+            ),
+          );
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              GameKit.level === level + 1 &&
+              tray.querySelectorAll(".piece").length === LEVELS[level].count &&
+              placedCount === 0 &&
+              !busy,
+            "formes du niveau " + (level + 1),
+          );
+          for (const piece of [...tray.querySelectorAll(".piece")]) {
+            const wrong = box.querySelector(
+              '.hole:not(.filled):not([data-shape="' +
+                piece.dataset.shape +
+                '"])',
+            );
+            if (wrong) {
+              await until(() => !busy, "essai");
+              placePiece(piece, wrong);
+            }
+            await until(() => !busy, "nouvel essai");
+            placePiece(
+              piece,
+              box.querySelector(
+                '.hole[data-shape="' + piece.dataset.shape + '"]',
+              ),
+            );
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 24,
+      levels: 5,
+      win: true,
+    },
+  },
+
+  // 2, 3, 4 puis 5 animaux nourris, quatre niveaux, la victoire. Nourris après
+  // une erreur, ils rapportent autant : on a le droit d'essayer
+  nourrir: {
+    successes: 14,
+    levels: 4,
+    play: async ({ until, result }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () =>
+            GameKit.level === level + 1 &&
+            animalsRow.children.length === LEVELS[level].count &&
+            fedCount === 0 &&
+            !busy,
+          "animaux du niveau " + (level + 1),
+        );
+        for (const animal of [...animalsRow.children]) {
+          await until(() => !busy, "animal servi");
+          feed(
+            basket.querySelector(
+              '.food[data-food="' + animal.dataset.food + '"]',
+            ),
+            animal,
+          );
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              GameKit.level === level + 1 &&
+              animalsRow.children.length === LEVELS[level].count &&
+              fedCount === 0 &&
+              !busy,
+            "animaux du niveau " + (level + 1),
+          );
+          for (const animal of [...animalsRow.children]) {
+            const wrong = basket.querySelector(
+              '.food:not(.gone):not([data-food="' + animal.dataset.food + '"])',
+            );
+            if (wrong) {
+              await until(() => !busy, "essai");
+              feed(wrong, animal);
+            }
+            await until(() => !busy, "nouvel essai");
+            feed(
+              basket.querySelector(
+                '.food[data-food="' + animal.dataset.food + '"]',
+              ),
+              animal,
+            );
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 14,
+      levels: 4,
+      win: true,
+    },
+  },
+
+  // 3, 4, 5, 5 puis 6 cibles trouvées, cinq niveaux, la victoire
+  "cherche-trouve": {
+    successes: 23,
+    levels: 5,
+    play: async ({ until, result }) => {
+      for (let level = 0; level < LEVELS.length; level++) {
+        await until(
+          () =>
+            playing &&
+            current === LEVELS[level] &&
+            found === 0 &&
+            scene.querySelectorAll(".target").length === LEVELS[level].count,
+          "scène du niveau " + (level + 1),
+        );
+        for (const target of [...scene.querySelectorAll(".target")]) {
+          target.click();
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    // Des distracteurs touchés d'abord : chaque cible trouvée ensuite
+    // rapporte autant
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              playing &&
+              current === LEVELS[level] &&
+              found === 0 &&
+              scene.querySelectorAll(".target").length === LEVELS[level].count,
+            "scène du niveau " + (level + 1),
+          );
+          const others = [...scene.querySelectorAll(".thing:not(.target)")];
+          for (const target of [...scene.querySelectorAll(".target")]) {
+            others[0].click();
+            others[1].click();
+            target.click();
+            target.click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 23,
+      levels: 5,
+      win: true,
+    },
+  },
+
+  // 3, 3, 3 puis 4, 4, 4 images posées à leur place, six niveaux, la victoire
+  histoires: {
+    successes: 21,
+    levels: 6,
+    play: async ({ until, result }) => {
+      for (let level = 0; level < LEVEL_COUNT; level++) {
+        await until(
+          () =>
+            playing &&
+            GameKit.level === level + 1 &&
+            placed === 0 &&
+            tray.querySelectorAll(".card").length === story.length,
+          "histoire du niveau " + (level + 1),
+        );
+        const cards = [...tray.querySelectorAll(".card")];
+        for (const slot of slots()) {
+          tryPlace(
+            cards.find((card) => card.dataset.step === slot.dataset.step),
+            slot,
+          );
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    // Chaque image d'abord posée dans une mauvaise case : elle rapporte autant
+    // une fois à sa place
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVEL_COUNT; level++) {
+          await until(
+            () =>
+              playing &&
+              GameKit.level === level + 1 &&
+              placed === 0 &&
+              tray.querySelectorAll(".card").length === story.length,
+            "histoire du niveau " + (level + 1),
+          );
+          const cards = [...tray.querySelectorAll(".card")];
+          const all = slots();
+          for (const slot of all) {
+            const card = cards.find(
+              (c) => c.dataset.step === slot.dataset.step,
+            );
+            const wrong = all.find(
+              (other) => other !== slot && !other.classList.contains("filled"),
+            );
+            if (wrong) tryPlace(card, wrong);
+            tryPlace(card, slot);
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 21,
+      levels: 6,
+      win: true,
+    },
+  },
+
+  // 3, 3, 4, 4 puis 5 objets rangés, cinq niveaux, la victoire. Posé après une
+  // mauvaise place, l'objet rapporte autant : on a le droit d'essayer
+  "petit-grand": {
+    successes: 19,
+    levels: 5,
+    play: async ({ until, result }) => {
+      for (let level = 1; level <= LEVELS.length; level++) {
+        await until(
+          () =>
+            GameKit.level === level &&
+            !lockBoard &&
+            items.length === LEVELS[level - 1] &&
+            placedCount === 0,
+          "objets du niveau " + level,
+        );
+        for (const item of items) tryPlace(item, slots[item.rank]);
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 1; level <= LEVELS.length; level++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              !lockBoard &&
+              items.length === LEVELS[level - 1] &&
+              placedCount === 0,
+            "objets du niveau " + level,
+          );
+          // Chaque objet essaie d'abord une mauvaise place libre, puis la sienne
+          for (const item of items) {
+            const wrong = slots.find(
+              (slot) => !slot.filled && slot.rank !== item.rank,
+            );
+            if (wrong) tryPlace(item, wrong);
+            tryPlace(item, slots[item.rank]);
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 19,
+      levels: 5,
+      win: true,
+    },
+  },
+
+  // Trois pizzas servies par niveau, quatre niveaux, la victoire. Servie après
+  // une pizza ratée et corrigée, elle rapporte autant : on a le droit d'essayer
+  pizzeria: {
+    successes: 12,
+    levels: 4,
+    play: async ({ until, result }) => {
+      for (let level = 1; level <= STAGES.length; level++) {
+        for (let pizza = 0; pizza < PIZZAS_PER_LEVEL; pizza++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              servedCount === pizza &&
+              !busy &&
+              order.length > 0 &&
+              placed.every((item) => item === null),
+            "pizza " + (pizza + 1) + " du niveau " + level,
+          );
+          // Chaque ingrédient demandé, autant de fois qu'il le faut, puis la cloche
+          for (const item of order) {
+            const bin = [...binsEl.children].find(
+              (candidate) => candidate.dataset.emoji === item.emoji,
+            );
+            for (let i = 0; i < item.want; i++) bin.click();
+          }
+          bellEl.click();
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 1; level <= STAGES.length; level++) {
+          for (let pizza = 0; pizza < PIZZAS_PER_LEVEL; pizza++) {
+            await until(
+              () =>
+                GameKit.level === level &&
+                servedCount === pizza &&
+                !busy &&
+                order.length > 0 &&
+                placed.every((item) => item === null),
+              "pizza " + (pizza + 1) + " du niveau " + level,
+            );
+            // Servie vide, puis avec un ingrédient que personne n'a demandé
+            bellEl.click();
+            const wrong = [...binsEl.children].find(
+              (bin) => !order.some((item) => item.emoji === bin.dataset.emoji),
+            );
+            wrong.click();
+            bellEl.click();
+            // On l'enlève, et on fait la bonne pizza
+            pizzaEl.querySelector(".topping").click();
+            for (const item of order) {
+              const bin = [...binsEl.children].find(
+                (candidate) => candidate.dataset.emoji === item.emoji,
+              );
+              for (let i = 0; i < item.want; i++) bin.click();
+            }
+            bellEl.click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 12,
+      levels: 4,
+      win: true,
+    },
+  },
+
+  // 4, 5, 6 puis 8 taches sur deux animaux par niveau, un rinçage par animal aux
+  // niveaux 3 et 4, quatre niveaux, la victoire
+  bain: {
+    successes: 50,
+    levels: 4,
+    score: '[data-kit="stars"]',
+    play: async ({ until, result }) => {
+      // Une tape au milieu d'une tache, comme un doigt
+      const tap = (el) => {
+        const rect = el.getBoundingClientRect();
+        const options = {
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+          pointerId: 1,
+          pointerType: "touch",
+          bubbles: true,
+        };
+        scene.dispatchEvent(new PointerEvent("pointerdown", options));
+        scene.dispatchEvent(new PointerEvent("pointerup", options));
+      };
+      for (let level = 1; level <= LEVELS.length; level++) {
+        for (let animal = 0; animal < ANIMALS_PER_LEVEL; animal++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              animalIndex === animal &&
+              phase === "wash" &&
+              !busy &&
+              spots.length === LEVELS[level - 1].spots,
+            "animal " + (animal + 1) + " du niveau " + level,
+          );
+          for (const spot of [...spots]) while (!spot.clean) tap(spot.el);
+          if (LEVELS[level - 1].rinse) {
+            await until(() => phase === "rinse", "rinçage");
+            for (const foam of [...foams]) while (!foam.clean) tap(foam.el);
+          }
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    // Des tapes dans l'eau, à côté de l'animal, puis le bain : tâtonner ne
+    // coûte rien, la manche rapporte autant
+    poor: {
+      play: async ({ until, result }) => {
+        const tapAt = (x, y) => {
+          const options = {
+            clientX: x,
+            clientY: y,
+            pointerId: 1,
+            pointerType: "touch",
+            bubbles: true,
+          };
+          scene.dispatchEvent(new PointerEvent("pointerdown", options));
+          scene.dispatchEvent(new PointerEvent("pointerup", options));
+        };
+        const tap = (el) => {
+          const rect = el.getBoundingClientRect();
+          tapAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        };
+        for (let level = 1; level <= LEVELS.length; level++) {
+          for (let animal = 0; animal < ANIMALS_PER_LEVEL; animal++) {
+            await until(
+              () =>
+                GameKit.level === level &&
+                animalIndex === animal &&
+                phase === "wash" &&
+                !busy &&
+                spots.length === LEVELS[level - 1].spots,
+              "animal " + (animal + 1) + " du niveau " + level,
+            );
+            for (let i = 0; i < 5; i++)
+              tapAt(innerWidth * 0.05, innerHeight * 0.9);
+            for (const spot of [...spots]) while (!spot.clean) tap(spot.el);
+            if (LEVELS[level - 1].rinse) {
+              await until(() => phase === "rinse", "rinçage");
+              for (const foam of [...foams]) while (!foam.clean) tap(foam.el);
+            }
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 50,
+      levels: 4,
+      win: true,
+    },
+  },
+
+  // Deux habits par manche, trois manches par niveau, trois niveaux, la
+  // victoire. Trouvé après un objet qui ne va pas, l'habit rapporte autant
+  habille: {
+    successes: 18,
+    levels: 3,
+    play: async ({ until, result }) => {
+      for (let level = 1; level <= STAGES.length; level++) {
+        for (let round = 0; round < ROUNDS_PER_LEVEL; round++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              roundIndex === round &&
+              !busy &&
+              filled === 0 &&
+              wardrobeEl.children.length > 0,
+            "manche " + (round + 1) + " du niveau " + level,
+          );
+          // Les deux premiers objets qui vont bien avec le temps qu'il fait
+          [...wardrobeEl.children]
+            .filter((item) => weather.good.includes(item.dataset.emoji))
+            .slice(0, NEEDED)
+            .forEach((item) => item.click());
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 1; level <= STAGES.length; level++) {
+          for (let round = 0; round < ROUNDS_PER_LEVEL; round++) {
+            await until(
+              () =>
+                GameKit.level === level &&
+                roundIndex === round &&
+                !busy &&
+                filled === 0 &&
+                wardrobeEl.children.length > 0,
+              "manche " + (round + 1) + " du niveau " + level,
+            );
+            const items = [...wardrobeEl.children];
+            // D'abord tout ce qui ne va pas, puis les bons habits
+            items
+              .filter((item) => !weather.good.includes(item.dataset.emoji))
+              .forEach((item) => item.click());
+            items
+              .filter((item) => weather.good.includes(item.dataset.emoji))
+              .slice(0, NEEDED)
+              .forEach((item) => item.click());
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 18,
+      levels: 3,
+      win: true,
+    },
+  },
+
+  // 3, 4, 5, 6, 7 puis 8 parties coloriées sur six dessins, six niveaux, la victoire
+  coloriage: {
+    successes: 33,
+    levels: 6,
+    score: '[data-kit="stars"]',
+    play: async ({ until, result }) => {
+      const tap = (region) =>
+        region.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      for (let level = 1; level <= DRAWINGS.length; level++) {
+        await until(
+          () =>
+            GameKit.level === level &&
+            !busy &&
+            filledCount === 0 &&
+            regions.length === DRAWINGS[level - 1].parts.length,
+          "dessin du niveau " + level,
+        );
+        for (const region of regions) {
+          paletteEl
+            .querySelector('.pot[data-color="' + region.dataset.color + '"]')
+            .click();
+          tap(region);
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    // Une mauvaise couleur d'abord sur chaque partie, puis la bonne : les
+    // erreurs ne coûtent rien, la manche rapporte autant
+    poor: {
+      play: async ({ until, result }) => {
+        const tap = (region) =>
+          region.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        for (let level = 1; level <= DRAWINGS.length; level++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              !busy &&
+              filledCount === 0 &&
+              regions.length === DRAWINGS[level - 1].parts.length,
+            "dessin du niveau " + level,
+          );
+          // Une partie touchée avant d'avoir choisi une couleur
+          tap(regions[0]);
+          for (const region of regions) {
+            const pots = [...paletteEl.querySelectorAll(".pot")];
+            pots
+              .find((pot) => pot.dataset.color !== region.dataset.color)
+              .click();
+            tap(region);
+            pots
+              .find((pot) => pot.dataset.color === region.dataset.color)
+              .click();
+            tap(region);
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 33,
+      levels: 6,
+      win: true,
+    },
+  },
 };

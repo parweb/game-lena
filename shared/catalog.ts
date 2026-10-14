@@ -184,8 +184,77 @@ export const games: Game[] = [
     thumbnail: "🔍",
     difficulty: "medium",
   },
+  {
+    id: "compter",
+    title: "Compte avec moi",
+    description: "Compte les animaux et touche le bon nombre!",
+    thumbnail: "🧮",
+    difficulty: "easy",
+  },
+  {
+    id: "boite-formes",
+    title: "La Boîte à Formes",
+    description: "Glisse chaque forme dans le trou qui lui va!",
+    thumbnail: "🔺",
+    difficulty: "easy",
+  },
+  {
+    id: "nourrir",
+    title: "À Table les Animaux",
+    description: "Donne à chaque animal ce qu'il aime manger!",
+    thumbnail: "🥕",
+    difficulty: "easy",
+  },
+  {
+    id: "cherche-trouve",
+    title: "Cherche et Trouve",
+    description: "Ouvre l'œil et trouve tous les animaux cachés!",
+    thumbnail: "🐞",
+    difficulty: "medium",
+  },
+  {
+    id: "histoires",
+    title: "Raconte dans l'Ordre",
+    description: "Remets les images de l'histoire dans le bon ordre!",
+    thumbnail: "🐣",
+    difficulty: "medium",
+  },
+  {
+    id: "petit-grand",
+    title: "Du Plus Petit au Plus Grand",
+    description: "Range les objets du plus petit au plus grand!",
+    thumbnail: "📏",
+    difficulty: "medium",
+  },
+  {
+    id: "pizzeria",
+    title: "La Pizzeria",
+    description: "Prépare la pizza que le client a commandée!",
+    thumbnail: "🍕",
+    difficulty: "medium",
+  },
+  {
+    id: "bain",
+    title: "L'Heure du Bain",
+    description: "Frotte avec l'éponge pour laver les animaux tout sales!",
+    thumbnail: "🛁",
+    difficulty: "easy",
+  },
+  {
+    id: "habille",
+    title: "Quel Temps Fait-il ?",
+    description: "Habille l'ourson selon la météo!",
+    thumbnail: "☂️",
+    difficulty: "easy",
+  },
+  {
+    id: "coloriage",
+    title: "Coloriage Magique",
+    description: "Colorie le dessin comme le modèle!",
+    thumbnail: "🖍️",
+    difficulty: "easy",
+  },
 ];
-
 // Anciens ids encore présents dans les données enregistrées
 // (historique, défis, liens /play/...)
 const LEGACY_GAME_IDS: Record<string, string> = {
