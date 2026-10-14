@@ -960,11 +960,11 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     levels: 3,
     play: async ({ until, result }) => {
       const solve = () => things.querySelectorAll(".thing:not(.gone)").length;
-      for (let level = 1; level <= 3; level++) {
-        for (let question = 0; question < 10; question++) {
+      for (let level = 1; level <= TOTAL_LEVELS; level++) {
+        for (let question = 0; question < QUESTIONS_PER_LEVEL; question++) {
           await until(
             () =>
-              progress.textContent === question + " / 10" &&
+              progress.textContent === question + " / " + QUESTIONS_PER_LEVEL &&
               answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
                 0,
             "question " + (question + 1) + " du niveau " + level,
@@ -981,10 +981,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     poor: {
       play: async ({ until, result }) => {
         const solve = () => things.querySelectorAll(".thing:not(.gone)").length;
-        for (let question = 0; question < 10; question++) {
+        for (let question = 0; question < QUESTIONS_PER_LEVEL; question++) {
           await until(
             () =>
-              progress.textContent === question + " / 10" &&
+              progress.textContent === question + " / " + QUESTIONS_PER_LEVEL &&
               answersGrid.querySelectorAll(".answerBtn:not(:disabled)").length >
                 0,
             "question " + (question + 1),
@@ -1010,7 +1010,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: 24,
     levels: 3,
     play: async ({ until, result }) => {
-      for (let level = 1; level <= 3; level++) {
+      for (let level = 1; level <= LEVEL_COUNT; level++) {
         await until(
           () =>
             GameKit.level === level &&
@@ -1163,7 +1163,7 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
     successes: [10, 40],
     levels: 5,
     play: async ({ until }) => {
-      for (let word = 1; word <= 5; word++) {
+      for (let word = 1; word <= WORDS_PER_RUN; word++) {
         await until(
           () => !wonGame && currentTargetWord.length > 0,
           "mot " + word,

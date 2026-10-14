@@ -779,8 +779,10 @@
         setTimeout(showQuestion, 1200);
       }
 
+      const LEVEL_COUNT = 3;
+
       function endLevel() {
-        const last = GameKit.level >= 3;
+        const last = GameKit.level >= LEVEL_COUNT;
         GameKit.levelEnd({
           // L'emoji du niveau qui vient
           score: last ? undefined : ["🚀", "👑"][GameKit.level - 1],
@@ -794,7 +796,7 @@
       }
 
       // Le kit tient la partie : trois niveaux de huit suites
-      GameKit.game({ levels: 3, load: startLevel });
+      GameKit.game({ levels: LEVEL_COUNT, load: startLevel });
     </script>
   </body>
 </html>

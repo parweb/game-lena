@@ -736,6 +736,7 @@
       // Système de lettres volantes pour la victoire
       let winningLetters = [];
       let wordsCompleted = 0;
+      const WORDS_PER_RUN = 5; // une manche se termine tous les cinq mots
 
       // Animation de victoire !
       function celebrateWin() {
@@ -745,7 +746,7 @@
         // Chaque mot complété est un niveau ; une manche se termine tous les 5 mots
         wordsCompleted++;
         GameKit.levelDone();
-        if (wordsCompleted % 5 === 0) {
+        if (wordsCompleted % WORDS_PER_RUN === 0) {
           // La manche se termine, la suivante commence avec le mot suivant
           GameKit.runDone();
         }

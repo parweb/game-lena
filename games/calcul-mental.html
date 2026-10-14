@@ -422,6 +422,10 @@
     <div class="feedback" id="feedback"></div>
 
     <script>
+      // Hors de la fonction : la manche parfaite (scripts/perfect-runs.ts) les lit
+      const QUESTIONS_PER_LEVEL = 10;
+      const TOTAL_LEVELS = 3;
+
       (() => {
         "use strict";
 
@@ -438,8 +442,6 @@
         // Niveau 1 : compter jusqu'à 10. Niveau 2 : ajouter, jusqu'à 10.
         // Niveau 3 : enlever, à partir de 10 au plus. Toujours avec les objets
         // dessinés, qu'on peut compter un par un.
-        const QUESTIONS_PER_LEVEL = 10;
-        const TOTAL_LEVELS = 3;
         const CHOICES = 3;
 
         const THINGS = ["🍎", "🍓", "🐞", "🐟", "🌸", "🍪", "🎈", "🐥", "🦋"];
