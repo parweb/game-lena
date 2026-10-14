@@ -1,105 +1,35 @@
-Default to using Bun instead of Node.js.
+# Game Léna
 
-- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
-- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
-- Use `bunx <package> <command>` instead of `npx <package> <command>`
-- Bun automatically loads .env, so don't use dotenv.
+Plateforme de mini-jeux web pour enfants de 3 à 6 ans : une application React qui affiche des jeux HTML autonomes dans une iframe.
 
-## APIs
+## À lire d'abord
 
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
-- Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
+- [README.md](README.md) : les commandes et l'organisation du dépôt.
+- [ARCHITECTURE.md](ARCHITECTURE.md) : l'application, l'état, le serveur, le hors-ligne, les vérifications.
+- [GAMES.md](GAMES.md) : écrire ou modifier un jeu avec le kit (`GameKit`), et ce qui convient à des 3-6 ans.
 
-## Testing
+## Bun partout
 
-Use `bun test` to run tests.
+- `bun <fichier>` plutôt que `node` ou `ts-node` ; `bun install`, `bun run <script>`, `bunx <paquet>` plutôt que npm, yarn, pnpm ou npx.
+- `bun test` pour les tests (`bun:test`), pas jest ni vitest.
+- `Bun.serve()` pour le serveur, pas express ; les imports HTML de Bun pour l'application, pas vite.
+- `Bun.file` plutôt que `node:fs` pour lire et écrire un fichier.
+- Bun charge `.env` tout seul : pas de dotenv.
 
-```ts#index.test.ts
-import { test, expect } from "bun:test";
+## Lancer
 
-test("hello world", () => {
-  expect(1).toBe(1);
-});
-```
+`bun dev` lance `bun --hot server/index.ts` sur http://localhost:10111 (`PORT` pour un autre port). `bun start` lance le serveur en production.
 
-## Frontend
+## Vérifier
 
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
+- `bun run verify` : typage, format et tests, en quelques secondes.
+- `bun run check <ids…>` : `verify`, puis ces jeux seulement dans Chrome (`check-games --all` et `check-stars`). La boucle à utiliser quand on touche à quelques jeux.
+- `bun run check` : tout, application comprise, avant de terminer un changement.
 
-Server:
+Après un changement visuel d'un jeu ou du kit, `bun run previews` refait les previews périmées ; `test/previews.test.ts` échoue tant qu'il en reste.
 
-```ts#index.ts
-import index from "./index.html"
+## Règles du dépôt
 
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
-```
-
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
-
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
-
-```sh
-bun --hot ./index.ts
-```
-
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
+- Le code, les commentaires et la documentation sont en français.
+- Un jeu ne touche pas au kit (`games/_kit/`) et ne refait pas ce qu'il fournit : il passe par `GameKit`.
+- Les commits sont en français, au format `domaine : ce qui change` (par exemple `kit : …`, `application : …`, `outillage : …`).
