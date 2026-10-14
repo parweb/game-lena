@@ -568,8 +568,20 @@
         const grid = chooseGrid(things.length);
         scene.style.setProperty("--cols", grid.cols);
         scene.style.setProperty("--rows", grid.rows);
+        // Chaque rangée reçoit sa part, à une chose près, et la prend dans des
+        // colonnes au hasard : aucune rangée ne reste vide
+        const perRow = Array(grid.rows).fill(
+          Math.floor(things.length / grid.rows),
+        );
+        GameKit.shuffle([...perRow.keys()])
+          .slice(0, things.length % grid.rows)
+          .forEach((row) => perRow[row]++);
         const cells = GameKit.shuffle(
-          Array.from({ length: grid.cols * grid.rows }, (_, i) => i),
+          perRow.flatMap((count, row) =>
+            GameKit.shuffle([...Array(grid.cols).keys()])
+              .slice(0, count)
+              .map((col) => row * grid.cols + col),
+          ),
         );
 
         things.forEach((emoji, i) => {

@@ -431,6 +431,19 @@
           padding-top: 52px;
         }
       }
+
+      /* Tablette debout : la bande garde toute la largeur, et les cartes à
+         ranger, deux par rangée, prennent la hauteur qui reste */
+      @media (orientation: portrait) {
+        #gameArea.long {
+          --card: clamp(70px, min(18vw, 29vh), 200px);
+        }
+        #tray {
+          --card: clamp(90px, min(36vw, 24vh), 300px);
+          --gap: clamp(8px, 2vw, 18px);
+          max-width: calc(var(--card) * 2 + var(--gap) * 2 + 2 * 30px + 1px);
+        }
+      }
     </style>
   </head>
   <body>
@@ -506,9 +519,9 @@
           pic("🍎", "fx-core", "green"),
         ],
         [
-          pic("🥛🍫", "pair", "cream"),
-          pic("☕", "", "cream", "🥄"),
-          pic("😋", "", "cream", "☕"),
+          pic("🎈", "fx-small", "sky"),
+          pic("🎈", "fx-grow", "sky"),
+          pic("💥", "", "sky"),
         ],
       ];
 

@@ -41,15 +41,17 @@
         --kit-accent: var(--accent);
         --kit-level-bg: linear-gradient(135deg, #2fa4e7, #5fd0ff);
 
-        /* Taille de l'animal : tout le bain en découle */
-        --animal: min(54vh, 60vw, 480px);
+        /* Taille de l'animal : tout le bain en découle. L'image d'un emoji
+           fait environ 160 px : au-delà de deux fois sa taille, il devient
+           flou, d'où le plafond (l'emoji fait 0,86 fois la boîte) */
+        --animal: min(54vh, 60vw, 380px);
       }
 
-      /* Tablette en portrait : un animal plus grand, le bain plus haut */
+      /* Portrait : un animal plus large sur un téléphone, le bain plus haut */
       @media (orientation: portrait) {
         :root {
-          --animal: min(54vh, 76vw, 600px);
-          --bath-bottom: 12vh;
+          --animal: min(54vh, 76vw, 380px);
+          --bath-bottom: 17vh;
         }
       }
 
@@ -130,10 +132,14 @@
       .animal {
         width: 100%;
         height: 100%;
-        font-size: calc(var(--animal) * 0.86);
-        line-height: var(--animal);
-        text-align: center;
         user-select: none;
+      }
+
+      /* L'emoji peint à sa taille d'origine, agrandi et lissé par le navigateur */
+      .animal canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
       .animal-box.clean .animal {
@@ -664,6 +670,32 @@
       let demoEl = null;
 
       // ===================== NIVEAUX ET ANIMAUX =====================
+      // L'image d'un emoji fait environ 160 px. Écrit en très grand, il
+      // s'agrandit en escaliers : on le peint à cette taille dans un canvas,
+      // que le navigateur agrandit en le lissant
+      const EMOJI_PX = 160;
+      const animalCanvas = document.createElement("canvas");
+      animalEl.replaceChildren(animalCanvas);
+
+      function drawAnimal(emoji) {
+        // L'emoji occupe 0,86 de la boîte, comme écrit à cette taille
+        const size = Math.round(EMOJI_PX / 0.86);
+        animalCanvas.width = size;
+        animalCanvas.height = size;
+        const context = animalCanvas.getContext("2d");
+        context.font =
+          EMOJI_PX +
+          'px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+        context.textAlign = "center";
+        // Le cadre de la police centré dans la boîte : tous les animaux à la
+        // même hauteur
+        const box = context.measureText(emoji);
+        const ascent = box.fontBoundingBoxAscent ?? EMOJI_PX * 0.8;
+        const descent = box.fontBoundingBoxDescent ?? EMOJI_PX * 0.2;
+        context.fillText(emoji, size / 2, (size + ascent - descent) / 2);
+        animalEl.setAttribute("aria-label", emoji);
+      }
+
       function loadLevel(level) {
         animals = GameKit.shuffle(ANIMALS).slice(0, ANIMALS_PER_LEVEL);
         animalIndex = 0;
@@ -676,7 +708,7 @@
         busy = false;
         phase = "wash";
         foams = [];
-        animalEl.textContent = animals[animalIndex];
+        drawAnimal(animals[animalIndex]);
         animalBox.classList.remove("clean", "shaking", "arrive");
         void animalBox.offsetWidth;
         animalBox.classList.add("arrive");
