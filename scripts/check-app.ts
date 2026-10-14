@@ -915,7 +915,7 @@ async function switchPlayer(page: Page): Promise<void> {
 }
 
 // Le service worker s'installe et met les jeux en cache d'avance
-async function offline(page: Page): Promise<void> {
+async function offline(page: Page, browser: Browser): Promise<void> {
   const cache = await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const [name] = await caches.keys();
@@ -957,6 +957,38 @@ async function offline(page: Page): Promise<void> {
     served.fromCache,
     production,
   );
+
+  // Sans réseau, l'application se lance quand même, y compris sur une page
+  // jamais ouverte : le service worker sert l'application depuis « / » et ses
+  // assets depuis le cache, plutôt que la page hors ligne. Le réseau est coupé
+  // pour la page ET pour le service worker : setOfflineMode seul laisse ce
+  // dernier joindre le serveur, et ne prouverait rien
+  const worker = await browser.waitForTarget(
+    (target) => target.type() === "service_worker",
+  );
+  const workerSession = await worker.createCDPSession();
+  const network = (offline: boolean) =>
+    workerSession.send("Network.emulateNetworkConditions", {
+      offline,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+  await workerSession.send("Network.enable");
+  await network(true);
+  await page.setOfflineMode(true);
+  try {
+    await page.goto(`${BASE}/play/simon`, { waitUntil: "domcontentloaded" });
+    const game = await page
+      .waitForSelector('iframe[src*="simon"]', { timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+    check("hors ligne, une page jamais ouverte montre le jeu", game, true);
+  } finally {
+    await page.setOfflineMode(false);
+    await network(false);
+    await workerSession.detach();
+  }
 }
 
 const STEPS: [string, (page: Page, browser: Browser) => Promise<void>][] = [
