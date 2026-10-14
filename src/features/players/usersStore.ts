@@ -1,19 +1,78 @@
 import type { User } from "../../types";
 import { users as defaultUsers } from "./defaultUsers";
-import { createStore, isRecord, stringCodec } from "../../lib/createStore";
+import {
+  createStore,
+  isCount,
+  isRecord,
+  readField,
+  stringCodec,
+} from "../../lib/createStore";
 import { STORAGE_KEYS } from "../../lib/storageKeys";
 import { dateKey } from "../../lib/dates";
 import { nextStreak } from "../progress/streak";
-import { deleteChallengeData } from "../progress/challengeStore";
-import { deleteGameHistory } from "../progress/gameHistoryStore";
+import {
+  deleteChallengeData,
+  resetAllChallenges,
+} from "../progress/challengeStore";
+import {
+  clearHistoryStars,
+  deleteGameHistory,
+} from "../progress/gameHistoryStore";
 
 // ============================================
 // STORE CENTRALISÉ POUR LES UTILISATEURS
 // ============================================
 // Source unique de vérité pour tous les utilisateurs et leurs étoiles
-// Format: { userId: User }
+// Format : { userId: User }
 
 type UsersById = Record<string, User>;
+
+const isText = (value: unknown): value is string =>
+  typeof value === "string" && value.trim() !== "";
+
+const isDateKey = (value: unknown): value is string =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+// Un joueur réparé champ par champ ; null s'il n'a pas de prénom
+function repairUser(
+  id: string,
+  value: unknown,
+  damaged: () => void,
+): User | null {
+  if (!isRecord(value) || !isText(value.name)) return null;
+  if (value.id !== undefined && value.id !== id) damaged();
+  const user: User = {
+    ...value,
+    id,
+    name: value.name,
+    avatar: readField(value.avatar, isText, "🎮", damaged),
+    color: readField(value.color, isText, "#FF69B4", damaged),
+    stars: readField(value.stars, isCount, 0, damaged),
+    lastActivity: readField(value.lastActivity, isCount, undefined, damaged),
+    streakDays: readField(value.streakDays, isCount, undefined, damaged),
+    lastPlayDate: readField(value.lastPlayDate, isDateKey, undefined, damaged),
+  };
+  // Pas de champ facultatif à undefined : la valeur relue reste celle écrite
+  for (const field of ["lastActivity", "streakDays", "lastPlayDate"] as const) {
+    if (user[field] === undefined) delete user[field];
+  }
+  return user;
+}
+
+// Garder chaque joueur lisible, ignorer les autres ; null s'il n'en reste aucun
+export function repairUsers(
+  value: unknown,
+  damaged: () => void = () => {},
+): UsersById | null {
+  if (!isRecord(value)) return null;
+  const repaired: UsersById = {};
+  for (const [id, raw] of Object.entries(value)) {
+    const user = repairUser(id, raw, damaged);
+    if (user) repaired[id] = user;
+    else damaged();
+  }
+  return Object.keys(repaired).length > 0 ? repaired : null;
+}
 
 export const usersStore = createStore<UsersById>({
   key: STORAGE_KEYS.users,
@@ -21,6 +80,7 @@ export const usersStore = createStore<UsersById>({
   fallback: () =>
     Object.fromEntries(defaultUsers.map((user) => [user.id, { ...user }])),
   validate: isRecord,
+  repair: repairUsers,
 });
 
 export const selectedUserIdStore = createStore<string | null>({
@@ -34,7 +94,7 @@ function updateUser(userId: string, change: (user: User) => User): User | null {
   const user = usersStore.get()[userId];
 
   if (!user) {
-    console.error(`User ${userId} not found`);
+    console.error(`Joueur ${userId} introuvable`);
     return null;
   }
 
@@ -55,25 +115,22 @@ export function sortByLastActivity(users: UsersById): User[] {
   );
 }
 
-// Vérifier s'il reste plus d'un utilisateur
-export function getUserCount(): number {
-  return Object.keys(usersStore.get()).length;
-}
-
 // ============================================
 // UTILISATEUR SÉLECTIONNÉ
 // ============================================
 
-// Page où revenir après avoir changé d'utilisateur
+// Page où revenir une fois un joueur choisi : retenue par la garde
+// RequireUser quand une page demande un joueur et qu'il n'y en a pas
 export const returnPathStore = createStore<string | null>({
   key: STORAGE_KEYS.returnPath,
   fallback: () => null,
   codec: stringCodec,
 });
 
-export function getSelectedUser(): User | null {
-  const userId = selectedUserIdStore.get();
-  return userId ? loadUser(userId) : null;
+// Au démarrage, un chemin de retour vient d'une visite précédente qui ne
+// l'a pas utilisé : il ne doit pas décider de la page où mène le prochain choix
+export function forgetReturnPath(): void {
+  returnPathStore.set(null);
 }
 
 // Sélectionner un utilisateur (null pour désélectionner)
@@ -90,32 +147,55 @@ export function selectUser(userId: string | null): void {
 // MODIFICATIONS
 // ============================================
 
-// Ajouter des étoiles à un utilisateur
-export function addStarsToUser(userId: string, stars: number): User | null {
+// Ajouter des étoiles à un utilisateur. `played` : elles viennent d'un jeu,
+// et la journée compte pour la série ; une récompense de défi ne la prolonge pas.
+export function addStarsToUser(
+  userId: string,
+  stars: number,
+  { played = true }: { played?: boolean } = {},
+): User | null {
   return updateUser(userId, (user) => {
-    const todayStr = dateKey();
-    return {
+    const updated = {
       ...user,
       stars: (user.stars || 0) + stars,
       lastActivity: Date.now(),
-      // Mettre à jour le streak
+    };
+    if (!played) return updated;
+    const todayStr = dateKey();
+    return {
+      ...updated,
       streakDays: nextStreak(user.lastPlayDate, user.streakDays, todayStr),
       lastPlayDate: todayStr,
     };
   });
 }
 
+// Le prénom tel qu'il est enregistré et affiché : en majuscules
+function formatName(name: string): string {
+  return name.trim().toUpperCase();
+}
+
+// Identifiant d'un nouveau joueur : lettres, chiffres et tirets seulement. Il
+// entre dans les clés des sauvegardes des jeux (game-lena-game:<jeu>:<joueur>:<nom>),
+// où un « : » brouillerait la lecture.
+export function playerId(name: string, now = Date.now()): string {
+  const slug = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${slug || "joueur"}-${now}`;
+}
+
 // Ajouter un nouvel utilisateur
 export function addUser(name: string, avatar: string, color: string): User {
-  // Forcer le nom en majuscules
-  const upperName = name.toUpperCase();
-
-  // Générer un ID unique basé sur le nom et un timestamp
-  const id = `${upperName.toLowerCase().replace(/\s+/g, "-")}-${Date.now()}`;
+  const formattedName = formatName(name);
+  const id = playerId(formattedName);
 
   const newUser: User = {
     id,
-    name: upperName,
+    name: formattedName,
     avatar,
     color,
     stars: 0,
@@ -136,24 +216,47 @@ export function updateUserProfile(
 ): User | null {
   return updateUser(userId, (user) => ({
     ...user,
-    name: name.toUpperCase(),
+    name: formatName(name),
     avatar,
     color: color || user.color,
     lastActivity: Date.now(),
   }));
 }
 
-// Supprimer les données que les jeux ont enregistrées pour un utilisateur
-function deleteGameData(userId: string): void {
+// Toutes les clés localStorage qui vérifient `matches`
+function storedKeys(matches: (key: string) => boolean): string[] {
   const keys: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    const [prefix, , owner] = key?.split(":") ?? [];
-    if (`${prefix}:` === STORAGE_KEYS.gameDataPrefix && owner === userId) {
-      keys.push(key!);
-    }
+    if (key !== null && matches(key)) keys.push(key);
   }
-  keys.forEach((key) => localStorage.removeItem(key));
+  return keys;
+}
+
+/**
+ * Une sauvegarde de jeu appartient-elle à ce joueur ?
+ * La clé est game-lena-game:<jeu>:<joueur>:<nom>. Ni l'id d'un jeu ni le nom
+ * d'une sauvegarde ne contiennent de « : » : le joueur est tout ce qui reste
+ * entre les deux, même un ancien id qui en contiendrait.
+ */
+export function isGameDataOf(key: string, userId: string): boolean {
+  const prefix = STORAGE_KEYS.gameDataPrefix;
+  if (!key.startsWith(prefix)) return false;
+  const rest = key.slice(prefix.length);
+  const afterGame = rest.indexOf(":");
+  const beforeName = rest.lastIndexOf(":");
+  return (
+    afterGame >= 0 &&
+    beforeName > afterGame &&
+    rest.slice(afterGame + 1, beforeName) === userId
+  );
+}
+
+// Supprimer les données que les jeux ont enregistrées pour un utilisateur
+function deleteGameData(userId: string): void {
+  storedKeys((key) => isGameDataOf(key, userId)).forEach((key) =>
+    localStorage.removeItem(key),
+  );
 }
 
 // Supprimer un utilisateur
@@ -186,14 +289,27 @@ export function deleteUser(userId: string): boolean {
   return true;
 }
 
-// Remettre à zéro les étoiles et les séries de tous les utilisateurs
+/**
+ * Remettre à zéro la progression de tous les joueurs : leurs étoiles et leurs
+ * séries, les défis de la semaine (étoiles, récompenses réclamées), les
+ * étoiles de l'historique (les parties restent) et tout ce que les jeux ont
+ * enregistré (records, collections), joueur invité compris. Les copies de
+ * contenus illisibles (<clé>.corrupted) partent avec.
+ */
 export function resetAllProgress(): void {
   usersStore.update((users) =>
     Object.fromEntries(
-      Object.entries(users).map(([id, user]) => [
-        id,
-        { ...user, stars: 0, streakDays: 0, lastPlayDate: undefined },
-      ]),
+      Object.entries(users).map(([id, user]) => {
+        const { lastPlayDate: _forgotten, ...rest } = user;
+        return [id, { ...rest, stars: 0, streakDays: 0 }];
+      }),
     ),
   );
+  resetAllChallenges();
+  clearHistoryStars();
+  storedKeys(
+    (key) =>
+      key.startsWith(STORAGE_KEYS.gameDataPrefix) ||
+      key.endsWith(STORAGE_KEYS.corruptedSuffix),
+  ).forEach((key) => localStorage.removeItem(key));
 }

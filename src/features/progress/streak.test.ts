@@ -1,5 +1,10 @@
 import { test, expect, describe } from "bun:test";
-import { nextStreak, countConsecutiveDays } from "./streak";
+import {
+  nextStreak,
+  countConsecutiveDays,
+  currentStreak,
+  longestRun,
+} from "./streak";
 
 describe("nextStreak", () => {
   test("démarre à 1 pour une première partie", () => {
@@ -50,5 +55,27 @@ describe("countConsecutiveDays", () => {
   test("ignore les doublons et l'ordre", () => {
     const days = ["2026-10-12", "2026-10-11", "2026-10-12"];
     expect(countConsecutiveDays(days, "2026-10-12")).toBe(2);
+  });
+});
+
+describe("currentStreak", () => {
+  test("garde la série quand le dernier jour joué est aujourd'hui ou hier", () => {
+    expect(currentStreak("2026-10-12", 4, "2026-10-12")).toBe(4);
+    expect(currentStreak("2026-10-11", 4, "2026-10-12")).toBe(4);
+  });
+
+  test("affiche 0 quand la série est rompue", () => {
+    expect(currentStreak("2026-10-10", 4, "2026-10-12")).toBe(0);
+    expect(currentStreak(undefined, undefined, "2026-10-12")).toBe(0);
+  });
+});
+
+describe("longestRun", () => {
+  test("trouve la plus longue suite de jours consécutifs", () => {
+    expect(longestRun([])).toBe(0);
+    expect(
+      longestRun(["2026-10-05", "2026-10-06", "2026-10-07", "2026-10-09"]),
+    ).toBe(3);
+    expect(longestRun(["2026-10-31", "2026-11-01"])).toBe(2);
   });
 });

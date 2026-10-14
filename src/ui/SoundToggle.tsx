@@ -21,7 +21,8 @@ export function SoundToggle({ className = FLOATING_CLASS }: SoundToggleProps) {
   return (
     <button
       onClick={toggle}
-      aria-pressed={!muted}
+      // Le libellé dit ce que fait le bouton ; il change avec l'état, sans
+      // aria-pressed qui dirait l'inverse
       aria-label={muted ? "Activer le son" : "Couper le son"}
       className={className}
       title={muted ? "Activer le son" : "Couper le son"}

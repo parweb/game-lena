@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { StarsNotification } from "./StarsNotification";
+import { EVENT_STARS, START_BONUS } from "../../../shared/protocol";
+
+// Une réussite et l'étoile de lancement se voient dans le jeu, là où l'enfant
+// vient d'agir : le kit les montre. Au-delà, une notification.
+const SHOWN_BY_THE_GAME = Math.max(EVENT_STARS.ACTION_PERFORMED, START_BONUS);
 
 interface Notification {
   id: string;
@@ -14,10 +19,9 @@ export function StarsNotificationManager() {
     const handleStarsEarned = (event: CustomEvent) => {
       const { stars, reason } = event.detail;
 
-      // Une étoile seule se voit dans le jeu, là où l'enfant vient de réussir
-      // (le kit la montre). La notification est pour les moments qui en
-      // donnent plusieurs : un niveau, une partie finie, un défi.
-      if (stars > 1) {
+      // La notification est pour les moments qui en donnent plusieurs : un
+      // niveau, une partie finie, un défi
+      if (stars > SHOWN_BY_THE_GAME) {
         const notification: Notification = {
           id: `${Date.now()}-${Math.random()}`,
           stars,
@@ -26,7 +30,7 @@ export function StarsNotificationManager() {
 
         setNotifications((prev) => {
           const next = [...prev, notification];
-          // Plafonner à 5 notifications max (drop des plus anciennes)
+          // Au plus 5 notifications : les plus anciennes s'en vont
           if (next.length > 5) {
             return next.slice(next.length - 5);
           }

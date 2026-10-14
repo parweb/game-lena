@@ -10,7 +10,7 @@ export function AddUserModal({ onSave, onCancel }: AddUserModalProps) {
     <PlayerForm
       titleId="add-user-title"
       title="➕ Ajouter un joueur"
-      subtitle="Crée ton nouvel avatar!"
+      subtitle="Crée ton nouvel avatar !"
       submitLabel="✅ Créer"
       previewDetail={
         <p className="text-lg font-bold text-gray-600 mt-1">⭐ 0</p>

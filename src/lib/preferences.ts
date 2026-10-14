@@ -28,6 +28,11 @@ export function getParentalPin(): string {
   return parentalPinStore.get() || DEFAULT_PARENTAL_PIN;
 }
 
+// Le code saisi ouvre-t-il l'espace parents ?
+export function checkParentalPin(pin: string): boolean {
+  return pin === getParentalPin();
+}
+
 // Changer le code de l'espace parents : 4 chiffres, sinon il est refusé
 export function setParentalPin(pin: string): boolean {
   if (!/^\d{4}$/.test(pin)) return false;

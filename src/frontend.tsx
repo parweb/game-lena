@@ -1,17 +1,20 @@
 /**
- * This file is the entry point for the React app, it sets up the root
- * element and renders the App component to the DOM.
+ * Point d'entrée de l'application React : met les données enregistrées au
+ * format courant, puis affiche l'application dans l'élément #root.
  *
- * It is included in `src/index.html`.
+ * Ce fichier est chargé par `src/index.html`.
  */
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { migrateStorage } from "./lib/migrateStorage";
+import { forgetReturnPath } from "./features/players/usersStore";
 
 // Mettre les données enregistrées au format courant avant de les lire
 migrateStorage();
+// Un chemin de retour laissé par une visite précédente est périmé
+forgetReturnPath();
 
 const elem = document.getElementById("root")!;
 const app = (
@@ -21,10 +24,10 @@ const app = (
 );
 
 if (import.meta.hot) {
-  // With hot module reloading, `import.meta.hot.data` is persisted.
+  // Avec le rechargement à chaud, `import.meta.hot.data` survit aux rechargements
   const root = (import.meta.hot.data.root ??= createRoot(elem));
   root.render(app);
 } else {
-  // The hot module reloading API is not available in production.
+  // En production, pas de rechargement à chaud
   createRoot(elem).render(app);
 }

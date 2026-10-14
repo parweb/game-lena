@@ -3,13 +3,19 @@ import { installBrowserEnv } from "../../test/browser-env";
 import { getISOWeek } from "./dates";
 import { getChallengeData } from "../features/progress/challengeStore";
 import {
-  getGameHistory,
-  getGameStats,
+  computeGameStats,
+  historyStore,
 } from "../features/progress/gameHistoryStore";
 import { loadUser } from "../features/players/usersStore";
 import { migrateStorage } from "./migrateStorage";
 
 beforeEach(installBrowserEnv);
+
+// L'historique d'un joueur, du plus récent au plus ancien, et ses statistiques
+const historyOf = (userId: string) =>
+  (historyStore.get()[userId] ?? []).toReversed();
+const statsOf = (userId: string) =>
+  computeGameStats(historyStore.get()[userId] ?? []);
 
 const VERSION_KEY = "game-lena-schema-version";
 
@@ -88,7 +94,7 @@ describe("migrateStorage", () => {
     migrateStorage();
 
     expect(getChallengeData("lena").starsEarned).toBe(42);
-    expect(getGameHistory("lena")).toEqual([
+    expect(historyOf("lena")).toEqual([
       { gameId: "memoire", timestamp: 20, starsEarned: 38 },
       { gameId: "pendu", timestamp: 10, starsEarned: 5 },
     ]);
@@ -235,13 +241,13 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getGameHistory("lena")).toEqual([
+    expect(historyOf("lena")).toEqual([
       { gameId: "koala-biquette", timestamp: 40, starsEarned: 25 },
       { gameId: "pendu", timestamp: 30, starsEarned: 5 },
       { gameId: "koala-biquette", timestamp: 10, starsEarned: 5 },
     ]);
-    expect(getGameStats("lena").favoriteGameId).toBe("koala-biquette");
-    expect(getGameHistory("noah")).toHaveLength(1);
+    expect(statsOf("lena").favoriteGameId).toBe("koala-biquette");
+    expect(historyOf("noah")).toHaveLength(1);
     expect(localStorage.getItem("game-lena-game-history")).toBeNull();
   });
 
@@ -256,7 +262,7 @@ describe("migrateStorage", () => {
 
     migrateStorage();
 
-    expect(getGameHistory("lena")).toEqual([
+    expect(historyOf("lena")).toEqual([
       { gameId: "pendu", timestamp: 30, starsEarned: 5 },
     ]);
     expect(localStorage.getItem(VERSION_KEY)).toBe("4");

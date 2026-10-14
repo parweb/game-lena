@@ -1,27 +1,27 @@
 import { useEffect, useRef, useCallback } from "react";
 
 /**
- * Reusable modal behavior hook:
- * - Closes on Escape
- * - Traps focus (Tab / Shift+Tab stay inside)
- * - Restores focus to the previously focused element on unmount
+ * Comportement commun des fenêtres modales :
+ * - Échap la ferme
+ * - le focus y reste piégé (Tab et Maj+Tab tournent à l'intérieur)
+ * - à la fermeture, le focus revient à l'élément qui l'avait avant
  */
 export function useModalBehavior(onClose: () => void) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<Element | null>(null);
 
-  // Capture previously focused element on mount
+  // Retenir l'élément qui avait le focus à l'ouverture
   useEffect(() => {
     previousFocusRef.current = document.activeElement;
 
-    // Focus the modal container itself so screen readers announce it
+    // Donner le focus à la fenêtre elle-même, pour que les lecteurs d'écran l'annoncent
     const el = modalRef.current;
     if (el) {
       el.focus();
     }
 
     return () => {
-      // Restore focus on unmount
+      // Rendre le focus à la fermeture
       if (previousFocusRef.current instanceof HTMLElement) {
         previousFocusRef.current.focus();
       }

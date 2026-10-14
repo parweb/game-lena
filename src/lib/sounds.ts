@@ -1,15 +1,13 @@
 import { soundMutedStore } from "./preferences";
 
-// Playful sound effects using Web Audio API
+// Effets sonores de l'application, synthétisés avec Web Audio
 
 let audioContext: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (soundMutedStore.get()) return null;
   if (!audioContext) {
-    audioContext = new (
-      window.AudioContext || (window as any).webkitAudioContext
-    )();
+    audioContext = new AudioContext();
   }
   if (audioContext.state === "suspended") {
     audioContext.resume();
@@ -35,11 +33,11 @@ interface Tone {
 }
 
 const SOUNDS = {
-  // Bounce/Pop sound
+  // Petit « pop » qui rebondit
   pop: [
     { type: "sine", frequency: 800, slideTo: 400, volume: 0.3, duration: 0.1 },
   ],
-  // Magical sparkle sound
+  // Étincelle magique
   sparkle: [
     {
       type: "sine",
@@ -49,7 +47,7 @@ const SOUNDS = {
       duration: 0.2,
     },
   ],
-  // Playful boing sound
+  // « Boing »
   boing: [
     {
       type: "square",
@@ -59,7 +57,7 @@ const SOUNDS = {
       duration: 0.3,
     },
   ],
-  // Playful click sound
+  // Clic
   click: [
     {
       type: "square",
@@ -69,7 +67,7 @@ const SOUNDS = {
       duration: 0.05,
     },
   ],
-  // Whoosh sound
+  // Souffle
   whoosh: [
     {
       type: "sawtooth",
@@ -80,7 +78,7 @@ const SOUNDS = {
       lowpass: [2000, 100],
     },
   ],
-  // Happy chirp sound: multiple oscillators for richer sound
+  // Gazouillis joyeux : plusieurs oscillateurs pour un son plus riche
   chirp: [600, 900, 1200].map((frequency, i) => ({
     type: "sine",
     frequency,
@@ -90,7 +88,7 @@ const SOUNDS = {
     startAt: i * 0.02,
     stopAt: 0.15,
   })),
-  // Victory fanfare sound: C, E, G, C (major chord)
+  // Fanfare de victoire : do, mi, sol, do (accord majeur)
   victory: [523, 659, 784, 1047].map((frequency, i) => ({
     type: "triangle",
     frequency,
@@ -150,7 +148,7 @@ export const playWhooshSound = () => play(SOUNDS.whoosh);
 export const playVictorySound = () => play(SOUNDS.victory);
 export const playClickSound = () => play(SOUNDS.click);
 
-// Debounced sound wrapper — prevents rapid-fire sounds on fast mouse movements
+// Son espacé d'au moins `delayMs` : un survol rapide ne crépite pas
 function createDebouncedSound(soundFn: () => void, delayMs = 80): () => void {
   let lastCall = 0;
   return () => {

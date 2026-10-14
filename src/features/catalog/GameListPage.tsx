@@ -1,8 +1,7 @@
 import { GameList } from "./GameList";
 import { useRequiredUser } from "../../app/RequireUser";
-import { returnPathStore, selectUser } from "../players/usersStore";
+import { selectUser } from "../players/usersStore";
 import { useAppNavigate } from "../../app/useAppNavigate";
-import { playWhooshSound } from "../../lib/sounds";
 import type { Game } from "../../types";
 
 export function GameListPage() {
@@ -13,24 +12,18 @@ export function GameListPage() {
     go(`/play/${game.id}`, { delay: 150 });
   };
 
-  const handleBack = () => {
-    // Clear selected user: RequireUser goes back to user selection
+  // « Retour » et le badge du joueur font la même chose : revenir au choix du
+  // joueur. Sans joueur sélectionné, la garde RequireUser retient cette page
+  // et ramène à l'accueil ; le joueur choisi reviendra ici.
+  const handleChangePlayer = () => {
     selectUser(null);
-  };
-
-  const handleUserClick = () => {
-    // Save current path to return here after user selection
-    returnPathStore.set("/games");
-    playWhooshSound();
-    go("/", { delay: 100 });
   };
 
   return (
     <GameList
       user={user}
       onSelectGame={handleSelectGame}
-      onBack={handleBack}
-      onUserClick={handleUserClick}
+      onBack={handleChangePlayer}
     />
   );
 }

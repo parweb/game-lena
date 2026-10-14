@@ -18,7 +18,6 @@
 }
 
 :root {
-  --radius: 2rem;
   --background: #fff5f7;
   --foreground: #2d1b4e;
 }
@@ -239,8 +238,109 @@
     animation: pop-in 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   }
 
-  .animate-rainbow {
-    animation: rainbow-shift 8s linear infinite;
+  .animate-fade-in {
+    animation: fade-in 0.4s ease-out;
+  }
+
+  /* Présentation du premier lancement */
+  .animate-onboarding-bounce {
+    animation: onboarding-bounce-emoji 2s ease-in-out infinite;
+  }
+
+  /* La durée et le délai, propres à chaque décor, sont donnés en ligne */
+  .animate-onboarding-float {
+    animation: onboarding-float 3s ease-in-out infinite;
+  }
+
+  .onboarding-slide-in-right {
+    animation: onboarding-slide-in-from-right 0.35s
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .onboarding-slide-in-left {
+    animation: onboarding-slide-in-from-left 0.35s
+      cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .onboarding-slide-out-left {
+    animation: onboarding-slide-out-to-left 0.25s ease-in forwards;
+  }
+
+  .onboarding-slide-out-right {
+    animation: onboarding-slide-out-to-right 0.25s ease-in forwards;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes onboarding-bounce-emoji {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-12px) scale(1.08);
+  }
+}
+
+@keyframes onboarding-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(8deg);
+  }
+}
+
+@keyframes onboarding-slide-in-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(60px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes onboarding-slide-in-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-60px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes onboarding-slide-out-to-left {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-60px) scale(0.95);
+  }
+}
+
+@keyframes onboarding-slide-out-to-right {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(60px) scale(0.95);
   }
 }
 
@@ -310,7 +410,10 @@
     position: relative;
   }
 
-  .card-candy:hover {
+  /* Une carte ne bouge au survol que si elle se clique : un bouton, ou la
+     carte d'un bouton. Les cartes qui ne font que contenir restent en place. */
+  :is(button, a).card-candy:hover,
+  :is(button, a):hover > .card-candy {
     transform: translateY(-10px) rotate(1deg);
     box-shadow:
       0 12px 0 rgba(0, 0, 0, 0.1),
@@ -337,7 +440,8 @@
     transition: opacity 0.3s;
   }
 
-  .card-candy:hover::before {
+  :is(button, a).card-candy:hover::before,
+  :is(button, a):hover > .card-candy::before {
     opacity: 0.5;
     animation: rainbow-shift 2s linear infinite;
   }

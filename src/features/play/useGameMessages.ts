@@ -1,67 +1,67 @@
 import { useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import { useSelectedUser } from "../players/useUsers";
-import {
-  playVictorySound,
-  playSparkleSound,
-  playBoingSound,
-} from "../../lib/sounds";
 import { awardStars } from "../progress/progress";
 import { eventLabel } from "./eventLabel";
 import {
+  START_BONUS,
   gameStars,
   newRun,
   parseGameMessage,
   scoreEvent,
 } from "../../../shared/protocol";
 
-export function useGameMessages(gameId: string) {
+/**
+ * Écoute les événements du jeu affiché dans `iframe` et les paie au barème.
+ * Le son des réussites et du bilan est celui du kit, dans le jeu :
+ * l'application n'en ajoute pas.
+ */
+export function useGameMessages(
+  gameId: string,
+  iframe: RefObject<HTMLIFrameElement | null>,
+) {
   const selectedUser = useSelectedUser();
   // Manche en cours : elle repart de zéro à chaque ouverture du jeu
   const run = useRef(newRun());
+  // L'étoile de lancement, déjà créditée, n'a pas encore été montrée dans le jeu
+  const startBonusShown = useRef(false);
   const selectedUserRef = useRef(selectedUser);
   selectedUserRef.current = selectedUser;
 
   useEffect(() => {
+    // Un autre jeu : une autre manche
+    run.current = newRun();
+    startBonusShown.current = false;
+
     const handleMessage = (event: MessageEvent) => {
-      // Security: Only accept messages from same origin
-      if (event.origin !== window.location.origin) {
-        return;
-      }
+      // Sécurité : seulement le jeu affiché, servi par la même origine
+      const game = iframe.current?.contentWindow;
+      if (!game || event.source !== game) return;
+      if (event.origin !== window.location.origin) return;
 
-      // Validate message structure and event type
+      // Valider la forme du message et le nom de l'événement
       const message = parseGameMessage(event.data);
-      if (!message) {
-        return;
+      if (!message) return;
+
+      // Le kit ouvre la première manche : il montre l'étoile de lancement,
+      // créditée à l'ouverture du jeu, dans sa barre comme les autres
+      if (message.event === "GAME_STARTED" && !startBonusShown.current) {
+        startBonusShown.current = true;
+        game.postMessage(gameStars(START_BONUS), window.location.origin);
       }
 
-      // The shell decides what an event is worth, whatever the game sends
+      // L'application décide de ce que vaut un événement, quoi que le jeu envoie
       const scored = scoreEvent(run.current, message);
       run.current = scored.run;
       const stars = scored.stars;
       const user = selectedUserRef.current;
 
       if (stars > 0 && user) {
-        // Add stars with reason
         awardStars(user.id, stars, { reason: eventLabel(message), gameId });
 
-        // Le jeu apprend ce que son événement a rapporté : s'il affiche un
-        // score, c'est celui-là, le même que dans l'en-tête
-        (event.source as Window | null)?.postMessage(
-          gameStars(stars),
-          window.location.origin,
-        );
-
-        // Play sound based on event type
-        switch (message.event) {
-          case "GAME_COMPLETED":
-            playVictorySound();
-            break;
-          case "LEVEL_COMPLETED":
-            playBoingSound();
-            break;
-          default:
-            playSparkleSound();
-        }
+        // Le jeu apprend ce que son événement a rapporté : sa barre montre
+        // les étoiles de la partie, l'en-tête de l'application le total du joueur
+        game.postMessage(gameStars(stars), window.location.origin);
       }
     };
 
@@ -70,5 +70,5 @@ export function useGameMessages(gameId: string) {
     return () => {
       window.removeEventListener("message", handleMessage);
     };
-  }, [gameId]);
+  }, [gameId, iframe]);
 }

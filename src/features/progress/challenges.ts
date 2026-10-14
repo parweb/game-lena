@@ -1,9 +1,9 @@
 // ============================================
-// SYSTEME DE DEFIS HEBDOMADAIRES
+// SYSTÈME DE DÉFIS HEBDOMADAIRES
 // ============================================
 
 import { dateKey, getISOWeek } from "../../lib/dates";
-import { countConsecutiveDays } from "./streak";
+import { countConsecutiveDays, longestRun } from "./streak";
 
 export interface Challenge {
   id: string;
@@ -15,7 +15,7 @@ export interface Challenge {
   reward: number;
 }
 
-// Liste de tous les defis possibles. Cibles et récompenses sont en étoiles : un
+// Liste de tous les défis possibles. Cibles et récompenses sont en étoiles : un
 // jeu mené au bout en rapporte de 20 à 90. Les identifiants gardent leur
 // ancien nom (« points »), des défis en cours les portent.
 const ALL_CHALLENGES: Challenge[] = [
@@ -49,7 +49,7 @@ const ALL_CHALLENGES: Challenge[] = [
   {
     id: "play-5-games",
     title: "Grand joueur",
-    description: "Joue 5 jeux",
+    description: "Joue 5 jeux différents",
     emoji: "🏆",
     type: "play_games",
     target: 5,
@@ -94,22 +94,22 @@ const ALL_CHALLENGES: Challenge[] = [
 ];
 
 /**
- * Selectionne 3 defis pour la semaine en cours de maniere deterministe.
- * Utilise le numero de semaine ISO + l'annee comme graine.
+ * Sélectionne 3 défis pour la semaine en cours de manière déterministe.
+ * Utilise le numéro de semaine ISO et l'année comme graine.
  */
 export function getWeeklyChallenges(date: Date = new Date()): Challenge[] {
   const { week, year } = getISOWeek(date);
-  // Graine deterministe basee sur l'annee et la semaine
+  // Graine déterministe fondée sur l'année et la semaine
   const seed = year * 100 + week;
 
-  // Algorithme de selection pseudo-aleatoire deterministe (LCG simplifie)
+  // Sélection pseudo-aléatoire déterministe (générateur congruentiel simplifié)
   let state = seed;
   function nextRandom(): number {
     state = (state * 1103515245 + 12345) & 0x7fffffff;
     return state;
   }
 
-  // Melanger les indices de maniere deterministe (Fisher-Yates avec notre PRNG)
+  // Mélanger les indices de manière déterministe (Fisher-Yates avec ce générateur)
   const indices = ALL_CHALLENGES.map((_, i) => i);
   for (let i = indices.length - 1; i > 0; i--) {
     const j = nextRandom() % (i + 1);
@@ -125,8 +125,7 @@ export function getWeeklyChallenges(date: Date = new Date()): Challenge[] {
 }
 
 /**
- * Calcule la progression d'un defi pour un utilisateur donne.
- * Lit les donnees depuis le challengeStore.
+ * Calcule la progression d'un défi à partir des données de la semaine d'un joueur.
  */
 export function getChallengeProgress(
   challengeData: {
@@ -142,8 +141,13 @@ export function getChallengeProgress(
       return challengeData.gamesPlayed.length;
     case "earn_stars":
       return challengeData.starsEarned;
-    case "play_streak":
+    case "play_streak": {
+      // Une série atteinte dans la semaine reste acquise jusqu'à dimanche,
+      // même si un jour sans jeu l'a rompue depuis
+      const best = longestRun(challengeData.playDays);
+      if (best >= challenge.target) return best;
       return countConsecutiveDays(challengeData.playDays, dateKey(today));
+    }
     default:
       return 0;
   }

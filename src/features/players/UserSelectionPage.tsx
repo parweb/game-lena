@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { UserSelection } from "./UserSelection";
 import { useSelectedUser } from "./useUsers";
-import { useStore } from "../../lib/useStore";
 import { returnPathStore, selectUser } from "./usersStore";
 import { useAppNavigate } from "../../app/useAppNavigate";
 import type { User } from "../../types";
@@ -9,31 +8,27 @@ import type { User } from "../../types";
 export function UserSelectionPage() {
   const go = useAppNavigate();
   const selectedUser = useSelectedUser();
-  const returnPath = useStore(returnPathStore);
   const didMount = useRef(false);
 
-  // Only redirect on initial mount if user is already selected
+  // Aller là où le joueur était attendu, sinon à la liste des jeux. Le chemin
+  // de retour ne sert qu'une fois.
+  const continueAs = (delay: number) => {
+    const path = returnPathStore.get() ?? "/games";
+    returnPathStore.set(null);
+    go(path, { delay });
+  };
+
+  // À l'arrivée seulement : un joueur déjà choisi (application rouverte)
+  // reprend là où il allait
   useEffect(() => {
-    if (!didMount.current) {
-      didMount.current = true;
-      if (selectedUser && !returnPath) {
-        go("/games");
-      }
-    }
-  }, [selectedUser, returnPath, go]);
+    if (didMount.current) return;
+    didMount.current = true;
+    if (selectedUser) continueAs(0);
+  });
 
   const handleSelectUser = (user: User) => {
     selectUser(user.id);
-
-    // If there's a return path, go back there
-    if (returnPath) {
-      const path = returnPath;
-      returnPathStore.set(null); // Clear return path
-      go(path, { delay: 200 });
-    } else {
-      // Otherwise go to games
-      go("/games", { delay: 200 });
-    }
+    continueAs(200);
   };
 
   return (

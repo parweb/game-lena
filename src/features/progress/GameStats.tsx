@@ -24,9 +24,12 @@ export function GameStats({ userId, userColor }: GameStatsProps) {
       className="card-candy py-4 px-6 animate-pop-in [animation-delay:0.28s]"
       style={{ borderColor: userColor }}
     >
-      <div className="flex items-center justify-center gap-6 flex-wrap text-2xl font-black text-foreground font-display">
+      <div className="flex items-center justify-center gap-6 flex-wrap text-2xl font-bold text-foreground font-display">
         <span>
-          🎮 {stats.totalGamesPlayed}{" "}
+          {/* L'historique ne retient que les dernières parties : plein, il
+              dit seulement qu'il y en a eu au moins autant */}
+          🎮 {stats.totalGamesPlayed}
+          {stats.totalIsCapped ? "+" : ""}{" "}
           {stats.totalGamesPlayed > 1 ? "parties" : "partie"}
         </span>
         <span className="text-gray-300">·</span>

@@ -53,3 +53,33 @@ describe("getChallengeProgress", () => {
     expect(getChallengeProgress(data, challenge("play_streak"), today)).toBe(2);
   });
 });
+
+describe("défi de série", () => {
+  const streak: Challenge = {
+    id: "streak-3-days",
+    title: "",
+    description: "",
+    emoji: "",
+    type: "play_streak",
+    target: 3,
+    reward: 8,
+  };
+
+  test("une série atteinte reste acquise après un jour sans jouer", () => {
+    const data = {
+      gamesPlayed: [],
+      starsEarned: 0,
+      playDays: ["2026-10-12", "2026-10-13", "2026-10-14"],
+    };
+    expect(getChallengeProgress(data, streak, new Date(2026, 9, 16))).toBe(3);
+  });
+
+  test("une série rompue avant d'être atteinte repart de zéro", () => {
+    const data = {
+      gamesPlayed: [],
+      starsEarned: 0,
+      playDays: ["2026-10-12", "2026-10-13"],
+    };
+    expect(getChallengeProgress(data, streak, new Date(2026, 9, 16))).toBe(0);
+  });
+});

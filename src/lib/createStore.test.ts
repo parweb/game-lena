@@ -1,4 +1,4 @@
-import { test, expect, describe, beforeEach } from "bun:test";
+import { test, expect, describe, beforeEach, spyOn } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
 import { createStore, isRecord, stringCodec } from "./createStore";
 
@@ -43,9 +43,13 @@ describe("createStore", () => {
   test("sauve une copie d'un contenu illisible et repart de la valeur par défaut", () => {
     localStorage.setItem("t-casse", "{pas du json");
     const store = createStore({ key: "t-casse", fallback: () => ({ n: 1 }) });
+    // L'erreur signalée est attendue : elle ne doit pas encombrer la sortie
+    const logged = spyOn(console, "error").mockImplementation(() => {});
 
     expect(store.get()).toEqual({ n: 1 });
     expect(localStorage.getItem("t-casse.corrupted")).toBe("{pas du json");
+    expect(logged).toHaveBeenCalledTimes(1);
+    logged.mockRestore();
   });
 
   test("traite un contenu de la mauvaise forme comme illisible", () => {
@@ -55,9 +59,12 @@ describe("createStore", () => {
       fallback: () => ({}),
       validate: isRecord,
     });
+    const logged = spyOn(console, "error").mockImplementation(() => {});
 
     expect(store.get()).toEqual({});
     expect(localStorage.getItem("t-forme.corrupted")).toBe("[1, 2]");
+    expect(logged).toHaveBeenCalledTimes(1);
+    logged.mockRestore();
   });
 });
 
@@ -76,5 +83,54 @@ describe("stringCodec", () => {
     store.set(null);
     expect(localStorage.getItem("t-chaine")).toBeNull();
     expect(store.get()).toBeNull();
+  });
+});
+
+describe("repair", () => {
+  test("rend la valeur réparée et garde une copie de l'originale", () => {
+    localStorage.setItem("t-repare", JSON.stringify({ a: 1, b: "x" }));
+    const store = createStore<Record<string, number>>({
+      key: "t-repare",
+      fallback: () => ({}),
+      repair: (value, damaged) =>
+        Object.fromEntries(
+          Object.entries(value as Record<string, unknown>).filter(([, n]) => {
+            if (typeof n === "number") return true;
+            damaged();
+            return false;
+          }),
+        ) as Record<string, number>,
+    });
+    const logged = spyOn(console, "error").mockImplementation(() => {});
+
+    expect(store.get()).toEqual({ a: 1 });
+    expect(localStorage.getItem("t-repare.corrupted")).toBe('{"a":1,"b":"x"}');
+    logged.mockRestore();
+  });
+
+  test("ne garde pas de copie quand rien n'est à réparer", () => {
+    localStorage.setItem("t-intact", JSON.stringify({ a: 1 }));
+    const store = createStore<Record<string, number>>({
+      key: "t-intact",
+      fallback: () => ({}),
+      repair: (value) => value as Record<string, number>,
+    });
+
+    expect(store.get()).toEqual({ a: 1 });
+    expect(localStorage.getItem("t-intact.corrupted")).toBeNull();
+  });
+
+  test("repart de la valeur par défaut quand rien n'est récupérable", () => {
+    localStorage.setItem("t-perdu", JSON.stringify({ a: "x" }));
+    const store = createStore<Record<string, number>>({
+      key: "t-perdu",
+      fallback: () => ({ z: 0 }),
+      repair: () => null,
+    });
+    const logged = spyOn(console, "error").mockImplementation(() => {});
+
+    expect(store.get()).toEqual({ z: 0 });
+    expect(localStorage.getItem("t-perdu.corrupted")).toBe('{"a":"x"}');
+    logged.mockRestore();
   });
 });

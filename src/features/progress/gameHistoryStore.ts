@@ -2,11 +2,17 @@
 // STORE D'HISTORIQUE DES JEUX JOUÉS
 // ============================================
 // Enregistre chaque partie jouée par utilisateur
-// Format: { userId: GamePlayRecord[] }, de la plus ancienne à la plus récente,
+// Format : { userId: GamePlayRecord[] }, de la plus ancienne à la plus récente,
 // limité à 100 parties par utilisateur
 
-import { createStore, isRecord } from "../../lib/createStore";
+import {
+  createStore,
+  isCount,
+  isRecord,
+  readField,
+} from "../../lib/createStore";
 import { STORAGE_KEYS } from "../../lib/storageKeys";
+import { normalizeGameId } from "../../../shared/catalog";
 
 export const MAX_PLAYS_PER_USER = 100;
 
@@ -18,16 +24,55 @@ export interface GamePlayRecord {
 
 export interface GameStatsSummary {
   totalGamesPlayed: number;
+  // L'historique est plein : il y a eu plus de parties qu'il n'en retient
+  totalIsCapped: boolean;
   uniqueGames: number;
   favoriteGameId: string | null;
 }
 
 type HistoryByUser = Record<string, GamePlayRecord[]>;
 
+// Une partie réparée ; null si elle ne dit pas à quel jeu
+function repairPlay(
+  value: unknown,
+  damaged: () => void,
+): GamePlayRecord | null {
+  if (!isRecord(value) || typeof value.gameId !== "string") return null;
+  return {
+    ...value,
+    gameId: value.gameId,
+    timestamp: readField(value.timestamp, isCount, 0, damaged),
+    starsEarned: readField(value.starsEarned, isCount, 0, damaged),
+  };
+}
+
+// Garder les parties lisibles de chaque joueur, ignorer les autres
+export function repairHistory(
+  value: unknown,
+  damaged: () => void = () => {},
+): HistoryByUser | null {
+  if (!isRecord(value)) return null;
+  const repaired: HistoryByUser = {};
+  for (const [userId, plays] of Object.entries(value)) {
+    if (!Array.isArray(plays)) {
+      damaged();
+      continue;
+    }
+    repaired[userId] = [];
+    for (const raw of plays) {
+      const play = repairPlay(raw, damaged);
+      if (play) repaired[userId].push(play);
+      else damaged();
+    }
+  }
+  return repaired;
+}
+
 export const historyStore = createStore<HistoryByUser>({
   key: STORAGE_KEYS.history,
   fallback: () => ({}),
   validate: isRecord,
+  repair: repairHistory,
 });
 
 // Enregistrer une partie jouée
@@ -65,17 +110,14 @@ export function addStarsToLastPlay(
   }));
 }
 
-// Retourner l'historique d'un utilisateur, trié par date desc
-export function getGameHistory(userId: string): GamePlayRecord[] {
-  return (historyStore.get()[userId] ?? []).toReversed();
-}
-
 // Calculer les statistiques d'un historique
 export function computeGameStats(plays: GamePlayRecord[]): GameStatsSummary {
-  // Compter les occurrences de chaque jeu, en partant du plus récent
+  // Compter les parties de chaque jeu, en partant de la plus récente. Un jeu
+  // renommé compte sous son id actuel.
   const gameCounts = new Map<string, number>();
   for (const play of plays.toReversed()) {
-    gameCounts.set(play.gameId, (gameCounts.get(play.gameId) || 0) + 1);
+    const gameId = normalizeGameId(play.gameId);
+    gameCounts.set(gameId, (gameCounts.get(gameId) || 0) + 1);
   }
 
   // Trouver le jeu favori (le plus joué ; à égalité, le plus récent)
@@ -90,17 +132,25 @@ export function computeGameStats(plays: GamePlayRecord[]): GameStatsSummary {
 
   return {
     totalGamesPlayed: plays.length,
+    totalIsCapped: plays.length >= MAX_PLAYS_PER_USER,
     uniqueGames: gameCounts.size,
     favoriteGameId,
   };
 }
 
-// Retourner les statistiques d'un utilisateur
-export function getGameStats(userId: string): GameStatsSummary {
-  return computeGameStats(historyStore.get()[userId] ?? []);
-}
-
 // Oublier l'historique d'un utilisateur supprimé
 export function deleteGameHistory(userId: string): void {
   historyStore.update(({ [userId]: _deleted, ...remaining }) => remaining);
+}
+
+// Garder les parties de tous les joueurs, mais sans leurs étoiles
+export function clearHistoryStars(): void {
+  historyStore.update((history) =>
+    Object.fromEntries(
+      Object.entries(history).map(([userId, plays]) => [
+        userId,
+        plays.map((play) => ({ ...play, starsEarned: 0 })),
+      ]),
+    ),
+  );
 }

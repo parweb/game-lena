@@ -1,3 +1,5 @@
+import { STORAGE_KEYS } from "./storageKeys";
+
 // ============================================
 // PRIMITIVE D'ÉTAT PERSISTANT
 // ============================================
@@ -26,10 +28,48 @@ interface StoreOptions<T> {
   codec?: Codec<T>;
   // Refuser un contenu lisible mais qui n'a pas la forme attendue
   validate?: (value: unknown) => boolean;
+  // Réparer un contenu de la bonne forme dont certaines entrées sont fausses :
+  // rendre la valeur corrigée (entrées invalides retirées, champs faux
+  // remplacés), ou null si rien n'est récupérable. `damaged` signale ce qui a
+  // été retiré ou remplacé : l'original est alors copié sous <clé>.corrupted.
+  // Un champ simplement absent, complété par sa valeur par défaut, n'est pas
+  // un dommage.
+  repair?: (value: unknown, damaged: () => void) => T | null;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Un champ relu, pour une fonction `repair` : sa valeur si elle est valide,
+ * `fallback` si elle est absente, et `fallback` en signalant le dommage si
+ * elle est là mais fausse.
+ */
+export function readField<T, F = T>(
+  value: unknown,
+  isValid: (value: unknown) => value is T,
+  fallback: F,
+  damaged: () => void,
+): T | F {
+  if (isValid(value)) return value;
+  if (value !== undefined) damaged();
+  return fallback;
+}
+
+// Un nombre positif ou nul (étoiles, compteur, horodatage)
+export function isCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+// Une liste de chaînes ; ses éléments qui n'en sont pas sont retirés
+export function readStrings(value: unknown, damaged: () => void): string[] {
+  const list = readField(value, Array.isArray, [], damaged);
+  const strings = list.filter(
+    (item): item is string => typeof item === "string",
+  );
+  if (strings.length !== list.length) damaged();
+  return strings;
 }
 
 // Pour les clés qui contiennent une chaîne brute et non du JSON
@@ -45,11 +85,26 @@ export function invalidateAllStores(): void {
   invalidators.forEach((invalidate) => invalidate());
 }
 
+// Copie gardée d'un contenu illisible ou réparé : <clé>.corrupted
+export function corruptedKey(key: string): string {
+  return `${key}${STORAGE_KEYS.corruptedSuffix}`;
+}
+
+// Garder une copie du contenu brut avant qu'une écriture ne le remplace
+function keepCopy(key: string, raw: string): void {
+  try {
+    localStorage.setItem(corruptedKey(key), raw);
+  } catch {
+    // stockage plein ou indisponible : tant pis pour la copie
+  }
+}
+
 export function createStore<T>({
   key,
   fallback,
   codec,
   validate,
+  repair,
 }: StoreOptions<T>): Store<T> {
   const parse = codec?.parse ?? (JSON.parse as (raw: string) => T);
   const serialize = codec?.serialize ?? JSON.stringify;
@@ -68,15 +123,21 @@ export function createStore<T>({
     try {
       const value = parse(raw);
       if (validate && !validate(value)) throw new Error("forme inattendue");
-      return value;
-    } catch (error) {
-      console.error(`Contenu illisible pour ${key}:`, error);
-      // Garder une copie : la prochaine écriture remplacera le contenu
-      try {
-        localStorage.setItem(`${key}.corrupted`, raw);
-      } catch {
-        // ignore
+      if (!repair) return value;
+      let damaged = false;
+      const repaired = repair(value, () => {
+        damaged = true;
+      });
+      if (repaired === null) throw new Error("aucune entrée valide");
+      if (damaged) {
+        console.error(`Entrées invalides ignorées ou réparées pour ${key}`);
+        keepCopy(key, raw);
       }
+      return repaired;
+    } catch (error) {
+      console.error(`Contenu illisible pour ${key} :`, error);
+      // Garder une copie : la prochaine écriture remplacera le contenu
+      keepCopy(key, raw);
       return fallback();
     }
   }

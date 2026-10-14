@@ -12,6 +12,8 @@ import { OnboardingOverlay } from "../onboarding/OnboardingOverlay";
 import { onboardingDoneStore } from "../../lib/preferences";
 import { addUser } from "./usersStore";
 import { getBadge, getNextBadge, getProgressToNextBadge } from "./badges";
+import { currentStreak } from "../progress/streak";
+import { dateKey } from "../../lib/dates";
 import { FloatingEmojis } from "../../ui/FloatingEmojis";
 
 interface UserSelectionProps {
@@ -39,6 +41,7 @@ export function UserSelection({
   onOpenParents,
 }: UserSelectionProps) {
   const users = useUsers();
+  const today = dateKey();
   const [showAddUserModal, setShowAddUserModal] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(
     () => !onboardingDoneStore.get(),
@@ -71,7 +74,7 @@ export function UserSelection({
 
   return (
     <div className="min-h-screen relative flex flex-col items-center justify-center p-4 md:p-8 overflow-hidden">
-      {/* Floating decorative emojis */}
+      {/* Emojis décoratifs qui flottent */}
       <FloatingEmojis
         emojis={floatingEmojis}
         opacityClass="opacity-20"
@@ -80,44 +83,40 @@ export function UserSelection({
         durationRange={4}
       />
 
-      {/* Magical Title */}
+      {/* Titre */}
       <div className="relative mb-20 text-center animate-pop-in [animation-delay:0.2s]">
         <div className="absolute -inset-4 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue rounded-full blur-3xl opacity-30 animate-pulse"></div>
-        <h1 className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-6 animate-bounce-playful font-display">
-          🎮 BIENVENUE! 🎮
+        <h1 className="relative text-4xl md:text-6xl lg:text-8xl xl:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-6 animate-bounce-playful font-display">
+          🎮 BIENVENUE ! 🎮
         </h1>
         <p className="relative text-4xl font-bold text-foreground animate-wiggle font-body [animation-duration:2s]">
-          Qui veut s'amuser aujourd'hui? ✨
+          Qui veut s'amuser aujourd'hui ? ✨
         </p>
       </div>
 
-      {/* Leaderboard / Podium */}
+      {/* Classement : la place s'écrit en chiffres, pour ne pas se confondre
+          avec les badges Bronze, Argent et Or */}
       {users.length > 1 &&
         (() => {
           const ranked = [...users].sort((a, b) => b.stars - a.stars);
-          const podiumEmojis = ["🥇", "🥈", "🥉"];
           return (
             <div className="relative mb-16 w-full max-w-3xl animate-pop-in [animation-delay:0.3s]">
-              <h2 className="text-4xl font-black text-center text-foreground mb-6 font-display">
+              <h2 className="text-4xl font-bold text-center text-foreground mb-6 font-display">
                 🏆 Classement Famille 🏆
               </h2>
-              <div className="card-candy p-6 border-[#FFD700]">
+              <div className="card-candy p-6 border-sun">
                 {ranked.slice(0, 3).map((user, i) => (
                   <div
                     key={user.id}
-                    className="flex items-center gap-4 py-3"
-                    style={
-                      i < ranked.slice(0, 3).length - 1
-                        ? { borderBottom: "2px solid #f0e6ff" }
-                        : {}
-                    }
+                    className="flex items-center gap-4 py-3 border-candy-purple/15 [&:not(:last-child)]:border-b-2"
                   >
-                    <span className="text-4xl w-12 text-center">
-                      {podiumEmojis[i] ?? `${i + 1}.`}
+                    <span className="text-3xl w-14 text-center font-bold text-foreground font-display">
+                      {i + 1}
+                      <sup>{i === 0 ? "er" : "e"}</sup>
                     </span>
                     <span className="text-4xl">{user.avatar}</span>
                     <span
-                      className="text-2xl font-black flex-1 font-display"
+                      className="text-2xl font-bold flex-1 font-display"
                       style={{
                         color: user.color,
                       }}
@@ -127,7 +126,7 @@ export function UserSelection({
                     <span className="text-xl font-bold font-display">
                       {getBadge(user.stars).emoji}
                     </span>
-                    <span className="text-2xl font-black text-gold font-display">
+                    <span className="text-2xl font-bold text-gold font-display">
                       ⭐ {user.stars}
                     </span>
                   </div>
@@ -137,7 +136,7 @@ export function UserSelection({
           );
         })()}
 
-      {/* User Cards Grid */}
+      {/* Les joueurs */}
       <div className="relative grid grid-cols-2 md:grid-cols-4 gap-10 max-w-7xl w-full mb-16">
         {users.map((user, index) => (
           <div
@@ -145,15 +144,15 @@ export function UserSelection({
             className="group relative outline-none animate-pop-in"
             style={{ animationDelay: `${0.4 + index * 0.1}s` }}
           >
-            {/* Magic glow effect */}
+            {/* Halo au survol */}
             <div
-              className="absolute -inset-2 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300 animate-pulse-glow"
+              className="absolute -inset-2 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
               style={{
                 background: `radial-gradient(circle at 50% 50%, ${user.color}40, transparent 70%)`,
               }}
             ></div>
 
-            {/* Edit Button */}
+            {/* Modifier le profil */}
             <button
               onClick={(e) => handleEditClick(e, user)}
               onMouseEnter={playHoverSound}
@@ -164,7 +163,7 @@ export function UserSelection({
               ✏️
             </button>
 
-            {/* Card */}
+            {/* Carte du joueur */}
             <button
               onClick={() => handleUserClick(user)}
               onMouseEnter={playHoverSound}
@@ -172,22 +171,22 @@ export function UserSelection({
               className="card-candy relative overflow-hidden w-full text-left bg-white"
               style={{ borderColor: user.color }}
             >
-              {/* Colorful blob background */}
+              {/* Tache de couleur en fond */}
               <div
                 className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl"
                 style={{ backgroundColor: user.color }}
               ></div>
 
-              {/* Content */}
+              {/* Contenu */}
               <div className="relative p-8">
-                {/* Avatar with bounce */}
+                {/* Avatar */}
                 <div className="text-9xl mb-6 transform transition-all group-hover:scale-125 group-hover:animate-jello">
                   {user.avatar}
                 </div>
 
-                {/* Name badge */}
+                {/* Prénom */}
                 <div
-                  className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display"
+                  className="rounded-full py-4 px-6 font-bold text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display"
                   style={{
                     backgroundColor: user.color,
                   }}
@@ -197,7 +196,7 @@ export function UserSelection({
 
                 {/* Étoiles */}
                 <div className="mt-4 bg-white/90 backdrop-blur-sm rounded-full py-2 px-4 border-4 border-sun shadow-lg">
-                  <p className="text-2xl font-black text-gold font-display">
+                  <p className="text-2xl font-bold text-gold font-display">
                     ⭐ {user.stars}
                   </p>
                 </div>
@@ -207,6 +206,11 @@ export function UserSelection({
                   const badge = getBadge(user.stars);
                   const next = getNextBadge(user.stars);
                   const progress = getProgressToNextBadge(user.stars);
+                  const streak = currentStreak(
+                    user.lastPlayDate,
+                    user.streakDays,
+                    today,
+                  );
                   return (
                     <div className="mt-3 text-center">
                       <p
@@ -234,13 +238,12 @@ export function UserSelection({
                           </p>
                         </div>
                       )}
-                      {/* Streak */}
-                      {(user.streakDays ?? 0) > 0 && (
+                      {/* Série de jours */}
+                      {streak > 0 && (
                         <div className="mt-2 inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-1 px-3 shadow-md">
                           <span className="text-base">🔥</span>
-                          <span className="text-sm font-black font-display">
-                            {user.streakDays} jour
-                            {(user.streakDays ?? 0) > 1 ? "s" : ""}
+                          <span className="text-sm font-bold font-display">
+                            {streak} jour{streak > 1 ? "s" : ""}
                           </span>
                         </div>
                       )}
@@ -249,9 +252,9 @@ export function UserSelection({
                 })()}
               </div>
 
-              {/* Decorative corner sparkles */}
+              {/* Décor des coins, au survol */}
               <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
-                ⭐
+                🌟
               </div>
               <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble [animation-delay:0.5s]">
                 ✨
@@ -266,7 +269,7 @@ export function UserSelection({
           </div>
         ))}
 
-        {/* Add User Button */}
+        {/* Ajouter un joueur */}
         <div
           className="group relative outline-none animate-pop-in"
           style={{ animationDelay: `${0.4 + users.length * 0.1}s` }}
@@ -274,27 +277,27 @@ export function UserSelection({
           <button
             onClick={handleAddUserClick}
             onMouseEnter={playHoverSound}
-            className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left border-[#9370DB] bg-white min-h-[400px]"
+            className="card-candy relative overflow-hidden w-full h-full flex flex-col items-center justify-center text-left border-candy-purple bg-white min-h-[400px]"
           >
-            {/* Colorful blob background */}
-            <div className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl bg-[#9370DB]"></div>
+            {/* Tache de couleur en fond */}
+            <div className="absolute -top-1/2 -right-1/2 w-full h-full rounded-full opacity-30 group-hover:opacity-50 transition-opacity blur-3xl bg-candy-purple"></div>
 
-            {/* Content */}
+            {/* Contenu */}
             <div className="relative text-center">
-              {/* Plus icon with bounce */}
+              {/* Plus */}
               <div className="text-9xl mb-6 transform transition-all group-hover:scale-125 group-hover:animate-jello">
                 ➕
               </div>
 
-              {/* Text badge */}
-              <div className="rounded-full py-4 px-6 font-black text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display bg-[#9370DB]">
+              {/* Libellé */}
+              <div className="rounded-full py-4 px-6 font-bold text-3xl text-white shadow-xl transform group-hover:scale-110 transition-transform font-display bg-candy-purple">
                 NOUVEAU JOUEUR
               </div>
             </div>
 
-            {/* Decorative corner sparkles */}
+            {/* Décor des coins, au survol */}
             <div className="absolute top-4 right-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
-              ⭐
+              🌟
             </div>
             <div className="absolute bottom-4 left-4 text-4xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble [animation-delay:0.5s]">
               ✨
@@ -309,7 +312,7 @@ export function UserSelection({
         </div>
       </div>
 
-      {/* Add User Modal */}
+      {/* Fenêtre d'ajout d'un joueur */}
       {showAddUserModal && (
         <AddUserModal
           onSave={handleAddUser}
@@ -317,7 +320,7 @@ export function UserSelection({
         />
       )}
 
-      {/* Onboarding overlay for first-time visitors */}
+      {/* Présentation au premier lancement */}
       {showOnboarding && (
         <OnboardingOverlay onComplete={() => setShowOnboarding(false)} />
       )}

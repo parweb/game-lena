@@ -4,25 +4,18 @@ import { playClickSound, playWhooshSound } from "../../lib/sounds";
 import { resetAllProgress } from "../players/usersStore";
 import { useUsers } from "../players/useUsers";
 import { getBadge } from "../players/badges";
-import { getParentalPin, setParentalPin } from "../../lib/preferences";
+import { checkParentalPin, setParentalPin } from "../../lib/preferences";
 import { PinPad } from "./PinPad";
-
-function formatRelativeDate(lastActivity?: number): string {
-  if (!lastActivity) return "Jamais";
-
-  const now = Date.now();
-  const diff = now - lastActivity;
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-
-  if (days === 0) return "Aujourd'hui";
-  if (days === 1) return "Hier";
-  return `Il y a ${days} jours`;
-}
+import { useStore } from "../../lib/useStore";
+import { historyStore } from "../progress/gameHistoryStore";
+import { currentStreak } from "../progress/streak";
+import { dateKey, formatRelativeDate } from "../../lib/dates";
 
 export function ParentalDashboardPage() {
   const go = useAppNavigate();
   const [authenticated, setAuthenticated] = useState(false);
   const users = useUsers();
+  const history = useStore(historyStore);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   // Changement de code : null, puis le nouveau code à confirmer
   const [pinChange, setPinChange] = useState<{ newPin?: string } | null>(null);
@@ -54,7 +47,7 @@ export function ParentalDashboardPage() {
           subtitle="Entrez le code PIN"
           errorMessage="Code incorrect"
           onComplete={(pin) => {
-            const valid = pin === getParentalPin();
+            const valid = checkParentalPin(pin);
             if (valid) setAuthenticated(true);
             return valid;
           }}
@@ -82,7 +75,6 @@ export function ParentalDashboardPage() {
             key="new"
             title="🔑 Nouveau code"
             subtitle="Choisissez un code à 4 chiffres"
-            errorMessage="Code refusé"
             onComplete={(pin) => {
               setPinChange({ newPin: pin });
               return true;
@@ -107,17 +99,18 @@ export function ParentalDashboardPage() {
   }
 
   const totalStars = users.reduce((sum, u) => sum + (u.stars || 0), 0);
-  const mostActive =
-    users.length > 0
-      ? users.reduce(
-          (best, u) => ((u.stars || 0) > (best.stars || 0) ? u : best),
-          users[0]!,
-        )
-      : null;
+  // Le plus actif : celui qui a joué le plus de parties (parmi les dernières
+  // que retient l'historique) ; personne tant qu'aucune partie n'est jouée
+  const playsOf = (userId: string) => history[userId]?.length ?? 0;
+  const mostActive = users.reduce<(typeof users)[number] | null>(
+    (best, u) => (playsOf(u.id) > (best ? playsOf(best.id) : 0) ? u : best),
+    null,
+  );
+  const today = dateKey();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 p-6">
-      {/* Header */}
+      {/* En-tête */}
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-8 animate-pop-in">
           <button
@@ -127,15 +120,15 @@ export function ParentalDashboardPage() {
           >
             <span className="text-2xl">⬅️</span>
           </button>
-          <h1 className="text-4xl font-black text-foreground font-display">
+          <h1 className="text-4xl font-bold text-foreground font-display">
             👨‍👩‍👧‍👦 Espace Parents
           </h1>
-          <div className="w-12" /> {/* Spacer */}
+          <div className="w-12" /> {/* Pour centrer le titre */}
         </div>
 
         {/* Statistiques globales */}
         <div className="card-candy p-6 mb-8 animate-pop-in [animation-delay:0.1s]">
-          <h2 className="text-2xl font-black text-foreground mb-4 font-display">
+          <h2 className="text-2xl font-bold text-foreground mb-4 font-display">
             📊 Statistiques Famille
           </h2>
           <div className="grid grid-cols-2 gap-4">
@@ -143,7 +136,7 @@ export function ParentalDashboardPage() {
               <p className="text-sm text-gray-600 mb-1 font-body">
                 Étoiles au total
               </p>
-              <p className="text-3xl font-black text-gold font-display">
+              <p className="text-3xl font-bold text-gold font-display">
                 ⭐ {totalStars}
               </p>
             </div>
@@ -153,7 +146,7 @@ export function ParentalDashboardPage() {
               </p>
               {mostActive ? (
                 <p
-                  className="text-2xl font-black font-display"
+                  className="text-2xl font-bold font-display"
                   style={{
                     color: mostActive.color,
                   }}
@@ -161,7 +154,9 @@ export function ParentalDashboardPage() {
                   {mostActive.avatar} {mostActive.name}
                 </p>
               ) : (
-                <p className="text-lg text-gray-400 font-display">Aucun</p>
+                <p className="text-lg text-gray-400 font-display">
+                  Aucune partie jouée
+                </p>
               )}
             </div>
           </div>
@@ -169,12 +164,17 @@ export function ParentalDashboardPage() {
 
         {/* Liste des enfants */}
         <div className="space-y-4 mb-8 animate-pop-in [animation-delay:0.2s]">
-          <h2 className="text-2xl font-black text-foreground font-display">
+          <h2 className="text-2xl font-bold text-foreground font-display">
             👧 Profils des enfants
           </h2>
 
           {users.map((user) => {
             const badge = getBadge(user.stars);
+            const streak = currentStreak(
+              user.lastPlayDate,
+              user.streakDays,
+              today,
+            );
             return (
               <div
                 key={user.id}
@@ -187,7 +187,7 @@ export function ParentalDashboardPage() {
                 {/* Infos */}
                 <div className="flex-1 min-w-0">
                   <h3
-                    className="text-xl font-black truncate font-display"
+                    className="text-xl font-bold truncate font-display"
                     style={{
                       color: user.color,
                     }}
@@ -206,10 +206,9 @@ export function ParentalDashboardPage() {
                     <span className="text-sm font-bold text-gold font-body">
                       ⭐ {user.stars}
                     </span>
-                    {(user.streakDays ?? 0) > 0 && (
+                    {streak > 0 && (
                       <span className="inline-flex items-center gap-1 bg-gradient-to-r from-orange-400 to-red-500 text-white rounded-full py-0.5 px-2 text-xs font-bold">
-                        🔥 {user.streakDays} jour
-                        {(user.streakDays ?? 0) > 1 ? "s" : ""}
+                        🔥 {streak} jour{streak > 1 ? "s" : ""}
                       </span>
                     )}
                   </div>
@@ -227,7 +226,7 @@ export function ParentalDashboardPage() {
           {pinChanged && (
             <p
               role="status"
-              className="text-center text-lg font-black text-success mb-4 font-display"
+              className="text-center text-lg font-bold text-success mb-4 font-display"
             >
               ✅ Code modifié
             </p>
@@ -240,7 +239,7 @@ export function ParentalDashboardPage() {
             }}
             className="w-full card-candy p-4 mb-4 text-center hover:scale-[1.02] active:scale-[0.98] border-candy-purple"
           >
-            <span className="text-lg font-black text-candy-purple font-display">
+            <span className="text-lg font-bold text-candy-purple font-display">
               🔑 Changer le code
             </span>
           </button>
@@ -250,19 +249,25 @@ export function ParentalDashboardPage() {
                 playClickSound();
                 setShowResetConfirm(true);
               }}
-              className="w-full card-candy p-4 text-center hover:scale-[1.02] active:scale-[0.98] border-[#EF4444]"
+              className="w-full card-candy p-4 text-center hover:scale-[1.02] active:scale-[0.98] border-red-500"
             >
-              <span className="text-lg font-black text-red-500 font-display">
-                🗑️ Réinitialiser toutes les étoiles
+              <span className="text-lg font-bold text-red-500 font-display">
+                🗑️ Réinitialiser toutes les étoiles et les records
               </span>
             </button>
           ) : (
-            <div className="card-candy p-6 text-center border-[#EF4444]">
-              <p className="text-lg font-black text-red-600 mb-4 font-display">
-                ⚠️ Êtes-vous sûr ? Cette action est irréversible.
+            <div className="card-candy p-6 text-center border-red-500">
+              <p className="text-lg font-bold text-red-600 mb-4 font-display">
+                ⚠️ Êtes-vous sûr ? Cette action est irréversible.
+              </p>
+              <p className="text-sm text-gray-500 mb-2 font-body">
+                Pour tous les joueurs, seront remis à zéro : les étoiles, les
+                séries de jours, les défis de la semaine (récompenses
+                comprises), les records et sauvegardes des jeux.
               </p>
               <p className="text-sm text-gray-500 mb-6 font-body">
-                Toutes les étoiles et les séries de jours seront remises à zéro.
+                Les joueurs et la liste de leurs parties sont gardés, sans leurs
+                étoiles.
               </p>
               <div className="flex gap-4 justify-center">
                 <button
@@ -270,13 +275,13 @@ export function ParentalDashboardPage() {
                     playClickSound();
                     setShowResetConfirm(false);
                   }}
-                  className="px-8 py-3 rounded-full bg-gray-200 text-gray-700 font-black hover:bg-gray-300 transition-all active:scale-95 font-display"
+                  className="px-8 py-3 rounded-full bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition-all active:scale-95 font-display"
                 >
                   Annuler
                 </button>
                 <button
                   onClick={handleResetStars}
-                  className="px-8 py-3 rounded-full bg-red-500 text-white font-black hover:bg-red-600 transition-all active:scale-95 font-display"
+                  className="px-8 py-3 rounded-full bg-red-500 text-white font-bold hover:bg-red-600 transition-all active:scale-95 font-display"
                 >
                   Confirmer
                 </button>

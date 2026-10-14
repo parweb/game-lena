@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { GamePlayer } from "./GamePlayer";
 import { useRequiredUser } from "../../app/RequireUser";
-import { returnPathStore } from "../players/usersStore";
+import { selectUser } from "../players/usersStore";
 import { useAppNavigate } from "../../app/useAppNavigate";
 import { playWhooshSound } from "../../lib/sounds";
 import { findGame } from "../../../shared/catalog";
@@ -22,15 +22,17 @@ export function GamePlayerPage() {
     go(-1, { delay: 100 });
   };
 
+  // Changer de joueur : la garde retient ce jeu et ramène à l'accueil ; le
+  // joueur choisi y reviendra
   const handleUserClick = () => {
-    // Save current path to return here after user selection
-    returnPathStore.set(`/play/${gameId}`);
     playWhooshSound();
-    go("/", { delay: 100 });
+    selectUser(null);
   };
 
   return (
     <GamePlayer
+      // Un autre jeu est une autre partie : tout recommence
+      key={game.id}
       game={game}
       user={user}
       onBack={handleBack}

@@ -1,6 +1,10 @@
 import { test, expect, describe, beforeEach } from "bun:test";
 import { installBrowserEnv } from "../../test/browser-env";
-import { getParentalPin, setParentalPin } from "./preferences";
+import {
+  checkParentalPin,
+  getParentalPin,
+  setParentalPin,
+} from "./preferences";
 
 beforeEach(installBrowserEnv);
 
@@ -20,5 +24,12 @@ describe("code de l'espace parents", () => {
     expect(setParentalPin("12345")).toBe(false);
     expect(setParentalPin("abcd")).toBe(false);
     expect(getParentalPin()).toBe("1234");
+  });
+
+  test("vérifie un code saisi", () => {
+    expect(checkParentalPin("1234")).toBe(true);
+    setParentalPin("4321");
+    expect(checkParentalPin("1234")).toBe(false);
+    expect(checkParentalPin("4321")).toBe(true);
   });
 });

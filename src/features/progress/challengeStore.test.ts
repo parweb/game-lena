@@ -6,6 +6,7 @@ import {
   recordGamePlayed,
   recordStarsEarned,
   claimChallengeReward,
+  repairChallenges,
 } from "./challengeStore";
 
 beforeEach(installBrowserEnv);
@@ -76,5 +77,41 @@ describe("enregistrements", () => {
     expect(claimChallengeReward("lena", "play-3-games")).toBe(true);
     expect(claimChallengeReward("lena", "play-3-games")).toBe(false);
     expect(getChallengeData("lena").claimedRewards).toEqual(["play-3-games"]);
+  });
+});
+
+describe("relecture", () => {
+  test("ignore une semaine illisible et répare les champs faux", () => {
+    expect(
+      repairChallenges({
+        lena: {
+          weekNumber: 42,
+          year: 2026,
+          gamesPlayed: ["memoire", 3],
+          starsEarned: "trente",
+          playDays: "2026-10-12",
+        },
+        noah: { gamesPlayed: [] },
+        mila: null,
+      }),
+    ).toEqual({
+      lena: {
+        weekNumber: 42,
+        year: 2026,
+        gamesPlayed: ["memoire"],
+        starsEarned: 0,
+        playDays: [],
+        claimedRewards: [],
+      },
+    });
+  });
+
+  test("relit une semaine valide telle quelle", () => {
+    recordStarsEarned("lena", 20);
+    const raw = localStorage.getItem(KEY)!;
+    installBrowserEnv();
+    localStorage.setItem(KEY, raw);
+    expect(getChallengeData("lena").starsEarned).toBe(20);
+    expect(localStorage.getItem(`${KEY}.corrupted`)).toBeNull();
   });
 });

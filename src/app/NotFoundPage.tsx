@@ -11,7 +11,7 @@ export function NotFoundPage() {
           Oups !
         </h1>
         <p className="text-lg text-gray-600 mb-8 font-display">
-          Cette page n'existe pas... Tu t'es peut-être perdu(e) en chemin !
+          Cette page n'existe pas… On a dû se tromper de chemin !
         </p>
         <button
           onClick={() => go("/")}

@@ -4,7 +4,8 @@ import { playClickSound } from "../../lib/sounds";
 interface PinPadProps {
   title: string;
   subtitle: string;
-  errorMessage: string;
+  // Affiché quand onComplete refuse le code
+  errorMessage?: string;
   // Appelé avec les 4 chiffres saisis ; retourne false si le code est refusé
   onComplete: (pin: string) => boolean;
 }
@@ -48,7 +49,7 @@ export function PinPad({
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8 bg-gradient-to-br from-purple-50 to-blue-50">
       <div className="card-candy p-10 max-w-sm w-full text-center animate-pop-in">
-        <h2 className="text-3xl font-black text-foreground mb-2 font-display">
+        <h2 className="text-3xl font-bold text-foreground mb-2 font-display">
           {title}
         </h2>
         <p className="text-lg text-gray-500 mb-8 font-body">{subtitle}</p>
@@ -69,7 +70,7 @@ export function PinPad({
           ))}
         </div>
 
-        {error && (
+        {error && errorMessage && (
           <p className="text-red-500 text-sm mb-4 font-bold font-body">
             {errorMessage}
           </p>
@@ -86,7 +87,7 @@ export function PinPad({
                   else if (digit !== "") handleDigitClick(digit);
                 }}
                 disabled={digit === ""}
-                className={`h-14 rounded-2xl text-2xl font-black transition-all ${
+                className={`h-14 rounded-2xl text-2xl font-bold transition-all ${
                   digit === ""
                     ? "invisible"
                     : digit === "←"

@@ -17,30 +17,30 @@ interface OnboardingStep {
 const steps: OnboardingStep[] = [
   {
     emoji: "🎮",
-    title: "Bienvenue sur Game Léna!",
+    title: "Bienvenue sur Game Léna !",
     description:
-      "Plein de mini-jeux rigolos pour apprendre en s'amusant! Maths, mémoire, rapidité... il y en a pour tous les goûts!",
+      "Plein de mini-jeux rigolos pour apprendre en s'amusant ! Maths, mémoire, rapidité… il y en a pour tous les goûts !",
     decorations: ["🎈", "🌟", "🎨", "🎉"],
   },
   {
     emoji: "👤",
-    title: "Choisis ton joueur!",
+    title: "Choisis ton joueur !",
     description:
-      "Clique sur ton avatar pour commencer à jouer. Tu peux aussi créer un nouveau joueur!",
+      "Clique sur ton avatar pour commencer à jouer. Tu peux aussi créer un nouveau joueur !",
     decorations: ["👧", "👦", "👶", "✨"],
   },
   {
     emoji: "⭐",
-    title: "Gagne des étoiles !",
+    title: "Gagne des étoiles !",
     description:
-      "Chaque fois que tu réussis, tu gagnes une étoile. Plus tu en as, plus tu décroches de badges !",
+      "Chaque fois que tu réussis, tu gagnes une étoile. Plus tu en as, plus tu décroches de badges !",
     decorations: ["🏆", "🥇", "💪", "🌟"],
   },
   {
     emoji: "🎉",
-    title: "Amuse-toi bien!",
+    title: "Amuse-toi bien !",
     description:
-      "C'est parti pour l'aventure! Choisis un jeu et montre ce que tu sais faire!",
+      "C'est parti pour l'aventure ! Choisis un jeu et montre ce que tu sais faire !",
     decorations: ["🎈", "🎪", "🌈", "🎀"],
   },
 ];
@@ -72,10 +72,10 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
   const goTo = useCallback(
     (nextIndex: number, dir: "next" | "prev") => {
       if (isAnimating) return;
-      dir === "next" ? playClickSound() : playClickSound();
+      playClickSound();
       setDirection(dir);
       setIsAnimating(true);
-      // Let the exit animation run, then switch step
+      // Laisser l'animation de sortie se jouer, puis changer d'étape
       goToTimerRef.current = setTimeout(() => {
         setCurrentStep(nextIndex);
         setIsAnimating(false);
@@ -103,7 +103,7 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
     finish();
   };
 
-  // Build the animation class depending on whether we're mid-transition or just landed
+  // L'animation dépend du moment : la carte sort, ou vient d'arriver
   const slideClass = isAnimating
     ? direction === "next"
       ? "onboarding-slide-out-left"
@@ -115,21 +115,22 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
   return (
     <Modal
       labelledBy="onboarding-title"
-      onClose={onComplete}
+      // Échap vaut « Passer » : la présentation est vue, elle ne revient pas
+      onClose={finish}
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-md [animation:onboarding-fade-in_0.4s_ease-out]" />
+      {/* Fond */}
+      <div className="absolute inset-0 bg-foreground/60 backdrop-blur-md animate-fade-in" />
 
-      {/* Floating decorations */}
+      {/* Décor flottant */}
       {step.decorations.map((deco, i) => (
         <div
           key={`${currentStep}-${i}`}
-          className="absolute text-5xl pointer-events-none opacity-40"
+          className="absolute text-5xl pointer-events-none opacity-40 animate-onboarding-float"
           style={{
             left: `${15 + i * 22}%`,
             top: `${10 + (i % 2) * 65}%`,
-            animation: `onboarding-float ${3 + i * 0.5}s ease-in-out infinite`,
+            animationDuration: `${3 + i * 0.5}s`,
             animationDelay: `${i * 0.3}s`,
           }}
         >
@@ -137,14 +138,14 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
         </div>
       ))}
 
-      {/* Card */}
+      {/* Carte */}
       <div
         className={`relative w-full max-w-lg bg-white rounded-[2.5rem] [box-shadow:0_8px_0_rgba(0,0,0,0.1),0_25px_60px_rgba(192,111,240,0.35)] border-6 border-candy-purple overflow-hidden ${slideClass}`}
       >
-        {/* Gradient header band */}
+        {/* Bandeau du haut */}
         <div className="h-3 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue" />
 
-        {/* Skip button */}
+        {/* Passer */}
         <button
           onClick={handleSkip}
           className="absolute top-6 right-6 text-sm font-bold text-candy-purple/60 hover:text-candy-purple transition-colors z-10 font-body"
@@ -152,17 +153,17 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
           Passer »
         </button>
 
-        {/* Content */}
+        {/* Contenu */}
         <div className="px-8 pt-10 pb-6 text-center">
-          {/* Big emoji */}
-          <div className="text-[6rem] leading-none mb-4 [animation:onboarding-bounce-emoji_2s_ease-in-out_infinite]">
+          {/* Grand emoji */}
+          <div className="text-[6rem] leading-none mb-4 animate-onboarding-bounce">
             {step.emoji}
           </div>
 
-          {/* Title */}
+          {/* Titre */}
           <h2
             id="onboarding-title"
-            className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-4 font-display"
+            className="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue mb-4 font-display"
           >
             {step.title}
           </h2>
@@ -172,29 +173,26 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
             {step.description}
           </p>
 
-          {/* Dots */}
+          {/* Points de progression */}
           <div className="flex justify-center gap-3 mb-8">
             {steps.map((_, i) => (
               <div
                 key={i}
-                className="rounded-full transition-all duration-300 h-3"
-                style={{
-                  width: i === currentStep ? "2.5rem" : "0.75rem",
-                  background:
-                    i === currentStep
-                      ? "linear-gradient(90deg, #FF6B9D, #C06FF0)"
-                      : "#E0D4F5",
-                }}
+                className={`rounded-full transition-all duration-300 h-3 ${
+                  i === currentStep
+                    ? "w-10 bg-gradient-to-r from-candy-pink to-candy-purple"
+                    : "w-3 bg-candy-purple/25"
+                }`}
               />
             ))}
           </div>
 
-          {/* Navigation buttons */}
+          {/* Navigation */}
           <div className="flex items-center justify-center gap-4">
             {currentStep > 0 && (
               <button
                 onClick={handlePrev}
-                className="px-6 py-3 rounded-full text-xl font-black border-4 border-candy-purple text-candy-purple bg-white hover:bg-[#F5EDFF] active:scale-95 transition-all font-display"
+                className="px-6 py-3 rounded-full text-xl font-bold border-4 border-candy-purple text-candy-purple bg-white hover:bg-candy-purple/10 active:scale-95 transition-all font-display"
               >
                 ← Précédent
               </button>
@@ -202,102 +200,16 @@ export function OnboardingOverlay({ onComplete }: OnboardingOverlayProps) {
 
             <button
               onClick={handleNext}
-              className="px-8 py-3 rounded-full text-xl font-black text-white shadow-lg hover:shadow-xl active:scale-95 transition-all font-display [background:linear-gradient(135deg,_#C06FF0,_#FF6B9D)]"
+              className="px-8 py-3 rounded-full text-xl font-bold text-white shadow-lg hover:shadow-xl active:scale-95 transition-all font-display bg-gradient-to-br from-candy-purple to-candy-pink"
             >
-              {isLastStep ? "C'est parti! 🚀" : "Suivant →"}
+              {isLastStep ? "C'est parti ! 🚀" : "Suivant →"}
             </button>
           </div>
         </div>
 
-        {/* Gradient footer band */}
+        {/* Bandeau du bas */}
         <div className="h-3 bg-gradient-to-r from-candy-blue via-candy-purple to-candy-pink" />
       </div>
-
-      {/* Inline keyframes */}
-      <style>{`
-        @keyframes onboarding-fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
-        @keyframes onboarding-bounce-emoji {
-          0%, 100% {
-            transform: translateY(0) scale(1);
-          }
-          50% {
-            transform: translateY(-12px) scale(1.08);
-          }
-        }
-
-        @keyframes onboarding-float {
-          0%, 100% {
-            transform: translateY(0) rotate(0deg);
-          }
-          50% {
-            transform: translateY(-18px) rotate(8deg);
-          }
-        }
-
-        @keyframes onboarding-slide-in-from-right {
-          from {
-            opacity: 0;
-            transform: translateX(60px) scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-        }
-
-        @keyframes onboarding-slide-in-from-left {
-          from {
-            opacity: 0;
-            transform: translateX(-60px) scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-        }
-
-        @keyframes onboarding-slide-out-to-left {
-          from {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-          to {
-            opacity: 0;
-            transform: translateX(-60px) scale(0.95);
-          }
-        }
-
-        @keyframes onboarding-slide-out-to-right {
-          from {
-            opacity: 1;
-            transform: translateX(0) scale(1);
-          }
-          to {
-            opacity: 0;
-            transform: translateX(60px) scale(0.95);
-          }
-        }
-
-        .onboarding-slide-in-right {
-          animation: onboarding-slide-in-from-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .onboarding-slide-in-left {
-          animation: onboarding-slide-in-from-left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .onboarding-slide-out-left {
-          animation: onboarding-slide-out-to-left 0.25s ease-in forwards;
-        }
-
-        .onboarding-slide-out-right {
-          animation: onboarding-slide-out-to-right 0.25s ease-in forwards;
-        }
-      `}</style>
     </Modal>
   );
 }

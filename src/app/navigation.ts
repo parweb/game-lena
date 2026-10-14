@@ -1,6 +1,6 @@
 import type { NavigateFunction } from "react-router-dom";
 
-// Helper function to navigate with View Transitions API
+// Naviguer avec une transition de vue, là où le navigateur la propose
 export function navigateWithTransition(
   navigate: NavigateFunction,
   to: string | number,

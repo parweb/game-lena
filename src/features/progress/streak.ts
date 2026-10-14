@@ -1,4 +1,4 @@
-import { previousDateKey } from "../../lib/dates";
+import { nextDateKey, previousDateKey } from "../../lib/dates";
 
 // Série de jours consécutifs d'un joueur après une partie jouée `today`
 export function nextStreak(
@@ -32,4 +32,35 @@ export function countConsecutiveDays(
     day = previousDateKey(day);
   }
   return streak;
+}
+
+// Série à afficher aujourd'hui : celle qui est enregistrée tient encore si le
+// dernier jour joué est aujourd'hui ou hier, sinon elle est rompue (0)
+export function currentStreak(
+  lastPlayDate: string | undefined,
+  streakDays: number | undefined,
+  today: string,
+): number {
+  if (lastPlayDate === today || lastPlayDate === previousDateKey(today)) {
+    return streakDays ?? 0;
+  }
+  return 0;
+}
+
+// Plus longue suite de jours consécutifs parmi `playDays`
+export function longestRun(playDays: string[]): number {
+  const days = new Set(playDays);
+  let longest = 0;
+  for (const day of days) {
+    // Ne compter qu'à partir du premier jour d'une suite
+    if (days.has(previousDateKey(day))) continue;
+    let length = 0;
+    let current = day;
+    while (days.has(current)) {
+      length++;
+      current = nextDateKey(current);
+    }
+    longest = Math.max(longest, length);
+  }
+  return longest;
 }

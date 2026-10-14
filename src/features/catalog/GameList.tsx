@@ -1,4 +1,5 @@
 import { games, previewPath } from "../../../shared/catalog";
+import type { Difficulty } from "../../../shared/catalog";
 import type { User, Game } from "../../types";
 import {
   playChirpSound,
@@ -12,40 +13,63 @@ import { GameStats } from "../progress/GameStats";
 import { WeeklyChallenges } from "../progress/WeeklyChallenges";
 import { FloatingEmojis } from "../../ui/FloatingEmojis";
 
-type DifficultyFilter = "all" | "easy" | "medium" | "hard";
+type DifficultyFilter = Difficulty | "all";
 
-const filterButtons: {
-  value: DifficultyFilter;
-  label: string;
-  emoji: string;
-}[] = [
+// Une seule description de chaque difficulté, pour le filtre et pour le badge
+// des cartes. L'étoile ⭐ est réservée au compte d'étoiles : la difficulté a
+// ses propres symboles, une pousse qui grandit. Les classes sont écrites en
+// entier pour que Tailwind les trouve.
+const DIFFICULTIES: Record<
+  Difficulty,
+  { label: string; emoji: string; badge: string; border: string; glow: string }
+> = {
+  easy: {
+    label: "Facile",
+    emoji: "🌱",
+    badge: "bg-success",
+    border: "border-success",
+    glow: "bg-success/50",
+  },
+  medium: {
+    label: "Moyen",
+    emoji: "🌿",
+    badge: "bg-sun",
+    border: "border-sun",
+    glow: "bg-sun/50",
+  },
+  hard: {
+    label: "Difficile",
+    emoji: "🌳",
+    badge: "bg-candy-pink",
+    border: "border-candy-pink",
+    glow: "bg-candy-pink/50",
+  },
+};
+
+// Seules les difficultés qui ont des jeux ont leur filtre : aucun filtre ne
+// laisse la liste vide
+const FILTERS: { value: DifficultyFilter; label: string; emoji: string }[] = [
   { value: "all", label: "Tous", emoji: "🎯" },
-  { value: "easy", label: "Facile", emoji: "⭐" },
-  { value: "medium", label: "Moyen", emoji: "⭐⭐" },
-  { value: "hard", label: "Difficile", emoji: "⭐⭐⭐" },
+  ...(Object.keys(DIFFICULTIES) as Difficulty[])
+    .filter((value) => games.some((game) => game.difficulty === value))
+    .map((value) => ({ value, ...DIFFICULTIES[value] })),
 ];
+
+// Les cartes apparaissent l'une après l'autre, mais toutes en moins d'une
+// demi-seconde : au-delà, l'enfant attendrait les dernières
+const CARD_DELAY_STEP = 0.04;
+const CARD_DELAY_MAX = 0.5;
 
 interface GameListProps {
   user: User;
   onSelectGame: (game: Game) => void;
+  // Revenir au choix du joueur : « Retour » et le badge du joueur
   onBack: () => void;
-  onUserClick?: () => void;
 }
-
-const difficultyConfig = {
-  easy: { color: "#2EAF7D", emoji: "⭐", label: "Facile" },
-  medium: { color: "#FFD93D", emoji: "⭐⭐", label: "Moyen" },
-  hard: { color: "#FF6B9D", emoji: "⭐⭐⭐", label: "Difficile" },
-};
 
 const decorativeEmojis = ["🎪", "🎨", "🎭", "🎸", "🎺", "🎹"];
 
-export function GameList({
-  user,
-  onSelectGame,
-  onBack,
-  onUserClick,
-}: GameListProps) {
+export function GameList({ user, onSelectGame, onBack }: GameListProps) {
   const [filter, setFilter] = useState<DifficultyFilter>("all");
 
   const filteredGames = useMemo(
@@ -70,7 +94,7 @@ export function GameList({
 
   return (
     <div className="min-h-screen relative p-4 md:p-8 overflow-hidden">
-      {/* Floating decorations */}
+      {/* Décor flottant */}
       <FloatingEmojis
         emojis={decorativeEmojis}
         opacityClass="opacity-15"
@@ -79,11 +103,11 @@ export function GameList({
         durationRange={3}
       />
 
-      {/* Header Section */}
+      {/* En-tête */}
       <div className="relative max-w-7xl mx-auto mb-12 z-10">
-        {/* Top Bar */}
+        {/* Barre du haut */}
         <div className="flex items-center justify-between mb-12 flex-wrap gap-6">
-          {/* Back Button */}
+          {/* Retour au choix du joueur */}
           <button
             onClick={handleBackClick}
             onMouseEnter={playHoverSound}
@@ -95,9 +119,10 @@ export function GameList({
             ← Retour
           </button>
 
-          {/* User Badge - Clickable */}
+          {/* Badge du joueur : même chose que « Retour », changer de joueur */}
           <button
-            onClick={onUserClick}
+            onClick={handleBackClick}
+            title="Changer de joueur"
             onMouseEnter={playHoverSound}
             className="card-candy px-8 py-4 flex items-center gap-6 animate-pop-in transform hover:scale-105 cursor-pointer [animation-delay:0.1s]"
             style={{ borderColor: user.color }}
@@ -107,7 +132,7 @@ export function GameList({
             </span>
             <div className="text-left font-body">
               <p
-                className="text-4xl font-black font-display"
+                className="text-4xl font-bold font-display"
                 style={{ color: user.color }}
               >
                 {user.name}
@@ -119,7 +144,7 @@ export function GameList({
           </button>
         </div>
 
-        {/* Title */}
+        {/* Titre */}
         <div className="text-center mb-8 animate-pop-in [animation-delay:0.2s]">
           <div className="relative inline-block">
             <div
@@ -127,38 +152,44 @@ export function GameList({
               style={{ backgroundColor: user.color }}
             ></div>
             <h1
-              className="relative text-7xl md:text-8xl font-black text-transparent bg-clip-text animate-bounce-playful font-display"
-              style={{
-                backgroundImage: `linear-gradient(135deg, ${user.color}, #FF6B9D, #C06FF0)`,
-              }}
+              className="relative text-7xl md:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-(--user-color) via-candy-pink to-candy-purple animate-bounce-playful font-display"
+              style={{ "--user-color": user.color } as React.CSSProperties}
             >
-              🎯 Choisis ton aventure! 🎯
+              🎯 Choisis ton aventure ! 🎯
             </h1>
           </div>
         </div>
 
-        {/* Defis hebdomadaires */}
+        {/* Défis de la semaine */}
         <WeeklyChallenges userId={user.id} userColor={user.color} />
 
-        {/* Difficulty Filter */}
+        {/* Filtre par difficulté */}
         <div className="flex justify-center gap-4 flex-wrap animate-pop-in [animation-delay:0.25s]">
-          {filterButtons.map((btn) => (
-            <button
-              key={btn.value}
-              onClick={() => {
-                playClickSound();
-                setFilter(btn.value);
-              }}
-              className="text-xl font-black py-3 px-6 rounded-full shadow-lg transform hover:scale-110 transition-all active:scale-95 font-display"
-              style={{
-                backgroundColor: filter === btn.value ? user.color : "white",
-                color: filter === btn.value ? "white" : "#2D1B4E",
-                border: `3px solid ${filter === btn.value ? user.color : "#e5e7eb"}`,
-              }}
-            >
-              {btn.emoji} {btn.label}
-            </button>
-          ))}
+          {FILTERS.map((btn) => {
+            const selected = filter === btn.value;
+            return (
+              <button
+                key={btn.value}
+                onClick={() => {
+                  playClickSound();
+                  setFilter(btn.value);
+                }}
+                aria-pressed={selected}
+                className={`text-xl font-bold py-3 px-6 rounded-full shadow-lg transform hover:scale-110 transition-all active:scale-95 font-display border-3 ${
+                  selected
+                    ? "text-white"
+                    : "bg-white text-foreground border-gray-200"
+                }`}
+                style={
+                  selected
+                    ? { backgroundColor: user.color, borderColor: user.color }
+                    : undefined
+                }
+              >
+                {btn.emoji} {btn.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Statistiques de jeu */}
@@ -167,18 +198,10 @@ export function GameList({
         </div>
       </div>
 
-      {/* Games Grid */}
+      {/* Les jeux */}
       <div className="relative max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 z-10">
-        {filteredGames.length === 0 && (
-          <div className="col-span-full text-center py-16">
-            <p className="text-6xl mb-4">🎮</p>
-            <p className="text-3xl font-black text-foreground font-display">
-              Pas encore de jeux dans cette catégorie!
-            </p>
-          </div>
-        )}
         {filteredGames.map((game, index) => {
-          const difficulty = difficultyConfig[game.difficulty];
+          const difficulty = DIFFICULTIES[game.difficulty];
           return (
             <button
               key={game.id}
@@ -186,20 +209,20 @@ export function GameList({
               onMouseEnter={playHoverSound}
               className="group relative outline-none text-left animate-pop-in"
               aria-label={`Jouer à ${game.title}`}
-              style={{ animationDelay: `${0.3 + index * 0.15}s` }}
+              style={{
+                animationDelay: `${Math.min(index * CARD_DELAY_STEP, CARD_DELAY_MAX)}s`,
+              }}
             >
-              {/* Glow effect */}
+              {/* Halo au survol */}
               <div
-                className="absolute -inset-3 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity blur-2xl"
-                style={{ backgroundColor: difficulty.color + "80" }}
+                className={`absolute -inset-3 rounded-[3rem] opacity-0 group-hover:opacity-100 transition-opacity blur-2xl ${difficulty.glow}`}
               ></div>
 
-              {/* Card */}
+              {/* Carte */}
               <div
-                className="card-candy relative overflow-hidden"
-                style={{ borderColor: difficulty.color }}
+                className={`card-candy relative overflow-hidden ${difficulty.border}`}
               >
-                {/* Preview Image Section */}
+                {/* Aperçu du jeu */}
                 <div className="relative aspect-video overflow-hidden">
                   <img
                     src={previewPath(game.id)}
@@ -219,17 +242,14 @@ export function GameList({
                     </div>
                   </div>
 
-                  {/* Difficulty Badge */}
+                  {/* Difficulté */}
                   <div
-                    className="absolute top-6 right-6 text-white font-black text-xl py-3 px-6 rounded-full shadow-2xl z-10 transform group-hover:scale-110 transition-transform font-display"
-                    style={{
-                      backgroundColor: difficulty.color,
-                    }}
+                    className={`absolute top-6 right-6 text-white font-bold text-xl py-3 px-6 rounded-full shadow-2xl z-10 transform group-hover:scale-110 transition-transform font-display ${difficulty.badge}`}
                   >
                     {difficulty.emoji} {difficulty.label}
                   </div>
 
-                  {/* Play Overlay */}
+                  {/* Bouton lecture, au survol */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <div className="transform scale-0 group-hover:scale-100 transition-transform bg-white rounded-full p-8 shadow-2xl animate-bounce-playful">
                       <svg
@@ -243,9 +263,9 @@ export function GameList({
                   </div>
                 </div>
 
-                {/* Game Info */}
+                {/* Titre et description */}
                 <div className="p-8">
-                  <h3 className="text-4xl font-black text-foreground mb-4 group-hover:scale-105 transition-transform font-display">
+                  <h3 className="text-4xl font-bold text-foreground mb-4 group-hover:scale-105 transition-transform font-display">
                     {game.thumbnail} {game.title}
                   </h3>
                   <p className="text-2xl font-bold text-gray-600 font-body">
@@ -253,7 +273,7 @@ export function GameList({
                   </p>
                 </div>
 
-                {/* Corner Decorations */}
+                {/* Décor des coins */}
                 <div className="absolute top-6 left-6 text-5xl opacity-0 group-hover:opacity-100 transition-opacity animate-spin-wobble">
                   🎮
                 </div>

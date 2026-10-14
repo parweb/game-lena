@@ -19,3 +19,15 @@ export function useSelectedUser(): User | null {
   const selectedUserId = useStore(selectedUserIdStore);
   return selectedUserId ? (users[selectedUserId] ?? null) : null;
 }
+
+// Un utilisateur par son id, toujours à jour ; null s'il n'existe pas
+export function useUser(userId: string | undefined): User | null {
+  const users = useStore(usersStore);
+  return userId ? (users[userId] ?? null) : null;
+}
+
+// Nombre d'utilisateurs
+export function useUserCount(): number {
+  const users = useStore(usersStore);
+  return Object.keys(users).length;
+}

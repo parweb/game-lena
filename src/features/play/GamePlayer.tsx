@@ -25,8 +25,9 @@ export function GamePlayer({
   onBack,
   onUserClick,
 }: GamePlayerProps) {
-  // Listen to game messages
-  useGameMessages(game.id);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  // Les événements du jeu, payés en étoiles
+  useGameMessages(game.id, iframeRef);
 
   const sparklePositions = useMemo(
     () => [...Array(10)].map(() => ({ top: Math.random() * 100 })),
@@ -36,7 +37,6 @@ export function GamePlayer({
   const hasStarted = useRef(false);
   // En plein écran, il ne reste que le jeu : l'en-tête et le cadre s'effacent
   const fullscreen = useFullscreen();
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Le kit du jeu ouvre son explication et met la partie en pause
   const showHelp = () => {
@@ -46,6 +46,8 @@ export function GamePlayer({
     );
   };
 
+  // Une fois par ouverture : la page donne une clé par jeu (key={game.id}),
+  // si bien qu'ouvrir un autre jeu remonte ce composant et recommence tout
   useEffect(() => {
     if (hasStarted.current) return;
     hasStarted.current = true;
@@ -63,12 +65,12 @@ export function GamePlayer({
   return (
     <div
       // En plein écran, la page passe devant l'étincelle qui flotte sur toute l'application
-      className={`fixed inset-0 flex flex-col [background:linear-gradient(135deg,#FFE5EC_0%,#E5F5FF_100%)] ${fullscreen.active ? "z-10" : ""}`}
+      className={`fixed inset-0 flex flex-col bg-gradient-to-br from-candy-pink/15 to-candy-blue/15 bg-white ${fullscreen.active ? "z-10" : ""}`}
     >
       {/* En-tête : compact sur tablette, à sa taille pleine à partir de 1280px */}
       {!fullscreen.active && (
-        <header className="relative px-4 py-3 xl:px-8 xl:py-5 flex items-center justify-between gap-3 shadow-2xl z-20 overflow-hidden font-display [background:linear-gradient(135deg,_#FF6B9D,_#C06FF0,_#6BA3FF)]">
-          {/* Animated sparkles background */}
+        <header className="relative px-4 py-3 xl:px-8 xl:py-5 flex items-center justify-between gap-3 shadow-2xl z-20 overflow-hidden font-display bg-gradient-to-br from-candy-pink via-candy-purple to-candy-blue">
+          {/* Étincelles animées en fond */}
           <div className="absolute inset-0 opacity-20">
             {sparklePositions.map((pos, i) => (
               <div
@@ -85,11 +87,11 @@ export function GamePlayer({
             ))}
           </div>
 
-          {/* Back Button */}
+          {/* Retour */}
           <button
             onClick={handleBack}
             onMouseEnter={playHoverSound}
-            className="relative shrink-0 bg-white text-foreground font-black text-xl py-2 px-5 xl:text-2xl xl:py-4 xl:px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-sun"
+            className="relative shrink-0 bg-white text-foreground font-bold text-xl py-2 px-5 xl:text-2xl xl:py-4 xl:px-8 rounded-full shadow-2xl transform hover:scale-110 transition-all active:scale-95 flex items-center gap-3 z-10 border-4 border-white hover:border-sun"
           >
             <svg
               className="w-7 h-7"
@@ -107,7 +109,7 @@ export function GamePlayer({
             <span>Retour</span>
           </button>
 
-          {/* Game & User Info */}
+          {/* Le jeu et le joueur */}
           <div className="relative min-w-0 flex items-center gap-3 px-5 py-1 xl:gap-5 xl:px-8 xl:py-4 bg-white/95 backdrop-blur-sm rounded-full shadow-2xl border-4 border-white z-10">
             <span className="text-4xl xl:text-6xl animate-bounce-playful">
               {game.thumbnail}
@@ -116,7 +118,7 @@ export function GamePlayer({
               <p className="text-xs xl:text-sm font-bold text-gray-500 uppercase tracking-wider">
                 En cours
               </p>
-              <p className="text-xl xl:text-3xl font-black text-foreground">
+              <p className="text-xl xl:text-3xl font-bold text-foreground">
                 {game.title}
               </p>
             </div>
@@ -130,12 +132,14 @@ export function GamePlayer({
                     onUserClick();
                   }}
                   onMouseEnter={playHoverSound}
+                  // Le total du joueur ; la barre du jeu compte la partie en cours
+                  title={`Changer de joueur. ${user.name} a ${user.stars} étoile${user.stars > 1 ? "s" : ""} en tout.`}
                   className="relative shrink-0 flex items-center gap-2 px-2 py-1 xl:gap-3 xl:px-4 xl:py-2 hover:scale-105 transition-transform cursor-pointer rounded-full hover:bg-white/50 z-50 pointer-events-auto"
                 >
                   <span className="text-3xl xl:text-5xl">{user.avatar}</span>
                   <div className="text-left">
                     <p
-                      className="text-lg xl:text-2xl font-black font-display"
+                      className="text-lg xl:text-2xl font-bold font-display"
                       style={{
                         color: user.color,
                       }}
@@ -144,6 +148,7 @@ export function GamePlayer({
                     </p>
                     <p className="text-sm xl:text-lg font-bold text-gold whitespace-nowrap">
                       ⭐ {user.stars}
+                      <span className="sr-only"> en tout</span>
                     </p>
                   </div>
                 </button>
@@ -158,7 +163,7 @@ export function GamePlayer({
         </header>
       )}
 
-      {/* Game Container with fancy border */}
+      {/* Le cadre du jeu */}
       <div
         className={`flex-1 relative overflow-hidden ${fullscreen.active ? "" : "p-4"}`}
       >
@@ -172,7 +177,7 @@ export function GamePlayer({
               🎯
             </div>
             <div className="absolute bottom-8 left-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none [animation-delay:2s]">
-              ⭐
+              🌟
             </div>
             <div className="absolute bottom-8 right-8 text-6xl animate-spin-wobble opacity-30 z-10 pointer-events-none [animation-delay:3s]">
               ✨
@@ -184,12 +189,12 @@ export function GamePlayer({
         <div
           className={`relative w-full h-full overflow-hidden ${fullscreen.active ? "" : "rounded-3xl shadow-2xl border-8 border-white"}`}
         >
-          {/* Rainbow border glow */}
+          {/* Halo arc-en-ciel autour du cadre */}
           {!fullscreen.active && (
             <div className="absolute -inset-1 bg-gradient-to-r from-candy-pink via-candy-purple to-candy-blue rounded-3xl blur-xl opacity-50 animate-pulse"></div>
           )}
 
-          {/* The actual game */}
+          {/* Le jeu */}
           <iframe
             ref={iframeRef}
             src={gamePath(game.id)}

@@ -3,6 +3,7 @@ import { START_BONUS } from "../../../shared/protocol";
 import { addStarsToUser } from "../players/usersStore";
 import { recordGamePlayed, recordStarsEarned } from "./challengeStore";
 import { addStarsToLastPlay, recordGamePlay } from "./gameHistoryStore";
+import { eventLabel } from "../play/eventLabel";
 
 // ============================================
 // PROGRESSION DES JOUEURS
@@ -12,7 +13,9 @@ import { addStarsToLastPlay, recordGamePlay } from "./gameHistoryStore";
 
 interface AwardOptions {
   reason?: string;
-  // Jeu où les étoiles ont été gagnées : elles comptent alors pour les défis de la semaine
+  // Jeu où les étoiles ont été gagnées : elles comptent alors pour les défis
+  // de la semaine et pour la série de jours. Sans jeu (récompense d'un défi),
+  // elles ne prolongent pas la série.
   gameId?: string;
 }
 
@@ -24,7 +27,7 @@ export function awardStars(
 ): User | null {
   if (stars <= 0) return null;
 
-  const user = addStarsToUser(userId, stars);
+  const user = addStarsToUser(userId, stars, { played: gameId !== undefined });
   if (!user) return null;
 
   if (gameId) {
@@ -32,7 +35,7 @@ export function awardStars(
     addStarsToLastPlay(userId, gameId, stars);
   }
 
-  // Dispatch event pour les notifications
+  // Prévenir les notifications
   window.dispatchEvent(
     new CustomEvent("starsEarned", {
       detail: { stars, reason, totalStars: user.stars },
@@ -46,5 +49,8 @@ export function awardStars(
 export function startGameSession(userId: string, gameId: string): void {
   recordGamePlay(userId, gameId);
   recordGamePlayed(userId, gameId);
-  awardStars(userId, START_BONUS, { reason: "Lancement du jeu", gameId });
+  awardStars(userId, START_BONUS, {
+    reason: eventLabel({ type: "GAME_EVENT", event: "GAME_STARTED" }),
+    gameId,
+  });
 }

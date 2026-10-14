@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { getWeeklyChallenges, getChallengeProgress } from "./challenges";
 import type { Challenge } from "./challenges";
-import { getISOWeek } from "../../lib/dates";
 import { claimChallengeReward } from "./challengeStore";
 import { useChallengeData } from "./useChallengeData";
 import { awardStars } from "./progress";
@@ -19,7 +18,6 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
     new Set(),
   );
   const claimTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const weekNum = getISOWeek().week;
 
   useEffect(() => {
     return () => clearTimeout(claimTimerRef.current);
@@ -28,12 +26,14 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   const handleClaimReward = (challenge: Challenge) => {
     const success = claimChallengeReward(userId, challenge.id);
     if (success) {
+      // Sans jeu : la récompense ne compte ni pour les étoiles de la semaine,
+      // ni pour la série de jours
       awardStars(userId, challenge.reward, {
-        reason: `Défi complété : ${challenge.title}`,
+        reason: `Défi réussi : ${challenge.title}`,
       });
       playVictorySound();
 
-      // Animation de reclamation
+      // Animation de la récompense reçue
       setClaimedAnimations((prev) => new Set(prev).add(challenge.id));
       claimTimerRef.current = setTimeout(() => {
         setClaimedAnimations((prev) => {
@@ -46,43 +46,42 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
   };
 
   return (
-    <div className="card-candy animate-pop-in max-w-4xl mx-auto mb-8 border-[#FFD700] border-4 [background:linear-gradient(135deg,_#FFF9E6_0%,_#FFF3CC_50%,_#FFF9E6_100%)] [animation-delay:0.15s]">
-      {/* En-tete */}
+    <div className="card-candy animate-pop-in max-w-4xl mx-auto mb-8 border-sun border-4 bg-gradient-to-br from-amber-50 via-yellow-100 to-amber-50 [animation-delay:0.15s]">
+      {/* En-tête */}
       <div className="flex items-center justify-between mb-5 px-2">
         <div className="flex items-center gap-3">
           <span className="text-4xl animate-bounce-playful" aria-hidden="true">
             🏅
           </span>
-          <h2 className="text-2xl md:text-3xl font-black text-foreground font-display">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground font-display">
             Défis de la semaine
           </h2>
         </div>
         <span className="text-lg font-bold text-gold bg-white/60 px-4 py-1 rounded-full font-body">
-          Semaine {weekNum}
+          Cette semaine
         </span>
       </div>
 
-      {/* Liste des defis */}
+      {/* Les défis */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {challenges.map((challenge, index) => {
-          const progress = getChallengeProgress(challengeData, challenge);
-          const isCompleted = progress >= challenge.target;
+        {challenges.map((challenge) => {
           const isClaimed = challengeData.claimedRewards.includes(challenge.id);
+          // Un défi réclamé a été réussi : il reste plein jusqu'à dimanche
+          const progress = isClaimed
+            ? challenge.target
+            : getChallengeProgress(challengeData, challenge);
+          const isCompleted = progress >= challenge.target;
           const isClaimAnimating = claimedAnimations.has(challenge.id);
           const percentage = Math.min((progress / challenge.target) * 100, 100);
 
           return (
             <div
               key={challenge.id}
-              className="relative rounded-2xl p-4 transition-all [transition:transform_0.3s_ease]"
-              style={{
-                background: isCompleted
-                  ? "linear-gradient(135deg, #E8F5E9, #C8E6C9)"
-                  : "white",
-                border: isCompleted ? "3px solid #4CAF50" : "3px solid #E0E0E0",
-                animationDelay: `${0.2 + index * 0.1}s`,
-                transform: isClaimAnimating ? "scale(1.05)" : "scale(1)",
-              }}
+              className={`relative rounded-2xl p-4 border-3 transition-transform duration-300 ${
+                isCompleted
+                  ? "border-success bg-gradient-to-br from-green-50 to-green-100"
+                  : "border-gray-200 bg-white"
+              } ${isClaimAnimating ? "scale-105" : ""}`}
             >
               {/* Emoji et titre */}
               <div className="flex items-center gap-2 mb-2">
@@ -92,7 +91,7 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                   {challenge.emoji}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-black text-foreground truncate font-display">
+                  <h3 className="text-lg font-bold text-foreground truncate font-display">
                     {challenge.title}
                   </h3>
                   <p className="text-sm font-bold text-gray-500 truncate font-body">
@@ -105,16 +104,14 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
               <div className="mb-2">
                 <div className="flex justify-between items-center mb-1">
                   <span
-                    className="text-sm font-black font-display"
-                    style={{
-                      color: isCompleted ? "#4CAF50" : userColor,
-                    }}
+                    className={`text-sm font-bold font-display ${isCompleted ? "text-success" : ""}`}
+                    style={isCompleted ? undefined : { color: userColor }}
                   >
                     {Math.min(progress, challenge.target)}/{challenge.target}
                   </span>
                   {isCompleted && !isClaimed && (
                     <span className="text-xs font-bold text-success">
-                      Complété !
+                      Terminé !
                     </span>
                   )}
                   {isClaimed && (
@@ -123,22 +120,24 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                     </span>
                   )}
                 </div>
-                <div className="w-full h-3 rounded-full overflow-hidden bg-[#E0E0E0]">
+                <div className="w-full h-3 rounded-full overflow-hidden bg-gray-200">
                   <div
-                    className="h-full rounded-full transition-all duration-700 ease-out"
+                    className={`h-full rounded-full transition-[width] duration-700 ease-out ${
+                      isCompleted
+                        ? "bg-gradient-to-r from-success to-lime-500"
+                        : ""
+                    }`}
                     style={{
                       width: `${percentage}%`,
-                      background: isCompleted
-                        ? "linear-gradient(90deg, #4CAF50, #8BC34A)"
-                        : `linear-gradient(90deg, ${userColor}, ${userColor}CC)`,
+                      ...(isCompleted ? {} : { backgroundColor: userColor }),
                     }}
                   />
                 </div>
               </div>
 
-              {/* Recompense / Bouton */}
+              {/* Récompense et bouton */}
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold font-body text-[#B8860B]">
+                <span className="text-sm font-bold font-body text-gold">
                   🎁 +{challenge.reward} ⭐
                 </span>
 
@@ -148,16 +147,16 @@ export function WeeklyChallenges({ userId, userColor }: WeeklyChallengesProps) {
                       playSparkleSound();
                       handleClaimReward(challenge);
                     }}
-                    className="text-sm font-black text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg font-display [background:linear-gradient(135deg,_#FFD700,_#FFA000)]"
+                    className="text-sm font-bold text-white py-1 px-3 rounded-full transform hover:scale-110 transition-all active:scale-95 shadow-lg font-display bg-gradient-to-br from-sun to-amber-500"
                   >
-                    Récupérer !
+                    Récupérer !
                   </button>
                 )}
 
                 {isClaimed && <span className="text-2xl">✅</span>}
               </div>
 
-              {/* Animation de completion */}
+              {/* Animation de la récompense reçue */}
               {isClaimAnimating && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div className="text-6xl animate-pop-in">🎉</div>

@@ -14,6 +14,12 @@ export function previousDateKey(key: string): string {
   return dateKey(new Date(year!, month! - 1, day! - 1));
 }
 
+// Clé du jour suivant
+export function nextDateKey(key: string): string {
+  const [year, month, day] = key.split("-").map(Number);
+  return dateKey(new Date(year!, month! - 1, day! + 1));
+}
+
 /**
  * Semaine ISO d'une date : elle commence le lundi et la semaine 1
  * est celle qui contient le premier jeudi de l'année.
@@ -36,4 +42,27 @@ export function getISOWeek(date: Date = new Date()): {
     ((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7,
   );
   return { week, year };
+}
+
+// Nombre de jours du calendrier entre deux dates : 0 le même jour, 1 de la
+// veille au lendemain même à une minute d'intervalle, quelle que soit l'heure
+export function calendarDaysBetween(from: Date, to: Date): number {
+  const start = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
+  const end = Date.UTC(to.getFullYear(), to.getMonth(), to.getDate());
+  return Math.round((end - start) / 86400000);
+}
+
+// Une date passée, en jours du calendrier : hier soir, c'est « Hier », même
+// vu ce matin
+export function formatRelativeDate(
+  timestamp: number | undefined,
+  now: Date = new Date(),
+): string {
+  if (!timestamp) return "Jamais";
+
+  const days = calendarDaysBetween(new Date(timestamp), now);
+
+  if (days <= 0) return "Aujourd'hui";
+  if (days === 1) return "Hier";
+  return `Il y a ${days} jours`;
 }

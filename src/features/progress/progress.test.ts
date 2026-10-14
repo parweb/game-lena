@@ -4,9 +4,15 @@ import { EVENT_STARS, START_BONUS } from "../../../shared/protocol";
 import { awardStars, startGameSession } from "./progress";
 import { loadUser } from "../players/usersStore";
 import { getChallengeData } from "./challengeStore";
-import { getGameHistory, getGameStats } from "./gameHistoryStore";
+import { computeGameStats, historyStore } from "./gameHistoryStore";
 
 beforeEach(installBrowserEnv);
+
+// L'historique d'un joueur, du plus récent au plus ancien, et ses statistiques
+const historyOf = (userId: string) =>
+  (historyStore.get()[userId] ?? []).toReversed();
+const statsOf = (userId: string) =>
+  computeGameStats(historyStore.get()[userId] ?? []);
 
 describe("awardStars", () => {
   test("crédite le joueur et notifie l'interface", () => {
@@ -36,10 +42,22 @@ describe("awardStars", () => {
     expect(getChallengeData("lena").starsEarned).toBe(0);
   });
 
-  test("ne fait rien pour 0 point ou un joueur inconnu", () => {
+  test("ne fait rien pour 0 étoile ou un joueur inconnu", () => {
     expect(awardStars("lena", 0)).toBeNull();
     expect(awardStars("personne", 10)).toBeNull();
     expect(loadUser("lena")?.stars).toBe(0);
+  });
+});
+
+describe("série de jours", () => {
+  test("des étoiles gagnées dans un jeu comptent pour la série", () => {
+    awardStars("lena", 3, { gameId: "memoire" });
+    expect(loadUser("lena")?.streakDays).toBe(1);
+  });
+
+  test("une récompense de défi ne la prolonge pas", () => {
+    awardStars("lena", 8, { reason: "Défi complété" });
+    expect(loadUser("lena")?.streakDays).toBeUndefined();
   });
 });
 
@@ -48,7 +66,7 @@ describe("startGameSession", () => {
     startGameSession("lena", "memoire");
 
     expect(loadUser("lena")?.stars).toBe(START_BONUS);
-    expect(getGameStats("lena").totalGamesPlayed).toBe(1);
+    expect(statsOf("lena").totalGamesPlayed).toBe(1);
     expect(getChallengeData("lena").gamesPlayed).toEqual(["memoire"]);
     expect(getChallengeData("lena").starsEarned).toBe(START_BONUS);
   });
@@ -58,7 +76,7 @@ describe("startGameSession", () => {
     awardStars("lena", 20, { gameId: "memoire" });
     awardStars("lena", 50, { reason: "Défi complété" });
 
-    const [play] = getGameHistory("lena");
+    const [play] = historyOf("lena");
     expect(play?.starsEarned).toBe(START_BONUS + 20);
   });
 
