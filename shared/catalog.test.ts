@@ -44,7 +44,7 @@ describe("catalogue", () => {
 
 describe("findGame", () => {
   test("retrouve un jeu par son id", () => {
-    expect(findGame("memoire")?.title).toBe("Jeu de Mémoire");
+    expect(findGame("memoire")?.title).toBe("Jeu de mémoire");
   });
 
   test("retourne undefined pour un id inconnu", () => {
@@ -59,4 +59,24 @@ describe("findGame", () => {
 
 test("gamePath donne l'URL servie par le serveur", () => {
   expect(gamePath("memoire")).toBe("/games/memoire.html");
+});
+
+describe("textes du catalogue", () => {
+  test("les titres et descriptions suivent la typographie française", () => {
+    for (const game of games) {
+      // Une majuscule au premier mot seulement, sauf les noms propres
+      const words = game.title.split(/\s+/).slice(1);
+      const capitalized = words.filter(
+        (word) =>
+          /^\p{Lu}/u.test(word) && !["Koala", "Biquette"].includes(word),
+      );
+      expect(`${game.id}: ${capitalized.join(" ")}`).toBe(`${game.id}: `);
+      // Une espace avant ! ? ; : (« Bravo ! », pas « Bravo! »)
+      for (const text of [game.title, game.description]) {
+        expect(`${game.id}: ${/\S[!?;:]/.test(text)}`).toBe(
+          `${game.id}: false`,
+        );
+      }
+    }
+  });
 });

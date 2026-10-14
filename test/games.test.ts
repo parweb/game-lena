@@ -74,26 +74,15 @@ describe("conventions des jeux", () => {
 
   test("aucun jeu ne montre lui-même sa barre de score", () => {
     // Le jeu démarre à l'ouverture : la barre du gabarit est là d'emblée
-    expect(offenders(/hud(?:El)?\.style\.display = "flex"/)).toEqual([
-      "quiz-animaux",
-    ]);
+    expect(offenders(/hud(?:El)?\.style\.display = "(?:flex|none)"/)).toEqual(
+      [],
+    );
   });
 
-  test("le chronomètre d'un niveau est celui du kit", () => {
-    // Quatre jeux mesurent le temps mis à finir un niveau : ils l'affichent
-    // dans un élément que le kit remplit, et aucun ne compte les secondes
-    const timed = sources.filter(({ html }) => html.includes("GameKit.timer."));
-    expect(timed.map(({ id }) => id).sort()).toEqual([
-      "labyrinthe",
-      "memoire",
-      "ombres",
-      "taquin",
-    ]);
-    expect(
-      timed
-        .filter(({ html }) => !html.includes('data-kit="time"'))
-        .map(({ id }) => id),
-    ).toEqual([]);
+  test("aucun jeu ne chronomètre l'enfant", () => {
+    // Un chronomètre sous les yeux d'un enfant de 3 à 6 ans, c'est une
+    // pression : aucun jeu n'en affiche, ni ne compte les secondes
+    expect(offenders(/GameKit\.timer\b|data-kit="time"/)).toEqual([]);
     expect(offenders(/[sS]econds\+\+/)).toEqual([]);
   });
 
@@ -170,20 +159,20 @@ describe("conventions des jeux", () => {
   });
 
   test("la mauvaise réponse tremble comme dans le kit", () => {
-    // kit-shake, dans la feuille du kit. Trois jeux gardent un tremblement à
-    // eux, parce qu'il fait autre chose : une carte retournée (mémoire), un
+    // kit-shake, dans la feuille du kit. Deux jeux gardent un tremblement à
+    // eux, parce qu'il fait autre chose : un
     // tremblement qui penche (calcul mental, mots mélangés)
-    expect(
-      offenders(/@keyframes (?:shake|wrongShake|shake-wrong)\b/).sort(),
-    ).toEqual(["calcul-mental", "memoire", "mots-melanges"]);
+    expect(offenders(/@keyframes \w*(?:shake|Shake)\w*/).sort()).toEqual([
+      "calcul-mental",
+      "mots-melanges",
+    ]);
   });
 
   test("la bonne réponse saute comme dans le kit, sauf cinq jeux", () => {
     // kit-pop, dans la feuille du kit. Cinq jeux gardent un saut à eux, qui
     // fait autre chose : un bouton large au saut discret (quiz), une lettre qui
     // éclate (attrape-mots), une poubelle qui s'illumine (tri sélectif), une
-    // carte qui rebondit (calcul mental, suite logique). Le « bounce » de Koala
-    // est une flèche d'aide, pas une réponse.
+    // carte qui rebondit (calcul mental, suite logique).
     expect(
       offenders(
         /@keyframes (?:correctPop|correctPulse|bounce|bounce-correct)\b/,
@@ -191,7 +180,6 @@ describe("conventions des jeux", () => {
     ).toEqual([
       "attrape-mots",
       "calcul-mental",
-      "koala-biquette",
       "quiz-animaux",
       "suite-logique",
       "tri-selectif",
@@ -369,5 +357,88 @@ describe("kit", () => {
   test("reçoit les étoiles créditées par l'application", async () => {
     const kit = await Bun.file(join(gamesDir, "_kit", "kit.js")).text();
     expect(kit).toContain(`"${gameStars(0).type}"`);
+  });
+});
+
+describe("pour des enfants de 3 à 6 ans", () => {
+  const titleOf = (id: string) => games.find((game) => game.id === id)!.title;
+
+  test("le titre d'un jeu est le même partout", () => {
+    // Le catalogue, l'onglet (<title>) et l'aide (<h1>) disent le même nom
+    const differing = sources
+      .filter(({ id, html }) => {
+        const title = html.match(/<title>([^<]*)<\/title>/)?.[1]?.trim();
+        const help = html.match(
+          /<div id="help">[\s\S]*?<h1>([^<]*)<\/h1>/,
+        )?.[1];
+        return title !== titleOf(id) || help?.trim() !== titleOf(id);
+      })
+      .map(({ id }) => id);
+    expect(differing).toEqual([]);
+  });
+
+  test("le bilan ne note pas l'enfant et ne compte pas ses erreurs", () => {
+    // Finir est toujours fêté : pas d'étoiles vides au bilan, pas de
+    // compteur d'erreurs, ni dans la barre de score ni au bilan
+    expect(offenders(/^\s*rating:/m)).toEqual([]);
+    expect(offenders(/"Erreurs|hud-icon">❌/)).toEqual([]);
+  });
+
+  test("se tromper ne fait pas perdre le niveau", () => {
+    // Un niveau fini est payé ; rien ne presse l'enfant
+    expect(offenders(/^\s*(?:unpaid|lost):/m)).toEqual([]);
+    expect(offenders(/Trop lent|Temps écoulé|Perdu !|Oh non/)).toEqual([]);
+  });
+
+  test("une réussite s'entend", () => {
+    // Chaque jeu qui donne une étoile joue un son quand l'enfant réussit :
+    // celui du kit, ou des notes du kit
+    const silent = sources
+      .filter(({ html }) => html.includes("GameKit.star("))
+      .filter(
+        ({ html }) => !/GameKit\.audio\.(?:success|tone|notes)\(/.test(html),
+      )
+      .map(({ id }) => id);
+    expect(silent).toEqual([]);
+  });
+
+  test("la barre de score d'un jeu du gabarit montre les étoiles du kit", () => {
+    const missing = sources
+      .filter(({ html }) => html.includes('href="_kit/template.css"'))
+      .filter(
+        ({ html }) =>
+          !/hud-icon">⭐<\/span>\s*<span data-kit="stars"/.test(html),
+      )
+      .map(({ id }) => id);
+    expect(missing).toEqual([]);
+  });
+
+  test("l'aide parle au doigt, sans faute de ponctuation, et garde ⭐ aux étoiles", () => {
+    const helps = sources.map(({ id, html }) => ({
+      id,
+      text: (
+        html.match(/<div id="help">([\s\S]*?)<\/div>\s*<\/div>/)?.[1] ?? ""
+      ).replace(/<[^>]+>|&#?\w+;/g, " "),
+    }));
+    // On touche l'écran : « Clique » ne parle pas à un enfant sur tablette
+    expect(offenders(/\b[Cc]lique[sz]?\b/)).toEqual([]);
+    // Une espace avant ! ? ; (« Jouer ! », pas « Jouer! »)
+    expect(
+      helps
+        .filter(({ text }) => /[\p{L}\p{N})»][!?;]/u.test(text))
+        .map(({ id }) => id),
+    ).toEqual([]);
+    // ⭐ est le compte d'étoiles : pas une puce de règle
+    expect(
+      helps.filter(({ text }) => text.includes("⭐")).map(({ id }) => id),
+    ).toEqual([]);
+    // L'illustration de l'aide est celle du kit
+    expect(offenders(/help-demo/)).toEqual([]);
+  });
+
+  test("les gestes sont ceux du pointeur, et la page se zoome", () => {
+    // pointer* couvre la souris et le doigt ; touch* en double un geste
+    expect(offenders(/addEventListener\(\s*["']touch/)).toEqual([]);
+    expect(offenders(/user-scalable/)).toEqual([]);
   });
 });
