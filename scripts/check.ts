@@ -75,6 +75,10 @@ async function run(step: Step): Promise<boolean> {
     cwd: ROOT,
     env: {
       ...process.env,
+      // Limitée à quelques jeux, la vérification ne regarde que leurs previews :
+      // celles des autres, périmées par un changement du kit, attendent le
+      // `bun run check` complet
+      ...(ids.length > 0 ? { CHECK_GAMES: ids.join(",") } : {}),
       ...(step.port
         ? { CHECK_PORT: String(DEFAULT_PORTS[step.port] + CHECK_PORT_OFFSET) }
         : {}),

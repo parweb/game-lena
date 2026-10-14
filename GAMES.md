@@ -200,7 +200,7 @@ function onLevelComplete() {
 | `nextLabel`        | « Niveau suivant » par défaut (`levelEnd`)                           |
 | `confetti`         | `false` pour ne pas fêter, `{ colors }` pour la palette du jeu       |
 
-Le kit connaît encore deux options de `levelEnd`, `lost` (le niveau est raté et se refait) et `unpaid` (le niveau est fini sans être payé). Aucun jeu ne s'en sert, et les tests les refusent : pour un enfant de 3 à 6 ans, un niveau ne se perd pas.
+Un niveau fini est toujours payé : `levelEnd` n'a pas d'option pour un niveau raté. Pour un enfant de 3 à 6 ans, un niveau ne se perd pas.
 
 **Ce qui est payé sonne** : un niveau réussi joue le son du niveau, le dernier niveau et la partie gagnée celui de la victoire. Une partie finie sans être gagnée (le serpent qui se cogne) se tait. Le bilan fait aussi taire la voix.
 
@@ -430,7 +430,7 @@ Pour des enfants de 3 à 6 ans :
 
 - le titre est le même au catalogue, dans `<title>` et dans le `<h1>` de l'aide ;
 - le bilan ne note pas (`rating`) et rien ne compte les erreurs (« Erreurs », ❌ dans la barre) ;
-- aucun niveau ne se perd : ni `lost`, ni `unpaid`, ni « Trop lent », « Temps écoulé », « Perdu ! » ou « Oh non » ;
+- rien ne presse ni ne fait perdre : ni « Trop lent », « Temps écoulé », « Perdu ! » ou « Oh non » ;
 - une réussite s'entend ;
 - la barre d'un jeu du gabarit commence par ⭐ et les étoiles du kit ;
 - l'aide ne dit pas « Clique », met une espace avant `!`, `?` et `;`, n'utilise pas ⭐ et prend l'illustration du kit ;

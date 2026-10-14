@@ -709,9 +709,8 @@ async function checkGame(
     mark("clavier");
   }
 
-  // En tout dernier, parce qu'ils paient : le bilan d'un niveau réussi et celui
-  // d'une partie gagnée sonnent ; ceux d'un niveau raté, d'un niveau fini sans
-  // être réussi et d'une partie perdue se taisent
+  // En tout dernier, parce qu'ils paient : le bilan d'un niveau et celui d'une
+  // partie gagnée sonnent ; celui d'une partie qui n'est pas gagnée se tait
   const bilans = await page.evaluate(() => {
     const kit = (window as any).GameKit;
     const played = () => (window as any).__notesPlayed() as number;
@@ -722,15 +721,13 @@ async function checkGame(
       return played() - before;
     };
     return [
-      count(() => kit.levelEnd({ lost: true })),
-      count(() => kit.levelEnd({ unpaid: true })),
       count(() => kit.gameEnd({})),
       // Quatre notes pour un niveau, six pour la partie (au dernier niveau)
       count(() => kit.levelEnd({})) >= 4,
       count(() => kit.gameEnd({ won: true })),
     ].join(" ");
   });
-  if (bilans !== "0 0 0 true 6") {
+  if (bilans !== "0 true 6") {
     problems.push(`sons des bilans : ${bilans}`);
   }
   mark("bilans");

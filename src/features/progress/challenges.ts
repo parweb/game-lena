@@ -16,7 +16,8 @@ export interface Challenge {
 }
 
 // Liste de tous les défis possibles. Cibles et récompenses sont en étoiles : un
-// jeu mené au bout en rapporte de 20 à 90. Les identifiants gardent leur
+// jeu mené au bout en rapporte de 20 à un peu plus de 120 (`bun run
+// check-stars` donne le compte de chaque jeu). Les identifiants gardent leur
 // ancien nom (« points »), des défis en cours les portent.
 const ALL_CHALLENGES: Challenge[] = [
   {

@@ -555,20 +555,18 @@
     };
   }
 
-  // Le niveau en cours est fini. `options`, en plus de celles du bilan :
-  //   lost             le niveau est raté : rien n'est payé, on le refait
-  //   unpaid           le niveau est fini sans être réussi : rien n'est payé
+  // Le niveau en cours est fini : il est toujours payé (pour un enfant de 3 à
+  // 6 ans, un niveau ne se perd pas). `options`, en plus de celles du bilan :
   //   retry            false : pas de « Recommencer » (un mot trouvé ne se refait pas)
   //   nextLabel        « Niveau suivant » par défaut
   function levelEnd(options) {
     options = options || {};
     var last = level >= game.levels;
-    var paid = !options.lost && !options.unpaid;
-    if (paid) payLevel(level);
-    if (paid && last) win();
+    payLevel(level);
+    if (last) win();
 
     var buttons = [];
-    if (!options.lost && !last) {
+    if (!last) {
       buttons.push({
         label: options.nextLabel || "Niveau suivant",
         kind: "next",
@@ -576,35 +574,28 @@
           loadLevel(level + 1);
         },
       });
-    }
-    if (!options.lost && last) {
+      if (options.retry !== false) {
+        buttons.push({
+          label: "Recommencer",
+          kind: "again",
+          action: function () {
+            loadLevel(level);
+          },
+        });
+      }
+    } else {
       buttons.push({ label: "Rejouer", kind: "again", action: restart });
-    } else if (options.retry !== false) {
-      buttons.push({
-        label: "Recommencer",
-        kind: "again",
-        action: function () {
-          loadLevel(level);
-        },
-      });
     }
 
     result(
       resultOptions(options, {
-        title: options.lost
-          ? "Essaie encore !"
-          : last
-            ? "🏆 Champion ! 🏆"
-            : "🎉 Bravo ! 🎉",
-        message: options.lost
-          ? ""
-          : last
-            ? "Tu as terminé tous les niveaux !"
-            : "Niveau " + level + " terminé ! Prêt pour la suite ?",
-        // Un niveau raté ne se fête pas
-        confetti: options.lost ? false : options.confetti,
-        // Ce qui est payé sonne : le niveau réussi, la partie au dernier
-        sound: paid ? (last ? "win" : "level") : null,
+        title: last ? "🏆 Champion ! 🏆" : "🎉 Bravo ! 🎉",
+        message: last
+          ? "Tu as terminé tous les niveaux !"
+          : "Niveau " + level + " terminé ! Prêt pour la suite ?",
+        confetti: options.confetti,
+        // Ce qui est payé sonne : le niveau, la partie au dernier
+        sound: last ? "win" : "level",
         buttons: buttons,
       }),
     );

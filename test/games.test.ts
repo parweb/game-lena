@@ -373,7 +373,6 @@ describe("pour des enfants de 3 à 6 ans", () => {
 
   test("se tromper ne fait pas perdre le niveau", () => {
     // Un niveau fini est payé ; rien ne presse l'enfant
-    expect(offenders(/^\s*(?:unpaid|lost):/m)).toEqual([]);
     expect(offenders(/Trop lent|Temps écoulé|Perdu !|Oh non/)).toEqual([]);
   });
 
