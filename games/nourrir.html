@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>À Table les Animaux</title>
+    <title>À table les animaux</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
-        --sky-top: #7fd3ff;
-        --sky-bottom: #d8f3ff;
+        --bg-top: #7fd3ff;
+        --bg-bottom: #d8f3ff;
         --grass: #7cc94f;
         --grass-dark: #5aa834;
         --ink: #3b2a14;
@@ -42,8 +42,8 @@
           ),
           linear-gradient(
             180deg,
-            var(--sky-top) 0%,
-            var(--sky-bottom) 55%,
+            var(--bg-top) 0%,
+            var(--bg-bottom) 55%,
             var(--grass) 55%,
             var(--grass-dark) 100%
           );
@@ -54,23 +54,13 @@
         --kit-hud-border: 3px solid rgba(255, 255, 255, 0.95);
         --kit-rules-bg: rgba(255, 112, 67, 0.1);
         --kit-accent: var(--accent);
+        --kit-level-bg: linear-gradient(135deg, #ff7043, #ffa726);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel {
         color: var(--ink);
-      }
-
-      /* ===================== BARRE DE SCORE ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff7043, #ffa726);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
       }
 
       /* ===================== DÉCOR ===================== */
@@ -463,7 +453,7 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>À Table les Animaux</h1>
+        <h1>À table les animaux</h1>
         <p class="subtitle">Les animaux ont faim !</p>
         <div class="help-emojis">🐰 🥕 · 🐵 🍌 · 🐶 🦴</div>
         <div class="rules">
@@ -485,7 +475,7 @@
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">😋</span>
-        <span id="hungryCount">0</span>
+        <span id="progress">0 / 2</span>
       </div>
     </div>
 
@@ -538,7 +528,7 @@
       const animalsRow = document.getElementById("animals");
       const basket = document.getElementById("basket");
       const hand = document.getElementById("hand");
-      const hungryCount = document.getElementById("hungryCount");
+      const progressEl = document.getElementById("progress");
 
       // Deux repas qui ne se confondent pas
       function compatible(a, b) {
@@ -611,8 +601,9 @@
         if (number === 1) setTimeout(showHand, 700);
       }
 
+      // Les animaux nourris dans le niveau
       function updateCount() {
-        hungryCount.textContent = totalCount - fedCount;
+        progressEl.textContent = fedCount + " / " + totalCount;
       }
 
       // ===================== LA MAIN QUI MONTRE =====================
@@ -770,7 +761,7 @@
           // Le bon repas : il l'avale, mâche, et des cœurs s'envolent
           fedCount++;
           updateCount();
-          GameKit.star("Miam !");
+          GameKit.star("Miam");
           setTimeout(() => {
             food.classList.add("eaten");
             animal.classList.add("fed", "chewing");
@@ -831,8 +822,7 @@
             GameKit.level === LEVELS.length
               ? "Tous les animaux ont bien mangé !"
               : undefined,
-          rating: 3,
-          stats: [[totalCount, "Animaux nourris"]],
+          stats: [[totalCount, "animaux nourris"]],
           confetti: {
             colors: ["#ff7043", "#ffca28", "#7cc94f", "#ec407a", "#42a5f5"],
           },

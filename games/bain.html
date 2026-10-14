@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>L'Heure du Bain - Lave les animaux !</title>
+    <title>L'heure du bain</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -39,6 +39,7 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
         --kit-rules-bg: rgba(47, 164, 231, 0.12);
         --kit-accent: var(--accent);
+        --kit-level-bg: linear-gradient(135deg, #2fa4e7, #5fd0ff);
 
         /* Taille de l'animal : tout le bain en découle */
         --animal: min(54vh, 60vw, 480px);
@@ -50,14 +51,6 @@
           --animal: min(54vh, 76vw, 600px);
           --bath-bottom: 12vh;
         }
-      }
-
-      .hud-level {
-        background: linear-gradient(135deg, #2fa4e7, #5fd0ff);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
       }
 
       /* ===================== LA SALLE DE BAIN ===================== */
@@ -554,7 +547,7 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application -->
     <div id="help">
       <div class="help-panel">
-        <h1>L'Heure du Bain</h1>
+        <h1>L'heure du bain</h1>
         <p class="subtitle">Lave les animaux tout sales !</p>
         <div class="help-emojis">🐶 🧽 🛁 ✨</div>
         <div class="rules">
@@ -913,7 +906,7 @@
             GameKit.level === LEVELS.length
               ? "Tous les animaux sont tout propres !"
               : "Les animaux sont tout propres !",
-          rating: 3,
+          stats: [[ANIMALS_PER_LEVEL, "animaux lavés"]],
           confetti: {
             colors: ["#5fd0ff", "#ffffff", "#ffd166", "#ff9ecf", "#b5f0ff"],
           },

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Coloriage Magique - Colorie comme le modèle !</title>
+    <title>Coloriage magique</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -45,19 +45,12 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
         --kit-rules-bg: rgba(255, 122, 200, 0.12);
         --kit-accent: var(--accent);
+        --kit-level-bg: linear-gradient(135deg, #ff7ac8, #ff9a1a);
 
         /* Tailles : le dessin, le modèle, les pots de peinture */
         --drawing: min(calc(100vh - 110px), calc(100vw - 480px));
         --model: clamp(110px, 24vmin, 190px);
         --pot: clamp(70px, 11.5vh, 100px);
-      }
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff7ac8, #ff9a1a);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
       }
 
       .help-panel {
@@ -440,7 +433,7 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application -->
     <div id="help">
       <div class="help-panel">
-        <h1>Coloriage Magique</h1>
+        <h1>Coloriage magique</h1>
         <p class="subtitle">Colorie comme le modèle !</p>
         <div class="help-emojis">🖍️ 🐟 🌸 🚀</div>
         <div class="rules">
@@ -789,7 +782,7 @@
               GameKit.level === DRAWINGS.length
                 ? "Tu as colorié tous les dessins !"
                 : "Quel joli dessin !",
-            rating: 3,
+            stats: [[regions.length, "parties coloriées"]],
             confetti: {
               colors: Object.values(COLORS).map((color) => color.hex),
             },

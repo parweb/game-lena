@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>La Pizzeria - Prépare la bonne pizza !</title>
+    <title>La pizzeria</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -15,9 +15,6 @@
         --panel: rgba(255, 252, 245, 0.95);
         --panel-border: #ffffff;
         --tomato: #e53935;
-        --basil: #43a047;
-        --gold: #ffc93c;
-        --wood: #b5763c;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -47,18 +44,10 @@
         --kit-title-shadow: 2px 2px 0 rgba(229, 57, 53, 0.18);
         --kit-hud-bg: rgba(255, 250, 240, 0.9);
         --kit-hud-border: 3px solid #e53935;
+        --kit-level-bg: linear-gradient(135deg, #e53935, #ff7043);
       }
 
       /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #e53935, #ff7043);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
-      }
 
       /* Le store rayé de la pizzeria, sous la barre de score */
       #awning {
@@ -491,6 +480,43 @@
         box-shadow: 0 2px 0 #8d5527;
       }
 
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+
       /* ===================== PORTRAIT (tablette debout) ===================== */
 
       @media (max-aspect-ratio: 1/1) {
@@ -577,7 +603,7 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>La Pizzeria</h1>
+        <h1>La pizzeria</h1>
         <p class="subtitle">Prépare la pizza du client !</p>
         <div class="help-emojis">🐻 💬 🍅🍅🍅 🍄🍄</div>
         <div class="rules">
@@ -615,6 +641,8 @@
       </section>
       <section id="bins"></section>
     </main>
+
+    <div id="hand">👆</div>
 
     <script>
       // ===================== CONFIGURATION =====================
@@ -664,7 +692,6 @@
       let servedCount = 0;
       let busy = false; // le client mange : on attend le suivant
       let customerIndex = 0;
-      let errorCount = 0;
 
       // ===================== ÉLÉMENTS =====================
       const customerEl = document.getElementById("customer");
@@ -674,6 +701,7 @@
       const binsEl = document.getElementById("bins");
       const clientEl = document.getElementById("client");
       const servedValue = document.getElementById("servedValue");
+      const hand = document.getElementById("hand");
 
       // Rejouer une animation du kit sur un élément
       function replay(element, className) {
@@ -686,8 +714,8 @@
       function loadLevel(number) {
         stage = STAGES[number - 1];
         servedCount = 0;
-        errorCount = 0;
         busy = false;
+        hideHand();
         binEmojis = GameKit.shuffle(INGREDIENTS).slice(0, stage.binCount);
 
         binsEl.innerHTML = "";
@@ -703,6 +731,8 @@
 
         updateServed();
         nextCustomer();
+        // Au premier niveau, une main montre le bac à toucher
+        if (number === 1) setTimeout(showHand, 700);
       }
 
       // Une commande au hasard, différente de la précédente
@@ -763,6 +793,38 @@
         refreshBubble();
       }
 
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      // Elle touche le bac de l'ingrédient demandé, tant que la pizza est vide
+      function showHand() {
+        if (servedCount > 0 || placed.some(Boolean)) return;
+        const bin = [...binsEl.children].find(
+          (candidate) => candidate.dataset.emoji === order[0].emoji,
+        );
+        if (!bin) return;
+        const at = center(bin);
+        // Le bout du doigt (en haut de l'emoji) sur le bac
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", at.x - offset + "px");
+        hand.style.setProperty("--y0", at.y - 10 + "px");
+        hand.style.setProperty("--x1", at.x - offset + "px");
+        hand.style.setProperty("--y1", at.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
+
       // ===================== LA PIZZA =====================
       function countOf(emoji) {
         return placed.filter((item) => item === emoji).length;
@@ -770,6 +832,7 @@
 
       function addTopping(emoji, bin) {
         if (busy) return;
+        hideHand();
         const slot = placed.indexOf(null);
         if (slot === -1) {
           // Plus de place sur la pizza
@@ -854,6 +917,7 @@
 
       function serve() {
         if (busy) return;
+        hideHand();
         // Ding-dong
         GameKit.audio.notes([1319, 1047], {
           step: 0.14,
@@ -861,7 +925,6 @@
           type: "triangle",
         });
         if (!isRight()) {
-          errorCount++;
           GameKit.audio.error();
           replay(pizzaEl, "shake");
           replay(bubbleEl, "shake");
@@ -928,8 +991,7 @@
             GameKit.level === STAGES.length
               ? "Tous les clients sont ravis !"
               : undefined,
-          rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
-          stats: [[servedCount, "Pizzas"]],
+          stats: [[servedCount, "pizzas servies"]],
           confetti: {
             colors: ["#e53935", "#ffc93c", "#43a047", "#ff7043", "#fffaf0"],
           },

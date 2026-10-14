@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Du Plus Petit au Plus Grand</title>
+    <title>Du plus petit au plus grand</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -38,26 +38,7 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.72);
         --kit-rules-bg: rgba(142, 92, 247, 0.1);
         --kit-accent: #8e5cf7;
-      }
-
-      /* ===================== AIDE ===================== */
-      .help-demo {
-        display: flex;
-        justify-content: center;
-        align-items: flex-end;
-        gap: 10px;
-        margin: 6px 0 10px;
-        line-height: 1;
-      }
-
-      /* ===================== HUD ===================== */
-      .hud-level {
-        background: linear-gradient(135deg, #8e5cf7, #c084fc);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        --kit-level-bg: linear-gradient(135deg, #8e5cf7, #c084fc);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -238,6 +219,43 @@
         --step: #4dabf7;
       }
 
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+
       /* ===================== ANIMATIONS ===================== */
       @keyframes dropIn {
         from {
@@ -268,18 +286,17 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Du Plus Petit au Plus Grand</h1>
+        <h1>Du plus petit au plus grand</h1>
         <p class="subtitle">Range du plus petit au plus grand !</p>
-        <div class="help-demo">
-          <span style="font-size: 1.4rem">🐻</span>
-          <span style="font-size: 2.3rem">🐻</span>
-          <span style="font-size: 3.4rem">🐻</span>
+        <div class="help-emojis">
+          <span style="font-size: 0.5em">🐻</span>
+          <span style="font-size: 0.75em">🐻</span>
+          <span>🐻</span>
         </div>
         <div class="rules">
           <p>✋ Glisse chaque objet sur sa marche</p>
           <p>👆 Ou touche l'objet, puis sa place</p>
-          <p>🐜 ➡️ 🐘 Le plus petit à gauche, le plus grand à droite</p>
-          <p>⭐ Une étoile pour chaque objet bien rangé</p>
+          <p>🐜 Le plus petit à gauche, le plus grand à droite</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -293,7 +310,7 @@
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
+        <span class="hud-icon">📏</span>
         <span id="progress">0 / 3</span>
       </div>
     </div>
@@ -302,6 +319,8 @@
       <div id="shelf"></div>
       <div id="stairs"></div>
     </div>
+
+    <div id="hand">👆</div>
 
     <script>
       // ===================== CONFIGURATION =====================
@@ -318,23 +337,23 @@
       let selected = null; // l'objet touché, qui attend sa place
       let dragging = null;
       let placedCount = 0;
-      let levelErrors = 0;
       let lockBoard = true;
       let objectOrder = [];
 
       const shelf = document.getElementById("shelf");
       const stairs = document.getElementById("stairs");
       const progressEl = document.getElementById("progress");
+      const hand = document.getElementById("hand");
 
       // ===================== UN NIVEAU =====================
       function loadLevel(level) {
         const count = LEVELS[level - 1];
         const emoji = objectOrder[(level - 1) % objectOrder.length];
         placedCount = 0;
-        levelErrors = 0;
         selected = null;
         dragging = null;
         stairs.classList.remove("waiting");
+        hideHand();
 
         // L'escalier, dans l'ordre des tailles
         stairs.innerHTML = "";
@@ -384,6 +403,8 @@
         layout();
         updateProgress();
         lockBoard = false;
+        // Au premier niveau, une main montre le geste, une fois les objets arrivés
+        if (level === 1) setTimeout(showHand, 900);
       }
 
       // ===================== LES TAILLES =====================
@@ -434,11 +455,45 @@
         el.classList.add(className);
       }
 
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      // Elle porte le plus petit objet vers la première marche
+      function showHand() {
+        if (placedCount > 0 || dragging || selected) return;
+        const item = items.find((candidate) => candidate.rank === 0);
+        if (!item) return;
+        const from = center(item.el);
+        const to = center(slots[0].el);
+        // Le bout du doigt (en haut de l'emoji) sur l'objet
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", from.x - offset + "px");
+        hand.style.setProperty("--y0", from.y - 10 + "px");
+        hand.style.setProperty("--x1", to.x - offset + "px");
+        hand.style.setProperty("--y1", to.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
       // ===================== PRENDRE ET GLISSER =====================
       function grab(event, item) {
         if (lockBoard || item.placed || dragging) return;
         event.preventDefault();
-        item.el.setPointerCapture(event.pointerId);
+        hideHand();
+        try {
+          item.el.setPointerCapture(event.pointerId);
+        } catch {
+          // un appui simulé n'a pas de pointeur à capturer
+        }
         item.el.classList.remove("returning", "wrong", "entering");
         dragging = {
           item,
@@ -521,11 +576,11 @@
       // ===================== POSER =====================
       function tryPlace(item, slot) {
         if (lockBoard || item.placed || slot.filled) return;
+        hideHand();
         select(null);
 
         if (slot.rank !== item.rank) {
           // Pas sa place : il revient sur l'étagère en tremblant
-          levelErrors++;
           GameKit.audio.error();
           replay(slot.el, "nope");
           goHome(item);
@@ -577,14 +632,17 @@
             GameKit.level === LEVELS.length
               ? "Tout est bien rangé !"
               : undefined,
-          rating: levelErrors === 0 ? 3 : levelErrors <= 2 ? 2 : 1,
+          stats: [[items.length, "objets rangés"]],
           confetti: {
             colors: ["#ff6b6b", "#ffa94d", "#ffd43b", "#69db7c", "#4dabf7"],
           },
         });
       }
 
-      window.addEventListener("resize", layout);
+      window.addEventListener("resize", () => {
+        hideHand();
+        layout();
+      });
 
       GameKit.game({
         levels: LEVELS.length,

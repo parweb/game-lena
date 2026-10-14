@@ -3,12 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quel Temps Fait-il ? - Habille l'ourson</title>
+    <title>Quel temps fait-il ?</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
+        --bg-top: #fdf3e1;
+        --bg-bottom: #f6dfc0;
         --ink: #2b3a67;
         --panel: rgba(255, 255, 255, 0.95);
         --panel-border: #ffffff;
@@ -19,7 +21,11 @@
         --bad: #e53935;
 
         /* Thème du gabarit */
-        --kit-page-bg: linear-gradient(180deg, #fdf3e1 0%, #f6dfc0 100%);
+        --kit-page-bg: linear-gradient(
+          180deg,
+          var(--bg-top) 0%,
+          var(--bg-bottom) 100%
+        );
         --kit-help-bg: linear-gradient(160deg, #bfe6ff, #fff3c4);
         --kit-play-bg: linear-gradient(135deg, #ff9800, #ffc107);
         --kit-accent: #ff9800;
@@ -27,17 +33,7 @@
         --kit-title-shadow: 2px 2px 0 rgba(255, 152, 0, 0.25);
         --kit-hud-bg: rgba(255, 255, 255, 0.85);
         --kit-hud-border: 3px solid #ffc107;
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff9800, #ffc107);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        --kit-level-bg: linear-gradient(135deg, #ff9800, #ffc107);
       }
 
       /* ===================== MISE EN PAGE ===================== */
@@ -795,6 +791,43 @@
         }
       }
 
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+
       /* ===================== PORTRAIT (tablette debout) ===================== */
 
       @media (max-aspect-ratio: 1/1) {
@@ -828,7 +861,7 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Quel Temps Fait-il ?</h1>
+        <h1>Quel temps fait-il ?</h1>
         <p class="subtitle">Habille l'ourson pour sortir !</p>
         <div class="help-emojis">☀️🕶️ 🌧️☂️ ❄️🧣</div>
         <div class="rules">
@@ -850,7 +883,7 @@
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">🧸</span>
-        <span id="roundValue">1 / 3</span>
+        <span id="roundValue">0 / 3</span>
       </div>
     </div>
 
@@ -895,6 +928,8 @@
       </section>
       <section id="wardrobe"></section>
     </main>
+
+    <div id="hand">👆</div>
 
     <script>
       // ===================== CONFIGURATION =====================
@@ -993,7 +1028,6 @@
       let filled = 0;
       let usedSpots = [];
       let busy = false; // l'ourson danse : on attend la manche suivante
-      let errorCount = 0;
       let drag = null; // l'objet qu'on glisse
       let skipClick = false; // un glisser qui finit ne compte pas comme un toucher
 
@@ -1004,6 +1038,7 @@
       const wardrobeEl = document.getElementById("wardrobe");
       const badgeEl = document.getElementById("weatherBadge");
       const roundValue = document.getElementById("roundValue");
+      const hand = document.getElementById("hand");
 
       // Rejouer une animation sur un élément
       function replay(element, className) {
@@ -1019,8 +1054,10 @@
           plan.weathers || Object.keys(WEATHERS),
         ).slice(0, ROUNDS_PER_LEVEL);
         roundIndex = 0;
-        errorCount = 0;
+        hideHand();
         startRound();
+        // Au premier niveau, une main montre le geste
+        if (number === 1) setTimeout(showHand, 700);
       }
 
       function startRound() {
@@ -1032,7 +1069,7 @@
         stageEl.className = "w-" + name;
         badgeEl.textContent = weather.icon;
         replay(badgeEl, "pop");
-        roundValue.textContent = roundIndex + 1 + " / " + ROUNDS_PER_LEVEL;
+        updateRounds(roundIndex);
 
         // L'ourson se déshabille, les cases se vident
         bearEl.classList.remove("dance");
@@ -1065,13 +1102,49 @@
         });
       }
 
+      // Les manches où l'ourson est habillé, dans le niveau
+      function updateRounds(done) {
+        roundValue.textContent = done + " / " + ROUNDS_PER_LEVEL;
+      }
+
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      // Elle porte un habit qui va bien vers l'ourson
+      function showHand() {
+        if (filled > 0 || roundIndex > 0 || drag) return;
+        const item = wardrobeEl.querySelector('.item[data-good="1"]');
+        if (!item) return;
+        const from = center(item);
+        const to = center(slotsEl);
+        // Le bout du doigt (en haut de l'emoji) sur l'habit
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", from.x - offset + "px");
+        hand.style.setProperty("--y0", from.y - 10 + "px");
+        hand.style.setProperty("--x1", to.x - offset + "px");
+        hand.style.setProperty("--y1", to.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
+
       // ===================== ESSAYER UN OBJET =====================
       function tryItem(item) {
         if (busy || item.classList.contains("used")) return;
+        hideHand();
         const emoji = item.dataset.emoji;
 
         if (item.dataset.good !== "1") {
-          errorCount++;
           GameKit.audio.error();
           replay(item, "nope");
           replay(bearEl, "no");
@@ -1116,6 +1189,7 @@
 
       function roundComplete() {
         busy = true;
+        updateRounds(roundIndex + 1);
         setTimeout(() => {
           replay(bearEl, "dance");
           GameKit.audio.notes([523, 659, 784, 659, 784, 1047], {
@@ -1148,7 +1222,7 @@
             GameKit.level === STAGES.length
               ? "L'ourson est prêt pour tous les temps !"
               : undefined,
-          rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
+          stats: [[ROUNDS_PER_LEVEL, "tenues trouvées"]],
           confetti: {
             colors: ["#ff9800", "#ffc107", "#29b6f6", "#66bb6a", "#ffffff"],
           },
@@ -1159,6 +1233,7 @@
       // Un objet se glisse jusqu'à l'ourson ; le toucher suffit aussi
       function grab(event, item) {
         if (busy || item.classList.contains("used")) return;
+        hideHand();
         drag = {
           item,
           x: event.clientX,

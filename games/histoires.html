@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Raconte dans l'Ordre</title>
+    <title>Raconte dans l'ordre</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -28,34 +28,7 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.82);
         --kit-hud-border: 3px solid rgba(255, 152, 0, 0.35);
         --kit-accent: #ff7a00;
-      }
-
-      /* ===================== AIDE ===================== */
-
-      .help-demo {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        font-size: 2.3rem;
-        margin: 4px 0 8px;
-      }
-
-      .help-demo i {
-        font-style: normal;
-        font-size: 1.4rem;
-        color: #ff7a00;
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff9800, #ff5c8a);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        --kit-level-bg: linear-gradient(135deg, #ff9800, #ff5c8a);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -416,6 +389,43 @@
           linear-gradient(180deg, #f1f8e9, #c5e1a5);
       }
 
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
+        pointer-events: none;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
+      }
+
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
+        }
+        12%,
+        25% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
+        }
+      }
+
       @media (max-height: 500px) {
         #gameArea {
           padding-top: 52px;
@@ -427,12 +437,9 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Raconte dans l'Ordre</h1>
+        <h1>Raconte dans l'ordre</h1>
         <p class="subtitle">Range les images de l'histoire !</p>
-        <div class="help-demo">
-          <span>🥚</span><i>➜</i><span>🐣</span><i>➜</i><span>🐥</span><i>➜</i
-          ><span>🐔</span>
-        </div>
+        <div class="help-emojis">🥚 ➜ 🐣 ➜ 🐥 ➜ 🐔</div>
         <div class="rules">
           <p>👀 Regarde les images en bas</p>
           <p>☝️ Que se passe-t-il d'abord ?</p>
@@ -451,7 +458,7 @@
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
+        <span class="hud-icon">🖼️</span>
         <span id="placedCount">0 / 3</span>
       </div>
     </div>
@@ -461,6 +468,8 @@
       <div id="strip"></div>
       <div id="tray"></div>
     </div>
+
+    <div id="hand">👆</div>
 
     <script>
       // ===================== LES HISTOIRES =====================
@@ -539,7 +548,6 @@
       let stories = []; // les six histoires de la partie, tirées au hasard
       let story = [];
       let placed = 0;
-      let errors = 0;
       let playing = false;
       let selected = null; // la carte touchée, en attente de sa case
       let drag = null; // le glisser en cours
@@ -549,6 +557,7 @@
       const strip = document.getElementById("strip");
       const tray = document.getElementById("tray");
       const placedCountEl = document.getElementById("placedCount");
+      const hand = document.getElementById("hand");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function newGame() {
@@ -561,10 +570,10 @@
       function loadLevel(index) {
         story = stories[index];
         placed = 0;
-        errors = 0;
         playing = true;
         selected = null;
         drag = null;
+        hideHand();
         gameArea.classList.toggle("long", story.length === 4);
 
         // Les cases numérotées, reliées par des flèches
@@ -605,6 +614,8 @@
         });
 
         updateProgress();
+        // Au premier niveau, une main montre le geste
+        if (index === 0) setTimeout(showHand, 700);
       }
 
       function makeCard(image, step) {
@@ -629,9 +640,6 @@
             : "") +
           "</div>";
         card.addEventListener("pointerdown", (event) => startDrag(event, card));
-        card.addEventListener("pointermove", moveDrag);
-        card.addEventListener("pointerup", endDrag);
-        card.addEventListener("pointercancel", cancelDrag);
         return card;
       }
 
@@ -646,10 +654,47 @@
         slots().forEach((slot) => slot.classList.toggle("next", slot === next));
       }
 
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      // Elle porte la première image vers la case 1
+      function showHand() {
+        if (placed > 0 || drag || selected) return;
+        const card = tray.querySelector('.card[data-step="0"]');
+        if (!card) return;
+        const from = center(card);
+        const to = center(slots()[0]);
+        // Le bout du doigt (en haut de l'emoji) sur l'image
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", from.x - offset + "px");
+        hand.style.setProperty("--y0", from.y - 10 + "px");
+        hand.style.setProperty("--x1", to.x - offset + "px");
+        hand.style.setProperty("--y1", to.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
+
       // ===================== GLISSER OU TOUCHER =====================
       function startDrag(event, card) {
-        if (!playing || card.classList.contains("placed")) return;
-        card.setPointerCapture(event.pointerId);
+        if (!playing || drag || card.classList.contains("placed")) return;
+        event.preventDefault();
+        hideHand();
+        try {
+          card.setPointerCapture(event.pointerId);
+        } catch {
+          // un appui simulé n'a pas de pointeur à capturer
+        }
         drag = {
           card,
           pointer: event.pointerId,
@@ -708,13 +753,17 @@
         else card.style.transform = "";
       }
 
-      function cancelDrag() {
-        if (!drag) return;
+      function cancelDrag(event) {
+        if (!drag || event.pointerId !== drag.pointer) return;
         drag.card.classList.remove("dragging");
         drag.card.style.transform = "";
         drag = null;
         slots().forEach((slot) => slot.classList.remove("over"));
       }
+
+      window.addEventListener("pointermove", moveDrag);
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", cancelDrag);
 
       function select(card) {
         if (selected) selected.classList.remove("selected");
@@ -728,6 +777,7 @@
       // ===================== POSER UNE CARTE =====================
       function tryPlace(card, slot) {
         if (!playing || slot.classList.contains("filled")) return;
+        hideHand();
         select(null);
         card.classList.remove("dragging", "wrong");
         card.style.transform = "";
@@ -744,7 +794,6 @@
           if (placed === story.length) finishStory();
         } else {
           // Pas cette case : la carte revient à sa place et tremble
-          errors++;
           GameKit.audio.error();
           slot.classList.remove("wrong");
           void slot.offsetWidth;
@@ -781,7 +830,7 @@
                 GameKit.level === LEVEL_COUNT
                   ? "Tu sais raconter toutes les histoires !"
                   : undefined,
-              rating: errors <= 1 ? 3 : errors <= 3 ? 2 : 1,
+              stats: [[story.length, "images rangées"]],
               confetti: {
                 colors: ["#ff9800", "#ff5c8a", "#ffc400", "#43c463", "#29b6f6"],
               },

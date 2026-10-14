@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>La Boîte à Formes</title>
+    <title>La boîte à formes</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -42,35 +42,13 @@
         --kit-hud-border: 3px solid rgba(255, 255, 255, 0.95);
         --kit-rules-bg: rgba(229, 57, 53, 0.08);
         --kit-accent: var(--accent);
+        --kit-level-bg: linear-gradient(135deg, #ef5350, #ff8a65);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel {
         color: var(--ink);
-      }
-
-      .help-demo {
-        display: flex;
-        justify-content: center;
-        gap: 14px;
-        margin: 6px 0 4px;
-      }
-
-      .help-demo svg {
-        width: 54px;
-        height: 54px;
-      }
-
-      /* ===================== BARRE DE SCORE ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ef5350, #ff8a65);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
       }
 
       /* ===================== DÉCOR ===================== */
@@ -403,14 +381,14 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>La Boîte à Formes</h1>
+        <h1>La boîte à formes</h1>
         <p class="subtitle">Chaque forme a son trou !</p>
-        <div class="help-demo" id="helpDemo"></div>
+        <div class="help-emojis">🔴 🟦 🔺 ❤️</div>
         <div class="rules">
           <p>✋ Prends une forme</p>
           <p>🕳️ Pose-la sur le trou qui a la même forme</p>
           <p>👆 Ou touche la forme, puis le trou</p>
-          <p>⭐ Range toutes les formes !</p>
+          <p>📦 Range toutes les formes !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -424,8 +402,8 @@
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
-        <span id="leftCount">0</span>
+        <span class="hud-icon">🔺</span>
+        <span id="progress">0 / 3</span>
       </div>
     </div>
 
@@ -517,7 +495,7 @@
       const box = document.getElementById("box");
       const tray = document.getElementById("tray");
       const hand = document.getElementById("hand");
-      const leftCount = document.getElementById("leftCount");
+      const progressEl = document.getElementById("progress");
 
       function shapeSvg(name, color, cls) {
         const d = SHAPES[name].path;
@@ -609,8 +587,9 @@
         if (number === 1) setTimeout(showHand, 700);
       }
 
+      // Les formes rangées dans le niveau
       function updateCount() {
-        leftCount.textContent = totalCount - placedCount;
+        progressEl.textContent = placedCount + " / " + totalCount;
       }
 
       // ===================== LA MAIN QUI MONTRE =====================
@@ -805,8 +784,7 @@
             GameKit.level === LEVELS.length
               ? "Toutes les formes sont rangées !"
               : undefined,
-          rating: 3,
-          stats: [[totalCount, "Formes rangées"]],
+          stats: [[totalCount, "formes rangées"]],
           confetti: {
             colors: [
               "#ef5350",
@@ -819,17 +797,6 @@
           },
         });
       }
-
-      // Les formes de l'aide
-      document.getElementById("helpDemo").innerHTML = [
-        "cercle",
-        "carre",
-        "triangle",
-        "etoile",
-        "coeur",
-      ]
-        .map((name) => shapeSvg(name, SHAPES[name].color, "piece"))
-        .join("");
 
       // Le kit tient la partie : il lance chaque niveau et relance tout quand on rejoue
       GameKit.game({ levels: LEVELS.length, load: loadLevel });

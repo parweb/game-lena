@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cherche et Trouve</title>
+    <title>Cherche et trouve</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -27,38 +27,7 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.82);
         --kit-hud-border: 3px solid rgba(255, 79, 139, 0.35);
         --kit-accent: #ff4f8b;
-      }
-
-      /* ===================== AIDE ===================== */
-
-      .help-demo {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        font-size: 2.6rem;
-        margin: 4px 0 8px;
-      }
-
-      .help-demo .ring {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.45em;
-        height: 1.45em;
-        border: 4px solid var(--found);
-        border-radius: 50%;
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff4f8b, #ff8a3d);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        --kit-level-bg: linear-gradient(135deg, #ff4f8b, #ff8a3d);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -447,12 +416,9 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Cherche et Trouve</h1>
+        <h1>Cherche et trouve</h1>
         <p class="subtitle">Trouve tous les animaux cachés !</p>
-        <div class="help-demo">
-          <span>🔍</span><span class="ring">🐞</span><span>🌼</span
-          ><span>🍄</span>
-        </div>
+        <div class="help-emojis">🔍 🐞 🌼 🍄</div>
         <div class="rules">
           <p>👀 Regarde l'animal en haut</p>
           <p>👆 Touche-le dans le grand dessin</p>
@@ -471,7 +437,7 @@
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
+        <span class="hud-icon">🔍</span>
         <span id="foundCount">0 / 3</span>
       </div>
     </div>
@@ -488,12 +454,14 @@
 
     <script>
       // ===================== LES NIVEAUX =====================
-      // Un décor par niveau, une cible à trouver plusieurs fois, et des
-      // distracteurs : les ressemblants (`alike`) arrivent aux derniers niveaux
+      // Un décor par niveau, une cible à trouver plusieurs fois (et ce qu'en
+      // dit le bilan), et des distracteurs : les ressemblants (`alike`)
+      // arrivent aux derniers niveaux
       const LEVELS = [
         {
           scene: "jardin",
           target: "🐞",
+          stat: "coccinelles trouvées",
           count: 3,
           others: ["🌼", "🌷", "🌻", "🍄", "🍀", "🦋", "🐌", "🌸"],
           alike: [],
@@ -502,6 +470,7 @@
         {
           scene: "mer",
           target: "🐠",
+          stat: "poissons trouvés",
           count: 4,
           others: ["🐙", "🦀", "🐚", "🐳", "🐬", "🦑", "⭐", "🦞"],
           alike: [],
@@ -510,6 +479,7 @@
         {
           scene: "foret",
           target: "🦔",
+          stat: "hérissons trouvés",
           count: 5,
           others: ["🍄", "🌲", "🦊", "🍂", "🦉", "🐻", "🌰", "🐌"],
           alike: ["🐿️"],
@@ -518,6 +488,7 @@
         {
           scene: "ferme",
           target: "🐥",
+          stat: "poussins trouvés",
           count: 5,
           others: ["🐄", "🐖", "🐑", "🐴", "🌾", "🥚", "🐐", "🌻"],
           alike: ["🐤", "🐣", "🐔"],
@@ -526,6 +497,7 @@
         {
           scene: "espace",
           target: "🚀",
+          stat: "fusées trouvées",
           count: 6,
           others: ["⭐", "🌙", "🪐", "☄️", "👽", "🌍", "🌟", "👾"],
           alike: ["🛸", "🛰️", "✈️"],
@@ -539,7 +511,6 @@
       // ===================== ÉTAT DU JEU =====================
       let current = LEVELS[0];
       let found = 0;
-      let errors = 0;
       let playing = false;
       let hintTimer = null;
 
@@ -567,7 +538,6 @@
       function loadLevel(index) {
         current = LEVELS[index];
         found = 0;
-        errors = 0;
         playing = true;
 
         // La mission
@@ -640,11 +610,10 @@
           found++;
           updateCount();
           GameKit.audio.success();
-          GameKit.star("Trouvé !");
+          GameKit.star("Trouvé");
           if (found === current.count) finishLevel();
         } else {
           // Pas ça : il tremble, doucement
-          errors++;
           GameKit.audio.error();
           el.classList.remove("wrong");
           void el.offsetWidth; // relancer le tremblement
@@ -697,8 +666,7 @@
                 GameKit.level === LEVELS.length
                   ? "Tu as l'œil : tout est trouvé !"
                   : undefined,
-              rating: errors <= 2 ? 3 : errors <= 6 ? 2 : 1,
-              stats: [[found + " " + current.target, "Trouvés"]],
+              stats: [[found, current.stat]],
               confetti: {
                 colors: ["#ff4f8b", "#ffc400", "#43c463", "#29b6f6", "#ab47bc"],
               },

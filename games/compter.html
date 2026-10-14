@@ -40,42 +40,7 @@
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
         --kit-rules-bg: rgba(76, 175, 80, 0.12);
         --kit-accent: #43a047;
-      }
-
-      /* ===================== AIDE ===================== */
-      .help-demo {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        font-size: 2.4rem;
-        margin: 6px 0;
-      }
-
-      .help-demo span {
-        position: relative;
-      }
-
-      .help-demo b {
-        position: absolute;
-        top: -6px;
-        right: -10px;
-        width: 1.4rem;
-        height: 1.4rem;
-        border-radius: 50%;
-        background: var(--badge);
-        font-size: 0.9rem;
-        line-height: 1.4rem;
-        color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-      .hud-level {
-        background: linear-gradient(135deg, #43a047, #7cd85a);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-weight: 700;
-        font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        --kit-level-bg: linear-gradient(135deg, #43a047, #7cd85a);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -205,14 +170,20 @@
         pointer-events: none;
       }
 
-      /* La petite main qui montre quoi faire au tout début */
-      .hint {
-        position: absolute;
-        left: 55%;
-        top: 55%;
-        font-size: 56px;
+      /* La main qui montre le geste au premier niveau */
+      #hand {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 45;
+        font-size: clamp(48px, 8vmin, 80px);
         pointer-events: none;
-        animation: tapHint 1.2s ease-in-out infinite;
+        opacity: 0;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+      }
+
+      #hand.show {
+        animation: handDemo 2.6s ease-in-out infinite;
       }
 
       /* ===================== BOUTONS-NOMBRES ===================== */
@@ -326,15 +297,24 @@
         }
       }
 
-      @keyframes tapHint {
-        0%,
-        100% {
-          transform: translate(0, 0) scale(1);
-          opacity: 0.95;
+      @keyframes handDemo {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0));
         }
-        50% {
-          transform: translate(-10px, -12px) scale(0.88);
+        12%,
+        25% {
           opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(0.9);
+        }
+        70% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(0.9);
+        }
+        85%,
+        100% {
+          opacity: 0;
+          transform: translate(var(--x1), var(--y1)) scale(1.1);
         }
       }
 
@@ -358,16 +338,11 @@
       <div class="help-panel">
         <h1>Compte avec moi</h1>
         <p class="subtitle">Combien y en a-t-il ?</p>
-        <div class="help-demo">
-          <span>🐞<b>1</b></span>
-          <span>🐞<b>2</b></span>
-          <span>🐞<b>3</b></span>
-        </div>
+        <div class="help-emojis">🐞 🐞 🐞 ➜ 3</div>
         <div class="rules">
           <p>👆 Touche chaque animal pour le compter</p>
           <p>🔢 Touche le bon nombre en bas</p>
-          <p>🔁 Pas grave si tu te trompes : réessaie !</p>
-          <p>⭐ Une étoile pour chaque bon compte</p>
+          <p>🔁 Pas grave si tu te trompes : essaie encore !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -381,8 +356,8 @@
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
-        <span id="progress">1 / 4</span>
+        <span class="hud-icon">🔢</span>
+        <span id="progress">0 / 4</span>
       </div>
     </div>
 
@@ -395,6 +370,8 @@
       <div id="meadow"></div>
       <div id="choices"></div>
     </div>
+
+    <div id="hand">👆</div>
 
     <script>
       // ===================== CONFIGURATION =====================
@@ -437,7 +414,6 @@
       let answer = 0; // le nombre d'animaux à trouver
       let counted = 0; // les animaux déjà touchés
       let lockBoard = true;
-      let levelErrors = 0;
       let lastAnswer = 0;
       let emojiBag = [];
 
@@ -445,12 +421,14 @@
       const choicesRow = document.getElementById("choices");
       const promptEmoji = document.getElementById("promptEmoji");
       const progressEl = document.getElementById("progress");
+      const hand = document.getElementById("hand");
 
       // ===================== UN NIVEAU =====================
       function loadLevel(level) {
         questionIndex = 0;
-        levelErrors = 0;
         showQuestion();
+        // Au premier niveau, une main montre qu'on peut toucher un animal
+        if (level === 1) setTimeout(showHand, 700);
       }
 
       function randomInt(min, max) {
@@ -474,8 +452,7 @@
 
         const emoji = nextEmoji();
         promptEmoji.textContent = emoji;
-        progressEl.textContent =
-          questionIndex + 1 + " / " + QUESTIONS_PER_LEVEL;
+        updateProgress(questionIndex);
 
         placeThings(emoji, answer);
         buildChoices();
@@ -514,15 +491,42 @@
           el.addEventListener("pointerdown", () => countThing(el));
           meadow.appendChild(el);
         });
-
-        // Tout au début, une petite main montre qu'on peut toucher un animal
-        if (GameKit.level === 1 && questionIndex === 0) {
-          const hint = document.createElement("div");
-          hint.className = "hint";
-          hint.textContent = "👆";
-          meadow.firstChild.appendChild(hint);
-        }
       }
+
+      // Les comptes trouvés dans le niveau
+      function updateProgress(done) {
+        progressEl.textContent = done + " / " + QUESTIONS_PER_LEVEL;
+      }
+
+      // ===================== LA MAIN QUI MONTRE =====================
+      function center(el) {
+        const rect = el.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+        };
+      }
+
+      // Elle touche le premier animal, tant que rien n'est compté
+      function showHand() {
+        if (counted > 0 || questionIndex > 0) return;
+        const thing = meadow.querySelector(".thing");
+        if (!thing) return;
+        const at = center(thing);
+        // Le bout du doigt (en haut de l'emoji) sur l'animal
+        const offset = hand.offsetWidth / 2;
+        hand.style.setProperty("--x0", at.x - offset + "px");
+        hand.style.setProperty("--y0", at.y - 10 + "px");
+        hand.style.setProperty("--x1", at.x - offset + "px");
+        hand.style.setProperty("--y1", at.y - 10 + "px");
+        hand.classList.add("show");
+      }
+
+      function hideHand() {
+        hand.classList.remove("show");
+      }
+
+      window.addEventListener("resize", hideHand);
 
       // Trois nombres : le bon et deux voisins, du plus petit au plus grand
       function buildChoices() {
@@ -564,8 +568,7 @@
       // Toucher un animal le compte : c'est une aide, elle ne rapporte rien
       function countThing(el) {
         if (lockBoard) return;
-        const hint = meadow.querySelector(".hint");
-        if (hint) hint.remove();
+        hideHand();
 
         if (el.classList.contains("counted")) {
           // Déjà compté : il resaute et redit son nombre
@@ -595,7 +598,6 @@
         const value = Number(btn.dataset.value);
 
         if (value !== answer) {
-          levelErrors++;
           GameKit.audio.error();
           replay(btn, "wrong");
           btn.classList.add("tried");
@@ -605,6 +607,8 @@
         // Le bon nombre : l'étoile, et tous les animaux sautent de joie
         lockBoard = true;
         btn.classList.add("correct");
+        hideHand();
+        updateProgress(questionIndex + 1);
         GameKit.star("Bien compté");
         GameKit.audio.success();
         [...meadow.querySelectorAll(".thing")].forEach((el, index) => {
@@ -629,7 +633,7 @@
             GameKit.level === LEVELS.length
               ? "Tu sais compter jusqu'à 10 !"
               : undefined,
-          rating: levelErrors === 0 ? 3 : levelErrors <= 2 ? 2 : 1,
+          stats: [[QUESTIONS_PER_LEVEL, "nombres trouvés"]],
           confetti: {
             colors: ["#43a047", "#ffd23f", "#ff5252", "#448aff", "#ff8fab"],
           },
