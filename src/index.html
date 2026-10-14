@@ -10,11 +10,13 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="Game Léna" />
+    <!-- La même icône que le manifest : 🎮 sur fond violet -->
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
     <title>Game Léna - Jeux pour Enfants</title>
     <script type="module" src="./frontend.tsx" async></script>
     <script>
-      // PWA: manifest + service worker (injected via JS to avoid Bun bundler resolution)
+      // PWA : manifest et service worker, ajoutés en JS pour que le bundler
+      // de Bun ne cherche pas à résoudre ces fichiers servis par le serveur
       var link = document.createElement("link");
       link.rel = "manifest";
       link.href = "/manifest.json";
@@ -23,11 +25,8 @@
         window.addEventListener("load", function () {
           navigator.serviceWorker
             .register("/sw.js", { scope: "/" })
-            .then(function (reg) {
-              console.log("SW enregistré, scope:", reg.scope);
-            })
             .catch(function (err) {
-              console.warn("SW échec:", err);
+              console.warn("Service worker non enregistré :", err);
             });
         });
       }

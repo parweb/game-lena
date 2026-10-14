@@ -1,6 +1,6 @@
 import { test, expect, describe } from "bun:test";
 import { join } from "path";
-import { pathAfter, serveFile } from "./static";
+import { fileResponse, pathAfter, serveFile } from "./static";
 
 const gamesDir = join(import.meta.dir, "..", "games");
 
@@ -22,6 +22,32 @@ describe("serveFile", () => {
   test("répond 404 pour un chemin vide ou illisible", async () => {
     expect((await serveFile(gamesDir, "")).status).toBe(404);
     expect((await serveFile(gamesDir, null)).status).toBe(404);
+  });
+});
+
+describe("fileResponse", () => {
+  test("demande de revalider, avec un ETag qui évite de renvoyer le fichier", async () => {
+    const path = join(gamesDir, "_kit", "kit.js");
+    const response = await fileResponse(path);
+    expect(response.headers.get("Cache-Control")).toBe("no-cache");
+    const etag = response.headers.get("ETag")!;
+    expect(etag).toBeTruthy();
+
+    const again = new Request("http://localhost/games/_kit/kit.js", {
+      headers: { "If-None-Match": etag },
+    });
+    expect((await fileResponse(path, again)).status).toBe(304);
+  });
+
+  test("garde les en-têtes demandés", async () => {
+    const response = await fileResponse(
+      join(gamesDir, "..", "public", "manifest.json"),
+      undefined,
+      { "Content-Type": "application/manifest+json" },
+    );
+    expect(response.headers.get("Content-Type")).toBe(
+      "application/manifest+json",
+    );
   });
 });
 
