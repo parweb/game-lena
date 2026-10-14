@@ -41,7 +41,7 @@ const GAME_STEPS: Step[] = [
     port: "check-games",
   },
   {
-    name: "étoiles (une manche parfaite et une manche ratée par jeu)",
+    name: "étoiles (une manche parfaite par jeu, et une jouée autrement)",
     command: [BUN, "scripts/check-stars.ts", ...ids],
     port: "check-stars",
   },
