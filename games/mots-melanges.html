@@ -3,18 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mots Mélangés - Jeu de Lettres</title>
+    <title>Mots mélangés</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
-        --vert: #56c46c;
-        --jaune: #ffe156;
+        --green: #56c46c;
+        --yellow: #ffe156;
         --orange: #ff9a3c;
-        --rose: #ff6b9d;
-        --violet: #a855f7;
-        --bleu: #38bdf8;
+        --pink: #ff6b9d;
+        --purple: #a855f7;
         --ink: #2d1540;
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.95);
@@ -37,13 +36,14 @@
           ),
           linear-gradient(
             135deg,
-            var(--vert) 0%,
-            var(--jaune) 40%,
+            var(--green) 0%,
+            var(--yellow) 40%,
             var(--orange) 100%
           );
         --kit-help-bg: var(--kit-page-bg);
         --kit-rules-bg: rgba(168, 85, 247, 0.1);
-        --kit-play-bg: linear-gradient(145deg, var(--rose), var(--violet));
+        --kit-play-bg: linear-gradient(145deg, var(--pink), var(--purple));
+        --kit-level-bg: linear-gradient(135deg, var(--purple), var(--pink));
       }
 
       * {
@@ -61,63 +61,6 @@
         height: 100%;
         padding: 70px 16px 16px;
         gap: 8px;
-      }
-
-      #hud {
-        display: flex;
-      }
-
-      .levelBadge {
-        font-family: "Chewy", cursive;
-        font-size: clamp(0.9rem, 2.5vw, 1.2rem);
-        background: linear-gradient(135deg, var(--violet), var(--rose));
-        color: #fff;
-        padding: 4px 16px;
-        border-radius: 30px;
-        box-shadow: 0 3px 8px rgba(168, 85, 247, 0.3);
-      }
-
-      .progressDots {
-        display: flex;
-        gap: 6px;
-      }
-      .dot {
-        width: clamp(12px, 2.5vw, 18px);
-        height: clamp(12px, 2.5vw, 18px);
-        border-radius: 50%;
-        background: rgba(0, 0, 0, 0.12);
-        transition: all 0.4s;
-      }
-      .dot.done {
-        background: var(--vert);
-        box-shadow: 0 0 8px rgba(86, 196, 108, 0.6);
-        animation: dotPop 0.4s ease;
-      }
-      .dot.current {
-        background: var(--jaune);
-        box-shadow: 0 0 10px rgba(255, 225, 86, 0.7);
-        animation: dotPulse 1.2s ease-in-out infinite;
-      }
-
-      @keyframes dotPop {
-        0% {
-          transform: scale(0.5);
-        }
-        60% {
-          transform: scale(1.4);
-        }
-        100% {
-          transform: scale(1);
-        }
-      }
-      @keyframes dotPulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.3);
-        }
       }
 
       /* Zone indice */
@@ -146,7 +89,7 @@
         margin-top: 4px;
       }
 
-      /* Zone reponse */
+      /* Zone réponse */
       .answerZone {
         display: flex;
         gap: clamp(6px, 1.5vw, 12px);
@@ -176,7 +119,7 @@
         transition: all 0.3s;
       }
       .answerSlot.filled {
-        background: linear-gradient(145deg, var(--violet), #c084fc);
+        background: linear-gradient(145deg, var(--purple), #c084fc);
         border: 3px solid rgba(255, 255, 255, 0.6);
         color: #fff;
         box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4);
@@ -195,7 +138,7 @@
         }
       }
 
-      /* Zone lettres melangees */
+      /* Zone des lettres mélangées */
       .scrambleZone {
         display: flex;
         gap: clamp(8px, 2vw, 14px);
@@ -206,8 +149,8 @@
       }
 
       .letterBubble {
-        width: clamp(42px, 9vw, 66px);
-        height: clamp(42px, 9vw, 66px);
+        width: clamp(60px, 9vw, 72px);
+        height: clamp(60px, 9vw, 72px);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -294,11 +237,11 @@
         background: linear-gradient(145deg, #ec4899, #c0392b);
       }
 
-      /* Message feedback */
+      /* Le mot qui encourage */
       .feedback {
         font-family: "Chewy", cursive;
         font-size: clamp(1.3rem, 4vw, 2rem);
-        color: var(--vert);
+        color: var(--green);
         text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.08);
         min-height: 2.5rem;
         text-align: center;
@@ -308,7 +251,7 @@
         color: var(--orange);
       }
 
-      /* Decorations fond */
+      /* Décorations du fond */
       .bgDeco {
         position: fixed;
         pointer-events: none;
@@ -317,7 +260,7 @@
         font-size: clamp(2rem, 6vw, 5rem);
       }
 
-      /* Responsive ajustements */
+      /* Petits écrans */
       @media (max-height: 600px) {
         .hintEmoji {
           font-size: clamp(2rem, 7vw, 3.5rem);
@@ -330,7 +273,7 @@
     </style>
   </head>
   <body>
-    <!-- Decorations de fond -->
+    <!-- Décorations du fond -->
     <div class="bgDeco" style="top: 5%; left: 3%; transform: rotate(-15deg)">
       🎪
     </div>
@@ -356,14 +299,16 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Mots Mélangés</h1>
-        <p class="subtitle">Remets les lettres dans le bon ordre !</p>
-        <div class="help-emojis">🔤 🐱 💡</div>
+        <h1>Mots mélangés</h1>
+        <p class="subtitle">
+          Remets les lettres dans l'ordre pour retrouver le mot !
+        </p>
+        <div class="help-emojis">🐱 ➡️ C H A T</div>
         <div class="rules">
-          <p>🔤 Les lettres d'un mot sont mélangées</p>
-          <p>💡 L'image et l'indice t'aident à le deviner</p>
+          <p>🔤 Les lettres du mot sont mélangées</p>
+          <p>🖼️ Regarde l'image pour deviner le mot</p>
           <p>👆 Touche les lettres dans le bon ordre</p>
-          <p>⭐ 3 niveaux, avec des mots de plus en plus longs</p>
+          <p>🔁 Pas la bonne ? Essaie encore !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -371,11 +316,14 @@
 
     <!-- Barre de score -->
     <div id="hud">
-      <div class="levelBadge">Niveau <span data-kit="level">1</span></div>
-      <div class="progressDots" id="progressDots"></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🔤</span>
+        <span id="progress">0 / 6</span>
       </div>
     </div>
 
@@ -394,10 +342,9 @@
     </div>
 
     <script>
-      // === DONNEES DES NIVEAUX ===
+      // === Les mots de chaque niveau ===
       const LEVELS = [
         {
-          name: "Niveau 1",
           words: [
             { word: "CHAT", emoji: "🐱", hint: "Petit animal qui ronronne" },
             { word: "LUNE", emoji: "🌙", hint: "Elle brille la nuit" },
@@ -408,14 +355,13 @@
           ],
         },
         {
-          name: "Niveau 2",
           words: [
             { word: "MAISON", emoji: "🏠", hint: "On y habite" },
             { word: "BALLON", emoji: "⚽", hint: "On joue avec au foot" },
             { word: "NUAGES", emoji: "☁️", hint: "Blancs dans le ciel" },
             {
               word: "ETOILE",
-              emoji: "⭐",
+              emoji: "🌟",
               hint: "Brille dans le ciel la nuit",
             },
             { word: "JARDIN", emoji: "🌻", hint: "Dehors avec des fleurs" },
@@ -423,7 +369,6 @@
           ],
         },
         {
-          name: "Niveau 3",
           words: [
             {
               word: "PAPILLON",
@@ -451,17 +396,15 @@
         },
       ];
 
-      // === ETAT DU JEU ===
+      // === État du jeu ===
       // Le niveau en cours et les étoiles gagnées sont tenus par le kit
       let currentWordIndex = 0;
       let currentWord = "";
-      let currentLetters = [];
-      let answerLetters = [];
       let answerPosition = 0;
       let wordsCompleted = 0;
 
-      function shuffleArray(arr) {
-        // Les lettres dans le désordre, mais jamais dans l'ordre du mot
+      // Les lettres dans le désordre, mais jamais dans l'ordre du mot
+      function scramble(arr) {
         let mixed;
         let attempts = 0;
         do {
@@ -471,36 +414,23 @@
         return mixed;
       }
 
-      function updateProgressDots() {
-        const dots = document.getElementById("progressDots");
-        dots.innerHTML = "";
-        const level = LEVELS[GameKit.level - 1];
-        for (let i = 0; i < level.words.length; i++) {
-          const dot = document.createElement("div");
-          dot.className = "dot";
-          if (i < currentWordIndex) dot.classList.add("done");
-          else if (i === currentWordIndex) dot.classList.add("current");
-          dots.appendChild(dot);
-        }
+      function updateProgress() {
+        document.getElementById("progress").textContent =
+          currentWordIndex + " / " + LEVELS[GameKit.level - 1].words.length;
       }
 
-      // === LOGIQUE DU JEU ===
+      // === Le jeu ===
       function loadWord() {
-        const level = LEVELS[GameKit.level - 1];
-        const wordData = level.words[currentWordIndex];
+        const wordData = LEVELS[GameKit.level - 1].words[currentWordIndex];
         currentWord = wordData.word;
-        currentLetters = shuffleArray(currentWord.split(""));
-        answerLetters = [];
         answerPosition = 0;
+        updateProgress();
 
-        // MAJ UI
-        updateProgressDots();
-
-        // Indice
+        // L'image et l'indice
         document.getElementById("hintEmoji").textContent = wordData.emoji;
         document.getElementById("hintText").textContent = wordData.hint;
 
-        // Zone reponse (slots vides)
+        // Les cases vides du mot
         const answerZone = document.getElementById("answerZone");
         answerZone.innerHTML = "";
         for (let i = 0; i < currentWord.length; i++) {
@@ -510,20 +440,18 @@
           answerZone.appendChild(slot);
         }
 
-        // Lettres melangees
+        // Les lettres mélangées
         const scrambleZone = document.getElementById("scrambleZone");
         scrambleZone.innerHTML = "";
-        currentLetters.forEach((letter, idx) => {
+        scramble(currentWord.split("")).forEach((letter, idx) => {
           const bubble = document.createElement("div");
           bubble.className = "letterBubble bubble-" + (idx % 9);
           bubble.textContent = letter;
-          bubble.id = "letter-" + idx;
-          bubble.dataset.index = idx;
           bubble.dataset.letter = letter;
           bubble.addEventListener("click", () =>
-            handleLetterClick(idx, letter, bubble),
+            handleLetterClick(letter, bubble),
           );
-          // Entree en scene decalee
+          // Entrée en scène décalée
           bubble.style.opacity = "0";
           bubble.style.transform = "scale(0) rotate(-20deg)";
           setTimeout(() => {
@@ -535,110 +463,74 @@
           scrambleZone.appendChild(bubble);
         });
 
-        // Reset feedback
-        document.getElementById("feedback").textContent = "";
-        document.getElementById("feedback").className = "feedback";
+        showFeedback("", false);
       }
 
-      function handleLetterClick(idx, letter, bubble) {
+      function showFeedback(text, isError) {
+        const fb = document.getElementById("feedback");
+        fb.textContent = text;
+        fb.className = isError ? "feedback error" : "feedback";
+      }
+
+      function handleLetterClick(letter, bubble) {
         if (bubble.classList.contains("used")) return;
+        // Le mot est fini : on attend le suivant
+        if (answerPosition >= currentWord.length) return;
 
-        const expectedLetter = currentWord[answerPosition];
-
-        if (letter === expectedLetter) {
-          // Bonne lettre !
-          bubble.classList.add("used");
-          answerLetters.push({ idx, letter });
-
-          const slot = document.getElementById("slot-" + answerPosition);
-          slot.textContent = letter;
-          slot.classList.add("filled");
-
-          answerPosition++;
-          // Chaque lettre posée à sa place est une réussite, même trouvée en
-          // essayant : c'est elle qui donne l'étoile, pas le mot entier
-          GameKit.star("Lettre placée");
-
-          // Feedback encourageant
-          const encouragements = [
-            "Super !",
-            "Génial !",
-            "Bravo !",
-            "Oui !",
-            "Top !",
-            "Parfait !",
-          ];
-          const fb = document.getElementById("feedback");
-          fb.textContent =
-            encouragements[Math.floor(Math.random() * encouragements.length)];
-          fb.className = "feedback";
-
-          // Verifier si mot complet
-          if (answerPosition === currentWord.length) {
-            wordCompleted();
-          }
-        } else {
-          // Mauvaise lettre - animation de secousse, pas punitif
+        if (letter !== currentWord[answerPosition]) {
+          // Pas celle-là : la lettre tremble, on réessaie
           bubble.classList.add("wrong");
           GameKit.audio.error();
           setTimeout(() => bubble.classList.remove("wrong"), 500);
+          showFeedback("Essaie encore !", true);
+          return;
+        }
 
-          const fb = document.getElementById("feedback");
-          const retries = [
-            "Essaie une autre !",
-            "Pas celle-là...",
-            "Presque !",
-            "Cherche encore !",
-          ];
-          fb.textContent = retries[Math.floor(Math.random() * retries.length)];
-          fb.className = "feedback error";
+        bubble.classList.add("used");
+        const slot = document.getElementById("slot-" + answerPosition);
+        slot.textContent = letter;
+        slot.classList.add("filled");
+
+        // Une note qui monte à chaque lettre posée
+        GameKit.audio.tone(392 * Math.pow(2, answerPosition / 12), {
+          duration: 0.2,
+        });
+        answerPosition++;
+        // Chaque lettre posée à sa place est une réussite, même trouvée en
+        // essayant : c'est elle qui donne l'étoile, pas le mot entier
+        GameKit.star("Lettre placée");
+
+        if (answerPosition === currentWord.length) {
+          wordCompleted();
+        } else {
+          showFeedback(Math.random() < 0.5 ? "Bravo !" : "Super !", false);
         }
       }
 
       function wordCompleted() {
         wordsCompleted++;
-
         const wordData = LEVELS[GameKit.level - 1].words[currentWordIndex];
+        showFeedback("Bravo ! " + currentWord + " " + wordData.emoji, false);
+        GameKit.audio.success();
+        currentWordIndex++;
+        updateProgress();
 
-        // Petite animation de celebration
-        const fb = document.getElementById("feedback");
-        fb.textContent = "Mot trouvé : " + currentWord + " " + wordData.emoji;
-        fb.className = "feedback";
-
-        // Delai avant passage au suivant
+        // Le temps de voir le mot, puis le suivant, ou le bilan du niveau
         setTimeout(() => {
-          currentWordIndex++;
-
           if (currentWordIndex >= LEVELS[GameKit.level - 1].words.length) {
-            // Niveau termine !
-            levelCompleted();
+            GameKit.levelEnd({
+              stats: [[wordsCompleted, "Mots trouvés"]],
+            });
           } else {
-            // Mot suivant
-            showWordCelebration();
+            loadWord();
           }
-        }, 800);
+        }, 1400);
       }
 
-      function showWordCelebration() {
-        // Entre deux mots : un bravo, et le mot suivant
-        GameKit.result({
-          title: "Bien joué !",
-          message: "Tu as trouvé le mot ! Continue...",
-          confetti: false,
-          buttons: [{ label: "Mot suivant", kind: "next", action: loadWord }],
-        });
-      }
-
-      function levelCompleted() {
-        GameKit.levelEnd({
-          stats: [[wordsCompleted, "Mots trouvés"]],
-        });
-      }
-
-      // === INTERACTION CLAVIER (optionnel) ===
+      // === Au clavier, on peut aussi taper les lettres ===
       document.addEventListener("keydown", (e) => {
         const key = e.key.toUpperCase();
-        // Trouver la premiere bulle non-utilisee avec cette lettre
+        // La première bulle libre qui porte cette lettre
         const bubbles = document.querySelectorAll(".letterBubble:not(.used)");
         for (const bubble of bubbles) {
           if (bubble.dataset.letter === key) {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bulles Magiques - Éclate les bulles dans l'ordre !</title>
+    <title>Bulles magiques</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -14,10 +14,6 @@
         --ink: #1a3a5c;
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --success: #4caf50;
-        --gold: #ffd700;
-        --accent: #2196f3;
-        --accent-light: #64b5f6;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -47,28 +43,7 @@
         --kit-panel-shadow: 0 16px 40px rgba(26, 58, 92, 0.2);
         --kit-rules-bg: rgba(33, 150, 243, 0.08);
         --kit-play-bg: linear-gradient(135deg, #2196f3, #64b5f6);
-      }
-
-      /* ===================== AIDE ===================== */
-
-      .help-panel h1 {
-        color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #2196f3, #64b5f6);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
-      }
-
-      .hud-next {
-        font-weight: 800;
-        color: var(--accent);
-        font-size: clamp(1rem, 3vw, 1.3rem);
+        --kit-level-bg: linear-gradient(135deg, #2196f3, #64b5f6);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -141,37 +116,18 @@
         }
       }
 
-      /* Wrong bubble shake */
-      @keyframes bubbleShake {
-        0%,
-        100% {
-          transform: translateX(0);
-        }
-        15% {
-          transform: translateX(-6px);
-        }
-        30% {
-          transform: translateX(6px);
-        }
-        45% {
-          transform: translateX(-5px);
-        }
-        60% {
-          transform: translateX(5px);
-        }
-        75% {
-          transform: translateX(-3px);
-        }
-        90% {
-          transform: translateX(3px);
-        }
+      /* La mauvaise bulle tremble : son intérieur, pour ne pas rejouer
+         l'apparition de la bulle */
+      .bubble.wrong .bubble-inner {
+        animation: kit-shake 0.4s ease;
       }
 
-      .bubble-wrong {
-        animation: bubbleShake 0.5s ease;
+      /* Après une erreur, la bonne bulle saute pour se montrer */
+      .bubble.hint .bubble-inner {
+        animation: kit-pop 0.6s ease 2;
       }
 
-      /* Pop particles */
+      /* Les éclats d'une bulle qui éclate */
       .pop-particle {
         position: absolute;
         border-radius: 50%;
@@ -179,9 +135,7 @@
         z-index: 60;
       }
 
-      /* ===================== CONFETTIS ===================== */
-
-      /* ===================== BULLES DECORATIVES (arriere-plan) ===================== */
+      /* ===================== BULLES DÉCORATIVES (arrière-plan) ===================== */
       .deco-bubble {
         position: fixed;
         border-radius: 50%;
@@ -194,27 +148,10 @@
         pointer-events: none;
         z-index: 0;
       }
-
-      /* ===================== RESPONSIVE ===================== */
-      @media (max-height: 500px) {
-        .help-panel {
-          padding: 15px 25px;
-        }
-        .help-panel h1 {
-          font-size: 1.6rem;
-        }
-        .rules {
-          padding: 8px 12px;
-          margin: 8px 0;
-        }
-        .btn {
-          padding: 10px 30px;
-        }
-      }
     </style>
   </head>
   <body>
-    <!-- Bulles decoratives d'arriere-plan -->
+    <!-- Bulles décoratives d'arrière-plan -->
     <div
       class="deco-bubble"
       style="
@@ -281,28 +218,27 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Bulles Magiques</h1>
-        <p class="subtitle">Éclate les bulles dans le bon ordre !</p>
-        <div class="help-emojis">1 2 3 4 5</div>
+        <h1>Bulles magiques</h1>
+        <p class="subtitle">Éclate les bulles dans l'ordre des nombres !</p>
+        <div class="help-emojis">🫧 1️⃣ 2️⃣ 3️⃣</div>
         <div class="rules">
-          <p>🎯 Clique sur les bulles dans l'ordre croissant</p>
-          <p>🔢 Commence par 1, puis 2, puis 3...</p>
-          <p>⭐ 5 niveaux avec de plus en plus de bulles</p>
+          <p>👆 Touche la bulle 1, puis la 2, puis la 3…</p>
+          <p>💡 Tu te trompes ? La bonne bulle saute pour te montrer</p>
           <p>🏆 Éclate toutes les bulles pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">🔢</span>
-        <span class="hud-next">Suivant : <span id="nextNumber">1</span></span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">✅</span>
+        <span class="hud-icon">🫧</span>
         <span id="poppedCount">0 / 5</span>
       </div>
     </div>
@@ -323,11 +259,11 @@
 
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
-        { count: 5, label: "Niveau 1" },
-        { count: 7, label: "Niveau 2" },
-        { count: 10, label: "Niveau 3" },
-        { count: 15, label: "Niveau 4" },
-        { count: 20, label: "Niveau 5" },
+        { count: 5 },
+        { count: 7 },
+        { count: 10 },
+        { count: 15 },
+        { count: 20 },
       ];
 
       const BUBBLE_COLORS = [
@@ -348,18 +284,17 @@
         "#E056A0",
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // Une bulle mesure au moins 60 pixels : assez pour un doigt
+      const MIN_BUBBLE = 60;
+
+      // ===================== ÉTAT DU JEU =====================
       let nextExpected = 1;
       let totalBubbles = 0;
       let poppedTotal = 0;
       let bubbles = [];
-      let wrongClicks = 0;
       let animFrameId = null;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
       const gameArea = document.getElementById("gameArea");
-      const nextNumberEl = document.getElementById("nextNumber");
       const poppedCountEl = document.getElementById("poppedCount");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
@@ -368,30 +303,29 @@
         nextExpected = 1;
         totalBubbles = level.count;
         poppedTotal = 0;
-        wrongClicks = 0;
         bubbles = [];
-
-        // Clear game area
         gameArea.innerHTML = "";
 
-        // Stop previous animation
+        // L'animation du niveau précédent s'arrête
         if (animFrameId) {
           cancelAnimationFrame(animFrameId);
           animFrameId = null;
         }
 
-        // Update HUD
         updateHUD();
 
-        // Compute bubble sizes based on count and screen
+        // La taille des bulles suit leur nombre et la place à l'écran
         const areaW = window.innerWidth;
         const areaH = window.innerHeight - 55;
         const baseBubbleSize = Math.min(
-          Math.max(40, Math.min(areaW, areaH) / (Math.sqrt(level.count) * 1.8)),
-          90,
+          Math.max(
+            MIN_BUBBLE / 0.9,
+            Math.min(areaW, areaH) / (Math.sqrt(level.count) * 1.8),
+          ),
+          100,
         );
 
-        // Create bubbles with non-overlapping positions
+        // Des bulles qui ne se chevauchent pas
         const positions = placeBubbles(
           level.count,
           baseBubbleSize,
@@ -401,7 +335,7 @@
 
         for (let i = 0; i < level.count; i++) {
           const num = i + 1;
-          const sizeVariation = 0.8 + Math.random() * 0.4; // 0.8x to 1.2x
+          const sizeVariation = 0.9 + Math.random() * 0.3; // de 0,9 à 1,2 fois
           const size = Math.round(baseBubbleSize * sizeVariation);
           const color = BUBBLE_COLORS[i % BUBBLE_COLORS.length];
 
@@ -443,7 +377,6 @@
           });
         }
 
-        // Start animation loop
         animateBubbles();
       }
 
@@ -454,7 +387,7 @@
         const maxAttempts = 200;
 
         for (let i = 0; i < count; i++) {
-          const size = Math.round(baseSize * (0.8 + Math.random() * 0.4));
+          const size = Math.round(baseSize * (0.9 + Math.random() * 0.3));
           let placed = false;
 
           for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -481,7 +414,7 @@
           }
 
           if (!placed) {
-            // Fallback: place it somewhere, accept overlap
+            // Pas de place libre : tant pis, elle en chevauche une autre
             const x = padding + Math.random() * (areaW - size - padding * 2);
             const y = padding + Math.random() * (areaH - size - padding * 2);
             positions.push({ x, y, size });
@@ -502,7 +435,7 @@
           b.x += b.vx;
           b.y += b.vy;
 
-          // Bounce off edges
+          // Rebond sur les bords
           if (b.x <= 0) {
             b.x = 0;
             b.vx = Math.abs(b.vx);
@@ -527,61 +460,51 @@
         animFrameId = requestAnimationFrame(animateBubbles);
       }
 
-      // ===================== CLIC SUR UNE BULLE =====================
+      // ===================== TOUCHER UNE BULLE =====================
       function onBubbleClick(num, el, color) {
-        if (num === nextExpected) {
-          // Correct bubble
-          playPopSound();
-          popBubble(el, color);
-
-          const bubble = bubbles.find((b) => b.num === num);
-          if (bubble) bubble.popped = true;
-
-          poppedTotal++;
-          nextExpected++;
-          GameKit.star("Bulle éclatée");
-          updateHUD();
-
-          // Level complete?
-          if (poppedTotal === totalBubbles) {
-            if (animFrameId) {
-              cancelAnimationFrame(animFrameId);
-              animFrameId = null;
-            }
-            setTimeout(() => onLevelComplete(), 500);
-          }
-        } else {
-          // Wrong bubble
+        if (num !== nextExpected) {
+          // Pas celle-là : elle tremble, et la bonne saute pour se montrer
           GameKit.audio.error();
-          wrongClicks++;
+          el.classList.add("wrong");
+          setTimeout(() => el.classList.remove("wrong"), 400);
+          const expected = bubbles.find((b) => b.num === nextExpected);
+          expected.el.classList.remove("hint");
+          void expected.el.offsetWidth;
+          expected.el.classList.add("hint");
+          return;
+        }
 
-          // Flash red + shake
-          const origBg = el.style.background;
-          el.style.background =
-            "radial-gradient(circle at 35% 35%, #ff9999, #e74c3c 60%, #c0392b)";
-          el.classList.add("bubble-wrong");
+        playPopSound();
+        popBubble(el, color);
+        bubbles.find((b) => b.num === num).popped = true;
 
-          setTimeout(() => {
-            el.style.background = origBg;
-            el.classList.remove("bubble-wrong");
-          }, 500);
+        poppedTotal++;
+        nextExpected++;
+        GameKit.star("Bulle éclatée");
+        updateHUD();
+
+        // Toutes les bulles éclatées : le niveau est fini
+        if (poppedTotal === totalBubbles) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+          setTimeout(onLevelComplete, 500);
         }
       }
 
-      // ===================== POP UNE BULLE =====================
+      // ===================== UNE BULLE ÉCLATE =====================
       function popBubble(el, color) {
         const rect = el.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
 
-        // Remove bubble element
+        // La bulle grossit et s'efface
         el.style.transition =
           "transform 0.15s ease-out, opacity 0.15s ease-out";
         el.style.transform = "scale(1.3)";
         el.style.opacity = "0";
         setTimeout(() => el.remove(), 150);
 
-        // Create particles
+        // Ses éclats partent tout autour
         const particleCount = 10;
         for (let i = 0; i < particleCount; i++) {
           const particle = document.createElement("div");
@@ -613,20 +536,13 @@
         }
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
         GameKit.levelEnd({
           message:
             GameKit.level === LEVELS.length
               ? "Tu as éclaté toutes les bulles magiques !"
               : undefined,
-          // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
-          rating:
-            wrongClicks > totalBubbles * 0.5
-              ? 1
-              : wrongClicks > totalBubbles * 0.2
-                ? 2
-                : 3,
           confetti: {
             colors: [
               "#FF6B6B",
@@ -641,14 +557,12 @@
         });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        nextNumberEl.textContent =
-          nextExpected <= totalBubbles ? nextExpected : "-";
         poppedCountEl.textContent = poppedTotal + " / " + totalBubbles;
       }
 
-      // ===================== COULEURS UTILS =====================
+      // ===================== COULEURS =====================
       function lighten(hex, percent) {
         const num = parseInt(hex.replace("#", ""), 16);
         const r = Math.min(

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dessin par Points - Relie les points !</title>
+    <title>Dessin par points</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -15,10 +15,7 @@
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
         --accent: #6c5ce7;
-        --accent-light: #a29bfe;
-        --success: #00b894;
-        --gold: #ffd700;
-        --line-color: #e17055;
+        --dot-size: 60px;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -48,25 +45,10 @@
         --kit-panel-shadow: 0 16px 40px rgba(45, 52, 54, 0.2);
         --kit-rules-bg: rgba(108, 92, 231, 0.08);
         --kit-play-bg: linear-gradient(135deg, #6c5ce7, #a29bfe);
+        --kit-level-bg: linear-gradient(135deg, #6c5ce7, #a29bfe);
         --kit-restart-bg: linear-gradient(135deg, #e17055, #fab1a0);
         --kit-buttons-margin: 18px;
         --kit-next-bg: linear-gradient(135deg, #00b894, #55efc4);
-      }
-
-      /* ===================== AIDE ===================== */
-
-      .help-panel h1 {
-        color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #6c5ce7, #a29bfe);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -93,11 +75,12 @@
         display: block;
       }
 
-      /* ===================== DOTS ===================== */
+      /* ===================== LES POINTS ===================== */
       .dot {
         position: absolute;
-        width: 44px;
-        height: 44px;
+        width: var(--dot-size);
+        height: var(--dot-size);
+        margin: calc(var(--dot-size) / -2) 0 0 calc(var(--dot-size) / -2);
         border-radius: 50%;
         background: linear-gradient(135deg, #6c5ce7, #a29bfe);
         border: 3px solid #fff;
@@ -106,8 +89,9 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
+        touch-action: manipulation;
         font-family: "Chewy", cursive;
-        font-size: 1.1rem;
+        font-size: 1.6rem;
         color: white;
         transition:
           transform 0.15s ease,
@@ -116,7 +100,7 @@
       }
 
       .dot:hover {
-        transform: scale(1.15);
+        transform: scale(1.1);
         box-shadow: 0 4px 16px rgba(108, 92, 231, 0.6);
       }
 
@@ -144,7 +128,7 @@
           box-shadow: 0 3px 16px rgba(225, 112, 85, 0.5);
         }
         50% {
-          transform: scale(1.2);
+          transform: scale(1.15);
           box-shadow: 0 5px 24px rgba(225, 112, 85, 0.7);
         }
       }
@@ -170,54 +154,36 @@
       #drawingName.visible {
         opacity: 1;
       }
-
-      /* ===================== CONFETTIS ===================== */
-
-      /* ===================== RESPONSIVE ===================== */
-      @media (max-height: 500px) {
-        .help-panel {
-          padding: 15px 25px;
-        }
-        .help-panel h1 {
-          font-size: 1.6rem;
-        }
-        .rules {
-          padding: 8px 12px;
-          margin: 8px 0;
-        }
-        .btn {
-          padding: 10px 30px;
-        }
-      }
     </style>
   </head>
   <body>
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Dessin par Points</h1>
-        <p class="subtitle">Relie les points pour découvrir le dessin !</p>
-        <div class="help-emojis">1..2..3..</div>
+        <h1>Dessin par points</h1>
+        <p class="subtitle">
+          Relie les points dans l'ordre pour découvrir le dessin !
+        </p>
+        <div class="help-emojis">1️⃣ ✏️ 2️⃣ ✏️ 3️⃣</div>
         <div class="rules">
-          <p>1. Clique sur les points dans l'ordre des numéros</p>
-          <p>2. Des lignes apparaissent entre les points</p>
-          <p>3. Quand tous les points sont reliés, le dessin se révèle !</p>
-          <p>6 dessins à découvrir !</p>
+          <p>👆 Touche le point 1, puis le 2, puis le 3…</p>
+          <p>✏️ Un trait relie chaque point au suivant</p>
+          <p>🎨 Tous les points reliés : le dessin apparaît !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
-      <div class="hud-item">
-        <span class="hud-icon">✏️</span>
-        <span id="drawingProgress">0 / 0</span>
-      </div>
-      <div class="hud-level" id="levelBadge">Dessin 1 / 6</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">✏️</span>
+        <span id="drawingProgress">0 / 5</span>
       </div>
     </div>
 
@@ -231,8 +197,61 @@
 
     <script>
       // ===================== DESSINS =====================
-      // Chaque dessin : { name, points (coordonnees normalisees 0-1), fillColor, fillPath (indices pour fill) }
+      // Chaque dessin : son nom, sa couleur et ses points (de 0 à 1 dans le
+      // cadre), du plus simple au plus long, jamais plus de dix
       const DRAWINGS = [
+        {
+          name: "Maison",
+          fillColor: "#fab1a0",
+          points: [
+            { x: 0.5, y: 0.1 },
+            { x: 0.88, y: 0.45 },
+            { x: 0.88, y: 0.92 },
+            { x: 0.12, y: 0.92 },
+            { x: 0.12, y: 0.45 },
+          ],
+        },
+        {
+          name: "Bateau",
+          fillColor: "#74b9ff",
+          points: [
+            { x: 0.5, y: 0.06 },
+            { x: 0.8, y: 0.56 },
+            { x: 0.95, y: 0.66 },
+            { x: 0.78, y: 0.92 },
+            { x: 0.22, y: 0.92 },
+            { x: 0.05, y: 0.66 },
+            { x: 0.5, y: 0.66 },
+          ],
+        },
+        {
+          name: "Sapin",
+          fillColor: "#00b894",
+          points: [
+            { x: 0.5, y: 0.05 },
+            { x: 0.88, y: 0.66 },
+            { x: 0.6, y: 0.66 },
+            { x: 0.6, y: 0.94 },
+            { x: 0.4, y: 0.94 },
+            { x: 0.4, y: 0.66 },
+            { x: 0.12, y: 0.66 },
+          ],
+        },
+        {
+          name: "Poisson",
+          fillColor: "#fdcb6e",
+          points: [
+            { x: 0.05, y: 0.5 },
+            { x: 0.28, y: 0.24 },
+            { x: 0.55, y: 0.2 },
+            { x: 0.72, y: 0.4 },
+            { x: 0.95, y: 0.2 },
+            { x: 0.95, y: 0.8 },
+            { x: 0.72, y: 0.6 },
+            { x: 0.55, y: 0.8 },
+            { x: 0.28, y: 0.76 },
+          ],
+        },
         {
           name: "Étoile",
           fillColor: "#ffd700",
@@ -250,329 +269,193 @@
           ],
         },
         {
-          name: "Maison",
-          fillColor: "#fab1a0",
-          points: [
-            { x: 0.5, y: 0.08 },
-            { x: 0.85, y: 0.4 },
-            { x: 0.85, y: 0.92 },
-            { x: 0.6, y: 0.92 },
-            { x: 0.6, y: 0.68 },
-            { x: 0.4, y: 0.68 },
-            { x: 0.4, y: 0.92 },
-            { x: 0.15, y: 0.92 },
-            { x: 0.15, y: 0.4 },
-          ],
-        },
-        {
-          name: "Chat",
-          fillColor: "#fdcb6e",
-          points: [
-            { x: 0.3, y: 0.1 },
-            { x: 0.2, y: 0.35 },
-            { x: 0.15, y: 0.55 },
-            { x: 0.2, y: 0.75 },
-            { x: 0.3, y: 0.9 },
-            { x: 0.5, y: 0.95 },
-            { x: 0.7, y: 0.9 },
-            { x: 0.8, y: 0.75 },
-            { x: 0.85, y: 0.55 },
-            { x: 0.8, y: 0.35 },
-            { x: 0.7, y: 0.1 },
-            { x: 0.6, y: 0.3 },
-            { x: 0.4, y: 0.3 },
-          ],
-        },
-        {
-          name: "Bateau",
-          fillColor: "#74b9ff",
-          points: [
-            { x: 0.5, y: 0.08 },
-            { x: 0.8, y: 0.35 },
-            { x: 0.85, y: 0.55 },
-            { x: 0.75, y: 0.8 },
-            { x: 0.5, y: 0.9 },
-            { x: 0.25, y: 0.8 },
-            { x: 0.15, y: 0.55 },
-            { x: 0.2, y: 0.35 },
-            { x: 0.5, y: 0.35 },
-          ],
-        },
-        {
-          name: "Arbre",
-          fillColor: "#00b894",
-          points: [
-            { x: 0.5, y: 0.05 },
-            { x: 0.72, y: 0.25 },
-            { x: 0.62, y: 0.25 },
-            { x: 0.8, y: 0.45 },
-            { x: 0.68, y: 0.45 },
-            { x: 0.88, y: 0.65 },
-            { x: 0.58, y: 0.65 },
-            { x: 0.58, y: 0.95 },
-            { x: 0.42, y: 0.95 },
-            { x: 0.42, y: 0.65 },
-            { x: 0.12, y: 0.65 },
-            { x: 0.32, y: 0.45 },
-            { x: 0.2, y: 0.45 },
-            { x: 0.38, y: 0.25 },
-            { x: 0.28, y: 0.25 },
-          ],
-        },
-        {
           name: "Cœur",
           fillColor: "#e74c3c",
           points: [
-            { x: 0.5, y: 0.3 },
-            { x: 0.62, y: 0.15 },
-            { x: 0.78, y: 0.1 },
-            { x: 0.92, y: 0.2 },
-            { x: 0.95, y: 0.38 },
-            { x: 0.85, y: 0.55 },
-            { x: 0.7, y: 0.72 },
+            { x: 0.5, y: 0.28 },
+            { x: 0.66, y: 0.1 },
+            { x: 0.86, y: 0.12 },
+            { x: 0.96, y: 0.34 },
+            { x: 0.84, y: 0.58 },
             { x: 0.5, y: 0.92 },
-            { x: 0.3, y: 0.72 },
-            { x: 0.15, y: 0.55 },
-            { x: 0.05, y: 0.38 },
-            { x: 0.08, y: 0.2 },
-            { x: 0.22, y: 0.1 },
-            { x: 0.38, y: 0.15 },
+            { x: 0.16, y: 0.58 },
+            { x: 0.04, y: 0.34 },
+            { x: 0.14, y: 0.12 },
+            { x: 0.34, y: 0.1 },
           ],
         },
       ];
 
-      // ===================== ETAT DU JEU =====================
-      let nextPointIndex = 0;
-      // Étoiles créditées par l'application depuis le début de la partie :
-      // une par point relié, même après avoir essayé d'autres numéros
-      let dotElements = [];
-      let canvasW = 0;
-      let canvasH = 0;
+      // Une note par point, de plus en plus aiguë
+      const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // Marge autour du dessin : les points du bord restent entiers
+      const MARGIN = 32;
+
+      // ===================== ÉTAT DU JEU =====================
+      let nextPointIndex = 0;
+      let dotElements = [];
+      let canvasSize = 0;
+
       const canvasWrapper = document.getElementById("canvasWrapper");
       const drawCanvas = document.getElementById("drawCanvas");
       const ctx = drawCanvas.getContext("2d");
       const drawingNameEl = document.getElementById("drawingName");
       const drawingProgressEl = document.getElementById("drawingProgress");
-      const levelBadge = document.getElementById("levelBadge");
 
-      // ===================== CALCUL DE TAILLE =====================
-      function computeCanvasSize() {
-        var vw = window.innerWidth;
-        var vh = window.innerHeight - 60;
-        var size = Math.min(vw - 30, vh - 30, 500);
-        return Math.floor(size);
+      // La place d'un point dans le cadre, en pixels
+      function place(point) {
+        const inner = canvasSize - MARGIN * 2;
+        return { x: MARGIN + point.x * inner, y: MARGIN + point.y * inner };
       }
 
       // ===================== CHARGER UN DESSIN =====================
       function loadDrawing(index) {
-        var drawing = DRAWINGS[index];
+        const drawing = DRAWINGS[index];
         nextPointIndex = 0;
 
-        // Canvas size
-        var size = computeCanvasSize();
-        canvasW = size;
-        canvasH = size;
-        drawCanvas.width = size;
-        drawCanvas.height = size;
-        canvasWrapper.style.width = size + "px";
-        canvasWrapper.style.height = size + "px";
+        // Le plus grand carré qui tient sous la barre de score
+        canvasSize = Math.floor(
+          Math.min(window.innerWidth - 30, window.innerHeight - 90, 520),
+        );
+        drawCanvas.width = canvasSize;
+        drawCanvas.height = canvasSize;
+        canvasWrapper.style.width = canvasSize + "px";
+        canvasWrapper.style.height = canvasSize + "px";
+        ctx.clearRect(0, 0, canvasSize, canvasSize);
 
-        // Clear
-        ctx.clearRect(0, 0, canvasW, canvasH);
-
-        // Remove old dots
-        dotElements.forEach(function (d) {
-          d.remove();
-        });
+        dotElements.forEach((dot) => dot.remove());
         dotElements = [];
 
-        // Hide drawing name
         drawingNameEl.textContent = "";
         drawingNameEl.classList.remove("visible");
 
-        // Update HUD
-        levelBadge.textContent =
-          "Dessin " + (index + 1) + " / " + DRAWINGS.length;
-        updateProgress();
-
-        // Create dot elements
-        var pts = drawing.points;
-        for (var i = 0; i < pts.length; i++) {
-          var dot = document.createElement("div");
+        // Les points numérotés
+        drawing.points.forEach((point, i) => {
+          const dot = document.createElement("div");
+          const { x, y } = place(point);
           dot.className = "dot";
           dot.textContent = i + 1;
-          var px = pts[i].x * canvasW;
-          var py = pts[i].y * canvasH;
-          dot.style.left = px - 22 + "px";
-          dot.style.top = py - 22 + "px";
-          dot.dataset.index = i;
-          dot.addEventListener("click", onDotClick);
+          dot.style.left = x + "px";
+          dot.style.top = y + "px";
+          dot.addEventListener("click", () => onDotClick(i));
           canvasWrapper.appendChild(dot);
           dotElements.push(dot);
-        }
+        });
 
-        // Highlight the first dot
+        updateProgress();
         highlightNext();
       }
 
-      // ===================== CLIC SUR UN POINT =====================
-      function onDotClick(e) {
-        // e.currentTarget n'est plus défini une fois l'événement traité
-        var dot = e.currentTarget;
-        var clickedIndex = parseInt(dot.dataset.index);
-
-        if (clickedIndex === nextPointIndex) {
-          // Correct !
-          connectPoint(clickedIndex);
-        } else if (clickedIndex > nextPointIndex) {
-          // Wrong - shake
+      // ===================== TOUCHER UN POINT =====================
+      function onDotClick(index) {
+        if (index === nextPointIndex) {
+          connectPoint(index);
+        } else if (index > nextPointIndex) {
+          // Pas encore celui-là : il tremble, on cherche le bon
+          const dot = dotElements[index];
           dot.classList.add("wrong");
           GameKit.audio.error();
-          setTimeout(function () {
-            dot.classList.remove("wrong");
-          }, 400);
+          setTimeout(() => dot.classList.remove("wrong"), 400);
         }
       }
 
-      // ===================== CONNECTER UN POINT =====================
+      // ===================== RELIER UN POINT =====================
       function connectPoint(index) {
-        var drawing = DRAWINGS[GameKit.level - 1];
-        var dot = dotElements[index];
+        const points = DRAWINGS[GameKit.level - 1].points;
+        const dot = dotElements[index];
 
-        // Mark as connected
         dot.classList.remove("next");
         dot.classList.add("connected");
+        GameKit.audio.tone(NOTES[index % NOTES.length], { duration: 0.25 });
 
-        // Draw line from previous point
-        if (index > 0) {
-          var prev = drawing.points[index - 1];
-          var curr = drawing.points[index];
-          drawLine(
-            prev.x * canvasW,
-            prev.y * canvasH,
-            curr.x * canvasW,
-            curr.y * canvasH,
-          );
-        }
+        // Le trait depuis le point précédent
+        if (index > 0) drawLine(points[index - 1], points[index]);
 
-        // Report action
         GameKit.star("Point relié");
-
         nextPointIndex++;
         updateProgress();
 
-        if (nextPointIndex >= drawing.points.length) {
-          // Close the shape: draw line from last point to first
-          var last = drawing.points[drawing.points.length - 1];
-          var first = drawing.points[0];
-          drawLine(
-            last.x * canvasW,
-            last.y * canvasH,
-            first.x * canvasW,
-            first.y * canvasH,
-          );
-
-          // Drawing complete!
-          setTimeout(function () {
-            revealDrawing();
-          }, 300);
+        if (nextPointIndex >= points.length) {
+          // Le dernier point se relie au premier, et le dessin apparaît
+          drawLine(points[points.length - 1], points[0]);
+          setTimeout(revealDrawing, 300);
         } else {
           highlightNext();
         }
       }
 
-      // ===================== DESSINER UNE LIGNE ANIMEE =====================
-      function drawLine(x1, y1, x2, y2) {
-        var steps = 20;
-        var step = 0;
-        var dx = (x2 - x1) / steps;
-        var dy = (y2 - y1) / steps;
-
-        ctx.strokeStyle = "var(--line-color)";
-        ctx.lineWidth = 4;
-        ctx.lineCap = "round";
+      // ===================== TRACER UN TRAIT =====================
+      // Le trait se dessine en vingt petits morceaux
+      function drawLine(from, to) {
+        const start = place(from);
+        const end = place(to);
+        const steps = 20;
+        const dx = (end.x - start.x) / steps;
+        const dy = (end.y - start.y) / steps;
+        let step = 0;
 
         function animate() {
-          if (step >= steps) return;
           step++;
           ctx.beginPath();
           ctx.strokeStyle = "#e17055";
-          ctx.lineWidth = 4;
+          ctx.lineWidth = 5;
           ctx.lineCap = "round";
-          ctx.moveTo(x1 + dx * (step - 1), y1 + dy * (step - 1));
-          ctx.lineTo(x1 + dx * step, y1 + dy * step);
+          ctx.moveTo(start.x + dx * (step - 1), start.y + dy * (step - 1));
+          ctx.lineTo(start.x + dx * step, start.y + dy * step);
           ctx.stroke();
-          if (step < steps) {
-            requestAnimationFrame(animate);
-          }
+          if (step < steps) requestAnimationFrame(animate);
         }
         animate();
       }
 
-      // ===================== METTRE EN SURBRILLANCE LE PROCHAIN POINT =====================
+      // ===================== LE POINT SUIVANT =====================
       function highlightNext() {
-        dotElements.forEach(function (d, i) {
-          d.classList.remove("next");
-          if (i === nextPointIndex) {
-            d.classList.add("next");
-          }
+        dotElements.forEach((dot, i) => {
+          dot.classList.toggle("next", i === nextPointIndex);
         });
       }
 
-      // ===================== REVELER LE DESSIN =====================
-      function revealDrawing() {
-        var drawing = DRAWINGS[GameKit.level - 1];
-        var pts = drawing.points;
+      // ===================== RÉVÉLER LE DESSIN =====================
+      function tracePath(points) {
+        ctx.beginPath();
+        points.forEach((point, i) => {
+          const { x, y } = place(point);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+      }
 
-        // Hide dots
-        dotElements.forEach(function (d) {
-          d.style.display = "none";
+      function revealDrawing() {
+        const drawing = DRAWINGS[GameKit.level - 1];
+        dotElements.forEach((dot) => {
+          dot.style.display = "none";
         });
 
-        // Clear canvas and draw fill with animation
-        ctx.clearRect(0, 0, canvasW, canvasH);
-
-        // Animate fill
-        var fillProgress = 0;
-        var fillSteps = 40;
+        // Le dessin se colorie peu à peu
+        const fillSteps = 40;
+        let fillProgress = 0;
 
         function animateFill() {
           fillProgress++;
-          var alpha = fillProgress / fillSteps;
+          ctx.clearRect(0, 0, canvasSize, canvasSize);
 
-          ctx.clearRect(0, 0, canvasW, canvasH);
-
-          // Draw filled shape
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = fillProgress / fillSteps;
           ctx.fillStyle = drawing.fillColor;
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x * canvasW, pts[0].y * canvasH);
-          for (var i = 1; i < pts.length; i++) {
-            ctx.lineTo(pts[i].x * canvasW, pts[i].y * canvasH);
-          }
-          ctx.closePath();
+          tracePath(drawing.points);
           ctx.fill();
 
-          // Draw outline
           ctx.globalAlpha = 1;
           ctx.strokeStyle = "#2d3436";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(pts[0].x * canvasW, pts[0].y * canvasH);
-          for (var i = 1; i < pts.length; i++) {
-            ctx.lineTo(pts[i].x * canvasW, pts[i].y * canvasH);
-          }
-          ctx.closePath();
+          ctx.lineWidth = 4;
+          ctx.lineJoin = "round";
+          tracePath(drawing.points);
           ctx.stroke();
 
           if (fillProgress < fillSteps) {
             requestAnimationFrame(animateFill);
           } else {
-            ctx.globalAlpha = 1;
             onDrawingRevealed();
           }
         }
@@ -580,11 +463,9 @@
         animateFill();
       }
 
-      // ===================== DESSIN REVELE =====================
+      // ===================== DESSIN RÉVÉLÉ =====================
       function onDrawingRevealed() {
-        var drawing = DRAWINGS[GameKit.level - 1];
-
-        // Show drawing name
+        const drawing = DRAWINGS[GameKit.level - 1];
         drawingNameEl.textContent = drawing.name + " !";
         drawingNameEl.classList.add("visible");
 
@@ -606,8 +487,7 @@
 
       // ===================== BILAN DU DESSIN =====================
       function showResult() {
-        var drawing = DRAWINGS[GameKit.level - 1];
-
+        const drawing = DRAWINGS[GameKit.level - 1];
         GameKit.levelEnd({
           message:
             GameKit.level === DRAWINGS.length
@@ -619,19 +499,16 @@
         });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateProgress() {
-        var drawing = DRAWINGS[GameKit.level - 1];
         drawingProgressEl.textContent =
-          nextPointIndex + " / " + drawing.points.length;
+          nextPointIndex + " / " + DRAWINGS[GameKit.level - 1].points.length;
       }
 
       // Le kit tient la partie : un dessin est un niveau
       GameKit.game({
         levels: DRAWINGS.length,
-        load: function (level) {
-          loadDrawing(level - 1);
-        },
+        load: (level) => loadDrawing(level - 1),
       });
     </script>
   </body>

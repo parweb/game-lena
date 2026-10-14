@@ -3,19 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Suites Logiques - Trouve le suivant !</title>
+    <title>Suites logiques</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
     <style>
       :root {
-        /* Fond des écrans du jeu, repris par son aide */
-        --overlay-bg: radial-gradient(
+        /* L'aide, sur la nuit du jeu */
+        --kit-help-bg: radial-gradient(
           ellipse at center,
           rgba(43, 18, 99, 0.95) 0%,
           rgba(11, 0, 51, 0.98) 100%
         );
-        --kit-help-bg: var(--overlay-bg);
 
         /* Thème du gabarit : la nuit du jeu */
         --kit-page-bg: linear-gradient(
@@ -33,9 +32,9 @@
         --bg-deep: #0b0033;
         --bg-mid: #1a0a4e;
         --bg-accent: #2d1b69;
-        --star-color: #ffffff;
         --panel: rgba(255, 255, 255, 0.12);
-        --panel-solid: rgba(255, 255, 255, 0.92);
+        --panel-border: rgba(255, 255, 255, 0.2);
+        --kit-level-bg: linear-gradient(135deg, #a78bfa, #7c3aed);
         --ink: #f0e6ff;
         --ink-dark: #2d1b69;
         --gold: #ffd700;
@@ -48,7 +47,7 @@
         --btn4: #74c0fc;
       }
 
-      /* ---- Etoiles en fond ---- */
+      /* ---- Étoiles en fond ---- */
       #stars-canvas {
         position: fixed;
         inset: 0;
@@ -71,38 +70,6 @@
         gap: 16px;
       }
 
-      /* ---- Barre de score ---- */
-      #hud {
-        display: flex;
-      }
-
-      .stat-badge {
-        background: var(--panel);
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        border-radius: 20px;
-        padding: 6px 14px;
-        font-size: clamp(13px, 2vw, 18px);
-        font-weight: 700;
-        backdrop-filter: blur(8px);
-        white-space: nowrap;
-      }
-
-      .stat-badge.level {
-        background: rgba(167, 139, 250, 0.3);
-        border-color: rgba(167, 139, 250, 0.5);
-      }
-
-      .stat-badge.score {
-        background: rgba(255, 215, 0, 0.2);
-        border-color: rgba(255, 215, 0, 0.4);
-        color: var(--gold);
-      }
-
-      .stat-badge.streak {
-        background: rgba(255, 107, 157, 0.2);
-        border-color: rgba(255, 107, 157, 0.4);
-      }
-
       /* ---- Progression ---- */
       #progress-bar-container {
         width: 100%;
@@ -121,16 +88,10 @@
         width: 0%;
       }
 
-      #question-counter {
-        font-size: clamp(12px, 1.8vw, 16px);
-        opacity: 0.7;
-        text-align: center;
-      }
-
       /* ---- Zone de la suite ---- */
       #sequence-area {
         background: var(--panel);
-        border: 2px solid rgba(255, 255, 255, 0.15);
+        border: 2px solid var(--panel-border);
         border-radius: 24px;
         padding: 20px 16px;
         backdrop-filter: blur(12px);
@@ -191,7 +152,7 @@
         text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
       }
 
-      /* ---- Boutons de reponse ---- */
+      /* ---- Boutons de réponse ---- */
       #choices-area {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -261,17 +222,16 @@
       }
 
       .choice-btn.wrong {
-        background: linear-gradient(
-          135deg,
-          var(--wrong-red),
-          #ff6b6b
-        ) !important;
         animation: kit-shake 0.5s ease;
+      }
+
+      /* Un choix déjà essayé pâlit : on voit ce qui reste à essayer */
+      .choice-btn.tried {
+        opacity: 0.35;
       }
 
       .choice-btn:disabled {
         cursor: default;
-        opacity: 0.7;
       }
 
       @keyframes bounce-correct {
@@ -289,7 +249,7 @@
         }
       }
 
-      /* ---- Feedback overlay ---- */
+      /* ---- Le mot qui encourage ---- */
       #feedback-overlay {
         position: fixed;
         inset: 0;
@@ -338,18 +298,7 @@
         }
       }
 
-      /* ---- Le bilan du kit, sur le fond de nuit du jeu ---- */
-      #kit-result {
-        background: var(--overlay-bg);
-      }
-
-      .kit-result-panel {
-        --kit-accent: var(--gold);
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.35);
-      }
-
-      /* ---- Animations d'entree seq items ---- */
+      /* ---- Entrée des éléments de la suite ---- */
       .seq-item.pop-in {
         animation: pop-in 0.3s ease forwards;
       }
@@ -405,7 +354,7 @@
         }
         .choice-btn {
           font-size: clamp(22px, 5vw, 38px);
-          min-height: clamp(44px, 10vw, 65px);
+          min-height: 60px;
           padding: 8px 6px;
         }
       }
@@ -417,13 +366,16 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Suites Logiques</h1>
-        <p class="subtitle">Trouve l'élément manquant dans chaque suite !</p>
-        <div class="help-emojis">🍎 🍌 🍎 ❓</div>
+        <h1>Suites logiques</h1>
+        <p class="subtitle">
+          Trouve ce qui manque dans la suite de formes et de couleurs !
+        </p>
+        <div class="help-emojis">🍎 🍌 🍎 🍌 🍎 ❓</div>
         <div class="rules">
-          <p>👀 Observe bien le motif de la suite</p>
-          <p>👆 Choisis l'élément qui remplace le « ? »</p>
-          <p>⭐ 3 niveaux, 8 questions par niveau</p>
+          <p>👀 Regarde bien la suite</p>
+          <p>❓ Qu'est-ce qui vient après ?</p>
+          <p>👆 Touche la bonne réponse en bas</p>
+          <p>🔁 Pas la bonne ? Essaie encore !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -431,22 +383,27 @@
 
     <!-- Barre de score -->
     <div id="hud">
-      <div class="stat-badge level">Niveau <span data-kit="level">1</span></div>
-      <div class="stat-badge score">⭐ <span data-kit="stars">0</span></div>
-      <div class="stat-badge streak" id="streak-badge">0x</div>
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🧩</span>
+        <span id="progress">0 / 8</span>
+      </div>
     </div>
 
-    <!-- Ecran de jeu -->
+    <!-- Écran de jeu -->
     <div id="game-container">
       <div id="progress-bar-container">
         <div id="progress-bar"></div>
       </div>
-      <div id="question-counter">Question 1 / 8</div>
 
       <div id="sequence-area"></div>
 
       <div id="instruction">
-        Quel élément remplace le <span style="color: var(--gold)">?</span>
+        Qu'est-ce qui vient après <span style="color: var(--gold)">?</span>
       </div>
 
       <div id="choices-area">
@@ -457,7 +414,7 @@
       </div>
     </div>
 
-    <!-- Feedback overlay -->
+    <!-- Le mot qui encourage -->
     <div id="feedback-overlay">
       <div id="feedback-text"></div>
     </div>
@@ -468,7 +425,6 @@
         const canvas = document.getElementById("stars-canvas");
         const ctx = canvas.getContext("2d");
         let stars = [];
-        let starAnimId = null;
 
         function resize() {
           canvas.width = window.innerWidth;
@@ -500,48 +456,36 @@
             ctx.fillStyle = `rgba(255,255,255,${a})`;
             ctx.fill();
           }
-          starAnimId = requestAnimationFrame(draw);
+          requestAnimationFrame(draw);
         }
 
         window.addEventListener("resize", resize);
         resize();
-        starAnimId = requestAnimationFrame(draw);
+        requestAnimationFrame(draw);
       })();
 
-      // ---- Feedback ----
+      // ---- Le mot qui encourage ----
       function showFeedback(isCorrect) {
         const overlay = document.getElementById("feedback-overlay");
         const text = document.getElementById("feedback-text");
-        const correctMessages = [
-          "Super !",
-          "Bravo !",
-          "Génial !",
-          "Excellent !",
-          "Parfait !",
-          "Top !",
-        ];
-        const wrongMessages = [
-          "Pas tout à fait...",
-          "Essaie encore !",
-          "Presque !",
-          "Courage !",
-        ];
-
-        text.className = "feedback-text " + (isCorrect ? "correct" : "wrong");
-        if (isCorrect) {
-          text.textContent =
-            correctMessages[Math.floor(Math.random() * correctMessages.length)];
-        } else {
-          text.textContent =
-            wrongMessages[Math.floor(Math.random() * wrongMessages.length)];
-        }
+        text.className = isCorrect ? "correct" : "wrong";
+        text.textContent = isCorrect
+          ? ["Bravo !", "Super !"][Math.floor(Math.random() * 2)]
+          : "Essaie encore !";
+        overlay.classList.remove("show");
+        // Relance l'animation
+        void overlay.offsetWidth;
         overlay.classList.add("show");
-        setTimeout(() => overlay.classList.remove("show"), 900);
+        clearTimeout(showFeedback.timer);
+        showFeedback.timer = setTimeout(
+          () => overlay.classList.remove("show"),
+          900,
+        );
       }
 
-      // ---- Generateur de questions ----
+      // ---- Les suites ----
 
-      // NIVEAU 1: suites simples d'alternance
+      // Niveau 1 : deux choses qui alternent
       function generateLevel1Questions() {
         const patterns = [
           {
@@ -608,7 +552,7 @@
         return GameKit.shuffle(patterns).slice(0, 8);
       }
 
-      // NIVEAU 2: motifs plus complexes (croissants, alternance double, triple)
+      // Niveau 2 : des motifs de deux ou trois choses
       function generateLevel2Questions() {
         const patterns = [
           {
@@ -675,7 +619,7 @@
         return GameKit.shuffle(patterns).slice(0, 8);
       }
 
-      // NIVEAU 3: suites combinees complexes (logique num+emoji, croissante, etc.)
+      // Niveau 3 : des motifs plus longs
       function generateLevel3Questions() {
         const patterns = [
           {
@@ -743,42 +687,28 @@
         return GameKit.shuffle(patterns).slice(0, 8);
       }
 
-      // ---- Etat du jeu ----
+      // ---- État du jeu ----
       // Le niveau en cours et les étoiles gagnées sont tenus par le kit
       let currentQuestionIndex = 0;
       let questions = [];
-      let streak = 0;
-      let maxStreak = 0;
-      let totalCorrect = 0;
-      let levelCorrect = 0;
-      let totalQuestions = 0;
       let isAnswering = false;
 
       function startLevel() {
-        levelCorrect = 0;
         currentQuestionIndex = 0;
-        switch (GameKit.level) {
-          case 1:
-            questions = generateLevel1Questions();
-            break;
-          case 2:
-            questions = generateLevel2Questions();
-            break;
-          case 3:
-            questions = generateLevel3Questions();
-            break;
-        }
-        updateUI();
+        questions = [
+          generateLevel1Questions,
+          generateLevel2Questions,
+          generateLevel3Questions,
+        ][GameKit.level - 1]();
         showQuestion();
       }
 
-      function updateUI() {
-        document.getElementById("streak-badge").textContent = streak + "x";
-        const totalInLevel = questions.length;
-        const progress = (currentQuestionIndex / totalInLevel) * 100;
-        document.getElementById("progress-bar").style.width = progress + "%";
-        document.getElementById("question-counter").textContent =
-          "Question " + (currentQuestionIndex + 1) + " / " + totalInLevel;
+      function updateProgress() {
+        const total = questions.length;
+        document.getElementById("progress-bar").style.width =
+          (currentQuestionIndex / total) * 100 + "%";
+        document.getElementById("progress").textContent =
+          currentQuestionIndex + " / " + total;
       }
 
       function showQuestion() {
@@ -792,13 +722,8 @@
         const seqArea = document.getElementById("sequence-area");
         seqArea.innerHTML = "";
 
-        // Place le "?" a un endroit logique (la fin de la suite)
-        const displaySeq = [...q.seq];
-        // Le dernier element est la reponse, on le remplace par "?"
-        displaySeq.push("?");
-
-        // Afficher les elements avec animation progressive
-        displaySeq.forEach((item, i) => {
+        // La suite, puis le « ? » à la place de ce qui vient après
+        [...q.seq, "?"].forEach((item, i) => {
           const div = document.createElement("div");
           div.className = "seq-item pop-in" + (item === "?" ? " mystery" : "");
           div.textContent = item;
@@ -807,138 +732,69 @@
           seqArea.appendChild(div);
         });
 
-        // Preparer les choix
+        // Les choix, dans le désordre
         const choices = GameKit.shuffle([q.answer, ...q.distractors]);
-        const buttons = document.querySelectorAll(".choice-btn");
-        buttons.forEach((btn, i) => {
+        document.querySelectorAll(".choice-btn").forEach((btn, i) => {
           btn.textContent = choices[i];
           btn.className = "choice-btn";
           btn.disabled = false;
           btn.dataset.value = choices[i];
         });
 
-        updateUI();
+        updateProgress();
       }
 
+      // On essaie jusqu'à trouver : l'étoile vient avec la bonne réponse
       function checkAnswer(index) {
         if (isAnswering) return;
-        isAnswering = true;
 
         const q = questions[currentQuestionIndex];
         const buttons = document.querySelectorAll(".choice-btn");
         const selectedBtn = buttons[index];
-        const selectedValue = selectedBtn.dataset.value;
-        const isCorrect = selectedValue === q.answer;
 
-        // Desactiver tous les boutons
-        buttons.forEach((btn) => (btn.disabled = true));
-
-        if (isCorrect) {
-          selectedBtn.classList.add("correct");
-          streak++;
-          if (streak > maxStreak) maxStreak = streak;
-          totalCorrect++;
-          levelCorrect++;
-          showFeedback(true);
-          GameKit.confetti({ count: 25 });
-          GameKit.star("Bonne réponse");
-
-          if (streak > 0 && streak % 3 === 0) {
-            GameKit.star("Série de 3");
-          }
-
-          // Reveler la bonne reponse dans la suite
-          const mysteryEl = document.querySelector(".seq-item.mystery");
-          if (mysteryEl) {
-            mysteryEl.classList.remove("mystery");
-            mysteryEl.textContent = q.answer;
-            mysteryEl.style.background = "rgba(68, 214, 44, 0.3)";
-            mysteryEl.style.borderColor = "var(--correct-green)";
-          }
-        } else {
-          selectedBtn.classList.add("wrong");
+        if (selectedBtn.dataset.value !== q.answer) {
+          selectedBtn.classList.add("wrong", "tried");
+          selectedBtn.disabled = true;
           GameKit.audio.error();
-          streak = 0;
           showFeedback(false);
-
-          // Montrer la bonne reponse
-          buttons.forEach((btn) => {
-            if (btn.dataset.value === q.answer) {
-              btn.classList.add("correct");
-            }
-          });
-
-          const mysteryEl = document.querySelector(".seq-item.mystery");
-          if (mysteryEl) {
-            mysteryEl.classList.remove("mystery");
-            mysteryEl.textContent = q.answer;
-            mysteryEl.style.background = "rgba(68, 214, 44, 0.2)";
-            mysteryEl.style.borderColor = "var(--correct-green)";
-          }
+          return;
         }
 
-        totalQuestions++;
-        updateUI();
+        isAnswering = true;
+        buttons.forEach((btn) => (btn.disabled = true));
+        selectedBtn.classList.add("correct");
+        GameKit.audio.success();
+        showFeedback(true);
+        GameKit.star("Bonne réponse");
 
-        // Question suivante apres delai
-        setTimeout(() => {
-          currentQuestionIndex++;
-          showQuestion();
-        }, 1400);
+        // La bonne réponse prend sa place dans la suite
+        const mysteryEl = document.querySelector(".seq-item.mystery");
+        mysteryEl.classList.remove("mystery");
+        mysteryEl.textContent = q.answer;
+        mysteryEl.style.background = "rgba(68, 214, 44, 0.3)";
+        mysteryEl.style.borderColor = "var(--correct-green)";
+
+        currentQuestionIndex++;
+        updateProgress();
+        setTimeout(showQuestion, 1200);
       }
 
       function endLevel() {
         const last = GameKit.level >= 3;
-
-        // Au dernier niveau, le bilan de toute la partie
-        const pct =
-          totalQuestions > 0
-            ? Math.round((totalCorrect / totalQuestions) * 100)
-            : 0;
-        let message;
-        if (!last) {
-          message = [
-            "Les suites deviennent plus longues avec des motifs différents !",
-            "Attention, les suites sont maintenant combinées et complexes !",
-          ][GameKit.level - 1];
-        } else if (pct === 100) {
-          message = "Incroyable ! Tu es un génie des suites logiques !";
-        } else if (pct >= 90) {
-          message = "Impressionnant ! Tu es presque parfait !";
-        } else if (pct >= 75) {
-          message = "Très bien ! Tu as un super sens logique !";
-        } else if (pct >= 50) {
-          message = "Bien joué ! Continue à t'entraîner !";
-        } else {
-          message =
-            "Bon début ! Les suites n'ont pas fini de livrer leurs secrets !";
-        }
-
         GameKit.levelEnd({
           // L'emoji du niveau qui vient
           score: last ? undefined : ["🚀", "👑"][GameKit.level - 1],
-          message: message,
-          rating: !last ? undefined : pct >= 90 ? 3 : pct >= 50 ? 2 : 1,
-          stats: last
-            ? [
-                [totalCorrect + " / " + totalQuestions, "Bonnes réponses"],
-                [maxStreak, "Meilleure série"],
-              ]
-            : undefined,
+          message: last
+            ? "Tu as trouvé toutes les suites !"
+            : [
+                "Les suites deviennent plus longues !",
+                "Maintenant, des suites encore plus malignes !",
+              ][GameKit.level - 1],
         });
       }
 
       // Le kit tient la partie : trois niveaux de huit suites
-      GameKit.game({
-        levels: 3,
-        reset() {
-          streak = 0;
-          maxStreak = 0;
-          totalCorrect = 0;
-          totalQuestions = 0;
-        },
-        load: startLevel,
-      });
+      GameKit.game({ levels: 3, load: startLevel });
     </script>
   </body>
 </html>

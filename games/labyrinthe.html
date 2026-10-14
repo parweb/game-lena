@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Labyrinthe Magique - Trouve le trésor !</title>
+    <title>Labyrinthe magique</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -14,11 +14,6 @@
         --ink: #1a3a2a;
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --wall-color: #2d5a3d;
-        --path-color: rgba(255, 255, 255, 0.15);
-        --visited-color: rgba(255, 215, 0, 0.15);
-        --success: #4caf50;
-        --gold: #ffd700;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -48,23 +43,8 @@
         --kit-panel-shadow: 0 16px 40px rgba(26, 58, 42, 0.25);
         --kit-rules-bg: rgba(67, 206, 162, 0.12);
         --kit-play-bg: linear-gradient(135deg, #43cea2, #66ddb5);
+        --kit-level-bg: linear-gradient(135deg, #43cea2, #2d9a6e);
         --kit-accent: #2d9a6e;
-      }
-
-      /* ===================== AIDE ===================== */
-
-      .help-panel h1 {
-        color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #43cea2, #2d9a6e);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -82,26 +62,8 @@
         border-radius: 16px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         cursor: pointer;
+        /* Le doigt guide le magicien, il ne fait pas défiler la page */
         touch-action: none;
-      }
-
-      /* ===================== CONFETTIS ===================== */
-
-      /* ===================== RESPONSIVE ===================== */
-      @media (max-height: 500px) {
-        .help-panel {
-          padding: 15px 25px;
-        }
-        .help-panel h1 {
-          font-size: 1.6rem;
-        }
-        .rules {
-          padding: 8px 12px;
-          margin: 8px 0;
-        }
-        .btn {
-          padding: 10px 30px;
-        }
       }
     </style>
   </head>
@@ -109,29 +71,31 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Labyrinthe Magique</h1>
-        <p class="subtitle">Guide le héros jusqu'au château !</p>
-        <div class="help-emojis">🧙 🏰 ⭐ 🌟 🗝️</div>
+        <h1>Labyrinthe magique</h1>
+        <p class="subtitle">
+          Guide le magicien à travers le labyrinthe jusqu'au château !
+        </p>
+        <div class="help-emojis">🧙 💎 🏰</div>
         <div class="rules">
-          <p>🎯 Clique sur une case voisine pour avancer</p>
-          <p>🧭 Trouve le chemin jusqu'au château</p>
-          <p>⭐ 5 niveaux de plus en plus grands</p>
-          <p>🏆 Termine tous les niveaux pour gagner !</p>
+          <p>👆 Glisse le doigt pour faire avancer le magicien</p>
+          <p>💎 Ramasse les diamants en chemin</p>
+          <p>🏰 Arrive au château pour gagner</p>
+          <p>⌨️ Au clavier : les flèches</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">⏱️</span>
-        <span data-kit="time">0:00</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">👣</span>
-        <span id="moves">0 pas</span>
+        <span class="hud-icon">💎</span>
+        <span id="gems">0 / 1</span>
       </div>
     </div>
 
@@ -141,45 +105,45 @@
     </div>
 
     <script>
-      // ===================== CONFIGURATION DES NIVEAUX =====================
-      // Each level: rows x cols for the maze grid
+      // ===================== NIVEAUX =====================
+      // Des labyrinthes petits, aux cases larges pour le doigt
       const LEVELS = [
-        { rows: 5, cols: 5, label: "Niveau 1" },
-        { rows: 7, cols: 7, label: "Niveau 2" },
-        { rows: 9, cols: 9, label: "Niveau 3" },
-        { rows: 11, cols: 11, label: "Niveau 4" },
-        { rows: 13, cols: 13, label: "Niveau 5" },
+        { rows: 3, cols: 3, gems: 1 },
+        { rows: 3, cols: 4, gems: 1 },
+        { rows: 4, cols: 4, gems: 2 },
+        { rows: 4, cols: 5, gems: 2 },
+        { rows: 5, cols: 5, gems: 3 },
       ];
 
       const PLAYER_EMOJI = "🧙";
       const GOAL_EMOJI = "🏰";
-      const STAR_EMOJI = "⭐";
+      const GEM_EMOJI = "💎";
 
-      // ===================== ETAT DU JEU =====================
-      let maze = []; // 2D array of cell objects
+      // Taille d'une case, en pixels à l'écran
+      const MIN_CELL = 44;
+      const MAX_CELL = 150;
+
+      // ===================== ÉTAT DU JEU =====================
+      let level = LEVELS[0];
+      let maze = []; // les cases, chacune avec ses quatre murs
       let playerRow = 0;
       let playerCol = 0;
       let goalRow = 0;
       let goalCol = 0;
-      let moveCount = 0;
       let cellSize = 0;
-      let mazeOffsetX = 0;
-      let mazeOffsetY = 0;
-      let animatingPlayer = false;
       let visitedCells = new Set();
-      let starCells = []; // bonus stars to collect
-      let starsCollected = 0;
+      let gemCells = []; // les diamants qui restent à ramasser
+      let gemsTotal = 0;
+      let finished = false; // arrivé au château : on ne bouge plus
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
       const mazeCanvas = document.getElementById("mazeCanvas");
       const ctx = mazeCanvas.getContext("2d");
-      const movesEl = document.getElementById("moves");
+      const gemsEl = document.getElementById("gems");
 
-      // ===================== GENERATION DU LABYRINTHE (DFS) =====================
+      // ===================== CRÉATION DU LABYRINTHE =====================
+      // Parcours en profondeur depuis le départ, avec une pile : chaque case
+      // est reliée aux autres par un seul chemin
       function generateMaze(rows, cols) {
-        // Initialize grid: each cell has 4 walls
         const grid = [];
         for (let r = 0; r < rows; r++) {
           grid[r] = [];
@@ -194,18 +158,13 @@
           }
         }
 
-        // DFS with explicit stack (no recursion limit)
-        const stack = [];
-        const startR = 0;
-        const startC = 0;
-        grid[startR][startC].visited = true;
-        stack.push([startR, startC]);
+        const stack = [[0, 0]];
+        grid[0][0].visited = true;
 
         while (stack.length > 0) {
           const [cr, cc] = stack[stack.length - 1];
           const neighbors = [];
 
-          // Check all 4 neighbors
           if (cr > 0 && !grid[cr - 1][cc].visited)
             neighbors.push([cr - 1, cc, "top", "bottom"]);
           if (cr < rows - 1 && !grid[cr + 1][cc].visited)
@@ -230,107 +189,105 @@
         return grid;
       }
 
-      // ===================== PLACEMENT DES ETOILES BONUS =====================
-      function placeStars(rows, cols, count) {
-        const stars = [];
-        const occupied = new Set();
-        occupied.add("0,0");
-        occupied.add(rows - 1 + "," + (cols - 1));
-
-        for (let i = 0; i < count; i++) {
-          let attempts = 0;
-          while (attempts < 50) {
-            const r = Math.floor(Math.random() * rows);
-            const c = Math.floor(Math.random() * cols);
+      // ===================== LES DIAMANTS =====================
+      // Sur des cases qu'on atteint sans passer par le château
+      function placeGems(count) {
+        const reached = new Set(["0,0"]);
+        const queue = [[0, 0]];
+        while (queue.length > 0) {
+          const [row, col] = queue.shift();
+          for (const [r, c] of [
+            [row - 1, col],
+            [row + 1, col],
+            [row, col - 1],
+            [row, col + 1],
+          ]) {
             const key = r + "," + c;
-            if (!occupied.has(key)) {
-              occupied.add(key);
-              stars.push({ row: r, col: c });
-              break;
-            }
-            attempts++;
+            if (reached.has(key) || !canMove(row, col, r, c)) continue;
+            if (r === goalRow && c === goalCol) continue;
+            reached.add(key);
+            queue.push([r, c]);
           }
         }
-        return stars;
+        reached.delete("0,0");
+        return GameKit.shuffle([...reached])
+          .slice(0, count)
+          .map((key) => {
+            const [row, col] = key.split(",").map(Number);
+            return { row, col };
+          });
       }
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
-      function loadLevel(levelIndex) {
-        const level = LEVELS[levelIndex];
-
+      function loadLevel(levelNumber) {
+        level = LEVELS[levelNumber - 1];
         maze = generateMaze(level.rows, level.cols);
         playerRow = 0;
         playerCol = 0;
         goalRow = level.rows - 1;
         goalCol = level.cols - 1;
-        moveCount = 0;
-        animatingPlayer = false;
-        visitedCells = new Set();
-        visitedCells.add("0,0");
-
-        // Place 2-3 bonus stars
-        const starCount = Math.min(
-          3,
-          Math.floor((level.rows * level.cols) / 10),
-        );
-        starCells = placeStars(level.rows, level.cols, starCount);
-        starsCollected = 0;
+        finished = false;
+        visitedCells = new Set(["0,0"]);
+        gemCells = placeGems(level.gems);
+        gemsTotal = gemCells.length;
 
         updateHUD();
         sizeMaze();
         drawMaze();
-        // Le chronomètre du niveau est celui du kit
-        GameKit.timer.start();
       }
 
-      // ===================== DIMENSIONNEMENT DU CANVAS =====================
+      // ===================== TAILLE DU CANVAS =====================
       function sizeMaze() {
-        const level = LEVELS[GameKit.level - 1];
-        const vw = window.innerWidth;
-        const vh = window.innerHeight - 70; // minus HUD
-        const padding = 30;
-        const availW = vw - padding * 2;
-        const availH = vh - padding * 2;
+        const availW = window.innerWidth - 60;
+        const availH = window.innerHeight - 70 - 60; // sous la barre de score
 
         cellSize = Math.floor(
           Math.min(availW / level.cols, availH / level.rows),
         );
-        cellSize = Math.max(cellSize, 20); // minimum cell size
-        cellSize = Math.min(cellSize, 70); // maximum cell size
+        cellSize = Math.min(Math.max(cellSize, MIN_CELL), MAX_CELL);
 
-        const canvasW = cellSize * level.cols;
-        const canvasH = cellSize * level.rows;
-
-        mazeCanvas.width = canvasW;
-        mazeCanvas.height = canvasH;
-        mazeCanvas.style.width = canvasW + "px";
-        mazeCanvas.style.height = canvasH + "px";
-
-        mazeOffsetX = 0;
-        mazeOffsetY = 0;
+        // Un canvas net sur les écrans à haute densité
+        const ratio = window.devicePixelRatio || 1;
+        const width = cellSize * level.cols;
+        const height = cellSize * level.rows;
+        mazeCanvas.width = Math.round(width * ratio);
+        mazeCanvas.height = Math.round(height * ratio);
+        mazeCanvas.style.width = width + "px";
+        mazeCanvas.style.height = height + "px";
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       }
 
       // ===================== DESSIN DU LABYRINTHE =====================
+      function drawEmoji(emoji, row, col, scale) {
+        ctx.font = Math.floor(cellSize * scale) + "px serif";
+        // Opaque : un emoji prend la transparence de la couleur en cours
+        ctx.fillStyle = "#000";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          emoji,
+          col * cellSize + cellSize / 2,
+          row * cellSize + cellSize / 2,
+        );
+      }
+
       function drawMaze() {
-        const level = LEVELS[GameKit.level - 1];
-        const rows = level.rows;
-        const cols = level.cols;
+        const width = cellSize * level.cols;
+        const height = cellSize * level.rows;
 
-        ctx.clearRect(0, 0, mazeCanvas.width, mazeCanvas.height);
-
-        // Background
+        // Le sol
         ctx.fillStyle = "#e8f5e9";
-        ctx.fillRect(0, 0, mazeCanvas.width, mazeCanvas.height);
+        ctx.fillRect(0, 0, width, height);
 
-        // Draw visited cells
+        // Le chemin déjà parcouru
+        ctx.fillStyle = "rgba(255, 215, 0, 0.22)";
         visitedCells.forEach((key) => {
           const [r, c] = key.split(",").map(Number);
-          ctx.fillStyle = "rgba(255, 215, 0, 0.15)";
           ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
         });
 
-        // Draw goal cell highlight
-        ctx.fillStyle = "rgba(76, 175, 80, 0.2)";
+        // La case du château
+        ctx.fillStyle = "rgba(76, 175, 80, 0.25)";
         ctx.fillRect(
           goalCol * cellSize,
           goalRow * cellSize,
@@ -338,72 +295,43 @@
           cellSize,
         );
 
-        // Draw walls
+        // Les murs
         ctx.strokeStyle = "#2d5a3d";
-        ctx.lineWidth = Math.max(2, Math.floor(cellSize / 12));
+        ctx.lineWidth = Math.max(4, Math.floor(cellSize / 10));
         ctx.lineCap = "round";
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
+        ctx.beginPath();
+        for (let r = 0; r < level.rows; r++) {
+          for (let c = 0; c < level.cols; c++) {
             const x = c * cellSize;
             const y = r * cellSize;
             const cell = maze[r][c];
-
             if (cell.top) {
-              ctx.beginPath();
               ctx.moveTo(x, y);
               ctx.lineTo(x + cellSize, y);
-              ctx.stroke();
             }
             if (cell.right) {
-              ctx.beginPath();
               ctx.moveTo(x + cellSize, y);
               ctx.lineTo(x + cellSize, y + cellSize);
-              ctx.stroke();
             }
             if (cell.bottom) {
-              ctx.beginPath();
               ctx.moveTo(x, y + cellSize);
               ctx.lineTo(x + cellSize, y + cellSize);
-              ctx.stroke();
             }
             if (cell.left) {
-              ctx.beginPath();
               ctx.moveTo(x, y);
               ctx.lineTo(x, y + cellSize);
-              ctx.stroke();
             }
           }
         }
+        ctx.stroke();
 
-        // Draw bonus stars
-        const emojiSize = Math.floor(cellSize * 0.55);
-        ctx.font = emojiSize + "px serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        starCells.forEach((star) => {
-          const sx = star.col * cellSize + cellSize / 2;
-          const sy = star.row * cellSize + cellSize / 2;
-          ctx.fillText(STAR_EMOJI, sx, sy);
-        });
-
-        // Draw goal
-        const gx = goalCol * cellSize + cellSize / 2;
-        const gy = goalRow * cellSize + cellSize / 2;
-        ctx.font = Math.floor(cellSize * 0.65) + "px serif";
-        ctx.fillText(GOAL_EMOJI, gx, gy);
-
-        // Draw player
-        const px = playerCol * cellSize + cellSize / 2;
-        const py = playerRow * cellSize + cellSize / 2;
-        ctx.font = Math.floor(cellSize * 0.65) + "px serif";
-        ctx.fillText(PLAYER_EMOJI, px, py);
+        gemCells.forEach((gem) => drawEmoji(GEM_EMOJI, gem.row, gem.col, 0.5));
+        drawEmoji(GOAL_EMOJI, goalRow, goalCol, 0.65);
+        drawEmoji(PLAYER_EMOJI, playerRow, playerCol, 0.65);
       }
 
-      // ===================== MOUVEMENT DU JOUEUR =====================
+      // ===================== DÉPLACEMENTS =====================
       function canMove(fromR, fromC, toR, toC) {
-        const level = LEVELS[GameKit.level - 1];
         if (toR < 0 || toR >= level.rows || toC < 0 || toC >= level.cols)
           return false;
 
@@ -416,145 +344,101 @@
         return false;
       }
 
+      // Un pas vers une case voisine, s'il n'y a pas de mur : vrai s'il est fait
       function movePlayer(toR, toC) {
-        if (animatingPlayer) return;
+        if (finished || !canMove(playerRow, playerCol, toR, toC)) return false;
 
-        if (!canMove(playerRow, playerCol, toR, toC)) return;
-
-        animatingPlayer = true;
         playerRow = toR;
         playerCol = toC;
-        moveCount++;
         visitedCells.add(toR + "," + toC);
-        updateHUD();
 
-        // Check star collection
-        for (let i = starCells.length - 1; i >= 0; i--) {
-          if (starCells[i].row === toR && starCells[i].col === toC) {
-            starCells.splice(i, 1);
-            starsCollected++;
-            GameKit.star("Étoile");
-          }
+        // Un petit bruit de pas, une fois sur deux plus aigu
+        GameKit.audio.tone((toR + toC) % 2 ? 440 : 520, {
+          duration: 0.08,
+          type: "triangle",
+          volume: 0.12,
+        });
+
+        const gem = gemCells.findIndex(
+          (cell) => cell.row === toR && cell.col === toC,
+        );
+        if (gem !== -1) {
+          gemCells.splice(gem, 1);
+          GameKit.audio.success();
+          GameKit.star("Diamant ramassé");
+          updateHUD();
         }
 
         drawMaze();
-        animatingPlayer = false;
 
-        // Check if reached goal
+        // Arrivé au château : le bilan sonne et fête l'arrivée
         if (playerRow === goalRow && playerCol === goalCol) {
-          GameKit.timer.stop();
-          setTimeout(() => onLevelComplete(), 400);
+          finished = true;
+          setTimeout(onLevelComplete, 400);
+        }
+        return true;
+      }
+
+      // Avance case par case vers une case de la même ligne ou colonne, tant
+      // qu'aucun mur ne barre la route
+      function walkToward(row, col) {
+        while (row !== playerRow || col !== playerCol) {
+          const dr = Math.sign(row - playerRow);
+          const dc = Math.sign(col - playerCol);
+          if (dr !== 0 && dc !== 0) return;
+          if (!movePlayer(playerRow + dr, playerCol + dc)) return;
         }
       }
 
-      // ===================== GESTION DES CLICS =====================
-      mazeCanvas.addEventListener("click", function (e) {
-        const rect = mazeCanvas.getBoundingClientRect();
-        const scaleX = mazeCanvas.width / rect.width;
-        const scaleY = mazeCanvas.height / rect.height;
-        const mx = (e.clientX - rect.left) * scaleX;
-        const my = (e.clientY - rect.top) * scaleY;
+      // ===================== AU DOIGT ET À LA SOURIS =====================
+      // Toucher une case voisine y mène ; glisser le doigt fait avancer le
+      // magicien de case en case
+      function cellUnder(event) {
+        const { x, y } = GameKit.pointerPosition(event, mazeCanvas);
+        const ratio = mazeCanvas.width / (cellSize * level.cols);
+        return [
+          Math.floor(y / ratio / cellSize),
+          Math.floor(x / ratio / cellSize),
+        ];
+      }
 
-        const clickedCol = Math.floor(mx / cellSize);
-        const clickedRow = Math.floor(my / cellSize);
-
-        // Only allow moving to adjacent cells
-        const dr = clickedRow - playerRow;
-        const dc = clickedCol - playerCol;
-
-        if (Math.abs(dr) + Math.abs(dc) === 1) {
-          movePlayer(clickedRow, clickedCol);
-        }
+      mazeCanvas.addEventListener("pointerdown", (event) => {
+        walkToward(...cellUnder(event));
       });
 
-      // ===================== GESTION DU CLAVIER =====================
-      document.addEventListener("keydown", function (e) {
-        let toR = playerRow;
-        let toC = playerCol;
-
-        switch (e.key) {
-          case "ArrowUp":
-          case "w":
-          case "W":
-            toR--;
-            break;
-          case "ArrowDown":
-          case "s":
-          case "S":
-            toR++;
-            break;
-          case "ArrowLeft":
-          case "a":
-          case "A":
-            toC--;
-            break;
-          case "ArrowRight":
-          case "d":
-          case "D":
-            toC++;
-            break;
-          default:
-            return;
-        }
-
-        e.preventDefault();
-        movePlayer(toR, toC);
+      // Seulement doigt posé ou bouton enfoncé : survoler ne fait rien
+      mazeCanvas.addEventListener("pointermove", (event) => {
+        if (event.buttons) walkToward(...cellUnder(event));
       });
 
-      // ===================== SWIPE SUPPORT =====================
-      let touchStartX = 0;
-      let touchStartY = 0;
+      // ===================== AU CLAVIER =====================
+      // Les flèches, ou Z Q S D sur un clavier français
+      const KEYS = {
+        ArrowUp: [-1, 0],
+        z: [-1, 0],
+        ArrowDown: [1, 0],
+        s: [1, 0],
+        ArrowLeft: [0, -1],
+        q: [0, -1],
+        ArrowRight: [0, 1],
+        d: [0, 1],
+      };
 
-      mazeCanvas.addEventListener(
-        "touchstart",
-        function (e) {
-          const touch = e.touches[0];
-          touchStartX = touch.clientX;
-          touchStartY = touch.clientY;
-        },
-        { passive: true },
-      );
-
-      mazeCanvas.addEventListener("touchend", function (e) {
-        const touch = e.changedTouches[0];
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-
-        const minSwipe = 20;
-        if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) {
-          // It was a tap, use click handler
-          return;
-        }
-
-        e.preventDefault();
-        let toR = playerRow;
-        let toC = playerCol;
-
-        if (Math.abs(dx) > Math.abs(dy)) {
-          toC += dx > 0 ? 1 : -1;
-        } else {
-          toR += dy > 0 ? 1 : -1;
-        }
-
-        movePlayer(toR, toC);
+      document.addEventListener("keydown", (event) => {
+        const step =
+          KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+        if (!step) return;
+        event.preventDefault();
+        movePlayer(playerRow + step[0], playerCol + step[1]);
       });
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
-        const level = LEVELS[GameKit.level - 1];
-        // Les étoiles du bilan : plus le chemin est direct, plus il y en a. Le plus
-        // court fait à peu près une largeur et une hauteur de labyrinthe.
-        const ratio = (level.rows + level.cols) / moveCount;
         GameKit.levelEnd({
           message:
             GameKit.level === LEVELS.length
-              ? "Tu as traversé tous les labyrinthes !"
-              : undefined,
-          rating: ratio >= 0.7 ? 3 : ratio >= 0.4 ? 2 : 1,
-          stats: [
-            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
-            [moveCount, "Pas"],
-          ],
+              ? "Le magicien a traversé tous les labyrinthes !"
+              : "Le magicien est arrivé au château !",
           confetti: {
             colors: [
               "#43cea2",
@@ -569,25 +453,21 @@
         });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        movesEl.textContent = moveCount + " pas";
+        gemsEl.textContent = gemsTotal - gemCells.length + " / " + gemsTotal;
       }
 
-      // ===================== RESIZE =====================
-      window.addEventListener("resize", function () {
+      window.addEventListener("resize", () => {
         if (maze.length > 0) {
           sizeMaze();
           drawMaze();
         }
       });
 
-      // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
-      // relance tout quand on rejoue
-      GameKit.game({
-        levels: LEVELS.length,
-        load: (level) => loadLevel(level - 1),
-      });
+      // Le kit tient la partie : il lance chaque niveau et relance tout quand
+      // on rejoue
+      GameKit.game({ levels: LEVELS.length, load: loadLevel });
     </script>
   </body>
 </html>
