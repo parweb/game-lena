@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Piano des Animaux !</title>
+    <title>Piano des animaux</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -15,8 +15,6 @@
         --ink: #1a3316;
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --success: #4caf50;
-        --gold: #ffd700;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -58,6 +56,7 @@
         --kit-play-bg: linear-gradient(135deg, #4caf50, #66bb6a);
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
         --kit-accent: #4caf50;
+        --kit-level-bg: linear-gradient(135deg, #4caf50, #66bb6a);
       }
 
       body {
@@ -68,16 +67,6 @@
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #4caf50, #66bb6a);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -132,7 +121,7 @@
         animation: statusPulse 0.5s ease;
       }
 
-      /* ===================== INDICATEUR DE SEQUENCE ===================== */
+      /* ===================== LES NOTES DE LA MÉLODIE ===================== */
       #sequenceIndicator {
         display: flex;
         gap: 8px;
@@ -149,12 +138,6 @@
         background: rgba(255, 255, 255, 0.3);
         border: 2px solid rgba(255, 255, 255, 0.5);
         transition: all 0.3s ease;
-      }
-
-      .seq-dot.active {
-        background: #ffd700;
-        border-color: #ffd700;
-        box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
       }
 
       .seq-dot.correct {
@@ -333,36 +316,35 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Piano des Animaux</h1>
-        <p class="subtitle">Écoute et reproduis la mélodie !</p>
+        <h1>Piano des animaux</h1>
+        <p class="subtitle">Écoute et rejoue les mélodies des animaux !</p>
         <div class="help-emojis">🐶 🐱 🐸 🐷 🐮 🦁 🐵 🐔</div>
         <div class="rules">
-          <p>🎵 Le jeu joue une mélodie avec les animaux</p>
-          <p>👀 Regarde bien quel animal s'illumine !</p>
-          <p>👆 Reproduis la mélodie dans le bon ordre</p>
-          <p>🔄 Si tu te trompes, la mélodie est rejouée</p>
-          <p>⭐ 3 niveaux avec des mélodies de plus en plus longues</p>
+          <p>👂 Écoute la mélodie des animaux</p>
+          <p>👀 Regarde bien quel animal s'allume !</p>
+          <p>👆 Touche les mêmes animaux, dans le même ordre</p>
+          <p>🔄 Tu t'es trompé ? La mélodie revient !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, le niveau, les mélodies réussies -->
     <div id="hud">
-      <div class="hud-item">
-        <span class="hud-icon">🎵</span>
-        <span id="sequenceNum">1 / 5</span>
-      </div>
-      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">🎵</span>
+        <span id="sequenceNum">0 / 5</span>
       </div>
     </div>
 
     <!-- Zone de jeu -->
     <div id="gameArea">
-      <div id="statusMessage">Écoute la mélodie...</div>
+      <div id="statusMessage">👂 Écoute…</div>
       <div id="sequenceIndicator"></div>
       <div id="pianoContainer"></div>
     </div>
@@ -382,30 +364,21 @@
 
       // ===================== NIVEAUX =====================
       const LEVELS = [
-        { seqLength: 3, totalSequences: 5, label: "Niveau 1" },
-        { seqLength: 4, totalSequences: 5, label: "Niveau 2" },
-        {
-          seqLengthMin: 5,
-          seqLengthMax: 6,
-          totalSequences: 5,
-          label: "Niveau 3",
-        },
+        { seqLength: 3, totalSequences: 5 },
+        { seqLength: 4, totalSequences: 5 },
+        { seqLengthMin: 5, seqLengthMax: 6, totalSequences: 5 },
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let currentSequenceIndex = 0;
       let currentSequence = [];
       let playerInput = [];
-      let totalErrors = 0;
-      let levelErrors = 0;
       let isPlaying = false;
       let isListening = false;
       let keyElements = [];
       let sequenceTimers = [];
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const statusMessage = document.getElementById("statusMessage");
       const sequenceIndicator = document.getElementById("sequenceIndicator");
       const pianoContainer = document.getElementById("pianoContainer");
@@ -425,11 +398,11 @@
         filter.connect(gain);
         gain.connect(GameKit.audio.output);
 
-        // Son doux adapte aux enfants
+        // Un son doux, pour les enfants
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
 
-        // Legere harmonique pour enrichir le son
+        // Une légère harmonique pour enrichir le son
         const osc2 = audioCtx.createOscillator();
         const gain2 = audioCtx.createGain();
         osc2.connect(gain2);
@@ -459,7 +432,7 @@
         osc2.stop(audioCtx.currentTime + duration);
       }
 
-      // ===================== CREATION DU PIANO =====================
+      // ===================== CRÉATION DU PIANO =====================
       function buildPiano() {
         pianoContainer.innerHTML = "";
         keyElements = [];
@@ -472,35 +445,29 @@
             <span class="key-note">${animal.note}</span>
         `;
 
-          key.addEventListener("click", () => onKeyPress(index));
-          key.addEventListener(
-            "touchstart",
-            (e) => {
-              e.preventDefault();
-              onKeyPress(index);
-            },
-            { passive: false },
-          );
+          // Au premier contact du doigt, comme une vraie touche de piano
+          key.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            onKeyPress(index);
+          });
 
           pianoContainer.appendChild(key);
           keyElements.push(key);
         });
       }
 
-      // ===================== CHARGEMENT NIVEAU =====================
-      function loadLevel(levelIndex) {
+      // ===================== CHARGEMENT D'UN NIVEAU =====================
+      function loadLevel() {
         clearSequenceTimers();
-        const level = LEVELS[levelIndex];
         currentSequenceIndex = 0;
-        levelErrors = 0;
 
         updateHUD();
 
-        // Generer et jouer la premiere sequence
+        // Créer et jouer la première mélodie
         generateAndPlaySequence();
       }
 
-      // ===================== GENERATION DE SEQUENCE =====================
+      // ===================== CRÉATION D'UNE MÉLODIE =====================
       function generateSequence() {
         const level = LEVELS[GameKit.level - 1];
         let length;
@@ -519,7 +486,7 @@
           let note;
           do {
             note = Math.floor(Math.random() * ANIMALS.length);
-          } while (i > 0 && note === seq[i - 1]); // Eviter 2 notes identiques consecutives
+          } while (i > 0 && note === seq[i - 1]); // Jamais deux fois la même note de suite
           seq.push(note);
         }
         return seq;
@@ -529,19 +496,19 @@
         currentSequence = generateSequence();
         playerInput = [];
         updateSequenceIndicator();
-        setStatus("Écoute la mélodie...", "");
+        setStatus("👂 Écoute…", "");
         disableKeys(true);
 
         setTimeout(() => {
           playSequence(currentSequence, () => {
-            setStatus("À toi de jouer !", "listening");
+            setStatus("👆 À toi !", "listening");
             disableKeys(false);
             isListening = true;
           });
         }, 800);
       }
 
-      // ===================== JOUER UNE SEQUENCE =====================
+      // ===================== JOUER UNE MÉLODIE =====================
       function clearSequenceTimers() {
         sequenceTimers.forEach((id) => clearTimeout(id));
         sequenceTimers = [];
@@ -593,13 +560,13 @@
         playerInput.push(index);
         const pos = playerInput.length - 1;
 
-        // Verifier la note
+        // Est-ce la bonne note ?
         if (currentSequence[pos] === index) {
           // Bonne note
           updateSequenceDot(pos, "correct");
 
           if (playerInput.length === currentSequence.length) {
-            // Sequence complete !
+            // Toute la mélodie !
             isListening = false;
             onSequenceComplete();
           }
@@ -611,45 +578,42 @@
         }
       }
 
-      // ===================== SEQUENCE REUSSIE =====================
+      // ===================== MÉLODIE RÉUSSIE =====================
       function onSequenceComplete() {
         currentSequenceIndex++;
         const level = LEVELS[GameKit.level - 1];
 
         GameKit.audio.success();
-        setStatus("Bravo ! Super !", "success");
+        setStatus("🎉 Bravo !", "success");
         GameKit.star("Mélodie réussie");
         updateHUD();
 
         if (currentSequenceIndex >= level.totalSequences) {
-          // Niveau termine
+          // Le niveau est fini
           setTimeout(() => onLevelComplete(), 1200);
         } else {
-          // Prochaine sequence
+          // La mélodie suivante
           setTimeout(() => {
             generateAndPlaySequence();
           }, 1500);
         }
       }
 
-      // ===================== ERREUR =====================
+      // ===================== PAS LA BONNE NOTE =====================
       function onSequenceError() {
-        totalErrors++;
-        levelErrors++;
         GameKit.audio.error();
-        setStatus("Oups ! Réécoute bien...", "error");
-        updateHUD();
+        setStatus("🔄 Essaie encore !", "error");
 
-        // Rejouer la sequence apres un delai
+        // La même mélodie revient, après un instant
         setTimeout(() => {
           playerInput = [];
           updateSequenceIndicator();
-          setStatus("Réécoute la mélodie...", "");
+          setStatus("👂 Écoute…", "");
           disableKeys(true);
 
           setTimeout(() => {
             playSequence(currentSequence, () => {
-              setStatus("À toi de jouer !", "listening");
+              setStatus("👆 À toi !", "listening");
               disableKeys(false);
               isListening = true;
             });
@@ -657,7 +621,7 @@
         }, 1200);
       }
 
-      // ===================== INDICATEUR DE SEQUENCE =====================
+      // ===================== LES NOTES DE LA MÉLODIE =====================
       function updateSequenceIndicator() {
         sequenceIndicator.innerHTML = "";
         for (let i = 0; i < currentSequence.length; i++) {
@@ -683,7 +647,7 @@
         setTimeout(() => statusMessage.classList.remove("pulse"), 500);
       }
 
-      // ===================== DESACTIVER/ACTIVER TOUCHES =====================
+      // ===================== TOUCHES ACTIVES OU NON =====================
       function disableKeys(disabled) {
         keyElements.forEach((key) => {
           if (disabled) {
@@ -694,16 +658,15 @@
         });
       }
 
-      // ===================== HUD =====================
+      // ===================== BARRE DE SCORE =====================
+      // Les mélodies réussies dans le niveau
       function updateHUD() {
         const level = LEVELS[GameKit.level - 1];
         sequenceNumEl.textContent =
-          Math.min(currentSequenceIndex + 1, level.totalSequences) +
-          " / " +
-          level.totalSequences;
+          currentSequenceIndex + " / " + level.totalSequences;
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
         isListening = false;
         disableKeys(true);
@@ -714,16 +677,10 @@
         GameKit.levelEnd({
           message: last
             ? "Tu as terminé tous les niveaux ! Tu es un vrai musicien !"
-            : level.label + " terminé ! Prêt pour des mélodies plus longues ?",
-          // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
-          rating: levelErrors === 0 ? 3 : levelErrors <= 2 ? 2 : 1,
-          stats: [
-            [
-              level.totalSequences + " / " + level.totalSequences,
-              "Mélodies réussies",
-            ],
-            [levelErrors, "Erreurs"],
-          ],
+            : "Niveau " +
+              GameKit.level +
+              " terminé ! Prêt pour des mélodies plus longues ?",
+          stats: [[level.totalSequences, "Mélodies réussies"]],
           confetti: {
             colors: [
               "#FF6B6B",
@@ -743,13 +700,7 @@
 
       // Le kit tient la partie : il ouvre la manche, lance chaque niveau et
       // relance tout quand on rejoue
-      GameKit.game({
-        levels: LEVELS.length,
-        reset() {
-          totalErrors = 0;
-        },
-        load: (level) => loadLevel(level - 1),
-      });
+      GameKit.game({ levels: LEVELS.length, load: loadLevel });
     </script>
   </body>
 </html>

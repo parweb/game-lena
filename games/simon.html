@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Simon des Couleurs - Reproduis la séquence !</title>
+    <title>Simon des couleurs</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -22,8 +22,6 @@
         --simon-green-lit: #7bed9f;
         --simon-yellow: #ffa502;
         --simon-yellow-lit: #ffcc5c;
-        --success: #2ed573;
-        --error: #ff4757;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -66,16 +64,6 @@
 
       .help-panel h1 {
         color: #2d1b4e;
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #3742fa, #5352ed);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -229,7 +217,7 @@
         pointer-events: none;
       }
 
-      /* ===================== FEEDBACK FLASH ===================== */
+      /* ===================== ÉCLAIR DE RÉPONSE ===================== */
       #feedbackFlash {
         position: fixed;
         inset: 0;
@@ -257,8 +245,6 @@
         opacity: 1;
       }
 
-      /* ===================== CONFETTIS ===================== */
-
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
         .help-panel {
@@ -285,35 +271,34 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Simon des Couleurs</h1>
-        <p class="subtitle">Reproduis la séquence de couleurs !</p>
+        <h1>Simon des couleurs</h1>
+        <p class="subtitle">Regarde, écoute et rejoue la suite de couleurs !</p>
         <div class="help-emojis">🔴 🔵 🟢 🟡</div>
         <div class="rules">
-          <p>👀 Regarde bien la séquence de couleurs</p>
-          <p>👆 Appuie sur les boutons dans le même ordre</p>
-          <p>🧠 La séquence grandit à chaque tour !</p>
+          <p>👀 Regarde bien les couleurs qui s'allument</p>
+          <p>👆 Appuie sur les mêmes, dans le même ordre</p>
+          <p>🧠 Une couleur de plus à chaque tour !</p>
           <p>🏆 Arrive jusqu'à 10 pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, les suites réussies sur dix -->
     <div id="hud">
-      <div class="hud-item">
-        <span class="hud-icon">🎵</span>
-        <span id="sequenceLabel">Séquence : 0</span>
-      </div>
-      <div class="hud-level" id="levelBadge">Tour 1</div>
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">🎵</span>
+        <span id="sequenceLabel">0 / 10</span>
       </div>
     </div>
 
     <!-- Zone de jeu -->
     <div id="gameArea">
-      <div id="gameMessage">Regarde bien...</div>
+      <div id="gameMessage">Regarde bien…</div>
 
       <div class="simon-board">
         <button
@@ -340,7 +325,7 @@
       </div>
     </div>
 
-    <!-- Feedback flash -->
+    <!-- L'éclair vert ou rouge d'une réponse -->
     <div id="feedbackFlash"></div>
 
     <script>
@@ -364,12 +349,12 @@
       const COLORS = ["red", "blue", "green", "yellow"];
       const MAX_SEQUENCE = 10; // Gagner en atteignant 10
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let sequence = [];
       let playerIndex = 0;
+      // Les suites réussies ; l'étoile de la barre de score, elle, est
+      // remplie par le kit
       let score = 0;
-      // `score` compte les séquences réussies ; l'étoile de la barre de score,
-      // elle, est remplie par le kit
       // La palette des confettis du jeu
       const CONFETTI = [
         "#ff4757",
@@ -384,12 +369,9 @@
       let isPlayerTurn = false;
       let showTimeouts = [];
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const gameMessage = document.getElementById("gameMessage");
       const sequenceLabel = document.getElementById("sequenceLabel");
-      const levelBadge = document.getElementById("levelBadge");
       const centerScore = document.getElementById("centerScore");
       const feedbackFlash = document.getElementById("feedbackFlash");
 
@@ -398,7 +380,7 @@
         buttons[c] = document.getElementById("btn-" + c);
       });
 
-      // ===================== DEMARRAGE =====================
+      // ===================== DÉMARRAGE =====================
       function startGame() {
         sequence = [];
         score = 0;
@@ -408,24 +390,24 @@
 
       // ===================== TOUR SUIVANT =====================
       function nextRound() {
-        // Add a new random color
+        // Une couleur de plus, au hasard
         sequence.push(COLORS[Math.floor(Math.random() * COLORS.length)]);
 
         updateHUD();
         disableButtons();
 
-        gameMessage.textContent = "Regarde bien...";
+        gameMessage.textContent = "Regarde bien…";
 
-        // Show sequence after a short delay
+        // La suite s'allume après un court instant
         setTimeout(() => showSequence(), 600);
       }
 
-      // ===================== MONTRER LA SEQUENCE =====================
+      // ===================== MONTRER LA SUITE =====================
       function showSequence() {
         isShowingSequence = true;
         disableButtons();
 
-        // Clear any previous timeouts
+        // Oublier une suite précédente qui s'allumerait encore
         showTimeouts.forEach((t) => clearTimeout(t));
         showTimeouts = [];
 
@@ -438,7 +420,7 @@
           showTimeouts.push(onTimeout);
         });
 
-        // After sequence is done, enable player input
+        // La suite montrée, c'est à l'enfant
         const doneTimeout = setTimeout(
           () => {
             isShowingSequence = false;
@@ -463,25 +445,26 @@
         }, duration || 350);
       }
 
-      // ===================== APPUI JOUEUR =====================
+      // ===================== APPUI DE L'ENFANT =====================
       function playerPress(color) {
         if (!isPlayerTurn) return;
 
-        // Light up briefly
+        // Le bouton s'allume et chante
         lightUp(color, 250);
 
         const expected = sequence[playerIndex];
 
         if (color === expected) {
-          // Correct
+          // La bonne couleur
           playerIndex++;
 
           if (playerIndex === sequence.length) {
-            // Completed the whole sequence
+            // Toute la suite est rejouée
             isPlayerTurn = false;
             disableButtons();
             score++;
 
+            GameKit.audio.success();
             GameKit.star("Séquence réussie");
             // Un palier toutes les cinq séquences : dix paliers ne seraient pas tous payés
             if (score % 5 === 0) GameKit.levelDone();
@@ -491,26 +474,24 @@
             gameMessage.textContent = "Bravo !";
 
             if (score >= MAX_SEQUENCE) {
-              // Game won
               setTimeout(() => onGameWon(), 1000);
             } else {
-              // Next round
               setTimeout(() => nextRound(), 1200);
             }
           }
         } else {
-          // Wrong
+          // Pas la bonne couleur : la partie s'arrête, et c'est fêté
           isPlayerTurn = false;
           disableButtons();
           GameKit.audio.error();
           showFeedback("error");
-          gameMessage.textContent = "Oups ! C'est pas grave !";
+          gameMessage.textContent = "Bien joué !";
 
           setTimeout(() => onGameOver(), 1500);
         }
       }
 
-      // ===================== FEEDBACK VISUEL =====================
+      // ===================== ÉCLAIR DE RÉPONSE =====================
       function showFeedback(type) {
         feedbackFlash.className = type;
         setTimeout(() => {
@@ -522,37 +503,34 @@
       function onGameWon() {
         GameKit.gameEnd({
           won: true,
-          message: "Tu as reproduit toutes les séquences ! Quelle mémoire !",
-          rating: 3,
+          message: "Tu as rejoué toutes les suites ! Quelle mémoire !",
           score: score + " / " + MAX_SEQUENCE,
           confetti: { colors: CONFETTI },
         });
       }
 
-      // ===================== GAME OVER =====================
+      // ===================== FIN DE PARTIE =====================
       function onGameOver() {
         let encouragement;
         if (score === 0) {
-          encouragement = "C'est pas grave, essaie encore !";
+          encouragement = "Regarde bien les couleurs, et rejoue !";
         } else if (score < 4) {
-          encouragement = "Bon début ! Tu peux faire encore mieux !";
+          encouragement = "Bon début ! Essaie encore !";
         } else if (score < 7) {
-          encouragement = "Très bien ! Continue comme ça !";
+          encouragement = "Super ! Continue comme ça !";
         } else {
-          encouragement = "Presque parfait ! Encore un effort !";
+          encouragement = "Bravo ! Tu y es presque !";
         }
 
         GameKit.gameEnd({
-          title: score === 0 ? "Oh non !" : "Bien joué !",
+          title: "Bien joué !",
           message: encouragement,
-          // Les étoiles du bilan : plus la séquence était longue, plus il y en a
-          rating: score >= 7 ? 3 : score >= 4 ? 2 : 1,
           score: score + " / " + MAX_SEQUENCE,
           confetti: score >= 4 && { colors: CONFETTI },
         });
       }
 
-      // ===================== ENABLE / DISABLE =====================
+      // ===================== BOUTONS ACTIFS OU NON =====================
       function enableButtons() {
         COLORS.forEach((c) => buttons[c].classList.remove("disabled"));
       }
@@ -561,10 +539,9 @@
         COLORS.forEach((c) => buttons[c].classList.add("disabled"));
       }
 
-      // ===================== MISE A JOUR HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        sequenceLabel.textContent = "Séquence : " + sequence.length;
-        levelBadge.textContent = "Tour " + (score + 1);
+        sequenceLabel.textContent = score + " / " + MAX_SEQUENCE;
         centerScore.textContent = score;
       }
 

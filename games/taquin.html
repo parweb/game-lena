@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Le Taquin - Remets les pièces en ordre !</title>
+    <title>Le taquin</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -14,8 +14,6 @@
         --ink: #1a3a2f;
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --success: #4caf50;
-        --gold: #ffd700;
         --tile-radius: 12px;
 
         /* Thème du gabarit */
@@ -47,22 +45,13 @@
         --kit-rules-bg: rgba(67, 206, 162, 0.12);
         --kit-play-bg: linear-gradient(135deg, #43cea2, #56ccf2);
         --kit-accent: #43cea2;
+        --kit-level-bg: linear-gradient(135deg, #43cea2, #56ccf2);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #43cea2, #56ccf2);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== GRILLE DU TAQUIN ===================== */
@@ -121,8 +110,6 @@
         border-color: rgba(76, 175, 80, 0.8);
       }
 
-      /* ===================== CONFETTIS ===================== */
-
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
         .help-panel {
@@ -145,29 +132,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Le Taquin</h1>
+        <h1>Le taquin</h1>
         <p class="subtitle">Remets les pièces en ordre !</p>
         <div class="help-emojis">1 2 3 4 5</div>
         <div class="rules">
-          <p>🧩 Déplace les pièces pour reformer le puzzle</p>
-          <p>👆 Clique sur une pièce à côté du trou vide</p>
-          <p>🔢 Les numéros doivent aller de 1 jusqu'au dernier</p>
-          <p>⭐ 3 niveaux de plus en plus grands !</p>
+          <p>👆 Touche une pièce à côté du trou</p>
+          <p>🧩 Elle glisse dans le trou</p>
+          <p>🔢 Range les numéros : 1, 2, 3…</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, le niveau, les pièces à leur place -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">⏱️</span>
-        <span data-kit="time">0:00</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">👆</span>
-        <span id="moves">0 coups</span>
+        <span class="hud-icon">🧩</span>
+        <span id="placed">0 / 8</span>
       </div>
     </div>
 
@@ -177,7 +163,7 @@
     </div>
 
     <script>
-      // ===================== COULEURS DES PIECES =====================
+      // ===================== COULEURS DES PIÈCES =====================
       const TILE_COLORS = [
         "#e74c3c",
         "#e67e22",
@@ -199,39 +185,33 @@
 
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
-        { size: 3, label: "Niveau 1", shuffleMoves: 40 },
-        { size: 4, label: "Niveau 2", shuffleMoves: 80 },
-        { size: 4, label: "Niveau 3", shuffleMoves: 120 },
+        { size: 3, shuffleMoves: 40 },
+        { size: 4, shuffleMoves: 80 },
+        { size: 4, shuffleMoves: 120 },
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let gridSize = 3;
-      let board = []; // board[row][col] = tile number (0 = empty)
+      let board = []; // board[ligne][colonne] = numéro de la pièce (0 = le trou)
       let emptyRow = 0;
       let emptyCol = 0;
-      let moveCount = 0;
-      let tiles = {}; // DOM elements indexed by tile number
+      let tiles = {}; // les pièces du DOM, par numéro
       let tileSize = 0;
       let gap = 4;
       let isAnimating = false;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const gridContainer = document.getElementById("gridContainer");
-      const movesEl = document.getElementById("moves");
+      const placedEl = document.getElementById("placed");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
         const level = LEVELS[levelIndex];
         gridSize = level.size;
-        moveCount = 0;
         isAnimating = false;
         tiles = {};
 
-        updateHUD();
-
-        // Initialize solved board
+        // Le puzzle rangé…
         board = [];
         let num = 1;
         for (let r = 0; r < gridSize; r++) {
@@ -247,17 +227,12 @@
           }
         }
 
-        // Shuffle by performing random valid moves (guarantees solvability)
+        // … mélangé par des glissements au hasard : il reste toujours faisable
         shuffleBoard(level.shuffleMoves);
 
-        // Calculate tile size
         computeTileSize();
-
-        // Build DOM
         buildGrid();
-
-        // Le chronomètre du niveau est celui du kit
-        GameKit.timer.start();
+        updateHUD();
 
         // Les pièces déjà à leur place après le mélange ne seront pas payées
         placedOnce = new Set();
@@ -271,10 +246,10 @@
         }
       }
 
-      // ===================== CALCUL TAILLE DES PIECES =====================
+      // ===================== TAILLE DES PIÈCES =====================
       function computeTileSize() {
         const vw = window.innerWidth;
-        const vh = window.innerHeight - 70; // minus HUD
+        const vh = window.innerHeight - 70; // sans la barre de score
         const availW = Math.min(vw - 30, 500);
         const availH = Math.min(vh - 30, 500);
         const avail = Math.min(availW, availH);
@@ -315,7 +290,7 @@
             gridContainer.appendChild(tile);
             tiles[num] = tile;
 
-            // Check if tile is in correct position
+            // La pièce est-elle déjà à sa place ?
             updateTileCorrectState(num, r, c);
           }
         }
@@ -334,7 +309,7 @@
         );
       }
 
-      // ===================== POSITION CORRECTE D'UNE PIECE =====================
+      // ===================== PLACE D'UNE PIÈCE =====================
       function getCorrectPos(num) {
         const r = Math.floor((num - 1) / gridSize);
         const c = (num - 1) % gridSize;
@@ -353,14 +328,14 @@
         }
       }
 
-      // ===================== CLIC SUR UNE PIECE =====================
+      // ===================== TOUCHER UNE PIÈCE =====================
       // Pièces déjà mises à leur place dans ce niveau : chacune ne compte qu'une fois
       let placedOnce = new Set();
 
       function onTileClick(num) {
         if (isAnimating) return;
 
-        // Find position of this tile
+        // Où est cette pièce ?
         let tileRow = -1,
           tileCol = -1;
         for (let r = 0; r < gridSize; r++) {
@@ -372,12 +347,12 @@
           }
         }
 
-        // Check if adjacent to empty
+        // Elle ne glisse que si elle touche le trou
         const dr = Math.abs(tileRow - emptyRow);
         const dc = Math.abs(tileCol - emptyCol);
         if (!((dr === 1 && dc === 0) || (dr === 0 && dc === 1))) return;
 
-        // Swap
+        // Elle prend la place du trou
         isAnimating = true;
         board[emptyRow][emptyCol] = num;
         board[tileRow][tileCol] = 0;
@@ -387,14 +362,12 @@
         emptyRow = tileRow;
         emptyCol = tileCol;
 
-        // Animate tile
+        // Elle glisse (transition CSS)
         const tile = tiles[num];
         tile.style.left = gap + newCol * (tileSize + gap) + "px";
         tile.style.top = gap + newRow * (tileSize + gap) + "px";
 
         updateTileCorrectState(num, newRow, newCol);
-
-        moveCount++;
         updateHUD();
         // Ce qui compte, c'est une pièce amenée à sa place, la première fois
         // dans ce niveau. Un simple déplacement n'est pas une réussite : payé,
@@ -406,21 +379,21 @@
           !placedOnce.has(num)
         ) {
           placedOnce.add(num);
+          GameKit.audio.success();
           GameKit.star("Pièce à sa place");
         }
 
         setTimeout(() => {
           isAnimating = false;
 
-          // Check if solved
+          // Le puzzle est-il refait ?
           if (isSolved()) {
-            GameKit.timer.stop();
             setTimeout(() => onLevelComplete(), 400);
           }
         }, 200);
       }
 
-      // ===================== VERIFIER SI RESOLU =====================
+      // ===================== PUZZLE REFAIT ? =====================
       function isSolved() {
         let num = 1;
         for (let r = 0; r < gridSize; r++) {
@@ -436,21 +409,21 @@
         return true;
       }
 
-      // ===================== MELANGE (coups aleatoires valides) =====================
+      // ===================== MÉLANGE (glissements au hasard) =====================
       function shuffleBoard(numMoves) {
         let lastDir = -1;
-        const opposite = [1, 0, 3, 2]; // up<->down, left<->right
+        const opposite = [1, 0, 3, 2]; // haut et bas, gauche et droite
 
         for (let i = 0; i < numMoves; i++) {
-          // Get valid neighbors of empty cell
+          // Les pièces qui touchent le trou : 0 au-dessus, 1 en dessous,
+          // 2 à gauche, 3 à droite
           const neighbors = [];
-          // 0=up, 1=down, 2=left, 3=right (direction the tile moves TO the empty cell)
           if (emptyRow > 0) neighbors.push(0);
           if (emptyRow < gridSize - 1) neighbors.push(1);
           if (emptyCol > 0) neighbors.push(2);
           if (emptyCol < gridSize - 1) neighbors.push(3);
 
-          // Avoid undoing the last move
+          // Sans défaire le glissement d'avant
           const filtered = neighbors.filter((d) => d !== opposite[lastDir]);
           const dirs = filtered.length > 0 ? filtered : neighbors;
 
@@ -470,7 +443,6 @@
             sc = emptyCol + 1;
           }
 
-          // Swap
           board[emptyRow][emptyCol] = board[sr][sc];
           board[sr][sc] = 0;
           emptyRow = sr;
@@ -478,23 +450,15 @@
           lastDir = dir;
         }
 
-        // Ensure not already solved
+        // Jamais déjà rangé
         if (isSolved()) {
           shuffleBoard(numMoves);
         }
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
-        // Les étoiles du bilan : moins il a fallu de coups, plus il y en a
-        const ratio =
-          (LEVELS[GameKit.level - 1].shuffleMoves * 0.3) / moveCount;
         GameKit.levelEnd({
-          rating: ratio >= 0.6 ? 3 : ratio >= 0.35 ? 2 : 1,
-          stats: [
-            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
-            [moveCount, "Coups"],
-          ],
           confetti: {
             colors: [
               "#e74c3c",
@@ -509,12 +473,18 @@
         });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
+      // Les pièces à leur place, sur toutes les pièces
       function updateHUD() {
-        movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
+        const total = gridSize * gridSize - 1;
+        let placed = 0;
+        for (let num = 1; num <= total; num++) {
+          if (tiles[num]?.classList.contains("correct")) placed++;
+        }
+        placedEl.textContent = placed + " / " + total;
       }
 
-      // ===================== RESIZE =====================
+      // ===================== REDIMENSIONNEMENT =====================
       window.addEventListener("resize", () => {
         if (Object.keys(tiles).length > 0) {
           computeTileSize();

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeu des Ombres - Trouve la bonne ombre !</title>
+    <title>Jeu des ombres</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -53,28 +53,13 @@
         --kit-hud-bg: rgba(26, 26, 78, 0.85);
         --kit-hud-border: 3px solid rgba(168, 85, 247, 0.4);
         --kit-accent: var(--accent);
+        --kit-level-bg: linear-gradient(135deg, #a855f7, #c084fc);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel {
         color: var(--panel-ink);
-      }
-
-      .shadow-demo {
-        font-size: 2.5rem;
-        filter: brightness(0);
-        margin: 5px 0 10px;
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #a855f7, #c084fc);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -109,8 +94,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: clamp(55px, 12vw, 90px);
-        height: clamp(55px, 12vw, 90px);
+        width: clamp(60px, 12vw, 90px);
+        height: clamp(60px, 12vw, 90px);
         font-size: clamp(2rem, 6vw, 3.5rem);
         background: rgba(255, 255, 255, 0.12);
         border: 3px solid rgba(255, 255, 255, 0.25);
@@ -139,7 +124,7 @@
         transform: scale(0.9);
       }
 
-      /* Separateur */
+      /* Séparateur */
       .divider {
         width: 80%;
         max-width: 500px;
@@ -165,8 +150,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: clamp(55px, 12vw, 90px);
-        height: clamp(55px, 12vw, 90px);
+        width: clamp(60px, 12vw, 90px);
+        height: clamp(60px, 12vw, 90px);
         font-size: clamp(2rem, 6vw, 3.5rem);
         filter: brightness(0);
         background: rgba(0, 0, 0, 0.3);
@@ -190,7 +175,7 @@
         cursor: default;
       }
 
-      /* Feedback animations */
+      /* La bonne ombre saute, la mauvaise tremble */
       .correct-anim {
         animation: kit-pop 0.5s ease;
       }
@@ -208,8 +193,6 @@
         box-shadow: 0 0 30px rgba(231, 76, 60, 0.8) !important;
         border-color: var(--error) !important;
       }
-
-      /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
@@ -240,34 +223,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Jeu des Ombres</h1>
+        <h1>Jeu des ombres</h1>
         <p class="subtitle">Retrouve l'ombre de chaque objet !</p>
         <div class="help-emojis">🐱 🚗 🍎 🌻 🐸</div>
-        <div class="shadow-demo">🐱 🚗 🍎 🌻 🐸</div>
         <div class="rules">
-          <p>👆 Clique sur un objet en haut</p>
-          <p>👤 Puis clique sur son ombre en bas</p>
-          <p>✅ Trouve toutes les paires pour gagner !</p>
-          <p>⭐ 5 niveaux de plus en plus difficiles</p>
+          <p>👆 Touche un objet en haut</p>
+          <p>👤 Puis touche son ombre en bas</p>
+          <p>🏆 Trouve toutes les ombres pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, le niveau, les ombres trouvées -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">⏱️</span>
-        <span data-kit="time">0:00</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">✅</span>
+        <span class="hud-icon">👤</span>
         <span id="pairsFound">0 / 3</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-icon">❌</span>
-        <span id="errors">0</span>
       </div>
     </div>
 
@@ -291,56 +268,46 @@
       };
 
       const LEVELS = [
-        { count: 3, label: "Niveau 1", categories: ["animaux"] },
-        { count: 4, label: "Niveau 2", categories: ["animaux", "fruits"] },
-        { count: 5, label: "Niveau 3", categories: ["fruits", "vehicules"] },
-        { count: 6, label: "Niveau 4", categories: ["vehicules", "nature"] },
-        {
-          count: 7,
-          label: "Niveau 5",
-          categories: ["nature", "objets", "animaux"],
-        },
+        { count: 3, categories: ["animaux"] },
+        { count: 4, categories: ["animaux", "fruits"] },
+        { count: 5, categories: ["fruits", "vehicules"] },
+        { count: 6, categories: ["vehicules", "nature"] },
+        { count: 7, categories: ["nature", "objets", "animaux"] },
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let selectedObject = null;
       let matchedCount = 0;
       let totalCount = 0;
-      let errorCount = 0;
       let lockBoard = false;
       let levelEmojis = [];
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const objectsRow = document.getElementById("objectsRow");
       const shadowsRow = document.getElementById("shadowsRow");
       const pairsFoundEl = document.getElementById("pairsFound");
-      const errorsEl = document.getElementById("errors");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
         const level = LEVELS[levelIndex];
 
-        // Reset state
+        // Remise à zéro
         selectedObject = null;
         matchedCount = 0;
         totalCount = level.count;
-        errorCount = 0;
         lockBoard = false;
 
-        // Pick emojis from the level's categories
+        // Les objets du niveau, pris dans ses familles
         const pool = [];
         level.categories.forEach((cat) => pool.push(...EMOJI_SETS[cat]));
         levelEmojis = GameKit.shuffle(pool).slice(0, level.count);
 
-        // Shuffled order for shadows
+        // Les ombres, dans un autre ordre
         const shuffledShadows = GameKit.shuffle([...levelEmojis]);
 
-        // Update HUD
         updateHUD();
 
-        // Build objects row
+        // La rangée des objets
         objectsRow.innerHTML = "";
         levelEmojis.forEach((emoji, i) => {
           const el = document.createElement("div");
@@ -352,7 +319,7 @@
           objectsRow.appendChild(el);
         });
 
-        // Build shadows row
+        // La rangée des ombres
         shadowsRow.innerHTML = "";
         shuffledShadows.forEach((emoji, i) => {
           const el = document.createElement("div");
@@ -363,17 +330,14 @@
           el.addEventListener("click", () => selectShadow(el));
           shadowsRow.appendChild(el);
         });
-
-        // Le chronomètre du niveau est celui du kit
-        GameKit.timer.start();
       }
 
-      // ===================== SELECTION D'UN OBJET =====================
+      // ===================== CHOIX D'UN OBJET =====================
       function selectObject(el) {
         if (lockBoard) return;
         if (el.classList.contains("matched")) return;
 
-        // Deselect previous
+        // L'objet choisi avant ne l'est plus
         const prev = objectsRow.querySelector(".selected");
         if (prev) prev.classList.remove("selected");
 
@@ -381,7 +345,7 @@
         selectedObject = el;
       }
 
-      // ===================== SELECTION D'UNE OMBRE =====================
+      // ===================== CHOIX D'UNE OMBRE =====================
       function selectShadow(el) {
         if (lockBoard) return;
         if (el.classList.contains("matched")) return;
@@ -390,12 +354,13 @@
         lockBoard = true;
 
         if (selectedObject.dataset.emoji === el.dataset.emoji) {
-          // Correct match
+          // La bonne ombre
           el.classList.add("matched", "correct-anim", "flash-green");
           selectedObject.classList.add("matched", "correct-anim");
           selectedObject.classList.remove("selected");
 
           matchedCount++;
+          GameKit.audio.success();
           GameKit.star("Ombre trouvée");
           updateHUD();
 
@@ -406,15 +371,11 @@
             lockBoard = false;
 
             if (matchedCount === totalCount) {
-              GameKit.timer.stop();
               setTimeout(() => onLevelComplete(), 400);
             }
           }, 500);
         } else {
-          // Wrong match
-          errorCount++;
-          updateHUD();
-
+          // Pas la bonne : on peut réessayer
           GameKit.audio.error();
           el.classList.add("wrong-anim", "flash-red");
           selectedObject.classList.add("wrong-anim", "flash-red");
@@ -428,19 +389,14 @@
         }
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
         GameKit.levelEnd({
           message:
             GameKit.level === LEVELS.length
               ? "Tu as retrouvé toutes les ombres !"
               : undefined,
-          // Les étoiles du bilan : moins il y a eu d'erreurs, plus il y en a
-          rating: errorCount === 0 ? 3 : errorCount <= 2 ? 2 : 1,
-          stats: [
-            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
-            [errorCount, "Erreurs"],
-          ],
+          stats: [[totalCount, "Ombres trouvées"]],
           confetti: {
             colors: [
               "#a855f7",
@@ -455,10 +411,9 @@
         });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
         pairsFoundEl.textContent = matchedCount + " / " + totalCount;
-        errorsEl.textContent = errorCount;
       }
 
       // Le kit tient la partie : il ouvre la manche, lance chaque niveau et

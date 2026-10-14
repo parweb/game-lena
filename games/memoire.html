@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeu de Mémoire - Trouve les paires !</title>
+    <title>Jeu de mémoire</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -18,7 +18,6 @@
         --panel: rgba(255, 255, 255, 0.85);
         --panel-border: rgba(255, 255, 255, 0.96);
         --success: #4caf50;
-        --gold: #ffd700;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -54,16 +53,6 @@
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      /* ===================== HUD (Timer + Score) ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #7c4dff, #b47cff);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== GRILLE DE CARTES ===================== */
@@ -150,7 +139,7 @@
         line-height: 1;
       }
 
-      /* Animation de paire trouvee */
+      /* Une paire trouvée saute, sans quitter sa face retournée */
       @keyframes matchPop {
         0% {
           transform: rotateY(180deg) scale(1);
@@ -169,32 +158,6 @@
       .card.match-anim {
         animation: matchPop 0.5s ease;
       }
-
-      /* Animation shake quand mauvaise paire */
-      @keyframes shake {
-        0%,
-        100% {
-          transform: rotateY(180deg) translateX(0);
-        }
-        20% {
-          transform: rotateY(180deg) translateX(-6px);
-        }
-        40% {
-          transform: rotateY(180deg) translateX(6px);
-        }
-        60% {
-          transform: rotateY(180deg) translateX(-4px);
-        }
-        80% {
-          transform: rotateY(180deg) translateX(4px);
-        }
-      }
-
-      .card.wrong-anim {
-        animation: shake 0.4s ease;
-      }
-
-      /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
@@ -218,32 +181,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Jeu de Mémoire</h1>
+        <h1>Jeu de mémoire</h1>
         <p class="subtitle">Trouve toutes les paires d'animaux !</p>
         <div class="help-emojis">🐶 🐱 🐰 🐻 🦊</div>
         <div class="rules">
-          <p>🎯 Retourne 2 cartes pour trouver les paires</p>
+          <p>👆 Touche 2 cartes pour les retourner</p>
+          <p>🐶 Deux animaux pareils : une paire !</p>
           <p>🧠 Souviens-toi bien de chaque carte !</p>
-          <p>⭐ 3 niveaux de plus en plus difficiles</p>
           <p>🏆 Trouve toutes les paires pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, le niveau, les paires trouvées -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">⏱️</span>
-        <span data-kit="time">0:00</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">👆</span>
-        <span id="moves">0 coups</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-icon">✅</span>
+        <span class="hud-icon">🐾</span>
         <span id="pairsFound">0 / 6</span>
       </div>
     </div>
@@ -256,9 +215,9 @@
     <script>
       // ===================== CONFIGURATION DES NIVEAUX =====================
       const LEVELS = [
-        { cols: 4, rows: 3, pairs: 6, label: "Niveau 1" },
-        { cols: 4, rows: 4, pairs: 8, label: "Niveau 2" },
-        { cols: 5, rows: 4, pairs: 10, label: "Niveau 3" },
+        { cols: 4, rows: 3, pairs: 6 },
+        { cols: 4, rows: 4, pairs: 8 },
+        { cols: 5, rows: 4, pairs: 10 },
       ];
 
       const ALL_EMOJIS = [
@@ -279,44 +238,37 @@
         "🐼",
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let cards = [];
       let flippedCards = [];
       let matchedPairs = 0;
       let totalPairs = 0;
-      let moveCount = 0;
       let lockBoard = false;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const grid = document.getElementById("grid");
-      const movesEl = document.getElementById("moves");
       const pairsFoundEl = document.getElementById("pairsFound");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
         const level = LEVELS[levelIndex];
-        // Reset state
+        // Remise à zéro
         cards = [];
         flippedCards = [];
         matchedPairs = 0;
         totalPairs = level.pairs;
-        moveCount = 0;
         lockBoard = false;
-
-        // Update HUD
         updateHUD();
 
-        // Pick emojis
+        // Les animaux du niveau, chacun en double
         const emojis = ALL_EMOJIS.slice(0, level.pairs);
         let deck = [...emojis, ...emojis];
         deck = GameKit.shuffle(deck);
 
-        // Build grid
+        // La grille, à la taille de l'écran (moins la barre de score)
         grid.innerHTML = "";
         const vw = window.innerWidth;
-        const vh = window.innerHeight - 70; // minus HUD height
+        const vh = window.innerHeight - 70;
         const maxCardW = Math.min(
           120,
           (vw - 30 - (level.cols - 1) * 10) / level.cols,
@@ -350,14 +302,12 @@
           cards.push(card);
         });
 
-        // Brief peek: show all cards for 1.5s at the start
+        // Un coup d'œil : toutes les cartes se montrent avant de se cacher
         lockBoard = true;
         cards.forEach((c) => c.classList.add("flipped"));
         setTimeout(() => {
           cards.forEach((c) => c.classList.remove("flipped"));
           lockBoard = false;
-          // Le chronomètre du niveau est celui du kit
-          GameKit.timer.start();
         }, 1800);
       }
 
@@ -371,76 +321,60 @@
         card.classList.add("flipped");
         flippedCards.push(card);
 
-        if (flippedCards.length === 2) {
-          moveCount++;
-          updateHUD();
-          checkMatch();
-        }
+        if (flippedCards.length === 2) checkMatch();
       }
 
-      // ===================== VERIFIER LA PAIRE =====================
+      // ===================== VÉRIFIER LA PAIRE =====================
       function checkMatch() {
         const [card1, card2] = flippedCards;
         const isMatch = card1.dataset.emoji === card2.dataset.emoji;
 
         if (isMatch) {
-          // Paire trouvee !
+          // Paire trouvée !
           lockBoard = true;
           setTimeout(() => {
             card1.classList.add("matched", "match-anim");
             card2.classList.add("matched", "match-anim");
             matchedPairs++;
+            GameKit.audio.success();
             GameKit.star("Paire trouvée");
             updateHUD();
             flippedCards = [];
             lockBoard = false;
 
-            // Tous les paires trouvees ?
+            // Toutes les paires trouvées ?
             if (matchedPairs === totalPairs) {
-              GameKit.timer.stop();
               setTimeout(() => onLevelComplete(), 600);
             }
           }, 300);
         } else {
-          // Mauvaise paire
+          // Pas la même : c'est le jeu, les deux cartes se retournent
+          // doucement, avec un petit son qui ne gronde pas
           lockBoard = true;
           setTimeout(() => {
-            GameKit.audio.error();
-            card1.classList.add("wrong-anim");
-            card2.classList.add("wrong-anim");
-          }, 300);
-          setTimeout(() => {
-            card1.classList.remove("flipped", "wrong-anim");
-            card2.classList.remove("flipped", "wrong-anim");
+            GameKit.audio.tone([392, 330], { duration: 0.25, volume: 0.1 });
+            card1.classList.remove("flipped");
+            card2.classList.remove("flipped");
             flippedCards = [];
             lockBoard = false;
           }, 900);
         }
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
       function onLevelComplete() {
-        // Les étoiles du bilan : moins il a fallu de coups, plus il y en a
-        const ratio = totalPairs / moveCount;
-        GameKit.levelEnd({
-          rating: ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1,
-          stats: [
-            [GameKit.formatTime(GameKit.timer.seconds), "Temps"],
-            [moveCount, "Coups"],
-          ],
-        });
+        GameKit.levelEnd({ stats: [[totalPairs, "Paires trouvées"]] });
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        movesEl.textContent = moveCount + " coup" + (moveCount > 1 ? "s" : "");
         pairsFoundEl.textContent = matchedPairs + " / " + totalPairs;
       }
 
-      // ===================== RESIZE =====================
+      // ===================== REDIMENSIONNEMENT =====================
       window.addEventListener("resize", () => {
         if (cards.length > 0) {
-          // Recalculate card sizes on resize
+          // Les cartes suivent la taille de la fenêtre
           const level = LEVELS[GameKit.level - 1];
           const vw = window.innerWidth;
           const vh = window.innerHeight - 70;

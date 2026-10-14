@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Le Morpion - Joue contre l'ordinateur !</title>
+    <title>Le morpion</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -68,16 +68,6 @@
         color: white;
       }
 
-      /* ===================== HUD ===================== */
-
-      .score-player {
-        color: var(--red);
-      }
-
-      .score-computer {
-        color: var(--blue);
-      }
-
       /* ===================== ZONE DE JEU ===================== */
       #gameArea {
         display: flex;
@@ -103,7 +93,7 @@
         transition: opacity 0.3s;
       }
 
-      /* ===================== GRILLE 3x3 ===================== */
+      /* ===================== GRILLE 3 × 3 ===================== */
       #gridContainer {
         position: relative;
       }
@@ -126,7 +116,7 @@
         border: 3px solid var(--grid-line);
       }
 
-      /* Remove outer borders for a classic tic-tac-toe look */
+      /* Sans bordure extérieure, comme un morpion dessiné */
       .cell:nth-child(-n + 3) {
         border-top: none;
       }
@@ -169,7 +159,7 @@
         text-shadow: 2px 2px 4px rgba(30, 136, 229, 0.3);
       }
 
-      /* ===================== WIN LINE (SVG overlay) ===================== */
+      /* ===================== LIGNE GAGNANTE (SVG) ===================== */
       #winLineOverlay {
         position: absolute;
         inset: 0;
@@ -194,26 +184,6 @@
         to {
           stroke-dashoffset: 0;
         }
-      }
-
-      /* ===================== CONFETTIS ===================== */
-
-      /* ===================== GAME COMPLETED BANNER ===================== */
-      #completedBanner {
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 60;
-        background: linear-gradient(135deg, #ffd600, #ffab00);
-        color: #1a237e;
-        padding: 10px 25px;
-        border-radius: 50px;
-        font-family: "Chewy", cursive;
-        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        animation: floatIn 0.5s ease-out;
       }
 
       /* ===================== RESPONSIVE ===================== */
@@ -242,34 +212,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Le Morpion</h1>
+        <h1>Le morpion</h1>
         <p class="subtitle">Joue contre l'ordinateur !</p>
         <div class="help-emojis">❌ ⭕ ❌ ⭕</div>
         <div class="rules">
-          <p>🎯 Aligne 3 symboles pour gagner</p>
-          <p>❌ Tu joues avec les croix rouges</p>
-          <p>⭕ L'ordinateur joue les ronds bleus</p>
-          <p>🏆 Gagne 5 parties pour devenir champion !</p>
+          <p>❌ Tu joues avec les croix</p>
+          <p>⭕ L'ordinateur joue avec les ronds</p>
+          <p>🎯 Mets 3 croix en ligne pour gagner la manche</p>
+          <p>🏆 Gagne 5 manches pour devenir champion !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, les manches gagnées sur les cinq -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">❌</span>
-        <span>Toi : </span>
-        <span class="score-player" id="scorePlayer">0</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-item">
-        <span class="hud-icon">🤝</span>
-        <span id="draws">0</span>
-      </div>
-      <div class="hud-item">
-        <span class="hud-icon">⭕</span>
-        <span>Ordi : </span>
-        <span class="score-computer" id="scoreComputer">0</span>
+        <span class="hud-icon">🏆</span>
+        <span id="scorePlayer">0 / 5</span>
       </div>
     </div>
 
@@ -292,69 +256,50 @@
       </div>
     </div>
 
-    <!-- Completed banner -->
-    <div id="completedBanner">🏆 Champion ! 5 victoires !</div>
-
     <script>
-      // ===================== WINNING COMBINATIONS =====================
+      // ===================== LIGNES GAGNANTES =====================
       const WIN_COMBOS = [
         [0, 1, 2],
         [3, 4, 5],
-        [6, 7, 8], // rows
+        [6, 7, 8], // les lignes
         [0, 3, 6],
         [1, 4, 7],
-        [2, 5, 8], // cols
+        [2, 5, 8], // les colonnes
         [0, 4, 8],
-        [2, 4, 6], // diagonals
+        [2, 4, 6], // les diagonales
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // Les manches à gagner pour devenir champion
+      const ROUNDS_TO_WIN = 5;
+
+      // L'ordinateur est gentil : au début de la série il joue souvent au
+      // hasard, puis un peu mieux à chaque manche gagnée. Une chance de bien
+      // jouer par manche déjà gagnée (0, 1, 2, 3, 4)
+      const SMART_CHANCE = [0.15, 0.3, 0.45, 0.55, 0.65];
+
+      // ===================== ÉTAT DU JEU =====================
       const PLAYER = "X";
       const COMPUTER = "O";
 
       let board = Array(9).fill(null);
       let gameActive = false;
+      // Les manches gagnées dans la série en cours, jusqu'à cinq
       let playerScore = 0;
-      let computerScore = 0;
-      let drawCount = 0;
-      let gameCompleted = false;
+      // Les manches perdues d'affilée : l'ordinateur se fait plus doux
+      let lossStreak = 0;
 
-      // Encouraging messages
-      const PLAYER_WIN_MESSAGES = [
-        "Bien joué !",
-        "Super !",
-        "Bravo !",
-        "Tu es trop fort !",
-        "Génial !",
-        "Excellent !",
-        "Incroyable !",
-      ];
-      const PLAYER_LOSE_MESSAGES = [
-        "Essaie encore !",
-        "Presque !",
-        "La prochaine sera la bonne !",
-        "Tu vas y arriver !",
-        "Pas de chance !",
-      ];
-      const DRAW_MESSAGES = [
-        "Match nul !",
-        "Égalité !",
-        "Personne ne gagne !",
-        "Bien défendu !",
-      ];
+      // Les encouragements
+      const PLAYER_WIN_MESSAGES = ["Bravo !", "Super !", "Bien joué !"];
+      const PLAYER_LOSE_MESSAGES = ["Essaie encore !", "Tu vas y arriver !"];
+      const DRAW_MESSAGES = ["Égalité !", "Personne ne gagne !"];
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DU DOM =====================
       const gridEl = document.getElementById("grid");
       const gridContainer = document.getElementById("gridContainer");
       const messageEl = document.getElementById("message");
       const scorePlayerEl = document.getElementById("scorePlayer");
-      const scoreComputerEl = document.getElementById("scoreComputer");
-      const drawsEl = document.getElementById("draws");
       const btnReplay = document.getElementById("btnReplay");
       const winLineOverlay = document.getElementById("winLineOverlay");
-      const completedBanner = document.getElementById("completedBanner");
 
       // ===================== CONSTRUIRE LA GRILLE =====================
       function buildGrid() {
@@ -394,7 +339,7 @@
         winLineOverlay.innerHTML = "";
         messageEl.textContent = "C'est ton tour !";
 
-        // Clear all cells
+        // Toutes les cases redeviennent libres
         const cells = gridEl.querySelectorAll(".cell");
         cells.forEach((cell) => {
           cell.classList.remove("taken");
@@ -404,14 +349,14 @@
         });
       }
 
-      // ===================== CLIC SUR UNE CASE =====================
+      // ===================== TOUCHER UNE CASE =====================
       function onCellClick(index) {
         if (!gameActive) return;
         if (board[index] !== null) return;
 
         placeSymbol(index, PLAYER);
 
-        // Check for player win or draw
+        // L'enfant a-t-il gagné, ou la grille est-elle pleine ?
         const winCombo = checkWin(PLAYER);
         if (winCombo) {
           onPlayerWin(winCombo);
@@ -422,9 +367,9 @@
           return;
         }
 
-        // Computer's turn
+        // Au tour de l'ordinateur
         gameActive = false;
-        messageEl.textContent = "L'ordinateur réfléchit...";
+        messageEl.textContent = "L'ordinateur réfléchit…";
         setTimeout(
           () => {
             const move = computerMove();
@@ -456,7 +401,7 @@
         sym.textContent = player === PLAYER ? "❌" : "⭕";
         sym.className = "symbol " + (player === PLAYER ? "x" : "o");
 
-        // Trigger animation
+        // Le symbole apparaît
         requestAnimationFrame(() => {
           sym.classList.add("show");
         });
@@ -464,34 +409,33 @@
 
       // ===================== IA DE L'ORDINATEUR =====================
       function computerMove() {
-        // Strategy: sometimes smart, sometimes random (kid-friendly)
-        // 70% chance to play smart, 30% chance to play random
-        if (Math.random() < 0.7) {
-          return smartMove();
-        } else {
-          return randomMove();
-        }
+        // Bien jouer de temps en temps seulement, et moins souvent après une
+        // manche perdue par l'enfant
+        const chance =
+          SMART_CHANCE[Math.min(playerScore, SMART_CHANCE.length - 1)] -
+          0.15 * lossStreak;
+        return Math.random() < chance ? smartMove() : randomMove();
       }
 
       function smartMove() {
-        // 1. Try to win
+        // 1. Gagner
         const winMove = findWinningMove(COMPUTER);
         if (winMove !== -1) return winMove;
 
-        // 2. Block player from winning
+        // 2. Empêcher l'enfant de gagner
         const blockMove = findWinningMove(PLAYER);
         if (blockMove !== -1) return blockMove;
 
-        // 3. Take center if available
+        // 3. Prendre le centre
         if (board[4] === null) return 4;
 
-        // 4. Take a corner
+        // 4. Prendre un coin
         const corners = [0, 2, 6, 8].filter((i) => board[i] === null);
         if (corners.length > 0) {
           return corners[Math.floor(Math.random() * corners.length)];
         }
 
-        // 5. Take any available
+        // 5. N'importe quelle case libre
         return randomMove();
       }
 
@@ -514,7 +458,7 @@
         return -1;
       }
 
-      // ===================== VERIFICATION VICTOIRE =====================
+      // ===================== VICTOIRE ? =====================
       function checkWin(player) {
         for (const combo of WIN_COMBOS) {
           if (combo.every((i) => board[i] === player)) {
@@ -532,8 +476,10 @@
       function onPlayerWin(combo) {
         gameActive = false;
         playerScore++;
+        lossStreak = 0;
         updateScores();
         drawWinLine(combo);
+        GameKit.audio.level();
 
         const msg =
           PLAYER_WIN_MESSAGES[
@@ -545,14 +491,16 @@
         // un niveau, pas une simple étoile
         GameKit.levelDone();
 
-        // Check game completed
-        if (playerScore === 5 && !gameCompleted) {
-          gameCompleted = true;
-          // La partie est gagnée, et l'on peut continuer : une autre commence
+        // Cinq manches : champion ! La partie est gagnée, et l'on peut
+        // continuer (« Continuer » au bilan) : une autre série commence
+        if (playerScore === ROUNDS_TO_WIN) {
           GameKit.runDone();
-          completedBanner.style.display = "block";
           // Laisser voir la ligne gagnante avant le bilan
           setTimeout(showResultOverlay, 1200);
+        } else {
+          setTimeout(() => {
+            btnReplay.style.display = "inline-block";
+          }, 800);
         }
 
         GameKit.confetti({
@@ -567,16 +515,11 @@
           ],
           count: 120,
         });
-
-        setTimeout(() => {
-          btnReplay.style.display = "inline-block";
-        }, 800);
       }
 
       function onComputerWin(combo) {
         gameActive = false;
-        computerScore++;
-        updateScores();
+        lossStreak++;
         drawWinLine(combo);
 
         const msg =
@@ -592,8 +535,6 @@
 
       function onDraw() {
         gameActive = false;
-        drawCount++;
-        updateScores();
 
         const msg =
           DRAW_MESSAGES[Math.floor(Math.random() * DRAW_MESSAGES.length)];
@@ -627,11 +568,9 @@
         });
       }
 
-      // ===================== MISE A JOUR SCORES =====================
+      // ===================== BARRE DE SCORE =====================
       function updateScores() {
-        scorePlayerEl.textContent = playerScore;
-        scoreComputerEl.textContent = computerScore;
-        drawsEl.textContent = drawCount;
+        scorePlayerEl.textContent = playerScore + " / " + ROUNDS_TO_WIN;
       }
 
       // ===================== BILAN DES CINQ VICTOIRES =====================
@@ -639,28 +578,31 @@
         GameKit.result({
           title: "🏆 Champion ! 🏆",
           message: "Tu as gagné 5 manches contre l'ordinateur !",
-          stats: [
-            [playerScore, "Toi ❌"],
-            [computerScore, "Ordi ⭕"],
-          ],
-          // Les confettis sont déjà tombés avec la manche gagnée
+          // Les confettis sont déjà tombés et le son a joué avec la manche gagnée
           confetti: false,
           buttons: [
-            { label: "Continuer", kind: "next", action: newRound },
+            { label: "Continuer", kind: "next", action: nextSeries },
             { label: "Recommencer", kind: "again", action: GameKit.restart },
           ],
         });
       }
 
-      // ===================== RESIZE =====================
+      // Une nouvelle série de cinq manches, contre un ordinateur redevenu doux
+      function nextSeries() {
+        playerScore = 0;
+        lossStreak = 0;
+        updateScores();
+        newRound();
+      }
+
+      // ===================== REDIMENSIONNEMENT =====================
       window.addEventListener("resize", () => {
-        // Save state
+        // La grille est refaite à la taille de la fenêtre, avec ses symboles
         const savedBoard = [...board];
         const savedActive = gameActive;
 
         buildGrid();
 
-        // Restore state
         board = savedBoard;
         gameActive = savedActive;
 
@@ -682,10 +624,7 @@
       GameKit.game({
         reset() {
           playerScore = 0;
-          computerScore = 0;
-          drawCount = 0;
-          gameCompleted = false;
-          completedBanner.style.display = "none";
+          lossStreak = 0;
           updateScores();
         },
         load: newRound,
