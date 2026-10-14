@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZARMA - Esquive les Cubes!</title>
+    <title>Cube qui tombe</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <style>
@@ -23,7 +23,7 @@
         align-items: center;
         min-height: 100vh;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        font-family: "Arial", sans-serif;
+        font-family: "Baloo 2", sans-serif;
       }
 
       #gameContainer {
@@ -56,15 +56,14 @@
         left: 20px;
         font-size: 32px;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-        font-family: "Courier New", monospace;
       }
 
       #highScore {
         position: absolute;
         top: 60px;
         left: 20px;
-        font-size: 16px;
-        opacity: 0.7;
+        font-size: 20px;
+        opacity: 0.85;
         text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
       }
 
@@ -74,7 +73,7 @@
         left: 50%;
         transform: translateX(-50%);
         text-align: center;
-        font-size: 14px;
+        font-size: 28px;
         opacity: 0.6;
       }
 
@@ -93,12 +92,9 @@
       <canvas id="gameCanvas" width="800" height="600"></canvas>
       <div id="ui">
         <div id="score">⭐ <span data-kit="stars">0</span></div>
-        <div id="highScore">Record : 0</div>
+        <div id="highScore">🏆 Record : 0</div>
         <div id="wave"></div>
-        <div id="instructions">
-          🖱️ Souris / Trackpad ou ← → Flèches pour bouger | Esquive les cubes
-          rouges | Attrape les étoiles jaunes
-        </div>
+        <div id="instructions">⬅️ 👆 ➡️</div>
       </div>
     </div>
 
@@ -107,13 +103,12 @@
       <div class="help-panel">
         <h1>Cube qui tombe</h1>
         <p class="subtitle">Esquive les cubes rouges !</p>
-        <div class="help-emojis">🟥 ⭐ 🏆</div>
+        <div class="help-emojis">🟢 🌟 🟥</div>
         <div class="rules">
-          <p>👆 Bouge avec la souris, le doigt ou les flèches ← →</p>
-          <p>🟥 Esquive les cubes rouges qui tombent</p>
-          <p>⭐ Chaque étoile jaune attrapée te donne une étoile</p>
-          <p>🎉 15 étoiles terminent la vague : gros bonus !</p>
-          <p>🏆 Essaie de battre ton record</p>
+          <p>👆 Glisse le doigt ou appuie sur les flèches ← →</p>
+          <p>🟥 Évite les cubes rouges</p>
+          <p>🌟 Attrape les étoiles jaunes</p>
+          <p>🎉 Quinze étoiles et la vague est gagnée !</p>
         </div>
         <button>Jouer !</button>
       </div>
@@ -125,7 +120,7 @@
       const highScoreEl = document.getElementById("highScore");
       const waveEl = document.getElementById("wave");
 
-      // Game state
+      // L'état de la partie
       let gameState = "playing";
       // Le score est celui que tient le kit : les étoiles créditées depuis le
       // début de la partie, les mêmes que celles qui montent dans l'en-tête de
@@ -140,7 +135,7 @@
       let progress = 0;
       let frameCount = 0;
 
-      // Player
+      // Le joueur : une boule verte en bas de l'écran
       const player = {
         x: canvas.width / 2,
         y: canvas.height - 80,
@@ -150,22 +145,22 @@
         color: "#00ff88",
       };
 
-      // Input
+      // Les flèches du clavier enfoncées
       const keys = {};
 
-      // Obstacles
+      // Les cubes rouges
       const obstacles = [];
       const obstacleSpeed = 1.5;
-      let obstacleSpawnRate = 130; // frames between spawns
+      const obstacleSpawnRate = 130; // pas de jeu entre deux cubes
 
-      // Collectibles (stars)
+      // Les étoiles jaunes à attraper
       const stars = [];
       const starSpawnRate = 120;
 
-      // Particles
+      // Les éclats
       const particles = [];
 
-      // Event listeners
+      // Le clavier
       document.addEventListener("keydown", (e) => {
         keys[e.key] = true;
       });
@@ -177,7 +172,7 @@
       // Tenir dans la fenêtre, même plus petite que 800 x 600
       GameKit.fit(document.getElementById("gameContainer"));
 
-      // Pointer/touch control: player follows mouse/finger X position
+      // La souris ou le doigt : le joueur suit le pointeur de gauche à droite
       canvas.addEventListener("pointermove", (e) => {
         const { x } = GameKit.pointerPosition(e, canvas);
         player.x = Math.max(
@@ -186,7 +181,7 @@
         );
       });
 
-      // Particle creation
+      // Des éclats autour d'un point
       function createParticles(x, y, color, count = 10) {
         for (let i = 0; i < count; i++) {
           particles.push({
@@ -201,14 +196,14 @@
         }
       }
 
-      // Update particles
+      // Les éclats retombent et s'effacent
       function updateParticles() {
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx;
           p.y += p.vy;
           p.life -= 0.02;
-          p.vy += 0.2; // gravity
+          p.vy += 0.2; // la pesanteur
 
           if (p.life <= 0) {
             particles.splice(i, 1);
@@ -216,7 +211,7 @@
         }
       }
 
-      // Draw particles
+      // Dessin des éclats
       function drawParticles() {
         particles.forEach((p) => {
           ctx.save();
@@ -229,7 +224,7 @@
         });
       }
 
-      // Spawn obstacle
+      // Un nouveau cube, en haut
       function spawnObstacle() {
         const size = Math.random() * 20 + 15;
         obstacles.push({
@@ -243,7 +238,7 @@
         });
       }
 
-      // Spawn star
+      // Une nouvelle étoile, en haut
       function spawnStar() {
         const size = 26;
         stars.push({
@@ -255,7 +250,7 @@
         });
       }
 
-      // Check collision
+      // Deux rectangles se touchent-ils ?
       function checkCollision(rect1, rect2) {
         return (
           rect1.x < rect2.x + rect2.width &&
@@ -265,7 +260,7 @@
         );
       }
 
-      // Update player
+      // Le joueur bouge aux flèches
       function updatePlayer() {
         if (keys["ArrowLeft"] && player.x > 0) {
           player.x -= player.speed;
@@ -274,20 +269,20 @@
           player.x += player.speed;
         }
 
-        // Wrap around screen
+        // Il reste dans l'écran
         if (player.x < 0) player.x = 0;
         if (player.x > canvas.width - player.width)
           player.x = canvas.width - player.width;
       }
 
-      // Update obstacles
+      // Les cubes tombent
       function updateObstacles() {
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const obs = obstacles[i];
           obs.y += obs.speed;
           obs.rotation += obs.rotationSpeed;
 
-          // Check collision with player (20% smaller hitbox for tolerance)
+          // Touché ? Le cube compte 20 % plus petit qu'il n'est : on pardonne de justesse
           const shrink = obs.width * 0.2;
           if (
             checkCollision(player, {
@@ -304,9 +299,10 @@
               "#ff6b6b",
               30,
             );
+            return;
           }
 
-          // Remove if off screen
+          // Sorti par le bas : esquivé
           if (obs.y > canvas.height) {
             obstacles.splice(i, 1);
             progress += 10;
@@ -314,14 +310,14 @@
         }
       }
 
-      // Update stars
+      // Les étoiles tombent
       function updateStars() {
         for (let i = stars.length - 1; i >= 0; i--) {
           const star = stars[i];
           star.y += star.speed;
           star.rotation += 0.05;
 
-          // Check collision with player (30% bigger hitbox for easy collection)
+          // Attrapée ? L'étoile compte 30 % plus grande : facile à attraper
           const expand = star.size * 0.3;
           if (
             checkCollision(player, {
@@ -342,18 +338,18 @@
             continue;
           }
 
-          // Remove if off screen
+          // Sortie par le bas
           if (star.y > canvas.height) {
             stars.splice(i, 1);
           }
         }
       }
 
-      // Draw player with glow
+      // Dessin du joueur, qui brille
       function drawPlayer() {
         ctx.save();
 
-        // Glow effect
+        // Le halo
         ctx.shadowColor = player.color;
         ctx.shadowBlur = 20;
 
@@ -368,7 +364,7 @@
         );
         ctx.fill();
 
-        // Inner circle
+        // Le cœur blanc
         ctx.shadowBlur = 0;
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
@@ -384,14 +380,14 @@
         ctx.restore();
       }
 
-      // Draw obstacles
+      // Dessin des cubes
       function drawObstacles() {
         obstacles.forEach((obs) => {
           ctx.save();
           ctx.translate(obs.x + obs.width / 2, obs.y + obs.height / 2);
           ctx.rotate(obs.rotation);
 
-          // Glow
+          // Le halo
           ctx.shadowColor = "#ff6b6b";
           ctx.shadowBlur = 15;
 
@@ -402,14 +398,14 @@
         });
       }
 
-      // Draw stars
+      // Dessin des étoiles
       function drawStars() {
         stars.forEach((star) => {
           ctx.save();
           ctx.translate(star.x + star.size / 2, star.y + star.size / 2);
           ctx.rotate(star.rotation);
 
-          // Glow
+          // Le halo
           ctx.shadowColor = "#ffd93d";
           ctx.shadowBlur = 15;
 
@@ -440,6 +436,7 @@
         progress += 50;
         starsCaught++;
         GameKit.star("Étoile attrapée");
+        GameKit.audio.tone([880, 1320], { duration: 0.15 });
         if (starsCaught === STARS_PER_WAVE) {
           // La vague est gagnée, la suivante commence aussitôt
           GameKit.runDone();
@@ -457,25 +454,26 @@
           best = GameKit.stars;
           GameKit.storage.set("bestStars", best);
         }
-        highScoreEl.textContent = `Record : ${best}`;
+        highScoreEl.textContent = `🏆 Record : ${best}`;
         waveEl.textContent = `Vague ${wave} · 🌠 ${starsCaught} / ${STARS_PER_WAVE}`;
       }
 
       // À chaque étoile créditée, le record suit
       GameKit.onStars(updateHud);
 
-      // Game over
+      // Fin de partie
       function gameOver() {
         gameState = "gameOver";
         // Un cube rouge a touché le joueur : la partie s'arrête là, sans être
         // gagnée. Ses vagues l'ont été en route.
         GameKit.gameEnd({
-          title: "Perdu !",
+          title: "Bien joué !",
+          message: "Essaie encore !",
           score: `⭐ ${GameKit.stars}`,
         });
       }
 
-      // Restart
+      // Une nouvelle partie
       function restart() {
         gameState = "playing";
         wave = 1;
@@ -494,7 +492,7 @@
         if (gameState !== "playing") return;
         frameCount++;
 
-        // Spawn obstacles
+        // Un cube de temps en temps, de plus en plus souvent
         if (
           frameCount %
             Math.max(70, obstacleSpawnRate - Math.floor(progress / 500)) ===
@@ -503,7 +501,7 @@
           spawnObstacle();
         }
 
-        // Spawn stars
+        // Une étoile de temps en temps
         if (frameCount % starSpawnRate === 0) {
           spawnStar();
         }
@@ -545,7 +543,7 @@
         drawPlayer();
       }
 
-      // Game loop
+      // La boucle de jeu
       function gameLoop(now) {
         advance(now);
         draw();

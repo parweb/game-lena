@@ -2,11 +2,8 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no"
-    />
-    <title>Le Serpent Gourmand</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Le serpent gourmand</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -18,9 +15,6 @@
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
         --snake-head: #2e7d32;
-        --snake-body: #43a047;
-        --snake-tail: #66bb6a;
-        --gold: #ffd700;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -64,8 +58,9 @@
         color: var(--ink);
       }
 
-      /* ===================== HUD ===================== */
+      /* ===================== BARRE DE SCORE ===================== */
 
+      /* Le record, au milieu de la barre */
       .hud-best {
         background: linear-gradient(135deg, #ffd700, #ffab00);
         color: #5d4000;
@@ -91,20 +86,20 @@
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
       }
 
-      /* ===================== CONTROLES TACTILES ===================== */
+      /* ===================== FLÈCHES TACTILES ===================== */
       #controls {
         display: none;
         margin-top: 10px;
         position: relative;
-        width: 180px;
-        height: 180px;
+        width: 200px;
+        height: 200px;
         flex-shrink: 0;
       }
 
       .ctrl-btn {
         position: absolute;
-        width: 58px;
-        height: 58px;
+        width: 64px;
+        height: 64px;
         border: none;
         border-radius: 16px;
         background: rgba(255, 255, 255, 0.85);
@@ -160,28 +155,6 @@
         transform: translateY(-50%) scale(0.9);
       }
 
-      /* ===================== BILAN ===================== */
-
-      /* « Nouveau record », dans le bilan */
-      .kit-result-panel .kit-result-note {
-        color: #ff6b00;
-        font-weight: 700;
-        opacity: 1;
-        animation: pulse 1s ease-in-out infinite;
-      }
-
-      @keyframes pulse {
-        0%,
-        100% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.05);
-        }
-      }
-
-      /* ===================== CONFETTIS ===================== */
-
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
         .help-panel {
@@ -210,29 +183,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Le Serpent Gourmand</h1>
+        <h1>Le serpent gourmand</h1>
         <p class="subtitle">Mange tous les fruits !</p>
-        <div class="help-emojis">🐍 🍎 🍊 🍇 🍓 🍌</div>
+        <div class="help-emojis">🐍 ➡️ 🍎</div>
         <div class="rules">
-          <p>🎯 Dirige le serpent pour manger les fruits</p>
-          <p>🍎 Chaque fruit te fait grandir</p>
-          <p>⚡ Le serpent accélère petit à petit !</p>
-          <p>💥 Attention aux bords et à ta queue !</p>
+          <p>👆 Glisse ou appuie sur les flèches</p>
+          <p>🍎 Mange les fruits pour grandir</p>
+          <p>💥 Évite les bords et ta queue</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score : les étoiles, le record, les fruits du palier en cours -->
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
       </div>
-      <div class="hud-best" id="bestDisplay">Meilleur : 0</div>
+      <div class="hud-best" id="bestDisplay">🏆 Record : 0</div>
       <div class="hud-item">
-        <span class="hud-icon">📏</span>
-        <span id="lengthDisplay">3</span>
+        <span class="hud-icon">🍎</span>
+        <span id="fruitsDisplay">0 / 5</span>
       </div>
     </div>
 
@@ -252,22 +224,16 @@
     </div>
 
     <script>
-      // ===================== CONSTANTS =====================
+      // ===================== CONSTANTES =====================
       const FRUITS = ["🍎", "🍊", "🍇", "🍓", "🍌"];
-      const INITIAL_SPEED = 160; // ms per tick
+      const INITIAL_SPEED = 160; // ms entre deux pas
       const MIN_SPEED = 70;
-      const SPEED_STEP = 5; // ms faster per fruit
+      const SPEED_STEP = 5; // ms de moins par fruit mangé
       const INITIAL_LENGTH = 3;
+      // Un palier tous les cinq fruits : c'est le compte de la barre de score
+      const FRUITS_PER_STEP = 5;
 
-      const ENCOURAGEMENTS = [
-        "Super essai ! 🌟",
-        "Bravo, continue comme ça ! 💪",
-        "Tu t'améliores ! 🚀",
-        "Bien joué, champion ! 🏆",
-        "Encore un coup et tu bats ton record ! ⭐",
-      ];
-
-      // ===================== STATE =====================
+      // ===================== ÉTAT =====================
       // La case est grande : des enfants de 3 à 6 ans doivent voir le serpent et
       // les fruits d'un coup d'œil, sur un grand écran comme sur une tablette
       let cols, rows, cellSize;
@@ -285,23 +251,22 @@
       let gameRunning = false;
       let fruitsInRun = 0;
 
-      // ===================== DOM ELEMENTS =====================
-      const hudEl = document.getElementById("hud");
+      // ===================== ÉLÉMENTS =====================
       const gameArea = document.getElementById("gameArea");
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
       const controlsEl = document.getElementById("controls");
       const bestDisplay = document.getElementById("bestDisplay");
-      const lengthDisplay = document.getElementById("lengthDisplay");
+      const fruitsDisplay = document.getElementById("fruitsDisplay");
 
-      // ===================== LOAD BEST SCORE =====================
+      // ===================== RECORD =====================
       bestScore = GameKit.storage.get("bestStars", 0);
 
-      // ===================== CANVAS SIZING =====================
+      // ===================== TAILLE DU PLATEAU =====================
       function sizeCanvas() {
         const hudHeight = 55;
         const controlsHeight = window.matchMedia("(pointer: coarse)").matches
-          ? 195
+          ? 215
           : 0;
         const pad = 20;
         const availW = window.innerWidth - pad * 2;
@@ -323,14 +288,14 @@
       function initGame() {
         sizeCanvas();
 
-        // Reset state
+        // Remise à zéro
         fruitsEaten = 0;
         fruitsInRun = 0;
         speed = INITIAL_SPEED;
         direction = { x: 1, y: 0 };
         nextDirection = { x: 1, y: 0 };
 
-        // Place snake in center
+        // Le serpent part du centre
         const startX = Math.floor(cols / 2);
         const startY = Math.floor(rows / 2);
         snake = [];
@@ -338,16 +303,15 @@
           snake.push({ x: startX - i, y: startY });
         }
 
-        // Place first fruit
+        // Le premier fruit
         placeFruit();
 
-        // Update HUD
         updateHUD();
 
         // Le serpent et le premier fruit sont visibles pendant qu'il attend
         draw();
 
-        // Start game loop
+        // La boucle de jeu
         gameRunning = true;
         waitingForPlayer = true;
         if (gameLoop) clearInterval(gameLoop);
@@ -363,7 +327,7 @@
         });
       });
 
-      // ===================== PLACE FRUIT =====================
+      // ===================== FRUIT =====================
       function placeFruit() {
         const occupied = new Set(snake.map((s) => s.x + "," + s.y));
         let attempts = 0;
@@ -377,18 +341,17 @@
         fruitEmoji = FRUITS[Math.floor(Math.random() * FRUITS.length)];
       }
 
-      // ===================== GAME TICK =====================
+      // ===================== UN PAS DU SERPENT =====================
       function tick() {
         if (!gameRunning || waitingForPlayer) return;
 
-        // Apply next direction
         direction = { ...nextDirection };
 
-        // Calculate new head
+        // La nouvelle tête
         const head = snake[0];
         const newHead = { x: head.x + direction.x, y: head.y + direction.y };
 
-        // Check wall collision
+        // Contre un bord
         if (
           newHead.x < 0 ||
           newHead.x >= cols ||
@@ -399,7 +362,7 @@
           return;
         }
 
-        // Check self collision
+        // Contre sa queue
         for (let i = 0; i < snake.length; i++) {
           if (snake[i].x === newHead.x && snake[i].y === newHead.y) {
             gameOver();
@@ -407,21 +370,20 @@
           }
         }
 
-        // Move snake
         snake.unshift(newHead);
 
-        // Check fruit
+        // Un fruit mangé : la queue reste, le serpent grandit
         if (newHead.x === fruit.x && newHead.y === fruit.y) {
-          // Ate a fruit - don't remove tail
           fruitsEaten++;
           fruitsInRun++;
 
           GameKit.star("Fruit mangé");
+          GameKit.audio.tone([523, 784], { duration: 0.15 });
 
           // Un palier tous les cinq fruits. Au cinquième palier la manche se
           // termine et une autre commence : le serpent continue, et ses fruits
           // continuent de rapporter.
-          if (fruitsInRun % 5 === 0) {
+          if (fruitsInRun % FRUITS_PER_STEP === 0) {
             GameKit.levelDone();
             if (fruitsInRun === 25) {
               fruitsInRun = 0;
@@ -429,7 +391,7 @@
             }
           }
 
-          // Speed up
+          // Le serpent accélère
           speed = Math.max(MIN_SPEED, speed - SPEED_STEP);
           clearInterval(gameLoop);
           gameLoop = setInterval(tick, speed);
@@ -437,24 +399,21 @@
           placeFruit();
           updateHUD();
         } else {
-          // Remove tail
+          // Il avance : la queue suit
           snake.pop();
         }
 
         draw();
       }
 
-      // ===================== DRAWING =====================
+      // ===================== DESSIN =====================
       function draw() {
         const cell = cellSize;
 
-        // Clear canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Draw grass background
         drawGrass();
 
-        // Draw fruit : un halo blanc le détache de l'herbe
+        // Le fruit : un halo blanc le détache de l'herbe
         ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
         ctx.beginPath();
         ctx.arc(
@@ -474,10 +433,10 @@
           fruit.y * cell + cell / 2,
         );
 
-        // Draw snake
+        // Le serpent, de la queue à la tête
         for (let i = snake.length - 1; i >= 0; i--) {
           const seg = snake[i];
-          const t = i / Math.max(1, snake.length - 1); // 0=head, 1=tail
+          const t = i / Math.max(1, snake.length - 1); // 0 la tête, 1 la queue
           const r = Math.round(46 + t * 56); // 2e..66
           const g = Math.round(125 + t * 62); // 7d..bb
           const b = Math.round(50 + t * 56); // 32..6a
@@ -500,14 +459,14 @@
           ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
           ctx.stroke();
 
-          // Eyes on head
+          // Les yeux, sur la tête
           if (i === 0) {
             const eyeOffX = direction.x * cell * 0.15;
             const eyeOffY = direction.y * cell * 0.15;
             const perpX = -direction.y;
             const perpY = direction.x;
 
-            // White of eyes
+            // Le blanc des yeux
             ctx.fillStyle = "#fff";
             ctx.beginPath();
             ctx.arc(
@@ -528,7 +487,7 @@
             );
             ctx.fill();
 
-            // Pupils
+            // Les pupilles
             ctx.fillStyle = "#1a1a1a";
             ctx.beginPath();
             ctx.arc(
@@ -582,13 +541,14 @@
         }
       }
 
-      // ===================== HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        lengthDisplay.textContent = snake.length;
-        bestDisplay.textContent = "Meilleur : " + bestScore;
+        fruitsDisplay.textContent =
+          (fruitsInRun % FRUITS_PER_STEP) + " / " + FRUITS_PER_STEP;
+        bestDisplay.textContent = "🏆 Record : " + bestScore;
       }
 
-      // ===================== GAME OVER =====================
+      // ===================== FIN DE PARTIE =====================
       function gameOver() {
         gameRunning = false;
         if (gameLoop) {
@@ -603,17 +563,17 @@
         }
         updateHUD();
 
+        // Toujours un message qui encourage, quel que soit le nombre de fruits
         let title, message;
         if (fruitsEaten >= 5) {
-          title = "🏆 Champion ! 🏆";
-          message = "Incroyable, tu as mangé " + fruitsEaten + " fruits !";
-        } else if (fruitsEaten >= 3) {
-          title = "🎉 Super ! 🎉";
-          message = "Encore un peu et tu deviens champion !";
+          title = "Bravo !";
+          message = "Tu as mangé " + fruitsEaten + " fruits !";
+        } else if (fruitsEaten >= 1) {
+          title = "Super !";
+          message = "Le serpent a bien mangé !";
         } else {
-          title = "💪 Bien joué !";
-          message =
-            ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
+          title = "Bien joué !";
+          message = "Essaie encore !";
         }
 
         // Le serpent s'est cogné : la partie s'arrête là, sans être gagnée. Ses
@@ -623,7 +583,7 @@
           message: message,
           note:
             isNewRecord && GameKit.stars > 0
-              ? "Nouveau record : " + bestScore + " !"
+              ? "🏆 Nouveau record : " + bestScore + " !"
               : undefined,
           stats: [
             [GameKit.stars, "Étoiles"],
@@ -634,7 +594,7 @@
         });
       }
 
-      // ===================== KEYBOARD CONTROLS =====================
+      // ===================== CLAVIER =====================
       document.addEventListener("keydown", function (e) {
         if (!gameRunning) return;
 
@@ -658,7 +618,7 @@
         }
       });
 
-      // ===================== TOUCH BUTTON CONTROLS =====================
+      // ===================== FLÈCHES TACTILES =====================
       document.getElementById("btnUp").addEventListener("click", function () {
         if (gameRunning && direction.y !== 1) nextDirection = { x: 0, y: -1 };
       });
@@ -674,63 +634,53 @@
           if (gameRunning && direction.x !== -1) nextDirection = { x: 1, y: 0 };
         });
 
-      // ===================== SWIPE CONTROLS =====================
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchStartTime = 0;
+      // ===================== GLISSER LE DOIGT =====================
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeStartTime = 0;
 
-      document.addEventListener(
-        "touchstart",
-        function (e) {
-          if (
-            e.target.classList.contains("ctrl-btn") ||
-            e.target.classList.contains("btn")
-          )
-            return;
-          touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-          touchStartTime = Date.now();
-        },
-        { passive: true },
-      );
+      function onControl(e) {
+        return (
+          e.target.classList.contains("ctrl-btn") ||
+          e.target.classList.contains("btn")
+        );
+      }
 
-      document.addEventListener(
-        "touchend",
-        function (e) {
-          if (!gameRunning) return;
-          if (
-            e.target.classList.contains("ctrl-btn") ||
-            e.target.classList.contains("btn")
-          )
-            return;
+      document.addEventListener("pointerdown", function (e) {
+        if (onControl(e)) return;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeStartTime = Date.now();
+      });
 
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          const elapsed = Date.now() - touchStartTime;
-          const dist = Math.sqrt(dx * dx + dy * dy);
+      document.addEventListener("pointerup", function (e) {
+        if (!gameRunning || onControl(e)) return;
 
-          if (dist < 30 || elapsed > 500) return;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        const elapsed = Date.now() - swipeStartTime;
+        const dist = Math.sqrt(dx * dx + dy * dy);
 
-          if (Math.abs(dx) > Math.abs(dy)) {
-            // Horizontal swipe
-            if (dx > 0 && direction.x !== -1) {
-              nextDirection = { x: 1, y: 0 };
-            } else if (dx < 0 && direction.x !== 1) {
-              nextDirection = { x: -1, y: 0 };
-            }
-          } else {
-            // Vertical swipe
-            if (dy > 0 && direction.y !== -1) {
-              nextDirection = { x: 0, y: 1 };
-            } else if (dy < 0 && direction.y !== 1) {
-              nextDirection = { x: 0, y: -1 };
-            }
+        if (dist < 30 || elapsed > 500) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          // Vers la droite ou la gauche
+          if (dx > 0 && direction.x !== -1) {
+            nextDirection = { x: 1, y: 0 };
+          } else if (dx < 0 && direction.x !== 1) {
+            nextDirection = { x: -1, y: 0 };
           }
-        },
-        { passive: true },
-      );
+        } else {
+          // Vers le bas ou le haut
+          if (dy > 0 && direction.y !== -1) {
+            nextDirection = { x: 0, y: 1 };
+          } else if (dy < 0 && direction.y !== 1) {
+            nextDirection = { x: 0, y: -1 };
+          }
+        }
+      });
 
-      // ===================== RESIZE =====================
+      // ===================== FENÊTRE REDIMENSIONNÉE =====================
       window.addEventListener("resize", function () {
         if (gameRunning) {
           sizeCanvas();
