@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Le Pendu - Devine le mot !</title>
+    <title>Le pendu</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -15,7 +15,6 @@
         --panel: rgba(255, 255, 255, 0.9);
         --panel-border: rgba(255, 255, 255, 0.96);
         --success: #4caf50;
-        --danger: #e74c3c;
         --key-bg: #ffffff;
         --key-correct: #66bb6a;
         --key-wrong: #ef5350;
@@ -60,14 +59,22 @@
         color: var(--ink);
       }
 
-      /* ===================== HUD ===================== */
+      /* ===================== CATÉGORIE DU MOT ===================== */
 
-      .hud-category {
-        background: linear-gradient(135deg, #7c4dff, #b47cff);
-        color: white;
-        padding: 4px 16px;
+      .category-hint {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 18px;
         border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--ink);
+        font-family: "Chewy", cursive;
+        font-size: clamp(1rem, 3vw, 1.4rem);
+      }
+
+      .category-hint .category-emoji {
+        font-size: clamp(1.6rem, 5vw, 2.4rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -118,15 +125,9 @@
       }
 
       .letter-slot.revealed {
-        background: rgba(102, 187, 106, 0.2);
+        background: #e8f5e9;
         border-color: var(--success);
         animation: letterPop 0.4s ease;
-      }
-
-      .letter-slot.lost {
-        background: rgba(231, 76, 60, 0.15);
-        border-color: var(--danger);
-        color: var(--danger);
       }
 
       @keyframes letterPop {
@@ -139,26 +140,6 @@
         100% {
           transform: scale(1);
         }
-      }
-
-      /* ===================== LETTRES FAUSSES ===================== */
-      .wrong-letters {
-        min-height: 28px;
-        display: flex;
-        gap: 6px;
-        justify-content: center;
-        flex-wrap: wrap;
-        padding: 0 10px;
-      }
-
-      .wrong-letter {
-        font-family: "Chewy", cursive;
-        font-size: clamp(0.9rem, 2.5vw, 1.1rem);
-        color: var(--danger);
-        background: rgba(231, 76, 60, 0.15);
-        padding: 2px 8px;
-        border-radius: 8px;
-        animation: letterPop 0.3s ease;
       }
 
       /* ===================== CLAVIER ===================== */
@@ -177,14 +158,14 @@
       }
 
       .key {
-        width: clamp(28px, 7.5vw, 42px);
-        height: clamp(32px, 8.5vw, 46px);
+        width: clamp(30px, 8.6vw, 60px);
+        height: clamp(40px, 9vw, 60px);
         border: none;
         border-radius: 10px;
         background: var(--key-bg);
         color: var(--ink);
         font-family: "Baloo 2", cursive;
-        font-size: clamp(0.85rem, 2.5vw, 1.15rem);
+        font-size: clamp(1rem, 3vw, 1.5rem);
         font-weight: 700;
         cursor: pointer;
         box-shadow: 0 3px 8px var(--key-shadow);
@@ -194,12 +175,12 @@
         justify-content: center;
       }
 
-      .key:hover:not(.key-disabled) {
+      .key:hover {
         transform: translateY(-2px);
         box-shadow: 0 5px 12px var(--key-shadow);
       }
 
-      .key:active:not(.key-disabled) {
+      .key:active {
         transform: translateY(1px);
         box-shadow: 0 1px 4px var(--key-shadow);
       }
@@ -217,23 +198,6 @@
         cursor: default;
         box-shadow: 0 3px 8px rgba(239, 83, 80, 0.3);
       }
-
-      .key-disabled {
-        opacity: 0.5;
-        cursor: default;
-      }
-
-      /* ===================== BILAN DU MOT ===================== */
-
-      /* « Le mot était : … » */
-      .kit-result-panel .kit-result-note {
-        font-family: "Chewy", cursive;
-        font-size: clamp(1.3rem, 4vw, 1.8rem);
-        color: var(--accent);
-        opacity: 1;
-      }
-
-      /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
@@ -272,29 +236,29 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Le Pendu</h1>
-        <p class="subtitle">Devine le mot lettre par lettre !</p>
-        <div class="help-emojis">A _ _ Z</div>
+        <h1>Le pendu</h1>
+        <p class="subtitle">Devine le mot caché, lettre par lettre !</p>
+        <div class="help-emojis">🔤 ✏️ 🐾 🍎</div>
         <div class="rules">
-          <p>🔤 Clique sur les lettres pour deviner le mot</p>
-          <p>💡 Un indice te donne la catégorie du mot</p>
-          <p>❤️ Tu as le droit à 7 erreurs maximum</p>
+          <p>🔤 Touche une lettre : est-elle dans le mot ?</p>
+          <p>💡 L'image au-dessus du mot te donne un indice</p>
+          <p>🔁 Pas dans le mot ? Essaie une autre lettre !</p>
           <p>🏆 Devine 5 mots pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">❤️</span>
-        <span id="livesDisplay">7</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
-      <div class="hud-category" id="categoryBadge">🐾 Animaux</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">✅</span>
-        <span id="wordsFound">0 / 5</span>
+        <span class="hud-icon">🔤</span>
+        <span id="lettersFound">0 / 4</span>
       </div>
     </div>
 
@@ -339,7 +303,7 @@
             stroke-width="3"
             stroke-linecap="round"
           />
-          <!-- Parties du bonhomme (cachees par defaut) -->
+          <!-- Parties du bonhomme (cachées au début du mot) -->
           <!-- 1. Tete -->
           <g id="hm-head" style="display: none">
             <circle
@@ -428,9 +392,9 @@
         </svg>
       </div>
 
-      <div class="word-display" id="wordDisplay"></div>
+      <div class="category-hint" id="categoryHint"></div>
 
-      <div class="wrong-letters" id="wrongLetters"></div>
+      <div class="word-display" id="wordDisplay"></div>
 
       <div class="keyboard" id="keyboard"></div>
     </div>
@@ -521,7 +485,8 @@
         },
       ];
 
-      const MAX_ERRORS = 7;
+      // On essaie des lettres jusqu'à trouver le mot : le bonhomme se dessine,
+      // mais on ne perd jamais
       const WORDS_TO_WIN = 5;
       const HANGMAN_PARTS = [
         "hm-head",
@@ -538,25 +503,19 @@
         ["W", "X", "C", "V", "B", "N"],
       ];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let currentWord = "";
-      let currentCategory = null;
       let guessedLetters = new Set();
-      let errors = 0;
+      let misses = 0; // les parties du bonhomme dessinées
       let wordsCompleted = 0;
-      let totalErrors = 0;
       let usedWords = new Set();
       let roundOver = false;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DOM =====================
       const wordDisplay = document.getElementById("wordDisplay");
-      const wrongLettersEl = document.getElementById("wrongLetters");
       const keyboardEl = document.getElementById("keyboard");
-      const livesDisplay = document.getElementById("livesDisplay");
-      const categoryBadge = document.getElementById("categoryBadge");
-      const wordsFoundEl = document.getElementById("wordsFound");
+      const categoryHint = document.getElementById("categoryHint");
+      const lettersFoundEl = document.getElementById("lettersFound");
 
       // ===================== CONSTRUCTION DU CLAVIER =====================
       function buildKeyboard() {
@@ -578,11 +537,11 @@
 
       // ===================== CHOISIR UN NOUVEAU MOT =====================
       function nextWord() {
-        errors = 0;
+        misses = 0;
         guessedLetters.clear();
         roundOver = false;
 
-        // Pick a random category and word not yet used
+        // Un mot pas encore vu, d'une catégorie au hasard
         const availableWords = [];
         WORD_BANK.forEach((cat) => {
           cat.words.forEach((w) => {
@@ -592,7 +551,7 @@
           });
         });
 
-        // If all words used, reset
+        // Tous les mots ont été vus : on recommence la liste
         if (availableWords.length === 0) {
           usedWords.clear();
           return nextWord();
@@ -601,28 +560,25 @@
         const pick =
           availableWords[Math.floor(Math.random() * availableWords.length)];
         currentWord = pick.word;
-        currentCategory = pick.category;
         usedWords.add(pick.word.toLowerCase());
 
-        // Update HUD
-        categoryBadge.textContent =
-          currentCategory.emoji + " " + currentCategory.category;
-        updateHUD();
+        // L'indice : l'image et le nom de la catégorie
+        categoryHint.innerHTML = "";
+        const emoji = document.createElement("span");
+        emoji.className = "category-emoji";
+        emoji.textContent = pick.category.emoji;
+        categoryHint.append(emoji, pick.category.category);
 
-        // Reset hangman
+        // Le bonhomme repart de zéro
         HANGMAN_PARTS.forEach((id) => {
           document.getElementById(id).style.display = "none";
         });
 
-        // Reset keyboard
+        // Le clavier aussi
         keyboardEl.querySelectorAll(".key").forEach((btn) => {
           btn.className = "key";
         });
 
-        // Reset wrong letters
-        wrongLettersEl.innerHTML = "";
-
-        // Build word display
         renderWord();
       }
 
@@ -638,6 +594,7 @@
           }
           wordDisplay.appendChild(slot);
         }
+        updateHUD();
       }
 
       // ===================== DEVINER UNE LETTRE =====================
@@ -653,61 +610,40 @@
           // Bonne lettre
           if (keyBtn) keyBtn.classList.add("key-correct");
           GameKit.star("Bonne lettre");
+          GameKit.audio.success();
           renderWord();
 
-          // Check win
+          // Toutes les lettres sont trouvées
           const allRevealed = currentWord
             .split("")
             .every((l) => guessedLetters.has(l));
           if (allRevealed) {
             roundOver = true;
             wordsCompleted++;
-            updateHUD();
             setTimeout(() => showWordComplete(), 500);
           }
         } else {
-          // Mauvaise lettre
+          // Pas dans le mot : la touche rougit, une partie du bonhomme
+          // apparaît (tant qu'il en reste), et on essaie une autre lettre
           if (keyBtn) keyBtn.classList.add("key-wrong");
           GameKit.audio.error();
-          errors++;
-          totalErrors++;
-
-          // Show hangman part
-          if (errors <= HANGMAN_PARTS.length) {
-            document.getElementById(HANGMAN_PARTS[errors - 1]).style.display =
+          if (misses < HANGMAN_PARTS.length) {
+            document.getElementById(HANGMAN_PARTS[misses]).style.display =
               "block";
-          }
-
-          // Show in wrong letters
-          const wrongEl = document.createElement("span");
-          wrongEl.className = "wrong-letter";
-          wrongEl.textContent = letter;
-          wrongLettersEl.appendChild(wrongEl);
-
-          updateHUD();
-
-          // Check lose
-          if (errors >= MAX_ERRORS) {
-            roundOver = true;
-            setTimeout(() => showWordFailed(), 500);
+            misses++;
           }
         }
       }
 
-      // ===================== MOT TROUVE =====================
+      // ===================== MOT TROUVÉ =====================
       function showWordComplete() {
-        wordDisplay.querySelectorAll(".letter-slot").forEach((slot) => {
-          slot.classList.add("revealed");
-        });
-
         // Un mot trouvé est un niveau, le cinquième gagne la partie
         GameKit.levelEnd({
           message:
             wordsCompleted >= WORDS_TO_WIN
               ? "Tu as deviné " + WORDS_TO_WIN + " mots, bravo !"
-              : "Tu as trouvé le mot !",
-          note: "Le mot était : " + currentWord,
-          stats: wordStats(),
+              : "Tu as trouvé le mot " + currentWord + " !",
+          stats: [[wordsCompleted, "Mots trouvés"]],
           nextLabel: "Mot suivant",
           confetti: { count: 120 },
           // Un mot trouvé ne se refait pas : on passe au suivant
@@ -715,44 +651,13 @@
         });
       }
 
-      // ===================== MOT RATE =====================
-      function showWordFailed() {
-        wordDisplay.innerHTML = "";
-        for (let i = 0; i < currentWord.length; i++) {
-          const slot = document.createElement("div");
-          slot.className = "letter-slot";
-          slot.textContent = currentWord[i];
-          if (!guessedLetters.has(currentWord[i])) {
-            slot.classList.add("lost");
-          } else {
-            slot.classList.add("revealed");
-          }
-          wordDisplay.appendChild(slot);
-        }
-
-        // Un mot manqué ne coûte rien : on passe au suivant
-        GameKit.result({
-          title: "Pas grave !",
-          message: "Essaie encore, tu vas y arriver !",
-          note: "Le mot était : " + currentWord,
-          stats: wordStats(),
-          confetti: false,
-          buttons: [{ label: "Mot suivant", kind: "next", action: nextWord }],
-        });
-      }
-
-      // ===================== LES CHIFFRES DU BILAN =====================
-      function wordStats() {
-        return [
-          [wordsCompleted, "Mots trouvés"],
-          [totalErrors, "Erreurs totales"],
-        ];
-      }
-
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
+      // Les cases du mot déjà remplies
       function updateHUD() {
-        livesDisplay.textContent = Math.max(0, MAX_ERRORS - errors);
-        wordsFoundEl.textContent = wordsCompleted + " / " + WORDS_TO_WIN;
+        const found = [...currentWord].filter((letter) =>
+          guessedLetters.has(letter),
+        ).length;
+        lettersFoundEl.textContent = found + " / " + currentWord.length;
       }
 
       // ===================== CLAVIER PHYSIQUE =====================
@@ -770,7 +675,6 @@
         levels: WORDS_TO_WIN,
         reset() {
           wordsCompleted = 0;
-          totalErrors = 0;
           usedWords.clear();
         },
         load: nextWord,

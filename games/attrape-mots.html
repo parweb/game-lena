@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Attrape-Mots - Attrape les bonnes lettres !</title>
+    <title>Attrape-mots</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -16,10 +16,7 @@
         --panel: rgba(255, 255, 255, 0.9);
         --panel-border: rgba(255, 255, 255, 0.96);
         --success: #4caf50;
-        --danger: #ff5252;
-        --gold: #ffd700;
         --purple: #7c4dff;
-        --purple-light: #b47cff;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -53,6 +50,7 @@
         --kit-hud-bg: rgba(26, 26, 78, 0.85);
         --kit-hud-border: 3px solid rgba(124, 77, 255, 0.5);
         --kit-accent: var(--purple);
+        --kit-level-bg: linear-gradient(135deg, #7c4dff, #b47cff);
       }
 
       /* ===================== ETOILES DE FOND ===================== */
@@ -86,16 +84,6 @@
 
       .help-panel h1 {
         color: var(--ink-dark);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #7c4dff, #b47cff);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== MOT CIBLE ===================== */
@@ -159,24 +147,17 @@
       }
 
       /* ===================== ZONE DE JEU (LETTRES QUI TOMBENT) ===================== */
-      #gameCanvas {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
-        pointer-events: none;
-      }
-
       .falling-letter {
         position: fixed;
         z-index: 35;
-        width: clamp(40px, 10vw, 56px);
-        height: clamp(40px, 10vw, 56px);
+        width: 68px;
+        height: 68px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: "Chewy", cursive;
-        font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+        font-size: 2rem;
         color: white;
         text-transform: uppercase;
         cursor: pointer;
@@ -214,58 +195,6 @@
         }
       }
 
-      /* ===================== FEEDBACK FLASH ===================== */
-      .feedback-flash {
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        z-index: 60;
-        font-family: "Chewy", cursive;
-        font-size: clamp(2rem, 6vw, 3rem);
-        pointer-events: none;
-        animation: flashUp 0.8s ease forwards;
-      }
-
-      @keyframes flashUp {
-        0% {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(0.5);
-        }
-        30% {
-          opacity: 1;
-          transform: translate(-50%, -50%) scale(1.2);
-        }
-        100% {
-          opacity: 0;
-          transform: translate(-50%, -80%) scale(1);
-        }
-      }
-
-      /* ===================== VIES ===================== */
-      #livesArea {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 45;
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-      }
-
-      .heart {
-        font-size: clamp(1.5rem, 4vw, 2rem);
-        transition: all 0.3s ease;
-      }
-
-      .heart.lost {
-        opacity: 0.2;
-        transform: scale(0.8);
-      }
-
-      /* ===================== CONFETTIS ===================== */
-
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
         .help-panel {
@@ -285,36 +214,35 @@
     </style>
   </head>
   <body>
-    <!-- Etoiles de fond -->
+    <!-- Étoiles de fond -->
     <div id="starsContainer"></div>
 
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Attrape-Mots</h1>
+        <h1>Attrape-mots</h1>
         <p class="subtitle">Attrape les lettres pour former le mot !</p>
-        <div class="help-emojis">A B C D E</div>
+        <div class="help-emojis">🅰️ 🅱️ 📖 🌟</div>
         <div class="rules">
-          <p>📖 Un mot secret s'affiche en haut</p>
+          <p>📖 Le mot à former est en haut</p>
           <p>🌟 Des lettres tombent du ciel</p>
-          <p>👆 Clique sur les bonnes lettres dans l'ordre !</p>
-          <p>⚠️ Attention aux lettres pièges !</p>
+          <p>👆 Touche la lettre de la case qui brille !</p>
           <p>🏆 Forme 5 mots pour gagner !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">📖</span>
-        <span id="wordCount">Mot 1 / 5</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
-      <div class="hud-level" id="levelBadge">Attrape-Mots</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">✅</span>
-        <span id="score">0 lettres</span>
+        <span class="hud-icon">🔤</span>
+        <span id="letterCount">0 / 4</span>
       </div>
     </div>
 
@@ -322,9 +250,6 @@
     <div id="targetWordArea">
       <div class="target-word" id="targetWord"></div>
     </div>
-
-    <!-- Zone des vies -->
-    <div id="livesArea"></div>
 
     <script>
       // ===================== BANQUE DE MOTS =====================
@@ -378,23 +303,21 @@
       ];
 
       const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+      // Un mot par niveau ; se tromper de lettre ne coûte rien
       const TOTAL_WORDS = 5;
-      const MAX_LIVES = 5;
+      const LETTER_SIZE = 68;
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let currentWordIndex = 0;
       let currentWord = "";
       let nextLetterIndex = 0;
-      let lives = MAX_LIVES;
-      let totalLettersCaught = 0;
-      let wordsCompleted = 0;
       let fallingLetters = [];
       let animationId = null;
       let spawnInterval = null;
       let gameRunning = false;
       let usedWords = [];
 
-      // Speed increases with each word
+      // Les lettres tombent un peu plus vite à chaque mot
       function getBaseSpeed() {
         return 0.8 + currentWordIndex * 0.3;
       }
@@ -403,15 +326,11 @@
         return Math.max(500, 1200 - currentWordIndex * 120);
       }
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const targetWordArea = document.getElementById("targetWordArea");
+      // ===================== ÉLÉMENTS DOM =====================
       const targetWordEl = document.getElementById("targetWord");
-      const livesArea = document.getElementById("livesArea");
-      const wordCountEl = document.getElementById("wordCount");
-      const scoreEl = document.getElementById("score");
+      const letterCountEl = document.getElementById("letterCount");
 
-      // ===================== ETOILES DE FOND =====================
+      // ===================== ÉTOILES DE FOND =====================
       function createStars() {
         const container = document.getElementById("starsContainer");
         for (let i = 0; i < 60; i++) {
@@ -429,21 +348,10 @@
         }
       }
 
-      // ===================== DEMARRAGE DU JEU =====================
-      function startGame() {
-        currentWordIndex = 0;
-        totalLettersCaught = 0;
-        wordsCompleted = 0;
-        lives = MAX_LIVES;
-        usedWords = [];
-        updateHUD();
-        renderLives();
-        loadNextWord();
-      }
-
-      // ===================== CHARGER UN NOUVEAU MOT =====================
-      function loadNextWord() {
-        // Pick a word not yet used
+      // ===================== CHARGER UN MOT =====================
+      // Le niveau `level` (1 à 5) : un nouveau mot, pas encore vu dans la partie
+      function loadWord(level) {
+        currentWordIndex = level - 1;
         let available = WORD_BANK.filter((w) => !usedWords.includes(w));
         if (available.length === 0) {
           available = [...WORD_BANK];
@@ -453,17 +361,14 @@
         usedWords.push(currentWord);
         nextLetterIndex = 0;
 
-        // Build target word slots
+        // Les cases du mot ; celle de la lettre à attraper brille
         targetWordEl.innerHTML = "";
         for (let i = 0; i < currentWord.length; i++) {
           const slot = document.createElement("div");
           slot.className = "letter-slot";
           slot.id = "slot-" + i;
           slot.textContent = currentWord[i].toUpperCase();
-          // Show hint for first letter
-          if (i === 0) {
-            slot.classList.add("hint");
-          }
+          if (i === 0) slot.classList.add("hint");
           targetWordEl.appendChild(slot);
         }
 
@@ -474,37 +379,16 @@
         startAnimation();
       }
 
-      // ===================== METTRE A JOUR LE HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        wordCountEl.textContent =
-          "Mot " + (currentWordIndex + 1) + " / " + TOTAL_WORDS;
-        scoreEl.textContent =
-          totalLettersCaught + " lettre" + (totalLettersCaught > 1 ? "s" : "");
-      }
-
-      // ===================== VIES =====================
-      function renderLives() {
-        livesArea.innerHTML = "";
-        for (let i = 0; i < MAX_LIVES; i++) {
-          const heart = document.createElement("span");
-          heart.className = "heart" + (i >= lives ? " lost" : "");
-          heart.textContent = "❤️";
-          livesArea.appendChild(heart);
-        }
-      }
-
-      function loseLife() {
-        lives--;
-        renderLives();
-        if (lives <= 0) {
-          gameOver();
-        }
+        letterCountEl.textContent =
+          nextLetterIndex + " / " + currentWord.length;
       }
 
       // ===================== SPAWN DES LETTRES =====================
       function startSpawning() {
         if (spawnInterval) clearInterval(spawnInterval);
-        spawnLetter(); // Spawn one immediately
+        spawnLetter(); // une première lettre tout de suite
         spawnInterval = setInterval(() => {
           if (gameRunning) spawnLetter();
         }, getSpawnDelay());
@@ -518,26 +402,26 @@
       }
 
       function spawnLetter() {
-        // Higher chance of spawning the needed letter
+        // La lettre attendue tombe plus souvent que les autres
         let letter;
         const neededLetter = currentWord[nextLetterIndex];
         const rand = Math.random();
 
         if (rand < 0.35) {
-          // Spawn the exact letter needed
+          // La lettre attendue
           letter = neededLetter;
         } else if (rand < 0.55) {
-          // Spawn a letter from the current word (could be future letters)
+          // Une lettre du mot, peut-être une des suivantes
           letter = currentWord[Math.floor(Math.random() * currentWord.length)];
         } else {
-          // Spawn a random trap letter
+          // Une lettre au hasard
           letter = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
         }
 
-        const size = window.innerWidth < 500 ? 40 : 56;
         const margin = 10;
         const x =
-          margin + Math.random() * (window.innerWidth - size - margin * 2);
+          margin +
+          Math.random() * (window.innerWidth - LETTER_SIZE - margin * 2);
         const speed = getBaseSpeed() + Math.random() * 0.6;
         const colorIndex = Math.floor(Math.random() * BUBBLE_COLORS.length);
 
@@ -546,44 +430,35 @@
         el.textContent = letter.toUpperCase();
         el.style.background = BUBBLE_COLORS[colorIndex];
         el.style.left = x + "px";
-        el.style.top = "-60px";
+        el.style.top = -LETTER_SIZE + "px";
 
         const letterObj = {
           el: el,
           x: x,
-          y: -60,
+          y: -LETTER_SIZE,
           speed: speed,
           letter: letter,
           alive: true,
         };
 
-        el.addEventListener("click", () => onLetterClick(letterObj));
-        el.addEventListener(
-          "touchstart",
-          (e) => {
-            e.preventDefault();
-            onLetterClick(letterObj);
-          },
-          { passive: false },
-        );
+        el.addEventListener("pointerdown", () => onLetterClick(letterObj));
 
         document.body.appendChild(el);
         fallingLetters.push(letterObj);
       }
 
-      // ===================== CLIC SUR UNE LETTRE =====================
+      // ===================== LETTRE TOUCHÉE =====================
       function onLetterClick(letterObj) {
         if (!letterObj.alive || !gameRunning) return;
 
         const neededLetter = currentWord[nextLetterIndex];
 
         if (letterObj.letter === neededLetter) {
-          // Bonne lettre !
+          // La bonne lettre : elle remplit sa case
           letterObj.alive = false;
           letterObj.el.classList.add("correct-pop");
           setTimeout(() => removeLetter(letterObj), 400);
 
-          // Fill slot
           const slot = document.getElementById("slot-" + nextLetterIndex);
           if (slot) {
             slot.textContent = neededLetter.toUpperCase();
@@ -592,102 +467,45 @@
           }
 
           nextLetterIndex++;
-          totalLettersCaught++;
           updateHUD();
 
           GameKit.star("Lettre attrapée");
-          showFeedback("+1", "#4caf50");
+          GameKit.audio.success();
 
-          // Highlight next needed slot
+          // La case suivante brille à son tour
           if (nextLetterIndex < currentWord.length) {
             const nextSlot = document.getElementById("slot-" + nextLetterIndex);
             if (nextSlot) nextSlot.classList.add("hint");
           }
 
-          // Word completed?
+          // Le mot est formé
           if (nextLetterIndex >= currentWord.length) {
             onWordComplete();
           }
         } else {
-          // Mauvaise lettre !
+          // Pas celle-là : elle tremble, et on continue
           letterObj.el.classList.add("wrong-shake");
           GameKit.audio.error();
           setTimeout(() => letterObj.el.classList.remove("wrong-shake"), 500);
-          loseLife();
-          showFeedback("✗", "#ff5252");
         }
       }
 
-      // ===================== MOT TERMINE =====================
+      // ===================== MOT FORMÉ =====================
+      // Chaque mot est un niveau : son bilan, puis le mot suivant
       function onWordComplete() {
         gameRunning = false;
         stopSpawning();
-        wordsCompleted++;
-        currentWordIndex++;
-
-        GameKit.levelDone();
-        showFeedback("Bravo !", "#ffd700");
-
-        if (currentWordIndex >= TOTAL_WORDS) {
-          // Jeu termine !
-          setTimeout(() => onGameWin(), 800);
-        } else {
-          // Mot suivant
-          setTimeout(() => {
-            clearFallingLetters();
-            loadNextWord();
-          }, 1200);
-        }
-      }
-
-      // ===================== VICTOIRE =====================
-      function onGameWin() {
-        gameRunning = false;
-        stopSpawning();
-        clearFallingLetters();
-
-        GameKit.gameEnd({
-          won: true,
-          message: "Tu as formé les 5 mots, félicitations !",
-          // Les étoiles du bilan : plus il reste de vies, plus il y en a
-          rating: lives >= 4 ? 3 : lives >= 2 ? 2 : 1,
-          stats: [
-            [wordsCompleted, "Mots"],
-            [totalLettersCaught, "Lettres"],
-          ],
-        });
-      }
-
-      // ===================== GAME OVER =====================
-      function gameOver() {
-        gameRunning = false;
-        stopSpawning();
-        clearFallingLetters();
-
-        GameKit.gameEnd({
-          title: "💪 Bien essayé !",
-          message:
-            "Tu as formé " +
-            wordsCompleted +
-            " mot" +
-            (wordsCompleted > 1 ? "s" : "") +
-            ". Réessaye !",
-          stats: [
-            [wordsCompleted, "Mots"],
-            [totalLettersCaught, "Lettres"],
-          ],
-        });
-      }
-
-      // ===================== FEEDBACK VISUEL =====================
-      function showFeedback(text, color) {
-        const fb = document.createElement("div");
-        fb.className = "feedback-flash";
-        fb.textContent = text;
-        fb.style.color = color;
-        fb.style.textShadow = "2px 2px 4px rgba(0,0,0,0.3)";
-        document.body.appendChild(fb);
-        setTimeout(() => fb.remove(), 800);
+        setTimeout(() => {
+          clearFallingLetters();
+          const last = GameKit.level === TOTAL_WORDS;
+          GameKit.levelEnd({
+            retry: false,
+            message: last
+              ? "Tu as formé les 5 mots, bravo !"
+              : "Tu as formé le mot " + currentWord.toUpperCase() + " !",
+            nextLabel: "Mot suivant",
+          });
+        }, 600);
       }
 
       // ===================== ANIMATION PRINCIPALE =====================
@@ -704,7 +522,7 @@
           obj.y += obj.speed;
           obj.el.style.top = obj.y + "px";
 
-          // Remove if fallen off screen
+          // Sortie de l'écran
           if (obj.y > window.innerHeight + 20) {
             removeLetter(obj);
           }
@@ -734,8 +552,15 @@
       // ===================== INIT =====================
       createStars();
 
-      // Le kit tient la partie : cinq mots à former, relancés quand on rejoue
-      GameKit.game({ load: startGame });
+      // Le kit tient la partie : cinq mots à former, un par niveau, relancés
+      // quand on rejoue
+      GameKit.game({
+        levels: TOTAL_WORDS,
+        reset() {
+          usedWords = [];
+        },
+        load: loadWord,
+      });
     </script>
   </body>
 </html>

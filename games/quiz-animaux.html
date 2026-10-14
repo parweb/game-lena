@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quiz des Animaux</title>
+    <title>Quiz des animaux</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -15,8 +15,6 @@
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
         --correct: #4caf50;
-        --wrong: #e53935;
-        --gold: #ffd700;
         --accent: #ff6f00;
 
         /* Thème du gabarit */
@@ -56,38 +54,9 @@
         color: var(--ink);
       }
 
-      /* ===================== HUD ===================== */
-
-      /* ===================== PROGRESS BAR ===================== */
-      .progress-container {
-        width: 100%;
-        max-width: 500px;
-        height: 14px;
-        background: rgba(255, 255, 255, 0.5);
-        border-radius: 10px;
-        margin: 12px auto 8px;
-        overflow: hidden;
-        border: 2px solid rgba(255, 255, 255, 0.8);
-      }
-
-      .progress-bar {
-        height: 100%;
-        background: linear-gradient(90deg, #ff6f00, #ffd200);
-        border-radius: 10px;
-        transition: width 0.4s ease;
-        width: 0%;
-      }
-
-      .progress-text {
-        font-size: clamp(0.8rem, 2vw, 0.95rem);
-        font-weight: 700;
-        opacity: 0.8;
-        text-align: center;
-      }
-
-      /* ===================== QUIZ AREA ===================== */
+      /* ===================== ZONE DU QUIZ ===================== */
       #quizArea {
-        display: none;
+        display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
@@ -101,18 +70,17 @@
         border: 4px solid var(--panel-border);
         border-radius: 32px;
         box-shadow: 0 12px 35px rgba(120, 60, 0, 0.2);
-        padding: 20px 30px 25px;
+        padding: 16px 24px 22px;
         text-align: center;
         max-width: 520px;
         width: 95%;
         animation: floatIn 0.4s ease-out;
-        backdrop-filter: blur(10px);
       }
 
-      .animal-emoji {
-        font-size: clamp(4rem, 15vw, 7rem);
+      /* La question en image : l'animal et ce qu'on cherche */
+      .question-picture {
+        font-size: clamp(3.5rem, 12vw, 5.5rem);
         line-height: 1.1;
-        margin: 5px 0;
         animation: animalPop 0.5s ease-out;
       }
 
@@ -127,37 +95,56 @@
         }
       }
 
+      .question-line {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin: 6px 0 14px;
+      }
+
       .question-text {
         font-family: "Chewy", cursive;
-        font-size: clamp(1.2rem, 4vw, 1.7rem);
-        margin: 8px 0 15px;
+        font-size: clamp(1.2rem, 4vw, 1.6rem);
         color: var(--ink);
+      }
+
+      /* Réentendre la question */
+      .listen-btn {
+        flex-shrink: 0;
+        width: 60px;
+        height: 60px;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff6f00, #ffa040);
+        font-size: 1.8rem;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
       }
 
       .answers-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
+        gap: 12px;
         width: 100%;
       }
 
       .answer-btn {
-        padding: 12px 10px;
-        border: 3px solid rgba(255, 255, 255, 0.9);
-        border-radius: 18px;
+        min-height: 100px;
+        border: 4px solid rgba(255, 255, 255, 0.9);
+        border-radius: 22px;
         background: white;
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(0.95rem, 2.8vw, 1.15rem);
-        font-weight: 700;
-        color: var(--ink);
+        font-size: clamp(3rem, 10vw, 4.2rem);
+        line-height: 1;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition:
+          transform 0.2s ease,
+          opacity 0.3s ease;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
       }
 
       .answer-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
         background: #fff8e1;
       }
 
@@ -168,26 +155,14 @@
       .answer-btn.correct {
         background: #c8e6c9;
         border-color: var(--correct);
-        color: #1b5e20;
         animation: correctPop 0.4s ease;
       }
 
+      /* Pas celle-là : elle tremble et s'efface, on essaie une autre */
       .answer-btn.wrong {
-        background: #ffcdd2;
-        border-color: var(--wrong);
-        color: #b71c1c;
         animation: kit-shake 0.4s ease;
-      }
-
-      .answer-btn.reveal {
-        background: #c8e6c9;
-        border-color: var(--correct);
-        color: #1b5e20;
-      }
-
-      .answer-btn.disabled {
+        opacity: 0.35;
         cursor: default;
-        opacity: 0.7;
       }
 
       @keyframes correctPop {
@@ -201,32 +176,6 @@
           transform: scale(1);
         }
       }
-
-      /* ===================== FEEDBACK ===================== */
-      .feedback {
-        margin-top: 12px;
-        padding: 10px 16px;
-        border-radius: 16px;
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
-        font-weight: 600;
-        line-height: 1.4;
-        animation: floatIn 0.3s ease-out;
-        display: none;
-      }
-
-      .feedback.correct {
-        background: rgba(76, 175, 80, 0.15);
-        color: #2e7d32;
-        display: block;
-      }
-
-      .feedback.wrong {
-        background: rgba(229, 57, 53, 0.12);
-        color: #c62828;
-        display: block;
-      }
-
-      /* ===================== CONFETTIS ===================== */
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
@@ -243,17 +192,15 @@
         .btn {
           padding: 10px 30px;
         }
-        .animal-emoji {
-          font-size: 3.5rem;
+        .question-picture {
+          font-size: 3rem;
+        }
+        .answer-btn {
+          min-height: 70px;
+          font-size: 2.6rem;
         }
         .quiz-card {
-          padding: 12px 18px 15px;
-        }
-      }
-
-      @media (max-width: 380px) {
-        .answers-grid {
-          grid-template-columns: 1fr;
+          padding: 10px 18px 14px;
         }
       }
     </style>
@@ -262,550 +209,327 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Quiz des Animaux</h1>
-        <p class="subtitle">Teste tes connaissances sur les animaux !</p>
+        <h1>Quiz des animaux</h1>
+        <p class="subtitle">Écoute la question et touche la bonne image !</p>
         <div class="help-emojis">🦁 🐘 🦊 🐬 🦜</div>
         <div class="rules">
-          <p>🎯 Réponds aux questions sur les animaux</p>
-          <p>🧠 4 choix possibles, une seule bonne réponse</p>
-          <p>📖 Découvre des faits amusants à chaque question</p>
-          <p>⭐ 10 questions par partie !</p>
+          <p>👂 Écoute la question, touche 🔊 pour la réentendre</p>
+          <p>👆 Touche la bonne image</p>
+          <p>🔁 Pas la bonne ? Essaie une autre image !</p>
+          <p>🐾 10 questions sur les animaux</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
-        <span id="scoreDisplay">0 / 0</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-item">
-        <span class="hud-icon">📋</span>
-        <span id="questionNum">1 / 10</span>
+        <span class="hud-icon">🐾</span>
+        <span id="questionNum">0 / 10</span>
       </div>
     </div>
 
-    <!-- Zone de quiz -->
+    <!-- Zone du quiz -->
     <div id="quizArea">
-      <div class="progress-container">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-      <div class="progress-text" id="progressText">Question 1 / 10</div>
-
       <div class="quiz-card">
-        <div class="animal-emoji" id="animalEmoji">🦁</div>
-        <div class="question-text" id="questionText">Où vit le lion ?</div>
+        <div class="question-picture" id="questionPicture">🐰 🍽️</div>
+        <div class="question-line">
+          <div class="question-text" id="questionText">
+            Que mange le lapin ?
+          </div>
+          <button class="listen-btn" id="listenBtn" aria-label="Réentendre">
+            🔊
+          </button>
+        </div>
         <div class="answers-grid" id="answersGrid"></div>
-        <div class="feedback" id="feedback"></div>
       </div>
     </div>
 
     <script>
-      // ===================== QUESTIONS DATABASE =====================
+      // ===================== QUESTIONS =====================
+      // Une question courte, dite à voix haute et illustrée (`picture`), et
+      // quatre réponses en images
       const ALL_QUESTIONS = [
-        // Habitat
         {
-          emoji: "🦁",
-          question: "Où vit le lion ?",
-          answers: [
-            "La savane",
-            "La banquise",
-            "La forêt tropicale",
-            "Le désert",
-          ],
-          correct: 0,
-          funFact:
-            "Le lion vit dans la savane africaine. On l'appelle le roi des animaux !",
-        },
-        {
-          emoji: "🐧",
-          question: "Où vivent les pingouins ?",
-          answers: [
-            "En Afrique",
-            "Dans les régions froides",
-            "Dans la jungle",
-            "Dans le désert",
-          ],
-          correct: 1,
-          funFact:
-            "Les manchots vivent dans des régions très froides, comme l'Antarctique !",
-        },
-        {
-          emoji: "🐠",
-          question: "Où vit le poisson-clown ?",
-          answers: [
-            "Dans les lacs",
-            "Dans les rivières",
-            "Dans les anémones de mer",
-            "Dans les étangs",
-          ],
-          correct: 2,
-          funFact:
-            "Le poisson-clown se cache dans les anémones de mer pour se protéger !",
-        },
-        {
-          emoji: "🐻‍❄️",
-          question: "Où vit l'ours polaire ?",
-          answers: ["En Australie", "En Amazonie", "En Arctique", "En Afrique"],
-          correct: 2,
-          funFact:
-            "L'ours polaire vit en Arctique. Sa fourrure blanche le camoufle dans la neige !",
-        },
-        {
-          emoji: "🐒",
-          question: "Où vivent la plupart des singes ?",
-          answers: [
-            "Dans les montagnes",
-            "Dans les forêts tropicales",
-            "Dans les déserts",
-            "Dans les océans",
-          ],
-          correct: 1,
-          funFact:
-            "Les singes adorent les forêts tropicales car il y a plein de fruits et d'arbres !",
-        },
-        {
-          emoji: "🐪",
-          question: "Où vit le chameau ?",
-          answers: [
-            "Dans la forêt",
-            "Au pôle Nord",
-            "Dans le désert",
-            "Sous l'eau",
-          ],
-          correct: 2,
-          funFact:
-            "Le chameau peut rester des jours sans boire grâce à ses bosses qui stockent la graisse !",
-        },
-        // Alimentation
-        {
-          emoji: "🐰",
+          picture: "🐰 🍽️",
           question: "Que mange le lapin ?",
-          answers: [
-            "De la viande",
-            "Des carottes et de l'herbe",
-            "Du poisson",
-            "Des insectes",
-          ],
-          correct: 1,
-          funFact:
-            "Le lapin est herbivore, il adore les carottes, le foin et les légumes verts !",
-        },
-        {
-          emoji: "🐼",
-          question: "Quelle est la nourriture préférée du panda ?",
-          answers: ["Le bambou", "Les bananes", "Le poisson", "Les noix"],
+          answers: ["🥕", "🍖", "🐟", "🐛"],
           correct: 0,
-          funFact:
-            "Le panda mange environ 20 kg de bambou par jour ! C'est un gros mangeur !",
         },
         {
-          emoji: "🐨",
-          question: "Que mange le koala ?",
-          answers: [
-            "Des fruits",
-            "Des insectes",
-            "Des feuilles d'eucalyptus",
-            "Du miel",
-          ],
-          correct: 2,
-          funFact:
-            "Le koala ne mange que des feuilles d'eucalyptus et dort jusqu'à 22 heures par jour !",
-        },
-        {
-          emoji: "🦊",
-          question: "Que mange le renard ?",
-          answers: [
-            "Seulement de l'herbe",
-            "Un peu de tout : fruits, viande, insectes",
-            "Seulement du poisson",
-            "Seulement des noix",
-          ],
+          picture: "🐼 🍽️",
+          question: "Que mange le panda ?",
+          answers: ["🍌", "🎋", "🐟", "🧀"],
           correct: 1,
-          funFact:
-            "Le renard est omnivore : il mange des souris, des fruits, des insectes et même des poubelles !",
         },
         {
-          emoji: "🐸",
-          question: "Que mangent les grenouilles ?",
-          answers: ["Des légumes", "Des insectes", "Du fromage", "Des graines"],
-          correct: 1,
-          funFact:
-            "Les grenouilles attrapent les insectes avec leur longue langue collante, très rapide !",
-        },
-        {
-          emoji: "🦅",
-          question: "Que mange l'aigle ?",
-          answers: [
-            "Des graines",
-            "Des petits animaux et poissons",
-            "Des fleurs",
-            "Du pain",
-          ],
-          correct: 1,
-          funFact:
-            "L'aigle a une vue incroyable : il peut voir un lapin à plus de 3 km de distance !",
-        },
-        // Cris
-        {
-          emoji: "🐮",
-          question: "Quel cri fait la vache ?",
-          answers: ["Elle miaule", "Elle aboie", "Elle mugit", "Elle rugit"],
-          correct: 2,
-          funFact:
-            'La vache mugit ! "Meuh" est le son le plus connu de la ferme !',
-        },
-        {
-          emoji: "🐔",
-          question: "Quel cri fait le coq ?",
-          answers: ["Il cocorique", "Il miaule", "Il bêle", "Il siffle"],
+          picture: "🐒 🍽️",
+          question: "Que mange le singe ?",
+          answers: ["🍌", "🥩", "🐟", "🌰"],
           correct: 0,
-          funFact:
-            'Le coq chante "Cocorico" le matin pour réveiller tout le monde à la ferme !',
         },
         {
-          emoji: "🐱",
-          question: "Quel cri fait le chat ?",
-          answers: ["Il aboie", "Il rugit", "Il miaule", "Il grogne"],
-          correct: 2,
-          funFact:
-            "Les chats ronronnent quand ils sont contents. Ils miaulent surtout pour parler aux humains !",
+          picture: "🐭 🍽️",
+          question: "Que mange la souris ?",
+          answers: ["🥩", "🧀", "🐟", "🌸"],
+          correct: 1,
         },
         {
-          emoji: "🐶",
-          question: "Quel cri fait le chien ?",
-          answers: ["Il aboie", "Il miaule", "Il chante", "Il siffle"],
+          picture: "🐱 🍽️",
+          question: "Que mange le chat ?",
+          answers: ["🥕", "🐟", "🎋", "🌸"],
+          correct: 1,
+        },
+        {
+          picture: "🐻 🍽️",
+          question: "Que mange l'ours ?",
+          answers: ["🍯", "🥕", "🧀", "🍞"],
           correct: 0,
-          funFact:
-            "Le chien aboie, grogne et gémit. Il communique aussi beaucoup avec sa queue !",
         },
         {
-          emoji: "🐑",
-          question: "Quel cri fait le mouton ?",
-          answers: ["Il rugit", "Il bêle", "Il aboie", "Il coasse"],
+          picture: "🐿️ 🍽️",
+          question: "Que mange l'écureuil ?",
+          answers: ["🐟", "🌰", "🥩", "🍬"],
           correct: 1,
-          funFact:
-            'Le mouton bêle "bêê bêê" ! Sa laine sert à fabriquer des vêtements bien chauds !',
-        },
-        // Caracteristiques
-        {
-          emoji: "🐘",
-          question: "Quel est le plus grand animal terrestre ?",
-          answers: [
-            "La girafe",
-            "L'éléphant",
-            "Le rhinocéros",
-            "L'hippopotame",
-          ],
-          correct: 1,
-          funFact:
-            "L'éléphant peut peser jusqu'à 6 tonnes ! C'est le plus lourd animal sur terre !",
         },
         {
-          emoji: "🦒",
-          question: "Quel animal a le plus long cou ?",
-          answers: ["Le flamant rose", "L'autruche", "La girafe", "Le cygne"],
+          picture: "🐄 🍽️",
+          question: "Que mange la vache ?",
+          answers: ["🍖", "🐟", "🌿", "🍕"],
           correct: 2,
-          funFact:
-            "Le cou de la girafe peut mesurer 2 mètres ! Elle peut atteindre les feuilles tout en haut des arbres !",
         },
         {
-          emoji: "🐆",
-          question: "Quel est l'animal terrestre le plus rapide ?",
-          answers: ["Le lion", "Le cheval", "Le guépard", "Le loup"],
+          picture: "🐧 🏠",
+          question: "Où vit le manchot ?",
+          answers: ["🏜️", "🌴", "🧊", "🏙️"],
           correct: 2,
-          funFact:
-            "Le guépard peut courir à 120 km/h ! Mais seulement sur de courtes distances.",
         },
         {
-          emoji: "🐌",
-          question: "Quel animal se déplace très lentement ?",
-          answers: ["Le lapin", "L'escargot", "Le chat", "Le renard"],
+          picture: "🐪 🏠",
+          question: "Où vit le chameau ?",
+          answers: ["🏜️", "🧊", "🌊", "🏔️"],
+          correct: 0,
+        },
+        {
+          picture: "🐠 🏠",
+          question: "Où vit le poisson-clown ?",
+          answers: ["🌳", "🌊", "🏜️", "🏔️"],
           correct: 1,
-          funFact:
-            "L'escargot avance à environ 50 mètres par heure. Il transporte sa maison sur son dos !",
         },
         {
-          emoji: "🦜",
-          question: "Quel animal peut imiter la voix humaine ?",
-          answers: ["Le chat", "Le chien", "Le perroquet", "Le hamster"],
+          picture: "🐻‍❄️ 🏠",
+          question: "Où vit l'ours blanc ?",
+          answers: ["🏝️", "❄️", "🏜️", "🌴"],
+          correct: 1,
+        },
+        {
+          picture: "🐒 🏠",
+          question: "Où vit le singe ?",
+          answers: ["🌴", "🧊", "🌊", "🏜️"],
+          correct: 0,
+        },
+        {
+          picture: "🍯",
+          question: "Qui fait le miel ?",
+          answers: ["🐝", "🐞", "🦋", "🐜"],
+          correct: 0,
+        },
+        {
+          picture: "🥛",
+          question: "Qui nous donne du lait ?",
+          answers: ["🐷", "🐄", "🐔", "🐟"],
+          correct: 1,
+        },
+        {
+          picture: "🥚",
+          question: "Qui pond des œufs ?",
+          answers: ["🐶", "🐱", "🐔", "🐴"],
           correct: 2,
-          funFact:
-            "Le perroquet peut apprendre des centaines de mots ! C'est un oiseau très intelligent.",
         },
         {
-          emoji: "🐬",
-          question: "Le dauphin est-il un poisson ?",
-          answers: [
-            "Oui, c'est un poisson",
-            "Non, c'est un mammifère",
-            "Non, c'est un reptile",
-            "Oui, c'est un requin",
-          ],
-          correct: 1,
-          funFact:
-            "Le dauphin est un mammifère marin ! Il respire de l'air et allaite ses petits.",
-        },
-        {
-          emoji: "🦇",
-          question: "Quel animal vole mais n'est pas un oiseau ?",
-          answers: [
-            "Le papillon",
-            "La chauve-souris",
-            "L'abeille",
-            "La coccinelle",
-          ],
-          correct: 1,
-          funFact:
-            "La chauve-souris est le seul mammifère capable de voler ! Elle se repère grâce aux sons.",
-        },
-        {
-          emoji: "🐢",
-          question: "Combien d'années peut vivre une tortue ?",
-          answers: ["10 ans", "30 ans", "Plus de 100 ans", "5 ans"],
+          picture: "☁️",
+          question: "Qui vole dans le ciel ?",
+          answers: ["🐘", "🐢", "🦅", "🐟"],
           correct: 2,
-          funFact:
-            "Certaines tortues géantes vivent plus de 150 ans ! Ce sont les animaux les plus âgés de la planète.",
         },
         {
-          emoji: "🦈",
-          question: "Combien de dents peut avoir un requin dans sa vie ?",
-          answers: ["50", "200", "1 000", "Plus de 20 000"],
-          correct: 3,
-          funFact:
-            "Les dents du requin repoussent sans arrêt ! Il peut en avoir plus de 20 000 au cours de sa vie !",
+          picture: "🌊",
+          question: "Qui nage dans la mer ?",
+          answers: ["🐬", "🐄", "🐒", "🐫"],
+          correct: 0,
         },
         {
-          emoji: "🐝",
-          question: "Que fabriquent les abeilles ?",
-          answers: ["Du lait", "Du miel", "Du beurre", "Du sucre"],
+          picture: "🌙",
+          question: "Qui se réveille la nuit ?",
+          answers: ["🐓", "🦉", "🐝", "🦋"],
           correct: 1,
-          funFact:
-            "Les abeilles fabriquent du miel à partir du nectar des fleurs. Une abeille visite 5 000 fleurs par jour !",
         },
         {
-          emoji: "🐙",
-          question: "Combien de bras a une pieuvre ?",
-          answers: ["6", "8", "10", "12"],
+          picture: "👑",
+          question: "Qui est le roi des animaux ?",
+          answers: ["🦁", "🐑", "🐰", "🐹"],
+          correct: 0,
+        },
+        {
+          picture: "🔍",
+          question: "Qui a une trompe ?",
+          answers: ["🦒", "🐘", "🦓", "🐊"],
           correct: 1,
-          funFact:
-            "La pieuvre a 8 bras et 3 cœurs ! Elle est aussi très intelligente et peut ouvrir des bocaux !",
         },
         {
-          emoji: "🦋",
-          question: "Qu'était le papillon avant de voler ?",
-          answers: [
-            "Un ver de terre",
-            "Une chenille",
-            "Un moustique",
-            "Une fourmi",
-          ],
-          correct: 1,
-          funFact:
-            "Le papillon était une chenille ! La transformation s'appelle la métamorphose.",
-        },
-        {
-          emoji: "🐊",
-          question: "Le crocodile est-il un dinosaure ?",
-          answers: [
-            "Oui",
-            "Non, mais il existait déjà à l'époque des dinosaures",
-            "Non, il est apparu récemment",
-            "Oui, c'est un T-Rex",
-          ],
-          correct: 1,
-          funFact:
-            "Les crocodiles existent depuis plus de 200 millions d'années ! Ils ont survécu aux dinosaures !",
-        },
-        // More habitat/characteristic questions
-        {
-          emoji: "🦩",
-          question: "Pourquoi le flamant rose est-il rose ?",
-          answers: [
-            "Il naît rose",
-            "À cause de ce qu'il mange",
-            "À cause du soleil",
-            "Il se peint en rose",
-          ],
-          correct: 1,
-          funFact:
-            "Le flamant rose tire sa couleur des crevettes et algues qu'il mange ! Sans elles, il serait blanc !",
-        },
-        {
-          emoji: "🐄",
-          question: "Combien d'estomacs a la vache ?",
-          answers: ["1", "2", "4", "6"],
+          picture: "🔍",
+          question: "Qui a un très long cou ?",
+          answers: ["🐘", "🐊", "🦒", "🐷"],
           correct: 2,
-          funFact:
-            "La vache a 4 estomacs pour digérer l'herbe. Elle remâche sa nourriture : c'est la rumination !",
         },
         {
-          emoji: "🐺",
-          question: "Comment vivent les loups ?",
-          answers: ["Tout seuls", "À deux", "En meute", "Avec les humains"],
-          correct: 2,
-          funFact:
-            "Les loups vivent en meute avec un chef. Ils hurlent pour communiquer entre eux !",
+          picture: "🔍",
+          question: "Qui a des rayures ?",
+          answers: ["🦓", "🐴", "🐄", "🐑"],
+          correct: 0,
         },
         {
-          emoji: "🐍",
-          question: "Comment le serpent sent-il les odeurs ?",
-          answers: [
-            "Avec son nez",
-            "Avec sa langue",
-            "Avec ses yeux",
-            "Avec sa queue",
-          ],
+          picture: "🔍",
+          question: "Qui porte sa maison sur son dos ?",
+          answers: ["🐢", "🐸", "🐍", "🐇"],
+          correct: 0,
+        },
+        {
+          picture: "🔍",
+          question: "Qui a des piquants ?",
+          answers: ["🐰", "🦔", "🐹", "🐭"],
           correct: 1,
-          funFact:
-            'Le serpent utilise sa langue fourchue pour "goûter" l\'air et sentir les odeurs autour de lui !',
         },
         {
-          emoji: "🦉",
-          question: "Quand le hibou est-il actif ?",
-          answers: ["Le matin", "L'après-midi", "La nuit", "À midi"],
-          correct: 2,
-          funFact:
-            "Le hibou est nocturne : il chasse la nuit ! Ses grands yeux lui permettent de voir dans le noir.",
-        },
-        {
-          emoji: "🐎",
-          question: "Comment appelle-t-on le bébé du cheval ?",
-          answers: ["Un chaton", "Un poulain", "Un veau", "Un agneau"],
+          picture: "🔍",
+          question: "Qui a une poche pour son bébé ?",
+          answers: ["🐨", "🦘", "🐼", "🐻"],
           correct: 1,
-          funFact:
-            "Le bébé du cheval s'appelle un poulain. Il peut marcher quelques heures après sa naissance !",
+        },
+        {
+          picture: "🐔 🍼",
+          question: "Qui est le bébé de la poule ?",
+          answers: ["🐥", "🐶", "🐱", "🐟"],
+          correct: 0,
+        },
+        {
+          picture: "🎵",
+          question: "Qui fait « meuh » ?",
+          answers: ["🐷", "🐄", "🐑", "🐔"],
+          correct: 1,
+        },
+        {
+          picture: "🎵",
+          question: "Qui fait « ouaf ouaf » ?",
+          answers: ["🐱", "🐶", "🐸", "🐭"],
+          correct: 1,
+        },
+        {
+          picture: "🎵",
+          question: "Qui fait « coin-coin » ?",
+          answers: ["🦆", "🐶", "🐱", "🐮"],
+          correct: 0,
         },
       ];
 
       const QUESTIONS_PER_GAME = 10;
 
-      // ===================== GAME STATE =====================
+      // ===================== ÉTAT DU JEU =====================
       let questions = [];
       let currentQuestion = 0;
-      let correctCount = 0;
-      let answered = false;
+      let answered = false; // la bonne image est trouvée
 
-      // ===================== DOM ELEMENTS =====================
-      const hud = document.getElementById("hud");
-      const quizArea = document.getElementById("quizArea");
-      const animalEmoji = document.getElementById("animalEmoji");
+      // ===================== ÉLÉMENTS DOM =====================
+      const questionPicture = document.getElementById("questionPicture");
       const questionText = document.getElementById("questionText");
       const answersGrid = document.getElementById("answersGrid");
-      const feedbackEl = document.getElementById("feedback");
-      const progressBar = document.getElementById("progressBar");
-      const progressTextEl = document.getElementById("progressText");
-      const scoreDisplay = document.getElementById("scoreDisplay");
       const questionNum = document.getElementById("questionNum");
 
-      // ===================== START GAME =====================
-      function startGame() {
-        hud.style.display = "flex";
-        quizArea.style.display = "flex";
+      // ===================== LA VOIX =====================
+      // La question est lue à voix haute, sauf si le son est coupé
+      function say(text) {
+        if (GameKit.audio.muted || !window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        const voice = new SpeechSynthesisUtterance(text);
+        voice.lang = "fr-FR";
+        voice.rate = 0.9;
+        speechSynthesis.speak(voice);
+      }
 
-        // Pick 10 random questions
+      document
+        .getElementById("listenBtn")
+        .addEventListener("click", () =>
+          say(questions[currentQuestion].question),
+        );
+
+      // ===================== DÉBUT DE PARTIE =====================
+      function startGame() {
         questions = GameKit.shuffle(ALL_QUESTIONS).slice(0, QUESTIONS_PER_GAME);
         currentQuestion = 0;
-        correctCount = 0;
-        answered = false;
-
         showQuestion();
       }
 
-      // ===================== SHOW QUESTION =====================
+      // ===================== AFFICHER UNE QUESTION =====================
       function showQuestion() {
         answered = false;
         const q = questions[currentQuestion];
 
-        // Update HUD
-        scoreDisplay.textContent = correctCount + " / " + currentQuestion;
+        questionNum.textContent = currentQuestion + " / " + QUESTIONS_PER_GAME;
+
+        questionPicture.textContent = q.picture;
+        questionPicture.style.animation = "none";
+        void questionPicture.offsetWidth; // pour rejouer l'animation
+        questionPicture.style.animation = "animalPop 0.5s ease-out";
+
+        questionText.textContent = q.question;
+        // Une minuterie du kit : la voix attend si l'aide est ouverte
+        setTimeout(() => say(q.question), 300);
+
+        answersGrid.innerHTML = "";
+        q.answers.forEach((answer, index) => {
+          const btn = document.createElement("button");
+          btn.className = "answer-btn";
+          btn.textContent = answer;
+          btn.addEventListener("click", () => handleAnswer(index));
+          answersGrid.appendChild(btn);
+        });
+      }
+
+      // ===================== RÉPONSE =====================
+      // On essaie jusqu'à trouver : l'étoile vient avec la bonne image
+      function handleAnswer(selectedIndex) {
+        if (answered) return;
+        const q = questions[currentQuestion];
+        const btn = answersGrid.children[selectedIndex];
+        if (btn.classList.contains("wrong")) return;
+
+        if (selectedIndex !== q.correct) {
+          btn.classList.add("wrong");
+          GameKit.audio.error();
+          return;
+        }
+
+        answered = true;
+        btn.classList.add("correct");
+        GameKit.star("Bonne réponse");
+        GameKit.audio.success();
         questionNum.textContent =
           currentQuestion + 1 + " / " + QUESTIONS_PER_GAME;
 
-        // Update progress
-        const pct = (currentQuestion / QUESTIONS_PER_GAME) * 100;
-        progressBar.style.width = pct + "%";
-        progressTextEl.textContent =
-          "Question " + (currentQuestion + 1) + " / " + QUESTIONS_PER_GAME;
-
-        // Show animal and question
-        animalEmoji.textContent = q.emoji;
-        animalEmoji.style.animation = "none";
-        // Trigger reflow for animation replay
-        void animalEmoji.offsetWidth;
-        animalEmoji.style.animation = "animalPop 0.5s ease-out";
-
-        questionText.textContent = q.question;
-
-        // Build answer buttons
-        answersGrid.innerHTML = "";
-        q.answers.forEach(function (answer, index) {
-          var btn = document.createElement("button");
-          btn.className = "answer-btn";
-          btn.textContent = answer;
-          btn.addEventListener("click", function () {
-            handleAnswer(index);
-          });
-          answersGrid.appendChild(btn);
-        });
-
-        // Hide feedback
-        feedbackEl.className = "feedback";
-        feedbackEl.style.display = "none";
-      }
-
-      // ===================== HANDLE ANSWER =====================
-      function handleAnswer(selectedIndex) {
-        if (answered) return;
-        answered = true;
-
-        var q = questions[currentQuestion];
-        var buttons = answersGrid.querySelectorAll(".answer-btn");
-        var isCorrect = selectedIndex === q.correct;
-
-        // Disable all buttons
-        buttons.forEach(function (btn) {
-          btn.classList.add("disabled");
-        });
-
-        if (isCorrect) {
-          correctCount++;
-          buttons[selectedIndex].classList.add("correct");
-          feedbackEl.className = "feedback correct";
-          feedbackEl.textContent = "✅ Bravo ! " + q.funFact;
-          GameKit.star("Bonne réponse");
-        } else {
-          buttons[selectedIndex].classList.add("wrong");
-          GameKit.audio.error();
-          buttons[q.correct].classList.add("reveal");
-          feedbackEl.className = "feedback wrong";
-          feedbackEl.textContent =
-            "❌ La bonne réponse était : " +
-            q.answers[q.correct] +
-            ". " +
-            q.funFact;
-        }
-
-        feedbackEl.style.display = "block";
-
-        // Update score display
-        scoreDisplay.textContent = correctCount + " / " + (currentQuestion + 1);
-
-        // Un palier toutes les cinq questions, bonnes réponses ou non : aller
-        // au bout compte aussi
+        // Un palier toutes les cinq questions
         if ((currentQuestion + 1) % 5 === 0) {
           GameKit.levelDone();
         }
 
-        // Auto-advance after delay
-        setTimeout(function () {
-          nextQuestion();
-        }, 2500);
+        setTimeout(nextQuestion, 1500);
       }
 
-      // ===================== NEXT QUESTION =====================
+      // ===================== QUESTION SUIVANTE =====================
       function nextQuestion() {
         currentQuestion++;
         if (currentQuestion >= QUESTIONS_PER_GAME) {
@@ -815,41 +539,15 @@
         }
       }
 
-      // ===================== SHOW RESULTS =====================
+      // ===================== FIN DU QUIZ =====================
+      // Aller au bout du quiz, c'est le gagner : il est toujours fêté
       function showResults() {
-        hud.style.display = "none";
-        quizArea.style.display = "none";
-        progressBar.style.width = "100%";
-
-        // Le titre, l'animal et le message suivent ce qui a été réussi
-        var ratio = correctCount / QUESTIONS_PER_GAME;
-        var title, animal, message;
-        if (ratio >= 0.9) {
-          title = "🏆 Champion des animaux ! 🏆";
-          animal = "🦁";
-          message = "Tu connais super bien les animaux !";
-        } else if (ratio >= 0.6) {
-          title = "🎉 Très bien ! 🎉";
-          animal = "🦊";
-          message = "Tu as bien répondu, bravo !";
-        } else {
-          title = "💪 Continue d'apprendre !";
-          animal = "🐣";
-          message = "Tu as appris plein de choses, rejoue pour t'améliorer !";
-        }
-
-        // Aller au bout du quiz, c'est le finir : la partie est payée
         GameKit.gameEnd({
           won: true,
-          title: title,
-          score: animal,
-          message: message,
-          rating: ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : 1,
-          stats: [
-            [correctCount, "Bonnes réponses"],
-            [QUESTIONS_PER_GAME, "Questions"],
-          ],
-          confetti: ratio >= 0.6,
+          title: "🏆 Champion des animaux ! 🏆",
+          score: "🦁",
+          message: "Tu as trouvé toutes les réponses, bravo !",
+          stats: [[QUESTIONS_PER_GAME, "Bonnes réponses"]],
         });
       }
 

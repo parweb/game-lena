@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Attrape les Couleurs !</title>
+    <title>Attrape les couleurs</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -14,7 +14,6 @@
         --ink: #2c1654;
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --success: #4caf50;
 
         /* Thème du gabarit */
         --kit-page-bg: linear-gradient(
@@ -36,6 +35,7 @@
         --kit-play-bg: linear-gradient(135deg, #ff6b9d, #ff8ec7);
         --kit-hud-bg: rgba(255, 255, 255, 0.75);
         --kit-accent: #ff6b9d;
+        --kit-level-bg: linear-gradient(135deg, #ff6b9d, #ff8ec7);
       }
 
       body {
@@ -46,16 +46,6 @@
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #ff6b9d, #ff8ec7);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -174,31 +164,6 @@
         box-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
       }
 
-      /* ===================== SCORE POPUP ===================== */
-      @keyframes scoreFloat {
-        0% {
-          transform: translateY(0);
-          opacity: 1;
-        }
-        100% {
-          transform: translateY(-60px);
-          opacity: 0;
-        }
-      }
-
-      .score-popup {
-        position: absolute;
-        font-family: "Chewy", cursive;
-        font-size: 1.8rem;
-        color: white;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-        pointer-events: none;
-        animation: scoreFloat 0.8s ease-out forwards;
-        z-index: 60;
-      }
-
-      /* ===================== CONFETTIS ===================== */
-
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
         .help-panel {
@@ -225,29 +190,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Attrape les Couleurs</h1>
-        <p class="subtitle">Attrape les bonnes bulles de couleur !</p>
+        <h1>Attrape les couleurs</h1>
+        <p class="subtitle">Attrape les bulles de la bonne couleur !</p>
         <div class="help-emojis">🔴 🔵 🟢 🟡 🟠 🟣</div>
         <div class="rules">
-          <p>🎯 Un mot de couleur s'affiche en haut</p>
-          <p>👆 Touche les bulles de la bonne couleur !</p>
-          <p>💨 Les mauvaises bulles font "poof" sans souci</p>
-          <p>⭐ 3 niveaux de plus en plus rapides</p>
-          <p>⏱️ 45 secondes par niveau</p>
+          <p>🎨 Regarde le mot de couleur en haut</p>
+          <p>👆 Touche les bulles de cette couleur !</p>
+          <p>💨 Les autres font « pouf », ce n'est pas grave</p>
+          <p>🫧 Attrape toutes les bulles pour passer au niveau suivant</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
-        <span class="hud-icon">⏱️</span>
-        <span id="timer">0:45</span>
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">🎯</span>
+        <span class="hud-icon">🫧</span>
         <span id="score">0 / 10</span>
       </div>
     </div>
@@ -271,46 +235,23 @@
 
       // ===================== NIVEAUX =====================
       const LEVELS = [
-        {
-          colorCount: 2,
-          speed: 1.2,
-          goal: 10,
-          label: "Niveau 1",
-          spawnRate: 1200,
-        },
-        {
-          colorCount: 4,
-          speed: 2.0,
-          goal: 15,
-          label: "Niveau 2",
-          spawnRate: 900,
-        },
-        {
-          colorCount: 6,
-          speed: 2.8,
-          goal: 20,
-          label: "Niveau 3",
-          spawnRate: 700,
-        },
+        { colorCount: 2, speed: 1.2, goal: 10, spawnRate: 1200 },
+        { colorCount: 4, speed: 2.0, goal: 15, spawnRate: 900 },
+        { colorCount: 6, speed: 2.8, goal: 20, spawnRate: 700 },
       ];
 
-      const LEVEL_TIME = 45;
-
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
+      // Le niveau se termine quand l'objectif est atteint, sans limite de temps
       let score = 0;
-      let timeLeft = LEVEL_TIME;
-      let timerInterval = null;
       let animationId = null;
       let bubbles = [];
       let targetColor = null;
       let availableColors = [];
       let gameRunning = false;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
+      // ===================== ÉLÉMENTS DOM =====================
       const gameArea = document.getElementById("gameArea");
       const colorWord = document.getElementById("colorWord");
-      const timerEl = document.getElementById("timer");
       const scoreEl = document.getElementById("score");
 
       // ===================== SONS =====================
@@ -327,7 +268,6 @@
       function loadLevel(levelIndex) {
         const level = LEVELS[levelIndex];
         score = 0;
-        timeLeft = LEVEL_TIME;
         bubbles = [];
         gameRunning = true;
 
@@ -340,16 +280,13 @@
         // HUD
         updateHUD();
 
-        // Nettoyer les bulles precedentes
+        // Nettoyer les bulles précédentes
         gameArea.innerHTML = "";
 
-        // Demarrer le timer
-        startTimer();
-
-        // Demarrer le spawn de bulles
+        // Faire apparaître les bulles
         startSpawning(level.spawnRate);
 
-        // Demarrer l'animation
+        // Démarrer l'animation
         if (animationId) cancelAnimationFrame(animationId);
         gameLoop();
       }
@@ -378,7 +315,7 @@
           if (!gameRunning) return;
           spawnBubble();
         }, rate);
-        // Spawn quelques bulles au debut
+        // Quelques bulles d'emblée
         for (let i = 0; i < 3; i++) {
           setTimeout(() => spawnBubble(), i * 200);
         }
@@ -396,7 +333,7 @@
           others.length === 0 || Math.random() < 0.5
             ? targetColor
             : others[Math.floor(Math.random() * others.length)];
-        const size = 50 + Math.random() * 30;
+        const size = 64 + Math.random() * 24;
         const areaWidth = window.innerWidth;
         const x = size / 2 + Math.random() * (areaWidth - size);
         const y = -size;
@@ -429,15 +366,7 @@
           alive: true,
         };
 
-        el.addEventListener("click", (e) => onBubbleClick(e, bubble));
-        el.addEventListener(
-          "touchstart",
-          (e) => {
-            e.preventDefault();
-            onBubbleClick(e, bubble);
-          },
-          { passive: false },
-        );
+        el.addEventListener("pointerdown", () => onBubbleClick(bubble));
 
         gameArea.appendChild(el);
         bubbles.push(bubble);
@@ -454,13 +383,9 @@
       }
 
       // ===================== CLIC SUR BULLE =====================
-      function onBubbleClick(e, bubble) {
+      function onBubbleClick(bubble) {
         if (!bubble.alive || !gameRunning) return;
         bubble.alive = false;
-
-        const rect = bubble.el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
 
         if (bubble.color === targetColor) {
           // Bonne bulle !
@@ -468,18 +393,14 @@
           bubble.el.classList.add("good-catch");
           GameKit.audio.success();
           GameKit.star("Bonne bulle");
-
-          // Score popup
-          showScorePopup(cx, cy, "+1");
-
           updateHUD();
 
-          // Verifier objectif
+          // Objectif atteint : le niveau est fini
           const level = LEVELS[GameKit.level - 1];
           if (score >= level.goal) {
-            onLevelComplete(true);
+            onLevelComplete();
           } else if (score % 5 === 0) {
-            // Changer de couleur cible regulierement
+            // Changer de couleur cible régulièrement
             pickNewTarget();
           }
         } else {
@@ -496,16 +417,6 @@
           const idx = bubbles.indexOf(bubble);
           if (idx !== -1) bubbles.splice(idx, 1);
         }, 400);
-      }
-
-      function showScorePopup(x, y, text) {
-        const popup = document.createElement("div");
-        popup.className = "score-popup";
-        popup.textContent = text;
-        popup.style.left = x + "px";
-        popup.style.top = y + "px";
-        document.body.appendChild(popup);
-        setTimeout(() => popup.remove(), 800);
       }
 
       // ===================== BOUCLE DE JEU =====================
@@ -527,7 +438,7 @@
           b.el.style.top = b.y + "px";
           b.el.style.left = b.x + "px";
 
-          // Sortie de l'ecran
+          // Sortie de l'écran
           if (b.y > areaHeight + b.size) {
             b.alive = false;
             if (b.el.parentNode) b.el.parentNode.removeChild(b.el);
@@ -538,43 +449,8 @@
         animationId = requestAnimationFrame(gameLoop);
       }
 
-      // ===================== TIMER =====================
-      function startTimer() {
-        stopTimer();
-        timeLeft = LEVEL_TIME;
-        timerEl.textContent = GameKit.formatTime(timeLeft);
-        timerInterval = setInterval(() => {
-          timeLeft--;
-          timerEl.textContent = GameKit.formatTime(timeLeft);
-
-          if (timeLeft <= 10) {
-            timerEl.style.color = "#FF4444";
-          } else {
-            timerEl.style.color = "";
-          }
-
-          if (timeLeft <= 0) {
-            // Temps ecoule
-            const level = LEVELS[GameKit.level - 1];
-            if (score >= level.goal) {
-              onLevelComplete(true);
-            } else {
-              onLevelComplete(false);
-            }
-          }
-        }, 1000);
-      }
-
-      function stopTimer() {
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }
-
       function stopGame() {
         gameRunning = false;
-        stopTimer();
         if (spawnInterval) {
           clearInterval(spawnInterval);
           spawnInterval = null;
@@ -589,35 +465,20 @@
       function updateHUD() {
         const level = LEVELS[GameKit.level - 1];
         scoreEl.textContent = score + " / " + level.goal;
-        timerEl.textContent = GameKit.formatTime(timeLeft);
       }
 
-      // ===================== NIVEAU TERMINE =====================
-      function onLevelComplete(success) {
+      // ===================== NIVEAU TERMINÉ =====================
+      function onLevelComplete() {
         stopGame();
 
         const level = LEVELS[GameKit.level - 1];
         const last = GameKit.level === LEVELS.length;
 
         GameKit.levelEnd({
-          // Le temps est écoulé avant le compte : le niveau est à refaire
-          lost: !success,
-          title: success ? undefined : "Temps écoulé !",
-          message: !success
-            ? "Tu as attrapé " +
-              score +
-              " bulles sur " +
-              level.goal +
-              ". Essaie encore !"
-            : last
-              ? "Tu as terminé tous les niveaux ! Super !"
-              : undefined,
-          // Les étoiles du bilan : plus il reste de temps, plus il y en a
-          rating: !success ? 0 : timeLeft >= 20 ? 3 : timeLeft >= 10 ? 2 : 1,
-          stats: [
-            [score + " / " + level.goal, "Bulles attrapées"],
-            [GameKit.formatTime(timeLeft), "Temps restant"],
-          ],
+          message: last
+            ? "Tu as terminé tous les niveaux ! Super !"
+            : undefined,
+          stats: [[level.goal, "Bulles attrapées"]],
           confetti: {
             colors: [
               "#FF4444",

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tri Sélectif - Sauve la planète !</title>
+    <title>Tri sélectif</title>
     <script src="_kit/kit.js"></script>
     <link rel="stylesheet" href="_kit/kit.css" />
     <link rel="stylesheet" href="_kit/template.css" />
@@ -14,13 +14,6 @@
         --ink: #1b5e20;
         --panel: rgba(255, 255, 255, 0.88);
         --panel-border: rgba(255, 255, 255, 0.96);
-        --success: #4caf50;
-        --error: #e53935;
-        --gold: #ffd700;
-        --bin-yellow: #fdd835;
-        --bin-green: #43a047;
-        --bin-blue: #1e88e5;
-        --bin-brown: #6d4c41;
 
         /* Thème du gabarit */
         --kit-page-bg:
@@ -53,22 +46,13 @@
         --kit-play-bg: linear-gradient(135deg, #43a047, #66bb6a);
         --kit-accent: var(--bg-top);
         --kit-next-bg: linear-gradient(135deg, #1e88e5, #42a5f5);
+        --kit-level-bg: linear-gradient(135deg, #43a047, #66bb6a);
       }
 
       /* ===================== AIDE ===================== */
 
       .help-panel h1 {
         color: var(--ink);
-      }
-
-      /* ===================== HUD ===================== */
-
-      .hud-level {
-        background: linear-gradient(135deg, #43a047, #66bb6a);
-        color: white;
-        padding: 4px 16px;
-        border-radius: 20px;
-        font-size: clamp(0.85rem, 2.2vw, 1.05rem);
       }
 
       /* ===================== ZONE DE JEU ===================== */
@@ -114,33 +98,6 @@
         font-size: clamp(1rem, 3vw, 1.4rem);
         margin-top: 5px;
         color: var(--ink);
-      }
-
-      #timerBar {
-        width: 100%;
-        max-width: 300px;
-        height: 8px;
-        background: rgba(0, 0, 0, 0.1);
-        border-radius: 4px;
-        margin-top: 10px;
-        overflow: hidden;
-        display: none;
-      }
-
-      #timerBarFill {
-        height: 100%;
-        background: linear-gradient(90deg, #43a047, #66bb6a);
-        border-radius: 4px;
-        transition: width 0.1s linear;
-        width: 100%;
-      }
-
-      #timerBarFill.warning {
-        background: linear-gradient(90deg, #ff9800, #ffa726);
-      }
-
-      #timerBarFill.danger {
-        background: linear-gradient(90deg, #e53935, #ef5350);
       }
 
       /* ===================== FEEDBACK ===================== */
@@ -259,17 +216,24 @@
         }
       }
 
-      /* Le conseil du bilan, dans son encadré vert */
-      .kit-result-note {
-        background: rgba(67, 160, 71, 0.12);
-        border-radius: 16px;
-        padding: 12px 18px;
-        margin: 12px 0;
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
-        line-height: 1.5;
+      /* La bonne poubelle s'illumine quand on s'est trompé */
+      .bin.hint {
+        animation: binGlow 0.9s ease-in-out 2;
       }
 
-      /* ===================== CONFETTIS ===================== */
+      @keyframes binGlow {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 rgba(255, 235, 59, 0);
+        }
+        50% {
+          transform: scale(1.1);
+          box-shadow:
+            0 0 0 6px #fff59d,
+            0 0 35px 10px rgba(255, 235, 59, 0.9);
+        }
+      }
 
       /* ===================== RESPONSIVE ===================== */
       @media (max-height: 500px) {
@@ -299,30 +263,28 @@
     <!-- Aide : ouverte par le bouton « Aide » de l'application, le jeu en pause derrière -->
     <div id="help">
       <div class="help-panel">
-        <h1>Tri Sélectif</h1>
-        <p class="subtitle">
-          Apprends à trier les déchets et sauve la planète !
-        </p>
-        <div class="help-emojis">♻️ 🌍 🌱 🌿 🌳</div>
+        <h1>Tri sélectif</h1>
+        <p class="subtitle">Mets chaque déchet dans la bonne poubelle !</p>
+        <div class="help-emojis">🍌 📰 🍶 🧴 ♻️</div>
         <div class="rules">
-          <p>🗑️ Des objets apparaissent : trie-les dans la bonne poubelle !</p>
+          <p>🗑️ Touche la poubelle où va l'objet</p>
           <p>🟡 Plastique &bull; 🟢 Verre &bull; 🔵 Papier &bull; 🟤 Compost</p>
-          <p>⭐ 3 niveaux de plus en plus rapides</p>
-          <p>🌍 Deviens un champion du recyclage !</p>
+          <p>💡 Tu t'es trompé ? La bonne poubelle s'allume !</p>
+          <p>🌍 Trie tout pour sauver la planète !</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
     </div>
 
-    <!-- HUD -->
+    <!-- Barre de score -->
     <div id="hud">
       <div class="hud-item">
         <span class="hud-icon">⭐</span>
         <span data-kit="stars">0</span>
       </div>
-      <div class="hud-level" id="levelBadge">Niveau 1</div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
       <div class="hud-item">
-        <span class="hud-icon">✅</span>
+        <span class="hud-icon">♻️</span>
         <span id="progress">0 / 8</span>
       </div>
     </div>
@@ -333,9 +295,6 @@
         <div id="objectCard">
           <div id="objectEmoji">🍌</div>
           <div id="objectName">Banane</div>
-        </div>
-        <div id="timerBar">
-          <div id="timerBarFill"></div>
         </div>
       </div>
 
@@ -410,285 +369,123 @@
         { emoji: "💧", name: "Bouteille d'eau", bin: "plastique" },
       ];
 
-      const BIN_NAMES = {
-        plastique: "Plastique",
-        verre: "Verre",
-        papier: "Papier",
-        compost: "Compost",
-      };
-
-      const ERROR_HINTS = {
-        plastique: "dans la poubelle jaune (Plastique)",
-        verre: "dans la poubelle verte (Verre)",
-        papier: "dans la poubelle bleue (Papier)",
-        compost: "dans la poubelle marron (Compost)",
-      };
-
       const ECO_MESSAGES = [
-        "🌍 En France, on recycle 70% du verre ! Continue comme ça !",
         "🌱 Le compost nourrit la terre et fait pousser de belles plantes !",
-        "♻️ Une bouteille en plastique met 450 ans à disparaître dans la nature.",
-        "📰 Recycler le papier sauve des arbres et de l'eau !",
-        "🐢 Les déchets dans l'océan sont dangereux pour les animaux marins.",
-        "🌳 Chaque geste de tri compte pour protéger notre planète !",
+        "📰 Recycler le papier sauve des arbres !",
+        "🐢 Les déchets dans la mer sont dangereux pour les tortues.",
+        "🌳 Chaque objet bien trié protège notre planète !",
         "💚 Trier ses déchets, c'est un super pouvoir pour la Terre !",
         "🦔 En triant bien, on protège la maison des hérissons et des oiseaux !",
         "🌻 Le compost transforme les déchets en nourriture pour le jardin !",
-        "🏔️ Moins de déchets, c'est plus de nature pour tout le monde !",
       ];
 
-      // ===================== CONFIGURATION DES NIVEAUX =====================
-      const LEVELS = [
-        {
-          label: "Niveau 1 - Facile",
-          count: 8,
-          timePerItem: 0,
-          description: "Prends ton temps !",
-        },
-        {
-          label: "Niveau 2 - Moyen",
-          count: 10,
-          timePerItem: 10,
-          description: "10 secondes par objet !",
-        },
-        {
-          label: "Niveau 3 - Difficile",
-          count: 12,
-          timePerItem: 5,
-          description: "5 secondes, vite !",
-        },
-      ];
+      // ===================== NIVEAUX =====================
+      // Le nombre d'objets à trier ; on prend tout son temps à chaque niveau
+      const LEVELS = [{ count: 8 }, { count: 10 }, { count: 12 }];
 
-      // ===================== ETAT DU JEU =====================
+      // ===================== ÉTAT DU JEU =====================
       let currentObjects = [];
       let currentObjectIndex = 0;
-      let correctCount = 0;
-      let errorCount = 0;
       let lockBoard = false;
-      let itemTimer = null;
-      let itemTimeLeft = 0;
-      let timerAnimId = null;
 
-      // ===================== ELEMENTS DOM =====================
-      const hud = document.getElementById("hud");
-      const gameArea = document.getElementById("gameArea");
+      // ===================== ÉLÉMENTS DOM =====================
       const objectEmoji = document.getElementById("objectEmoji");
       const objectName = document.getElementById("objectName");
       const objectCard = document.getElementById("objectCard");
-      const timerBar = document.getElementById("timerBar");
-      const timerBarFill = document.getElementById("timerBarFill");
       const feedbackEl = document.getElementById("feedback");
       const progressEl = document.getElementById("progress");
-      const levelBadge = document.getElementById("levelBadge");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       function loadLevel(levelIndex) {
-        const level = LEVELS[levelIndex];
-
-        // Reset state
-        correctCount = 0;
-        errorCount = 0;
         currentObjectIndex = 0;
         lockBoard = false;
-        clearItemTimer();
-
-        // Pick random objects for this level
-        currentObjects = GameKit.shuffle([...OBJECTS]).slice(0, level.count);
-
-        // Update HUD
-        levelBadge.textContent = level.label;
-        updateHUD();
-
-        // Show timer bar only for timed levels
-        timerBar.style.display = level.timePerItem > 0 ? "block" : "none";
-
-        // Show first object
+        // Des objets au hasard pour ce niveau
+        currentObjects = GameKit.shuffle(OBJECTS).slice(
+          0,
+          LEVELS[levelIndex].count,
+        );
         showObject(0);
       }
 
       // ===================== AFFICHER UN OBJET =====================
       function showObject(index) {
+        currentObjectIndex = index;
+        updateHUD();
         if (index >= currentObjects.length) {
           onLevelComplete();
           return;
         }
 
-        currentObjectIndex = index;
         const obj = currentObjects[index];
 
-        // Animate card in
+        // L'objet arrive en flottant
         objectCard.style.animation = "none";
-        objectCard.offsetHeight; // force reflow
+        objectCard.offsetHeight; // force le recalcul
         objectCard.style.animation = "floatIn 0.4s ease-out";
 
         objectEmoji.textContent = obj.emoji;
         objectName.textContent = obj.name;
 
         feedbackEl.classList.remove("show", "correct", "wrong");
-        updateHUD();
-
-        // Start timer if timed level
-        const level = LEVELS[GameKit.level - 1];
-        if (level.timePerItem > 0) {
-          startItemTimer(level.timePerItem);
-        }
-
         lockBoard = false;
       }
 
-      // ===================== TIMER PAR OBJET =====================
-      function startItemTimer(seconds) {
-        clearItemTimer();
-        itemTimeLeft = seconds;
-        const totalTime = seconds;
-
-        timerBarFill.style.width = "100%";
-        timerBarFill.classList.remove("warning", "danger");
-
-        const startTime = Date.now();
-
-        function tick() {
-          const elapsed = (Date.now() - startTime) / 1000;
-          const remaining = totalTime - elapsed;
-          itemTimeLeft = remaining;
-
-          if (remaining <= 0) {
-            timerBarFill.style.width = "0%";
-            onTimeUp();
-            return;
-          }
-
-          const pct = (remaining / totalTime) * 100;
-          timerBarFill.style.width = pct + "%";
-
-          timerBarFill.classList.remove("warning", "danger");
-          if (pct < 25) {
-            timerBarFill.classList.add("danger");
-          } else if (pct < 50) {
-            timerBarFill.classList.add("warning");
-          }
-
-          timerAnimId = requestAnimationFrame(tick);
-        }
-
-        timerAnimId = requestAnimationFrame(tick);
-      }
-
-      function clearItemTimer() {
-        if (timerAnimId) {
-          cancelAnimationFrame(timerAnimId);
-          timerAnimId = null;
-        }
-      }
-
-      function onTimeUp() {
-        clearItemTimer();
-        if (lockBoard) return;
-        lockBoard = true;
-
-        const obj = currentObjects[currentObjectIndex];
-        errorCount++;
-
-        showFeedback(
-          false,
-          "⏰ Trop lent ! " + obj.name + " va " + ERROR_HINTS[obj.bin] + " !",
-        );
-
-        // Flash the correct bin
-        flashBin(obj.bin, false);
-
-        setTimeout(() => {
-          showObject(currentObjectIndex + 1);
-        }, 1800);
-      }
-
-      // ===================== SELECTION D'UNE POUBELLE =====================
+      // ===================== CHOIX D'UNE POUBELLE =====================
+      // On essaie jusqu'à trouver : l'étoile vient quand l'objet est bien trié
       function selectBin(binType) {
         if (lockBoard) return;
-        lockBoard = true;
-        clearItemTimer();
-
         const obj = currentObjects[currentObjectIndex];
-        const isCorrect = obj.bin === binType;
 
-        if (isCorrect) {
-          correctCount++;
+        if (obj.bin === binType) {
+          lockBoard = true;
           GameKit.star("Bien trié");
-          showFeedback(
-            true,
-            "✅ Bravo ! " +
-              obj.name +
-              " va bien " +
-              ERROR_HINTS[obj.bin] +
-              " !",
-          );
-          flashBin(binType, true);
+          GameKit.audio.success();
+          showFeedback(true, "✅ Bravo !");
+          flashBin(binType, "correct-flash");
+          setTimeout(() => showObject(currentObjectIndex + 1), 1100);
         } else {
-          errorCount++;
-          showFeedback(
-            false,
-            "❌ Non ! " + obj.name + " va " + ERROR_HINTS[obj.bin] + " !",
-          );
-          flashBin(binType, false);
-          flashBin(obj.bin, true);
+          // La poubelle choisie tremble, la bonne s'illumine : on réessaie
+          GameKit.audio.error();
+          showFeedback(false, "Essaie encore !");
+          flashBin(binType, "wrong-flash");
+          flashBin(obj.bin, "hint");
         }
-
-        updateHUD();
-
-        setTimeout(() => {
-          showObject(currentObjectIndex + 1);
-        }, 1500);
       }
 
-      // ===================== FLASH POUBELLE =====================
-      function flashBin(binType, isCorrect) {
+      // ===================== ANIMATION D'UNE POUBELLE =====================
+      function flashBin(binType, effect) {
         const bin = document.querySelector('.bin[data-bin="' + binType + '"]');
-        if (!bin) return;
-        bin.classList.remove("correct-flash", "wrong-flash");
-        bin.offsetHeight; // force reflow
-        bin.classList.add(isCorrect ? "correct-flash" : "wrong-flash");
-        if (!isCorrect) GameKit.audio.error();
-        setTimeout(() => {
-          bin.classList.remove("correct-flash", "wrong-flash");
-        }, 600);
+        bin.classList.remove("correct-flash", "wrong-flash", "hint");
+        bin.offsetHeight; // force le recalcul
+        bin.classList.add(effect);
+        setTimeout(() => bin.classList.remove(effect), 1800);
       }
 
-      // ===================== FEEDBACK =====================
+      // ===================== MESSAGE =====================
       function showFeedback(isCorrect, message) {
         feedbackEl.textContent = message;
         feedbackEl.classList.remove("show", "correct", "wrong");
-        feedbackEl.offsetHeight; // force reflow
+        feedbackEl.offsetHeight; // force le recalcul
         feedbackEl.classList.add("show", isCorrect ? "correct" : "wrong");
       }
 
-      // ===================== MISE A JOUR DU HUD =====================
+      // ===================== BARRE DE SCORE =====================
       function updateHUD() {
-        const total = currentObjects.length;
-        progressEl.textContent = currentObjectIndex + " / " + total;
+        progressEl.textContent =
+          currentObjectIndex + " / " + currentObjects.length;
       }
 
-      // ===================== NIVEAU TERMINE =====================
+      // ===================== NIVEAU TERMINÉ =====================
+      // Un niveau fini est toujours réussi : tous les objets sont triés
       function onLevelComplete() {
-        clearItemTimer();
         const last = GameKit.level === LEVELS.length;
-        const total = currentObjects.length;
-        const ratio = correctCount / total;
         GameKit.levelEnd({
-          // Un niveau n'est réussi qu'avec au moins la moitié des objets bien triés
-          unpaid: correctCount * 2 < total,
           title: last
             ? "🏆 Champion du recyclage ! 🏆"
             : "🎉 Super trieur ! 🎉",
-          message: last
-            ? "Tu es un vrai héros de la planète !"
-            : LEVELS[GameKit.level - 1].label +
-              " terminé ! Prêt pour la suite ?",
+          message: last ? "Tu es un vrai héros de la planète !" : undefined,
           note: ECO_MESSAGES[Math.floor(Math.random() * ECO_MESSAGES.length)],
-          rating: ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : 1,
-          stats: [
-            [correctCount, "Corrects"],
-            [errorCount, "Erreurs"],
-          ],
+          stats: [[currentObjects.length, "Objets triés"]],
           confetti: {
             colors: [
               "#43a047",
