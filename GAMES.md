@@ -256,7 +256,7 @@ Une entrée a ces clés, et seulement celles-là :
 | `score`     | Facultatif : un autre élément qui affiche les étoiles                             |
 | `poor`      | Facultatif : `{ play, successes, levels, win }`, la manche jouée autrement        |
 
-`poor` dit ce que rapporte cette manche-là : rien si `successes`, `levels` et `win` sont absents, une partie (quelques réussites, des niveaux), ou autant que la manche parfaite quand le jeu laisse réessayer jusqu'à trouver. Tous les jeux n'en ont pas : huit n'en ont pas (memoire, ombres, bulles, pendu, labyrinthe, taquin, koala-biquette, trackpad-carnival).
+`poor` dit ce que rapporte cette manche-là : rien si `successes`, `levels` et `win` sont absents, une partie (quelques réussites, des niveaux), ou autant que la manche parfaite quand le jeu laisse réessayer jusqu'à trouver. Tous les jeux en ont une.
 
 Le pilote est une vraie fonction, envoyée telle quelle dans la page du jeu : elle y lit les variables du jeu par leur nom, mais ne voit rien du fichier où elle est écrite. Elle reçoit `wait(ms)`, `until(test, quoi)` et `result(quoi)`, qui attendent en temps de jeu. Pour un jeu où l'on fait glisser, le pilote joue de vrais gestes : `pointerdown`, `pointermove` puis `pointerup` sur les éléments, comme un doigt.
 

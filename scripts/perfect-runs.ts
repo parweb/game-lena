@@ -46,7 +46,9 @@ export interface PerfectRun {
 }
 
 export const PERFECT_RUNS: Record<string, PerfectRun> = {
-  // 6, 8 puis 10 paires, trois niveaux, la victoire
+  // 6, 8 puis 10 paires, trois niveaux, la victoire. Joué autrement : deux
+  // cartes différentes retournées avant chaque bonne paire ; elles se
+  // recachent, on réessaie, et chaque paire trouvée rapporte autant
   memoire: {
     successes: 24,
     levels: 3,
@@ -73,9 +75,50 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              grid.querySelectorAll(".card").length ===
+                LEVELS[level].pairs * 2 && !lockBoard,
+            "cartes du niveau " + (level + 1),
+          );
+          const pairs = {};
+          for (const card of grid.querySelectorAll(".card")) {
+            (pairs[card.dataset.emoji] ??= []).push(card);
+          }
+          const all = Object.values(pairs);
+          for (let pair = 0; pair < all.length; pair++) {
+            const [first, second] = all[pair];
+            // Une carte de cette paire avec une carte de la suivante
+            if (pair < all.length - 1) {
+              await until(
+                () => !lockBoard && flippedCards.length === 0,
+                "plateau libre",
+              );
+              first.click();
+              all[pair + 1][0].click();
+            }
+            await until(
+              () => !lockBoard && flippedCards.length === 0,
+              "cartes recachées",
+            );
+            first.click();
+            second.click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 24,
+      levels: 3,
+      win: true,
+    },
   },
 
-  // 3 à 7 ombres par niveau, cinq niveaux, la victoire
+  // 3 à 7 ombres par niveau, cinq niveaux, la victoire. Joué autrement : une
+  // mauvaise ombre avant la bonne, pour chaque objet ; on réessaie, et chaque
+  // ombre trouvée rapporte autant
   ombres: {
     successes: 25,
     levels: 5,
@@ -98,9 +141,43 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              objectsRow.children.length === LEVELS[level].count &&
+              matchedCount === 0 &&
+              !lockBoard,
+            "objets du niveau " + (level + 1),
+          );
+          for (const object of [...objectsRow.children]) {
+            await until(() => !lockBoard, "plateau libre");
+            object.click();
+            const shadows = [...shadowsRow.querySelectorAll(":not(.matched)")];
+            const wrong = shadows.find(
+              (shadow) => shadow.dataset.emoji !== object.dataset.emoji,
+            );
+            if (wrong) {
+              wrong.click();
+              await until(() => !lockBoard, "nouvel essai");
+            }
+            shadows
+              .find((shadow) => shadow.dataset.emoji === object.dataset.emoji)
+              .click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 25,
+      levels: 5,
+      win: true,
+    },
   },
 
-  // 5, 7, 10, 15 puis 20 bulles à éclater dans l'ordre, cinq niveaux, la victoire
+  // 5, 7, 10, 15 puis 20 bulles à éclater dans l'ordre, cinq niveaux, la
+  // victoire. Joué autrement : la dernière bulle touchée avant chaque bonne ;
+  // elle tremble sans éclater, et chaque bulle éclatée rapporte autant
   bulles: {
     successes: 57,
     levels: 5,
@@ -116,10 +193,34 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 0; level < LEVELS.length; level++) {
+          const count = LEVELS[level].count;
+          await until(
+            () => bubbles.length === count && poppedTotal === 0,
+            "bulles du niveau " + (level + 1),
+          );
+          const last = bubbles.find((bubble) => bubble.num === count).el;
+          for (let num = 1; num <= count; num++) {
+            if (num < count) last.click();
+            bubbles.find((bubble) => bubble.num === num).el.click();
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 57,
+      levels: 5,
+      win: true,
+    },
   },
 
   // Cinq mots : chaque bonne lettre, chaque mot, la victoire. Le nombre de
-  // lettres différentes dépend des mots tirés
+  // lettres différentes dépend des mots tirés. Joué autrement : toutes les
+  // lettres absentes du premier mot (le bonhomme se dessine en entier, on ne
+  // perd pas), puis deux de ses lettres, qui rapportent autant. Deux
+  // seulement : chaque mot en a au moins trois, et ce que rapporte un mot
+  // entier dépend du mot tiré
   pendu: {
     successes: [15, 60],
     levels: 5,
@@ -133,6 +234,23 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         const bilan = await result("message du mot");
         if (word < WORDS_TO_WIN) bilan.querySelector(".kit-next").click();
       }
+    },
+    poor: {
+      play: async ({ until }) => {
+        await until(
+          () => !roundOver && guessedLetters.size === 0 && currentWord !== "",
+          "premier mot",
+        );
+        const keys = [...keyboardEl.querySelectorAll(".key")];
+        for (const key of keys) {
+          if (!currentWord.includes(key.dataset.letter)) key.click();
+        }
+        for (const letter of [...new Set(currentWord)].slice(0, 2)) {
+          keys.find((key) => key.dataset.letter === letter).click();
+        }
+        if (roundOver) throw new Error("mot trouvé avec deux lettres");
+      },
+      successes: 2,
     },
   },
 
@@ -537,7 +655,9 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Cinq labyrinthes : les diamants ramassés en chemin (1, 1, 2, 2 puis 3,
-  // jamais derrière le château), chaque château atteint, la victoire
+  // jamais derrière le château), chaque château atteint, la victoire. Joué
+  // autrement : le magicien se cogne à chaque mur autour de lui avant chaque
+  // pas ; un mur ne coûte rien, et la manche rapporte autant
   labyrinthe: {
     successes: 9,
     levels: 5,
@@ -595,12 +715,91 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
     },
+    poor: {
+      play: async ({ until, result }) => {
+        const route = (from, to) => {
+          const key = (cell) => cell[0] + "," + cell[1];
+          const previous = new Map([[key(from), null]]);
+          const queue = [from];
+          while (queue.length > 0) {
+            const [row, col] = queue.shift();
+            if (row === to[0] && col === to[1]) break;
+            for (const next of [
+              [row - 1, col],
+              [row + 1, col],
+              [row, col - 1],
+              [row, col + 1],
+            ]) {
+              const isExit = next[0] === goalRow && next[1] === goalCol;
+              if (
+                !canMove(row, col, next[0], next[1]) ||
+                previous.has(key(next))
+              )
+                continue;
+              if (isExit && !(to[0] === goalRow && to[1] === goalCol)) continue;
+              previous.set(key(next), [row, col]);
+              queue.push(next);
+            }
+          }
+          if (!previous.has(key(to))) return null;
+          const steps = [];
+          for (
+            let cell = to;
+            previous.get(key(cell));
+            cell = previous.get(key(cell))
+          )
+            steps.unshift(cell);
+          return steps;
+        };
+        // Les flèches du clavier, vers chaque mur qui entoure le magicien
+        const bump = () => {
+          const ARROWS = {
+            ArrowUp: [-1, 0],
+            ArrowDown: [1, 0],
+            ArrowLeft: [0, -1],
+            ArrowRight: [0, 1],
+          };
+          for (const [key, [dr, dc]] of Object.entries(ARROWS)) {
+            if (canMove(playerRow, playerCol, playerRow + dr, playerCol + dc))
+              continue;
+            document.dispatchEvent(new KeyboardEvent("keydown", { key }));
+          }
+        };
+        for (let level = 0; level < LEVELS.length; level++) {
+          await until(
+            () =>
+              GameKit.level - 1 === level &&
+              maze.length === LEVELS[level].rows &&
+              maze[0].length === LEVELS[level].cols &&
+              visitedCells.size === 1 &&
+              !finished,
+            "labyrinthe " + (level + 1),
+          );
+          const targets = [
+            ...gemCells.map((gem) => [gem.row, gem.col]),
+            [goalRow, goalCol],
+          ];
+          for (const target of targets) {
+            for (const [row, col] of route([playerRow, playerCol], target) ??
+              []) {
+              bump();
+              movePlayer(row, col);
+            }
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 9,
+      levels: 5,
+      win: true,
+    },
   },
 
   // Trois puzzles : chaque pièce amenée à sa place (une fois par niveau),
   // chaque puzzle résolu, la victoire. Le nombre de pièces à placer dépend du
   // mélange. Le pilote refait le mélange en notant le chemin de la case vide,
-  // puis le remonte.
+  // puis le remonte. Joué autrement : trente pièces glissées au hasard dans le
+  // trou, jamais à leur place, sans finir le puzzle : rien n'est gagné
   taquin: {
     successes: [20, 38],
     levels: 3,
@@ -647,6 +846,37 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         }
         (await result("bilan du niveau")).querySelector(".kit-next")?.click();
       }
+    },
+    poor: {
+      play: async ({ until }) => {
+        await until(
+          () =>
+            gridSize === LEVELS[0].size &&
+            Object.keys(tiles).length === gridSize * gridSize - 1,
+          "premier puzzle",
+        );
+        for (let move = 0; move < 30; move++) {
+          await until(() => !isAnimating, "pièce posée");
+          // Les pièces qui touchent le trou, sauf celle dont c'est la place
+          const around = [
+            [emptyRow - 1, emptyCol],
+            [emptyRow + 1, emptyCol],
+            [emptyRow, emptyCol - 1],
+            [emptyRow, emptyCol + 1],
+          ]
+            .filter(
+              ([row, col]) =>
+                row >= 0 && row < gridSize && col >= 0 && col < gridSize,
+            )
+            .map(([row, col]) => board[row][col])
+            .filter((num) => {
+              const place = getCorrectPos(num);
+              return place.r !== emptyRow || place.c !== emptyCol;
+            });
+          tiles[around[Math.floor(Math.random() * around.length)]].click();
+        }
+        await until(() => !isAnimating, "dernière pièce posée");
+      },
     },
   },
 
@@ -925,7 +1155,10 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // Cinq mots : chaque lettre trouvée, chaque mot, puis la manche se termine
-  // et une autre commence. Le nombre de lettres dépend des mots tirés
+  // et une autre commence. Le nombre de lettres dépend des mots tirés. Joué
+  // autrement : le panier, le koala et la biquette touchés, puis deux lettres
+  // (ou chiffres) hors du mot attrapées sur le tapis, et le panier touché qui
+  // les fait s'envoler : rien n'est gagné
   "koala-biquette": {
     successes: [10, 40],
     levels: 5,
@@ -940,11 +1173,89 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
         celebrateWin();
       }
     },
+    poor: {
+      play: async ({ until, wait }) => {
+        // Un doigt posé sur le dessin, à ses coordonnées (800 x 600)
+        const tap = (x, y) => {
+          const rect = canvas.getBoundingClientRect();
+          const scale = rect.width / canvas.offsetWidth || 1;
+          canvas.dispatchEvent(
+            new PointerEvent("pointerdown", {
+              clientX:
+                rect.left +
+                scale *
+                  (canvas.clientLeft + (x * canvas.clientWidth) / canvas.width),
+              clientY:
+                rect.top +
+                scale *
+                  (canvas.clientTop +
+                    (y * canvas.clientHeight) / canvas.height),
+              pointerId: 1,
+              pointerType: "touch",
+              bubbles: true,
+            }),
+          );
+        };
+        const near = (x, y, distance) =>
+          lettersAndNumbers.some(
+            (item) => Math.hypot(item.x - x, item.y - y) < distance,
+          );
+        // Toucher un personnage sans attraper une lettre qui passe
+        const touch = async (thing) => {
+          await until(() => !near(thing.x, thing.y, 40), "rien autour");
+          tap(thing.x, thing.y);
+        };
+        await until(
+          () => !wonGame && currentTargetWord.length > 0,
+          "premier mot",
+        );
+        await touch(basket);
+        await touch(koala);
+        await touch(goat);
+        const word = currentTargetWord.replace("É", "E");
+        for (let caught = 0; caught < 2; caught++) {
+          // Quatre sur cinq sont des lettres du mot : il faut attendre, puis
+          // toucher celle-là seule (le doigt attrape à 30 de distance)
+          let item;
+          await until(
+            () => {
+              item = lettersAndNumbers.find(
+                (candidate) =>
+                  candidate.onConveyor &&
+                  candidate.x > 30 &&
+                  candidate.x < 650 &&
+                  !word.includes(candidate.char) &&
+                  !lettersAndNumbers.some(
+                    (other) =>
+                      other !== candidate &&
+                      Math.hypot(other.x - candidate.x, other.y - candidate.y) <
+                        30,
+                  ),
+              );
+              return item;
+            },
+            "une lettre hors du mot sur le tapis",
+            600000,
+          );
+          tap(item.x, item.y);
+          await until(
+            () => !lettersAndNumbers.includes(item),
+            "lettre dans le panier",
+            600000,
+          );
+        }
+        if (basket.items.length !== 2) throw new Error("panier pas rempli");
+        await touch(basket);
+        await wait(500);
+      },
+    },
   },
 
   // Trois parades (6, 6 puis 8 portes) : chaque porte franchie, chaque parade,
   // puis la manche se termine et une autre commence. Le pilote déplace le
-  // pointeur de porte en porte, aux positions où le jeu les dessine.
+  // pointeur de porte en porte, aux positions où le jeu les dessine. Joué
+  // autrement : le pointeur se promène le long des bords, loin des portes,
+  // sans jamais s'arrêter dans l'une d'elles : rien n'est gagné
   "trackpad-carnival": {
     successes: 20,
     levels: 3,
@@ -1011,6 +1322,42 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       // Le pointeur quitte le jeu : resté là, il franchirait la première
       // porte de la parade suivante
       moveTo([0.99, 0.02]);
+    },
+    poor: {
+      play: async ({ until, wait }) => {
+        const moveTo = ([x, y]) =>
+          window.dispatchEvent(
+            new PointerEvent("pointermove", {
+              clientX: x * innerWidth,
+              clientY: y * innerHeight,
+              pointerType: "mouse",
+            }),
+          );
+        // Le long du haut, puis du bord droit : la première porte est à
+        // gauche, au tiers de la hauteur
+        const path = [
+          [0.5, 0.05],
+          [0.95, 0.05],
+          [0.97, 0.5],
+          [0.97, 0.95],
+          [0.97, 0.5],
+          [0.95, 0.05],
+          [0.5, 0.05],
+          [0.3, 0.05],
+        ];
+        for (let lap = 0; lap < 3; lap++) {
+          for (const point of path) {
+            moveTo(point);
+            await wait(300);
+          }
+        }
+        await until(
+          () =>
+            roundValue.textContent === "1" &&
+            stepValue.textContent.startsWith("1 /"),
+          "toujours devant la première porte",
+        );
+      },
     },
   },
 
