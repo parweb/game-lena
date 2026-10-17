@@ -236,7 +236,7 @@ export const games: Game[] = [
   {
     id: "coloriage",
     title: "Coloriage magique",
-    description: "Colorie le dessin comme le modèle !",
+    description: "Colorie comme le modèle, ou comme tu veux !",
     thumbnail: "🖍️",
     difficulty: "easy",
   },
