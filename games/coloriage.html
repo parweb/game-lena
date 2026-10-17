@@ -53,8 +53,13 @@
         --pot: clamp(70px, 11.5vh, 100px);
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       /* ===================== DISPOSITION ===================== */
-      #game {
+      /* Le jeu et l'atelier du dessin libre : à gauche, au milieu, à droite */
+      .board {
         position: fixed;
         inset: 0;
         padding: 72px 16px 16px;
@@ -65,11 +70,43 @@
         gap: 12px;
       }
 
-      /* ===================== LE MODÈLE ===================== */
-      #modelCard {
+      .side {
         grid-area: model;
         justify-self: start;
         align-self: start;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      /* Les boutons qui passent du jeu au dessin libre, et retour */
+      .mode-btn {
+        width: clamp(64px, 11vmin, 88px);
+        height: clamp(64px, 11vmin, 88px);
+        border-radius: 50%;
+        border: 5px solid #ffffff;
+        background: linear-gradient(135deg, #fff4d6, #ffd9ec);
+        box-shadow: 0 6px 16px rgba(120, 60, 120, 0.25);
+        font-size: clamp(1.8rem, 5.5vmin, 2.6rem);
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.15s ease;
+      }
+
+      .mode-btn:hover {
+        transform: translateY(-3px) rotate(-6deg);
+      }
+
+      .mode-btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+        transform: none;
+      }
+
+      /* ===================== LE MODÈLE ===================== */
+      #modelCard {
         background: white;
         border-radius: 24px;
         padding: 10px 12px 12px;
@@ -105,7 +142,7 @@
       }
 
       /* ===================== LE DESSIN ===================== */
-      #drawingWrap {
+      .drawing-wrap {
         grid-area: drawing;
         justify-self: center;
         width: var(--drawing);
@@ -121,12 +158,12 @@
         overflow: visible;
       }
 
-      #drawing {
+      .drawing {
         width: 100%;
         height: 100%;
       }
 
-      #drawing svg {
+      .drawing svg {
         width: 100%;
         height: 100%;
         overflow: visible;
@@ -174,30 +211,30 @@
       }
 
       /* Le dessin fini prend vie */
-      #drawing.alive-wobble {
+      .drawing.alive-wobble {
         transform-origin: 50% 95%;
         animation: wobble 0.6s ease-in-out 3;
       }
 
-      #drawing.alive-swim {
+      .drawing.alive-swim {
         animation: swim 1.8s ease-in-out;
       }
 
-      #drawing.alive-sway {
+      .drawing.alive-sway {
         transform-origin: 50% 98%;
         animation: sway 0.9s ease-in-out 2;
       }
 
-      #drawing.alive-hop {
+      .drawing.alive-hop {
         transform-origin: 50% 100%;
         animation: hop 0.6s ease-in-out 3;
       }
 
-      #drawing.alive-flutter {
+      .drawing.alive-flutter {
         animation: flutter 0.3s ease-in-out 6;
       }
 
-      #drawing.alive-liftoff {
+      .drawing.alive-liftoff {
         animation: liftoff 1.9s ease-in forwards;
       }
 
@@ -285,7 +322,7 @@
       }
 
       /* ===================== LA PALETTE ===================== */
-      #palette {
+      .palette {
         grid-area: palette;
         justify-self: center;
         display: flex;
@@ -391,6 +428,79 @@
         }
       }
 
+      /* ===================== LE DESSIN LIBRE ===================== */
+      /* Ni modèle, ni étoiles, ni niveau : la barre ne garde que les étoiles */
+      body.free .hud-level,
+      body.free #progressItem {
+        visibility: hidden;
+      }
+
+      #gallery {
+        --thumb: min(28vw, calc((100vh - 230px) / 2));
+        position: fixed;
+        inset: 0;
+        padding: 80px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      #gallery .mode-btn {
+        align-self: flex-start;
+      }
+
+      #thumbs {
+        display: grid;
+        grid-template-columns: repeat(3, var(--thumb));
+        gap: 18px;
+      }
+
+      .thumb {
+        width: var(--thumb);
+        height: var(--thumb);
+        padding: 6%;
+        background: white;
+        border-radius: 24px;
+        border: 6px solid #ffffff;
+        box-shadow: 0 8px 22px rgba(120, 60, 120, 0.2);
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+
+      .thumb:nth-child(odd) {
+        transform: rotate(-2deg);
+      }
+
+      .thumb:nth-child(even) {
+        transform: rotate(2deg);
+      }
+
+      .thumb:hover {
+        transform: scale(1.05);
+      }
+
+      .thumb svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .thumb .region {
+        cursor: pointer;
+      }
+
+      /* Toutes les couleurs : deux colonnes de pots */
+      #studio {
+        --pot: clamp(52px, 8.5vh, 84px);
+      }
+
+      #freePalette {
+        display: grid;
+        grid-template-columns: repeat(2, var(--pot));
+        border-radius: 40px;
+      }
+
       /* Tablette en portrait : le dessin en haut, le modèle et les pots dessous */
       @media (orientation: portrait) {
         :root {
@@ -398,19 +508,31 @@
           --model: clamp(100px, 18vmin, 150px);
           --pot: clamp(70px, 10vw, 100px);
         }
-        #game {
+        .board {
           grid-template-columns: auto 1fr;
           grid-template-rows: 1fr auto;
           grid-template-areas: "drawing drawing" "model palette";
         }
-        #modelCard {
+        .side {
           align-self: center;
+          flex-direction: row;
         }
-        #palette {
+        .palette,
+        #freePalette {
+          display: flex;
           flex-direction: row;
           flex-wrap: wrap;
           justify-content: center;
           border-radius: 40px;
+        }
+        #studio {
+          --pot: clamp(60px, 9vw, 84px);
+        }
+        #gallery {
+          --thumb: min(40vw, calc((100vh - 260px) / 3));
+        }
+        #thumbs {
+          grid-template-columns: repeat(2, var(--thumb));
         }
       }
     </style>
@@ -427,6 +549,7 @@
           <p>🎨 Touche un pot de peinture</p>
           <p>👆 Puis touche la partie du dessin</p>
           <p>✨ Le dessin fini prend vie !</p>
+          <p>🖌️ Le pinceau : colorie comme tu veux</p>
         </div>
         <button class="btn btn-play">Jouer !</button>
       </div>
@@ -438,19 +561,44 @@
         <span data-kit="stars">0</span>
       </div>
       <div class="hud-level">Niveau <span data-kit="level">1</span></div>
-      <div class="hud-item">
+      <div class="hud-item" id="progressItem">
         <span class="hud-icon">🎨</span>
         <span id="progress">0 / 3</span>
       </div>
     </div>
 
-    <div id="game">
-      <div id="modelCard">
-        <div class="model-eyes">👀</div>
-        <div id="model"></div>
+    <div id="game" class="board">
+      <div class="side">
+        <div id="modelCard">
+          <div class="model-eyes">👀</div>
+          <div id="model"></div>
+        </div>
+        <button id="toFree" class="mode-btn" aria-label="Dessin libre">
+          🖌️
+        </button>
       </div>
-      <div id="drawingWrap"><div id="drawing"></div></div>
-      <div id="palette"></div>
+      <div class="drawing-wrap"><div id="drawing" class="drawing"></div></div>
+      <div id="palette" class="palette"></div>
+    </div>
+
+    <!-- Le dessin libre : on choisit un dessin, puis on le colorie comme on veut -->
+    <div id="gallery" hidden>
+      <button id="toGame" class="mode-btn" aria-label="Retour au jeu">
+        👀
+      </button>
+      <div id="thumbs"></div>
+    </div>
+
+    <div id="studio" class="board" hidden>
+      <div class="side">
+        <button id="toGallery" class="mode-btn" aria-label="Les dessins">
+          🖼️
+        </button>
+      </div>
+      <div class="drawing-wrap">
+        <div id="freeDrawing" class="drawing"></div>
+      </div>
+      <div id="freePalette" class="palette"></div>
     </div>
 
     <script>
@@ -630,14 +778,16 @@
       const modelEl = document.getElementById("model");
       const paletteEl = document.getElementById("palette");
       const progressEl = document.getElementById("progress");
+      const toFreeBtn = document.getElementById("toFree");
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
-      function svgOf(item, regionClass, filled) {
+      // `fills` : la couleur de chaque partie, ou rien pour un dessin blanc
+      function svgOf(item, regionClass, fills) {
         const paths = item.parts
           .map(
             (part, i) =>
               `<path class="${regionClass}" data-index="${i}" data-color="${part.color}" d="${part.d}"` +
-              (filled ? ` style="fill: ${COLORS[part.color].hex}"` : "") +
+              (fills && fills[i] ? ` style="fill: ${fills[i]}"` : "") +
               "/>" +
               (part.deco ? `<g class="deco">${part.deco}</g>` : ""),
           )
@@ -654,8 +804,12 @@
         game.style.removeProperty("--current");
 
         drawingEl.className = "";
-        drawingEl.innerHTML = svgOf(drawing, "region", false);
-        modelEl.innerHTML = svgOf(drawing, "region model-region", true);
+        drawingEl.innerHTML = svgOf(drawing, "region");
+        modelEl.innerHTML = svgOf(
+          drawing,
+          "region model-region",
+          drawing.parts.map((part) => COLORS[part.color].hex),
+        );
         regions = [...drawingEl.querySelectorAll(".region")];
         modelRegions = [...modelEl.querySelectorAll(".region")];
         // Le modèle n'est pas à colorier
@@ -673,6 +827,7 @@
           paletteEl.appendChild(pot);
         });
         paletteEl.classList.add("invite");
+        toFreeBtn.disabled = false;
         updateProgress();
       }
 
@@ -749,6 +904,8 @@
       // ===================== DESSIN FINI =====================
       function drawingDone() {
         busy = true;
+        // Le dessin prend vie, puis le bilan : on ne part pas au milieu
+        toFreeBtn.disabled = true;
         const current = generation;
         paletteEl
           .querySelectorAll(".pot")
@@ -775,6 +932,115 @@
           });
         }, 2500);
       }
+
+      // ===================== DESSIN LIBRE =====================
+      // Pas de modèle ni d'étoiles : toutes les couleurs, posées où l'on veut,
+      // et une partie se recolorie autant de fois qu'on veut. Chaque dessin
+      // garde ses couleurs d'une fois sur l'autre
+      const FREE_COLORS = {
+        ...COLORS,
+        noir: { hex: "#3a3a3a", note: 392 },
+        blanc: { hex: "#ffffff", note: 1047 },
+      };
+
+      const galleryEl = document.getElementById("gallery");
+      const thumbsEl = document.getElementById("thumbs");
+      const studioEl = document.getElementById("studio");
+      const freeDrawingEl = document.getElementById("freeDrawing");
+      const freePaletteEl = document.getElementById("freePalette");
+
+      // Les couleurs posées, par dessin : { poisson: ["bleu", null, …] }
+      const freeFills = GameKit.storage.get("libre", {});
+      let freeItem = null;
+      let freeColor = "rouge";
+
+      function fillsOf(item) {
+        const names = freeFills[item.name] || [];
+        return item.parts.map((part, i) =>
+          FREE_COLORS[names[i]] ? FREE_COLORS[names[i]].hex : "",
+        );
+      }
+
+      function showGallery() {
+        document.body.classList.add("free");
+        game.hidden = true;
+        studioEl.hidden = true;
+        galleryEl.hidden = false;
+        thumbsEl.innerHTML = "";
+        DRAWINGS.forEach((item) => {
+          const thumb = document.createElement("button");
+          thumb.className = "thumb";
+          thumb.setAttribute("aria-label", item.name);
+          thumb.innerHTML = svgOf(item, "region", fillsOf(item));
+          thumb.addEventListener("click", () => openStudio(item));
+          thumbsEl.appendChild(thumb);
+        });
+        GameKit.audio.tone([523, 784], { duration: 0.2, volume: 0.12 });
+      }
+
+      function showGame() {
+        document.body.classList.remove("free");
+        galleryEl.hidden = true;
+        studioEl.hidden = true;
+        game.hidden = false;
+        GameKit.audio.tone([784, 523], { duration: 0.2, volume: 0.12 });
+      }
+
+      function openStudio(item) {
+        freeItem = item;
+        galleryEl.hidden = true;
+        studioEl.hidden = false;
+        freeDrawingEl.innerHTML = svgOf(item, "region", fillsOf(item));
+        freePaletteEl.innerHTML = "";
+        Object.entries(FREE_COLORS).forEach(([name, color]) => {
+          const pot = document.createElement("button");
+          pot.className = "pot";
+          pot.dataset.color = name;
+          pot.style.setProperty("--c", color.hex);
+          pot.setAttribute("aria-label", name);
+          pot.addEventListener("click", () => selectFreeColor(name));
+          freePaletteEl.appendChild(pot);
+        });
+        selectFreeColor(freeColor, true);
+      }
+
+      function selectFreeColor(name, silent) {
+        freeColor = name;
+        freePaletteEl.querySelectorAll(".pot").forEach((pot) => {
+          pot.classList.toggle("selected", pot.dataset.color === name);
+        });
+        studioEl.style.setProperty("--current", FREE_COLORS[name].hex);
+        if (!silent) {
+          GameKit.audio.tone(FREE_COLORS[name].note, {
+            duration: 0.15,
+            volume: 0.12,
+          });
+        }
+      }
+
+      freeDrawingEl.addEventListener("click", (event) => {
+        const region = event.target.closest(".region");
+        if (!region) return;
+        const index = Number(region.dataset.index);
+        const names = (freeFills[freeItem.name] ||= []);
+        names[index] = freeColor;
+        GameKit.storage.set("libre", freeFills);
+
+        region.style.fill = FREE_COLORS[freeColor].hex;
+        region.classList.remove("pop");
+        void region.getBoundingClientRect();
+        region.classList.add("pop");
+        GameKit.audio.tone(FREE_COLORS[freeColor].note, {
+          duration: 0.35,
+          type: "triangle",
+        });
+      });
+
+      toFreeBtn.addEventListener("click", showGallery);
+      document.getElementById("toGame").addEventListener("click", showGame);
+      document
+        .getElementById("toGallery")
+        .addEventListener("click", showGallery);
 
       // Le kit tient la partie : il lance chaque niveau et relance tout
       // quand on rejoue
