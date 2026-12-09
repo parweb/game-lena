@@ -1432,6 +1432,20 @@
         },
       ];
 
+      // Chaque forme se colorie seule : une partie faite de plusieurs formes
+      // (les boules du sapin, les pétales de la fleur) devient une partie par
+      // forme, de la même couleur. Ses traits viennent après la dernière
+      DRAWINGS.forEach((item) => {
+        item.parts = item.parts.flatMap((part) => {
+          const shapes = part.d.split(/(?=M)/);
+          return shapes.map((d, i) => ({
+            ...part,
+            d: d.trim(),
+            deco: i === shapes.length - 1 ? part.deco : undefined,
+          }));
+        });
+      });
+
       // ===================== ÉTAT =====================
       let drawing = null;
       let regions = [];
