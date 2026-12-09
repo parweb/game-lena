@@ -541,6 +541,58 @@
         border-radius: 40px;
       }
 
+      /* Les nuances d'une couleur : claire, normale, foncée, à côté du pot */
+      .pot-wrap {
+        position: relative;
+        display: flex;
+      }
+
+      .shades {
+        display: none;
+        position: absolute;
+        right: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 5;
+        gap: 8px;
+        padding: 8px;
+        background: white;
+        border-radius: 999px;
+        box-shadow: 0 8px 20px rgba(120, 60, 120, 0.3);
+      }
+
+      @media (hover: hover) {
+        .pot-wrap:hover .shades {
+          display: flex;
+        }
+      }
+
+      .pot-wrap.open .shades {
+        display: flex;
+      }
+
+      .shade {
+        width: calc(var(--pot) * 0.85);
+        height: calc(var(--pot) * 0.85);
+        border-radius: 50%;
+        border: 4px solid #ffffff;
+        background: var(--c);
+        box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.15);
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.15s ease;
+      }
+
+      .shade:hover {
+        transform: scale(1.1);
+      }
+
+      .shade.selected {
+        box-shadow:
+          inset 0 -6px 0 rgba(0, 0, 0, 0.15),
+          0 0 0 4px var(--line);
+      }
+
       /* Tablette en portrait : le dessin en haut, le modèle et les pots dessous */
       @media (orientation: portrait) {
         :root {
@@ -567,6 +619,13 @@
         }
         #studio {
           --pot: clamp(60px, 9vw, 84px);
+        }
+        .shades {
+          right: auto;
+          left: 50%;
+          top: auto;
+          bottom: 100%;
+          transform: translateX(-50%);
         }
         #gallery {
           --thumb: max(120px, min(21vw, calc((100vh - 300px) / 4)));
@@ -1552,6 +1611,26 @@
         noir: { hex: "#3a3a3a", note: 392 },
         blanc: { hex: "#ffffff", note: 1047 },
       };
+      // Le clair et le foncé de chaque couleur, sauf le noir et le blanc
+      const SHADES = {
+        rouge: ["#ff9a9a", "#b81d1d"],
+        orange: ["#ffc77a", "#c46a00"],
+        jaune: ["#fff07a", "#c9a400"],
+        vert: ["#9be6a8", "#1f7a36"],
+        bleu: ["#9fd0ff", "#1559b0"],
+        violet: ["#cfb0ff", "#6229b8"],
+        rose: ["#ffc0e4", "#d13d93"],
+        marron: ["#c99466", "#5e3313"],
+      };
+      // Toutes les peintures, nuances comprises : { "bleu-clair": {…}, … }.
+      // Le clair sonne un ton plus haut, le foncé un ton plus bas
+      const PAINTS = { ...FREE_COLORS };
+      Object.entries(SHADES).forEach(([name, [light, dark]]) => {
+        const note = FREE_COLORS[name].note;
+        PAINTS[name + "-clair"] = { hex: light, note: note * 1.122 };
+        PAINTS[name + "-fonce"] = { hex: dark, note: note / 1.122 };
+      });
+      const baseOf = (paint) => paint.split("-")[0];
 
       const galleryEl = document.getElementById("gallery");
       const thumbsEl = document.getElementById("thumbs");
@@ -1567,7 +1646,7 @@
       function fillsOf(item) {
         const names = freeFills[item.name] || [];
         return item.parts.map((part, i) =>
-          FREE_COLORS[names[i]] ? FREE_COLORS[names[i]].hex : "",
+          PAINTS[names[i]] ? PAINTS[names[i]].hex : "",
         );
       }
 
@@ -1603,25 +1682,64 @@
         freeDrawingEl.innerHTML = svgOf(item, "region", fillsOf(item));
         freePaletteEl.innerHTML = "";
         Object.entries(FREE_COLORS).forEach(([name, color]) => {
+          const wrap = document.createElement("div");
+          wrap.className = "pot-wrap";
           const pot = document.createElement("button");
           pot.className = "pot";
           pot.dataset.color = name;
           pot.style.setProperty("--c", color.hex);
           pot.setAttribute("aria-label", name);
-          pot.addEventListener("click", () => selectFreeColor(name));
-          freePaletteEl.appendChild(pot);
+          wrap.appendChild(pot);
+          if (SHADES[name]) {
+            // Les trois nuances : au survol, ou en retouchant le pot choisi
+            const shades = document.createElement("div");
+            shades.className = "shades";
+            [name + "-clair", name, name + "-fonce"].forEach((paint) => {
+              const shade = document.createElement("button");
+              shade.className = "shade";
+              shade.dataset.paint = paint;
+              shade.style.setProperty("--c", PAINTS[paint].hex);
+              shade.setAttribute("aria-label", paint.replace("-", " "));
+              shade.addEventListener("click", () => {
+                wrap.classList.remove("open");
+                selectFreeColor(paint);
+              });
+              shades.appendChild(shade);
+            });
+            wrap.appendChild(shades);
+          }
+          pot.addEventListener("click", () => {
+            const again = baseOf(freeColor) === name;
+            freePaletteEl
+              .querySelectorAll(".pot-wrap")
+              .forEach(
+                (other) => other !== wrap && other.classList.remove("open"),
+              );
+            if (again && SHADES[name]) wrap.classList.toggle("open");
+            else selectFreeColor(name);
+          });
+          freePaletteEl.appendChild(wrap);
         });
         selectFreeColor(freeColor, true);
       }
 
-      function selectFreeColor(name, silent) {
-        freeColor = name;
+      function selectFreeColor(paint, silent) {
+        freeColor = paint;
         freePaletteEl.querySelectorAll(".pot").forEach((pot) => {
-          pot.classList.toggle("selected", pot.dataset.color === name);
+          const chosen = pot.dataset.color === baseOf(paint);
+          pot.classList.toggle("selected", chosen);
+          // Le pot choisi prend la nuance choisie
+          pot.style.setProperty(
+            "--c",
+            PAINTS[chosen ? paint : pot.dataset.color].hex,
+          );
         });
-        studioEl.style.setProperty("--current", FREE_COLORS[name].hex);
+        freePaletteEl.querySelectorAll(".shade").forEach((shade) => {
+          shade.classList.toggle("selected", shade.dataset.paint === paint);
+        });
+        studioEl.style.setProperty("--current", PAINTS[paint].hex);
         if (!silent) {
-          GameKit.audio.tone(FREE_COLORS[name].note, {
+          GameKit.audio.tone(PAINTS[paint].note, {
             duration: 0.15,
             volume: 0.12,
           });
@@ -1629,6 +1747,9 @@
       }
 
       freeDrawingEl.addEventListener("click", (event) => {
+        freePaletteEl
+          .querySelectorAll(".pot-wrap.open")
+          .forEach((wrap) => wrap.classList.remove("open"));
         const region = event.target.closest(".region");
         if (!region) return;
         const index = Number(region.dataset.index);
@@ -1636,11 +1757,11 @@
         names[index] = freeColor;
         GameKit.storage.set("libre", freeFills);
 
-        region.style.fill = FREE_COLORS[freeColor].hex;
+        region.style.fill = PAINTS[freeColor].hex;
         region.classList.remove("pop");
         void region.getBoundingClientRect();
         region.classList.add("pop");
-        GameKit.audio.tone(FREE_COLORS[freeColor].note, {
+        GameKit.audio.tone(PAINTS[freeColor].note, {
           duration: 0.35,
           type: "triangle",
         });
