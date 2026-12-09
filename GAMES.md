@@ -219,7 +219,7 @@ if (wordsCompleted % 5 === 0) GameKit.runDone(); // une manche gagnée, la suiva
 - **Le kit numérote les paliers** : chacun est payé une fois dans la manche.
 - **Terminez une manche de temps en temps** (tous les cinq mots dans Koala et Biquette, toutes les quinze étoiles dans Cube qui tombe) : `runDone()` la paie et ouvre la suivante, sans remettre à zéro les étoiles affichées.
 
-Le barème est dans `shared/protocol.ts`, avec deux garde-fous qui arrêtent un jeu qui s'emballerait : 60 réussites par niveau, 10 niveaux par manche. **Une partie normale ne doit jamais les atteindre**, sinon les étoiles s'arrêtent sans explication.
+Le barème est dans `shared/protocol.ts`, avec deux garde-fous qui arrêtent un jeu qui s'emballerait : 60 réussites par niveau, 40 niveaux par manche. **Une partie normale ne doit jamais les atteindre**, sinon les étoiles s'arrêtent sans explication.
 
 ### Vérifier les étoiles d'un jeu
 
