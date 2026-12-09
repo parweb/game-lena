@@ -1880,6 +1880,141 @@
           ],
           deco: "",
         },
+        {
+          // Un cheval à collier de grelots, dans un champ sous la neige
+          name: "cheval",
+          alive: "hop",
+          palette: ["bleu", "vert", "marron", "orange", "jaune", "rouge"],
+          parts: [
+            { d: ellipse(70, 24, 30, 12), color: "bleu" },
+            {
+              d: "M0,168 Q100,156 200,168 V196 Q200,200 196,200 H4 Q0,200 0,196 Z",
+              color: "vert",
+              // L'herbe qui dépasse de la neige
+              deco: `<path d="M12,190 l4,-8 l4,8 M100,192 l4,-8 l4,8 M176,190 l4,-8 l4,8"/>`,
+            },
+            { d: rect(4, 112, 10, 60, 3), color: "marron" },
+            { d: rect(34, 112, 10, 60, 3), color: "marron" },
+            { d: rect(0, 124, 50, 8, 3), color: "marron" },
+            { d: rect(0, 146, 50, 8, 3), color: "marron" },
+            {
+              d: "M48,94 Q22,96 18,130 Q20,152 32,148 Q30,122 50,108 Z",
+              color: "marron",
+            },
+            { d: rect(56, 116, 14, 56, 6), color: "orange" },
+            { d: rect(76, 118, 14, 54, 6), color: "orange" },
+            { d: rect(54, 168, 18, 10, 3), color: "marron" },
+            { d: rect(74, 168, 18, 10, 3), color: "marron" },
+            { d: ellipse(100, 104, 56, 28), color: "orange" },
+            { d: rect(124, 118, 14, 54, 6), color: "orange" },
+            { d: rect(144, 116, 14, 56, 6), color: "orange" },
+            { d: rect(122, 168, 18, 10, 3), color: "marron" },
+            { d: rect(142, 168, 18, 10, 3), color: "marron" },
+            {
+              d: "M130,96 C134,70 140,52 150,40 L172,52 C164,66 160,86 158,110 Z",
+              color: "orange",
+            },
+            { d: "M150,30 L152,10 L164,26 Z", color: "orange" },
+            {
+              d: "M146,34 Q136,44 134,62 Q130,80 132,98 L140,96 Q140,76 146,60 Q152,46 156,38 Z",
+              color: "marron",
+            },
+            {
+              d: "M146,32 Q160,20 176,30 L194,60 Q198,72 186,76 Q176,78 170,70 L150,52 Z",
+              color: "orange",
+              deco: `<path class="ink" d="${circle(166, 40, 3.5)}"/>`,
+            },
+            {
+              d: ellipse(186, 68, 10, 9),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(189, 66, 2)}"/>`,
+            },
+            { d: "M132,82 L161,88 L160,100 L130,94 Z", color: "rouge" },
+            {
+              d: circle(140, 103, 6),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(140, 106, 1.8)}"/>`,
+            },
+            {
+              d: circle(154, 106, 6),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(154, 109, 1.8)}"/>`,
+            },
+          ],
+          // Les flocons qui tombent
+          deco: `<path d="M20,24 v12 M14,30 h12 M16,26 l8,8 M24,26 l-8,8 M110,22 v12 M104,28 h12 M106,24 l8,8 M114,24 l-8,8 M98,54 v10 M93,59 h10 M20,82 v10 M15,87 h10 M184,104 v12 M178,110 h12 M180,106 l8,8 M188,106 l-8,8 M186,138 v10 M181,143 h10"/>`,
+        },
+        {
+          // Une chambre : l'escalier, le bureau pour travailler et le lit
+          name: "chambre",
+          alive: "hop",
+          palette: ["rose", "orange", "marron", "bleu", "rouge", "jaune"],
+          parts: [
+            { d: "M0,0 H200 V150 H0 Z", color: "rose" },
+            {
+              d: "M0,150 H200 V200 H0 Z",
+              color: "orange",
+              // Les lattes du parquet
+              deco: `<path d="M0,166 H200 M0,184 H200 M40,150 V166 M130,150 V166 M80,166 V184 M170,166 V184 M30,184 V200 M120,184 V200"/>`,
+            },
+            { d: rect(0, 62, 16, 22, 2), color: "marron" },
+            { d: rect(0, 84, 32, 22, 2), color: "marron" },
+            { d: rect(0, 106, 48, 22, 2), color: "marron" },
+            {
+              d: rect(0, 128, 64, 22, 2),
+              color: "marron",
+              // La rampe de l'escalier
+              deco: `<path d="M6,44 L62,112 M8,46 V62 M24,66 V84 M40,85 V106 M56,105 V128"/>`,
+            },
+            {
+              d: rect(84, 18, 44, 36, 4),
+              color: "bleu",
+              deco: `<path d="M106,18 V54 M84,36 H128"/>`,
+            },
+            { d: "M78,12 H92 V60 Q84,56 78,60 Z", color: "rouge" },
+            {
+              d: "M120,12 H134 V60 Q128,56 120,60 Z",
+              color: "rouge",
+              deco: `<path d="M72,12 H140"/>`,
+            },
+            { d: rect(148, 28, 38, 30, 3), color: "jaune" },
+            {
+              d: rect(154, 34, 26, 18, 2),
+              color: "bleu",
+              // Une montagne au soleil, dans le tableau
+              deco: `<path d="M156,50 L164,40 L170,46 L174,42 L180,50"/>`,
+            },
+            { d: ellipse(110, 178, 46, 10), color: "rouge" },
+            { d: rect(68, 106, 78, 10, 3), color: "marron" },
+            { d: rect(72, 116, 8, 34, 2), color: "marron" },
+            {
+              d: rect(114, 116, 28, 16, 3),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(128, 124, 2)}"/>`,
+            },
+            {
+              d: rect(114, 132, 28, 18, 3),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(128, 141, 2)}"/>`,
+            },
+            {
+              d: "M74,84 L80,66 H94 L100,84 Z",
+              color: "jaune",
+              deco: `<path d="M87,84 V106 M80,106 H94"/>`,
+            },
+            { d: rect(110, 76, 30, 26, 3), color: "bleu" },
+            { d: "M104,100 H146 L150,108 H100 Z", color: "bleu" },
+            { d: rect(186, 84, 12, 66, 4), color: "marron" },
+            { d: rect(150, 130, 48, 20, 4), color: "marron" },
+            {
+              d: "M150,112 Q150,106 156,106 H190 V132 H150 Z",
+              color: "bleu",
+              deco: `<path d="M158,118 Q170,124 182,118"/>`,
+            },
+            { d: ellipse(174, 104, 12, 7), color: "jaune" },
+          ],
+          deco: "",
+        },
       ];
 
       // Les détails dessinés en décor (les yeux, la barbe, les bulles) se

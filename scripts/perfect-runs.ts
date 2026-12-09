@@ -1988,13 +1988,13 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
   },
 
   // 3, 4, 10, 6, 7, 8, 8, 8, 11, 12, 15, 13, 13, 15, 11, 13, 14, 10, 12, 10, 10,
-  // 7, 15, 17, 7, 9, 10, 10, 16 puis 14 parties coloriées sur trente dessins,
-  // trente niveaux, la
+  // 7, 15, 17, 7, 9, 10, 10, 16, 14, 24 puis 23 parties coloriées sur
+  // trente-deux dessins, trente-deux niveaux, la
   // victoire. Coloriée d'abord d'une mauvaise couleur, la partie rapporte
   // autant une fois de la bonne : on a le droit d'essayer
   coloriage: {
-    successes: 318,
-    levels: 30,
+    successes: 365,
+    levels: 32,
     play: async ({ until, result }) => {
       const tap = (region) =>
         region.dispatchEvent(new MouseEvent("click", { bubbles: true }));
@@ -2047,8 +2047,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
           (await result("bilan du niveau")).querySelector(".kit-next")?.click();
         }
       },
-      successes: 318,
-      levels: 30,
+      successes: 365,
+      levels: 32,
       win: true,
     },
   },
