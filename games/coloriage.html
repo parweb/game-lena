@@ -234,6 +234,10 @@
         animation: flutter 0.3s ease-in-out 6;
       }
 
+      .drawing.alive-drive {
+        animation: drive 1.6s ease-in-out;
+      }
+
       .drawing.alive-jelly {
         transform-origin: 50% 100%;
         animation: jelly 0.5s ease-in-out 4;
@@ -305,6 +309,21 @@
         }
         50% {
           transform: scaleX(0.7) translateY(-4%);
+        }
+      }
+
+      @keyframes drive {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20%,
+        60% {
+          transform: translateX(-12%) translateY(-2%);
+        }
+        40%,
+        80% {
+          transform: translateX(12%);
         }
       }
 
@@ -646,6 +665,20 @@
       }
       function rect(x, y, w, h, r) {
         return `M${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x + r} Q${x},${y + h} ${x},${y + h - r} V${y + r} Q${x},${y} ${x + r},${y} Z`;
+      }
+      // Une étoile à cinq branches
+      function star(cx, cy, R, r) {
+        const points = [];
+        for (let i = 0; i < 10; i++) {
+          const a = ((i * 36 - 90) * Math.PI) / 180;
+          const len = i % 2 ? r : R;
+          points.push(
+            Math.round(cx + len * Math.cos(a)) +
+              "," +
+              Math.round(cy + len * Math.sin(a)),
+          );
+        }
+        return "M" + points.join(" L") + " Z";
       }
       // Six pétales autour du cœur de la fleur
       const petals = [0, 60, 120, 180, 240, 300]
@@ -1098,6 +1131,245 @@
           ],
           // La dent qui dépasse
           deco: `<path class="white" d="M90,95 L92,106 L100,96 Z"/>`,
+        },
+        {
+          name: "sapin",
+          alive: "sway",
+          palette: ["vert", "marron", "rouge", "violet", "bleu", "jaune"],
+          parts: [
+            { d: rect(86, 156, 28, 26, 3), color: "marron" },
+            { d: "M66,176 H134 L126,198 H74 Z", color: "rouge" },
+            { d: "M100,70 L28,166 Q100,178 172,166 Z", color: "vert" },
+            { d: "M100,46 L44,124 Q100,134 156,124 Z", color: "vert" },
+            { d: "M100,24 L60,86 Q100,94 140,86 Z", color: "vert" },
+            {
+              d: "M46,148 Q100,168 154,148 L158,158 Q100,180 42,158 Z",
+              color: "violet",
+            },
+            {
+              d: `${circle(86, 74, 8)} ${circle(120, 112, 8)} ${circle(66, 140, 8)}`,
+              color: "rouge",
+            },
+            {
+              d: `${circle(116, 70, 8)} ${circle(80, 110, 8)} ${circle(134, 140, 8)}`,
+              color: "bleu",
+            },
+            { d: star(100, 22, 20, 9), color: "jaune" },
+            {
+              d: rect(140, 170, 36, 28, 4),
+              color: "jaune",
+              // Le ruban du cadeau
+              deco: `<path d="M158,170 V198 M140,182 H176 M158,170 Q148,158 150,166 Q152,170 158,170 Q168,158 166,166 Q164,170 158,170"/>`,
+            },
+            {
+              d: rect(24, 176, 36, 22, 4),
+              color: "violet",
+              deco: `<path d="M42,176 V198 M24,186 H60"/>`,
+            },
+          ],
+          // Les reflets des boules
+          deco: `<path class="white" d="${circle(83, 71, 2.5)} ${circle(117, 109, 2.5)} ${circle(63, 137, 2.5)} ${circle(113, 67, 2.5)} ${circle(77, 107, 2.5)} ${circle(131, 137, 2.5)}"/>`,
+        },
+        {
+          name: "chateau",
+          alive: "hop",
+          palette: ["violet", "rouge", "jaune", "rose", "marron", "bleu"],
+          parts: [
+            { d: "M14,78 H58 V188 H14 Z", color: "violet" },
+            { d: "M142,78 H186 V188 H142 Z", color: "violet" },
+            { d: "M8,80 L36,24 L64,80 Z", color: "rouge" },
+            { d: "M136,80 L164,24 L192,80 Z", color: "rouge" },
+            {
+              d: "M36,6 L58,13 L36,20 Z M164,6 L186,13 L164,20 Z",
+              color: "jaune",
+            },
+            {
+              d: "M58,188 V92 H64 V76 H80 V92 H92 V76 H108 V92 H120 V76 H136 V92 H142 V188 Z",
+              color: "rose",
+            },
+            {
+              d: "M78,188 V150 Q100,122 122,150 V188 Z",
+              color: "marron",
+              // Les planches et la poignée de la porte
+              deco: `<path d="M89,138 V188 M111,138 V188"/>
+                <path class="ink" d="${circle(104, 166, 3)}"/>`,
+            },
+            {
+              d: "M26,126 V110 Q36,94 46,110 V126 Z M154,126 V110 Q164,94 174,110 V126 Z",
+              color: "bleu",
+            },
+            { d: circle(100, 112, 12), color: "jaune" },
+          ],
+          // Les mâts des drapeaux et les pierres
+          deco: `<path d="M36,24 V4 M164,24 V4"/>
+            <path d="M20,150 h12 M38,166 h12 M22,178 h12 M150,150 h12 M168,166 h12 M152,178 h12 M66,108 h10 M124,110 h10 M64,166 h8 M128,166 h8"/>`,
+        },
+        {
+          name: "pere-noel",
+          alive: "wobble",
+          palette: ["rouge", "marron", "vert", "jaune", "rose"],
+          parts: [
+            {
+              d: "M66,158 H96 V182 H66 Z M104,158 H134 V182 H104 Z",
+              color: "rouge",
+            },
+            {
+              d: `${rect(58, 178, 40, 18, 8)} ${rect(102, 178, 40, 18, 8)}`,
+              color: "marron",
+            },
+            {
+              d: "M64,98 Q36,108 30,144 L50,148 Q54,124 68,116 Z",
+              color: "rouge",
+            },
+            {
+              d: "M136,98 Q164,108 170,144 L150,148 Q146,124 132,116 Z",
+              color: "rouge",
+            },
+            {
+              d: `${circle(40, 152, 11)} ${circle(160, 152, 11)}`,
+              color: "vert",
+            },
+            {
+              d: "M62,94 Q100,86 138,94 L150,162 Q100,172 50,162 Z",
+              color: "rouge",
+              // La fourrure blanche du manteau
+              deco: `<path class="white" d="M50,156 Q100,166 150,156 L151,166 Q100,178 49,166 Z M94,90 H106 V160 H94 Z"/>`,
+            },
+            { d: rect(57, 124, 86, 14, 4), color: "marron" },
+            {
+              d: rect(88, 121, 24, 20, 4),
+              color: "jaune",
+              deco: `<path d="${rect(95, 127, 10, 8, 2)}"/>`,
+            },
+            {
+              d: circle(100, 68, 22),
+              color: "rose",
+              // La barbe, la moustache, les yeux et le nez
+              deco: `<path class="white" d="M74,66 C72,96 86,114 100,114 C114,114 128,96 126,66 C118,80 108,82 100,80 C92,82 82,80 74,66 Z"/>
+                <path class="white" d="M86,82 Q93,74 100,79 Q107,74 114,82 Q107,88 100,84 Q93,88 86,82 Z"/>
+                <path class="ink" d="${circle(92, 66, 2.5)} ${circle(108, 66, 2.5)}"/>
+                <path d="${circle(100, 74, 4)}"/>`,
+            },
+            {
+              d: "M76,52 C80,22 104,10 126,16 C142,20 150,30 152,42 L140,46 C136,36 128,32 120,34 C122,40 124,46 124,52 Z",
+              color: "rouge",
+              // Le bord de fourrure et le pompon
+              deco: `<path class="white" d="${rect(72, 44, 56, 14, 7)} ${circle(146, 46, 8)}"/>`,
+            },
+          ],
+          deco: "",
+        },
+        {
+          // Le renne au nez rouge, cloche au cou
+          name: "renne",
+          alive: "hop",
+          palette: ["marron", "orange", "jaune", "vert", "rouge"],
+          parts: [
+            {
+              d: "M46,110 H60 V186 H46 Z M66,110 H80 V186 H66 Z M118,110 H132 V186 H118 Z M138,110 H152 V186 H138 Z",
+              color: "marron",
+              // Les sabots
+              deco: `<path d="M46,178 H60 M66,178 H80 M118,178 H132 M138,178 H152"/>`,
+            },
+            { d: "M40,100 Q22,90 26,76 Q40,82 48,96 Z", color: "marron" },
+            { d: ellipse(96, 110, 58, 30), color: "marron" },
+            { d: ellipse(94, 122, 36, 12), color: "orange" },
+            {
+              d: "M148,46 C144,36 136,28 124,24 L128,14 C138,18 144,22 148,28 C148,20 150,12 156,4 L166,8 C160,16 158,28 160,46 Z",
+              color: "jaune",
+            },
+            {
+              d: "M132,100 C136,82 140,66 146,54 L168,62 C162,76 158,92 156,108 Z",
+              color: "marron",
+            },
+            { d: "M134,90 L160,96 L157,108 L131,102 Z", color: "vert" },
+            {
+              d: circle(144, 112, 7),
+              color: "jaune",
+              deco: `<path class="ink" d="${circle(144, 115, 2)}"/>`,
+            },
+            {
+              d: ellipse(164, 58, 22, 15),
+              color: "marron",
+              // L'œil et le sourire
+              deco: `<path class="ink" d="${circle(160, 54, 3)}"/>
+                <path d="M168,66 Q174,70 180,66"/>`,
+            },
+            { d: "M150,50 Q132,40 128,50 Q138,58 152,56 Z", color: "orange" },
+            {
+              d: circle(186, 60, 8),
+              color: "rouge",
+              deco: `<path class="white" d="${circle(184, 57, 2)}"/>`,
+            },
+          ],
+          // Ça brille, le nez rouge !
+          deco: `<path d="M196,46 l2,-4 M198,62 h3 M194,76 l2,4"/>`,
+        },
+        {
+          name: "voiture",
+          alive: "drive",
+          palette: ["rouge", "bleu", "violet", "jaune", "vert", "orange"],
+          parts: [
+            {
+              d: "M12,140 Q12,112 40,110 L62,108 L78,78 Q82,70 90,70 H136 Q146,70 150,78 L166,108 Q190,110 190,136 V150 Q190,156 184,156 H18 Q12,156 12,150 Z",
+              color: "rouge",
+              // La portière et sa poignée
+              deco: `<path d="M118,72 V154 M126,118 H136"/>`,
+            },
+            { d: "M14,124 H189 V134 H14 Z", color: "vert" },
+            { d: "M86,80 H112 V108 H70 Z", color: "bleu" },
+            { d: "M122,80 H140 L154,108 H122 Z", color: "bleu" },
+            { d: ellipse(183, 118, 6, 8), color: "jaune" },
+            { d: rect(174, 140, 22, 12, 5), color: "orange" },
+            { d: circle(52, 156, 20), color: "violet" },
+            { d: circle(150, 156, 20), color: "violet" },
+            {
+              d: `${circle(52, 156, 8)} ${circle(150, 156, 8)}`,
+              color: "jaune",
+            },
+          ],
+          // La fumée du pot d'échappement et la route
+          deco: `<path d="${circle(4, 146, 4)} M2,132 a6,6 0 1,0 0.1,0"/>
+            <path d="M10,184 H40 M70,184 H130 M160,184 H192"/>`,
+        },
+        {
+          name: "train",
+          alive: "drive",
+          palette: ["vert", "violet", "jaune", "bleu", "rouge", "marron"],
+          parts: [
+            { d: "M42,96 L36,56 H72 L64,96 Z", color: "violet" },
+            { d: "M82,96 Q84,76 98,76 Q112,76 114,96 Z", color: "jaune" },
+            {
+              d: rect(24, 92, 100, 60, 20),
+              color: "vert",
+              // Les cerclages de la chaudière
+              deco: `<path d="M58,94 V150 M92,94 V150"/>`,
+            },
+            { d: rect(118, 60, 66, 96, 6), color: "bleu" },
+            { d: rect(110, 46, 82, 16, 6), color: "rouge" },
+            {
+              d: rect(132, 74, 38, 30, 5),
+              color: "jaune",
+              deco: `<path d="M151,74 V104"/>`,
+            },
+            { d: circle(26, 112, 9), color: "jaune" },
+            { d: rect(16, 148, 174, 14, 5), color: "marron" },
+            { d: "M24,150 L4,178 H42 Z", color: "rouge" },
+            {
+              d: `${circle(56, 172, 16)} ${circle(96, 172, 16)}`,
+              color: "rouge",
+              deco: `<path class="ink" d="${circle(56, 172, 4)} ${circle(96, 172, 4)}"/>
+                <path d="M56,172 H96"/>`,
+            },
+            {
+              d: circle(152, 168, 24),
+              color: "rouge",
+              deco: `<path class="ink" d="${circle(152, 168, 5)}"/>
+                <path d="M152,146 V190 M130,168 H174"/>`,
+            },
+          ],
+          // La fumée de la cheminée
+          deco: `<path d="${circle(56, 40, 10)} ${circle(76, 26, 12)} ${circle(102, 14, 9)}"/>`,
         },
       ];
 
