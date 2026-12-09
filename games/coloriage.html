@@ -1504,6 +1504,382 @@
           deco: `<path d="M18,22 v12 M12,28 h12 M14,24 l8,8 M22,24 l-8,8"/>
             <path d="M150,18 v10 M145,23 h10 M60,10 v8 M56,14 h8"/>`,
         },
+        {
+          name: "chaise",
+          alive: "hop",
+          palette: ["marron", "orange", "rouge"],
+          parts: [
+            { d: rect(54, 20, 14, 110, 5), color: "marron" },
+            { d: rect(132, 20, 14, 110, 5), color: "marron" },
+            { d: rect(46, 12, 108, 20, 8), color: "marron" },
+            { d: rect(68, 46, 64, 12, 4), color: "orange" },
+            { d: rect(68, 72, 64, 12, 4), color: "orange" },
+            { d: rect(36, 134, 14, 60, 5), color: "marron" },
+            { d: rect(150, 134, 14, 60, 5), color: "marron" },
+            { d: rect(48, 166, 104, 10, 3), color: "orange" },
+            { d: rect(28, 122, 144, 16, 5), color: "marron" },
+            {
+              d: "M38,124 Q38,102 60,102 H140 Q162,102 162,124 Z",
+              color: "rouge",
+              // Les boutons du coussin
+              deco: `<path class="ink" d="${circle(76, 114, 2.5)} ${circle(100, 112, 2.5)} ${circle(124, 114, 2.5)}"/>`,
+            },
+          ],
+          deco: "",
+        },
+        {
+          name: "tasse",
+          alive: "wobble",
+          palette: ["bleu", "orange", "rouge", "marron", "jaune", "rose"],
+          parts: [
+            { d: ellipse(100, 176, 82, 16), color: "bleu" },
+            {
+              d: circle(36, 166, 13),
+              color: "orange",
+              // Les pépites du biscuit
+              deco: `<path class="ink" d="${circle(31, 162, 2)} ${circle(40, 160, 2)} ${circle(36, 171, 2)}"/>`,
+            },
+            {
+              d: "M146,96 C188,92 188,152 140,148 L140,134 C168,136 168,108 146,110 Z",
+              color: "rouge",
+            },
+            {
+              d: "M44,80 H156 Q156,170 100,170 Q44,170 44,80 Z",
+              color: "rouge",
+            },
+            { d: ellipse(100, 80, 56, 12), color: "marron" },
+            {
+              d: "M45,100 H155 Q154,110 152,118 H48 Q46,110 45,100 Z",
+              color: "jaune",
+            },
+            {
+              d: "M100,156 C78,142 82,124 93,126 Q100,128 100,136 Q100,128 107,126 C118,124 122,142 100,156 Z",
+              color: "rose",
+            },
+          ],
+          // La vapeur du chocolat chaud
+          deco: `<path d="M80,62 Q72,50 80,40 Q88,30 80,20 M100,62 Q92,48 100,36 Q108,24 100,12 M120,62 Q112,50 120,40 Q128,30 120,20"/>`,
+        },
+        {
+          name: "table",
+          alive: "hop",
+          palette: ["bleu", "marron", "orange", "rouge", "jaune", "rose"],
+          parts: [
+            { d: ellipse(100, 188, 92, 10), color: "bleu" },
+            { d: rect(52, 100, 10, 72, 3), color: "marron" },
+            { d: rect(138, 100, 10, 72, 3), color: "marron" },
+            { d: rect(30, 104, 14, 82, 4), color: "marron" },
+            { d: rect(156, 104, 14, 82, 4), color: "marron" },
+            { d: "M20,74 H180 L190,90 H10 Z", color: "orange" },
+            {
+              d: "M10,90 H190 V108 Q181,118 172,108 Q163,118 154,108 Q145,118 136,108 Q127,118 118,108 Q109,118 100,108 Q91,118 82,108 Q73,118 64,108 Q55,118 46,108 Q37,118 28,108 Q19,118 10,108 Z",
+              color: "rouge",
+            },
+            {
+              d: "M86,82 Q76,64 88,48 H112 Q124,64 114,82 Z",
+              color: "bleu",
+              // La tige de la fleur
+              deco: `<path d="M100,48 V30"/>`,
+            },
+            {
+              d: `${circle(100, 12, 7)} ${circle(113, 21, 7)} ${circle(108, 35, 7)} ${circle(92, 35, 7)} ${circle(87, 21, 7)}`,
+              color: "rose",
+            },
+            { d: circle(100, 23, 7), color: "jaune" },
+            {
+              d: circle(150, 74, 10),
+              color: "rouge",
+              deco: `<path d="M150,64 Q152,58 156,56"/>`,
+            },
+          ],
+          deco: "",
+        },
+        {
+          name: "fleurs",
+          alive: "sway",
+          palette: ["vert", "rouge", "violet", "jaune", "orange"],
+          parts: [
+            { d: rect(38, 92, 10, 88, 5), color: "vert" },
+            { d: rect(95, 56, 10, 124, 5), color: "vert" },
+            { d: rect(152, 92, 10, 88, 5), color: "vert" },
+            { d: "M48,140 Q70,120 82,128 Q68,150 48,148 Z", color: "vert" },
+            {
+              d: "M105,130 Q128,110 140,118 Q126,140 105,138 Z",
+              color: "vert",
+            },
+            {
+              d: "M162,146 Q184,128 194,136 Q180,158 162,156 Z",
+              color: "vert",
+            },
+            {
+              d: "M0,174 Q100,162 200,174 V196 Q200,200 196,200 H4 Q0,200 0,196 Z",
+              color: "vert",
+            },
+            {
+              d: "M24,92 Q22,62 30,54 L36,68 L43,52 L50,68 L56,54 Q64,62 62,92 Q43,106 24,92 Z",
+              color: "rouge",
+            },
+            {
+              d: `${circle(117, 50, 10)} ${circle(109, 65, 10)} ${circle(91, 65, 10)} ${circle(83, 50, 10)} ${circle(91, 35, 10)} ${circle(109, 35, 10)}`,
+              color: "violet",
+            },
+            { d: circle(100, 50, 10), color: "jaune" },
+            { d: star(157, 84, 22, 11), color: "orange" },
+            { d: circle(157, 84, 7), color: "jaune" },
+          ],
+          // Les nervures des feuilles et l'herbe
+          deco: `<path d="M50,144 Q66,134 78,129 M108,134 Q124,124 136,119 M164,151 Q180,141 190,137"/>
+            <path d="M16,190 l4,-8 l4,8 M120,192 l4,-8 l4,8 M176,190 l4,-8 l4,8"/>`,
+        },
+        {
+          name: "verre",
+          alive: "jelly",
+          palette: ["marron", "bleu", "rouge", "orange", "vert", "jaune"],
+          parts: [
+            { d: ellipse(100, 192, 66, 8), color: "marron" },
+            {
+              d: "M50,30 H150 L136,186 Q135,194 126,194 H74 Q65,194 64,186 Z",
+              color: "bleu",
+            },
+            {
+              d: "M108,84 L134,4 L144,8 L118,86 Z",
+              color: "rouge",
+              deco: `<path d="M114,66 L124,70 M120,46 L130,50 M127,26 L137,30"/>`,
+            },
+            {
+              d: "M56,80 H144 L134,180 Q133,186 126,186 H74 Q67,186 66,180 Z",
+              color: "orange",
+              // Les bulles du jus
+              deco: `<path d="${circle(82, 150, 5)} ${circle(110, 130, 4)} ${circle(96, 108, 5)} ${circle(118, 164, 4)}"/>`,
+            },
+            { d: circle(150, 40, 18), color: "vert" },
+            {
+              d: circle(150, 40, 13),
+              color: "jaune",
+              // Les quartiers du citron
+              deco: `<path d="M150,27 V53 M137,40 H163 M141,31 L159,49 M159,31 L141,49"/>`,
+            },
+            {
+              d: circle(58, 30, 10),
+              color: "rouge",
+              deco: `<path d="M58,20 Q60,10 68,6"/>`,
+            },
+          ],
+          deco: "",
+        },
+        {
+          name: "pull",
+          alive: "sway",
+          palette: ["bleu", "violet", "jaune", "rouge"],
+          parts: [
+            {
+              d: "M46,46 Q20,52 16,80 L6,150 L32,156 L44,100 Z",
+              color: "bleu",
+            },
+            {
+              d: "M154,46 Q180,52 184,80 L194,150 L168,156 L156,100 Z",
+              color: "bleu",
+            },
+            { d: "M6,150 L32,156 L29,172 L3,166 Z", color: "violet" },
+            { d: "M194,150 L168,156 L171,172 L197,166 Z", color: "violet" },
+            {
+              d: "M44,44 Q56,36 70,36 Q100,60 130,36 Q144,36 156,44 V176 H44 Z",
+              color: "bleu",
+            },
+            {
+              d: "M44,96 H156 V118 H44 Z",
+              color: "jaune",
+              // Les flocons de la bande
+              deco: `<path d="M64,100 V114 M57,107 H71 M100,100 V114 M93,107 H107 M136,100 V114 M129,107 H143"/>`,
+            },
+            {
+              d: "M100,160 C76,144 80,124 92,126 Q100,128 100,136 Q100,128 108,126 C120,124 124,144 100,160 Z",
+              color: "rouge",
+            },
+            {
+              d: rect(40, 170, 120, 20, 5),
+              color: "violet",
+              // Les côtes de la ceinture
+              deco: `<path d="M56,172 V188 M72,172 V188 M88,172 V188 M104,172 V188 M120,172 V188 M136,172 V188 M152,172 V188"/>`,
+            },
+            {
+              d: "M68,34 Q100,60 132,34 L140,44 Q100,76 60,44 Z",
+              color: "violet",
+            },
+          ],
+          deco: "",
+        },
+        {
+          name: "tour-eiffel",
+          alive: "sway",
+          palette: ["vert", "marron", "orange", "rouge", "jaune", "bleu"],
+          parts: [
+            { d: circle(168, 32, 14), color: "jaune" },
+            { d: ellipse(36, 44, 24, 11), color: "bleu" },
+            { d: rect(4, 184, 192, 12, 6), color: "vert" },
+            {
+              d: "M30,184 L66,120 H134 L170,184 H144 Q100,130 56,184 Z",
+              color: "marron",
+              // Le treillis des pieds
+              deco: `<path d="M44,170 L62,134 M54,176 L74,128 M156,170 L138,134 M146,176 L126,128"/>`,
+            },
+            {
+              d: "M70,112 L84,70 H116 L130,112 Z",
+              color: "marron",
+              deco: `<path d="M80,108 L110,74 M120,108 L90,74"/>`,
+            },
+            { d: rect(54, 110, 92, 14, 3), color: "orange" },
+            {
+              d: "M88,62 L96,24 H104 L112,62 Z",
+              color: "marron",
+              deco: `<path d="M92,56 L104,30 M108,56 L96,30"/>`,
+            },
+            { d: rect(76, 62, 48, 10, 3), color: "orange" },
+            { d: rect(91, 16, 18, 10, 3), color: "orange" },
+            {
+              d: "M100,2 L120,8 L100,14 Z",
+              color: "rouge",
+              deco: `<path d="M100,16 V0"/>`,
+            },
+          ],
+          // Les rayons du soleil
+          deco: `<path d="M168,10 V4 M190,32 H196 M184,16 L188,12 M184,48 L188,52"/>`,
+        },
+        {
+          name: "eglise",
+          alive: "hop",
+          palette: ["vert", "jaune", "rouge", "bleu", "violet", "marron"],
+          parts: [
+            { d: rect(4, 184, 192, 12, 6), color: "vert" },
+            { d: "M72,110 H182 V186 H72 Z", color: "jaune" },
+            { d: "M64,112 L98,72 H164 L190,112 Z", color: "rouge" },
+            { d: "M94,170 V140 Q102,126 110,140 V170 Z", color: "bleu" },
+            { d: "M144,170 V140 Q152,126 160,140 V170 Z", color: "bleu" },
+            {
+              d: "M24,78 H72 V186 H24 Z",
+              color: "jaune",
+              // Les pierres de la tour
+              deco: `<path d="M30,132 h10 M54,140 h10 M32,170 h8"/>`,
+            },
+            { d: "M16,80 L48,18 L80,80 Z", color: "violet" },
+            {
+              d: "M45,0 H51 V5 H57 V11 H51 V22 H45 V11 H39 V5 H45 Z",
+              color: "jaune",
+            },
+            {
+              d: "M36,186 V152 Q48,134 60,152 V186 Z",
+              color: "marron",
+              deco: `<path d="M48,144 V186"/>
+                <path class="ink" d="${circle(54, 170, 2)}"/>`,
+            },
+            {
+              d: circle(48, 108, 12),
+              color: "bleu",
+              // La rosace
+              deco: `<path d="M48,96 V120 M36,108 H60 M40,100 L56,116 M56,100 L40,116"/>`,
+            },
+          ],
+          // Les tuiles du toit
+          deco: `<path d="M84,100 H174 M96,88 H164"/>`,
+        },
+        {
+          name: "chien",
+          alive: "wobble",
+          palette: ["marron", "orange", "jaune", "rouge", "rose"],
+          parts: [
+            {
+              d: "M146,150 Q182,140 176,104 Q192,140 156,166 Z",
+              color: "marron",
+            },
+            { d: ellipse(110, 150, 44, 36), color: "orange" },
+            { d: ellipse(142, 166, 20, 18), color: "orange" },
+            { d: ellipse(104, 152, 14, 20), color: "jaune" },
+            { d: rect(82, 146, 16, 42, 7), color: "orange" },
+            { d: rect(106, 146, 16, 42, 7), color: "orange" },
+            { d: ellipse(90, 188, 12, 6), color: "jaune" },
+            { d: ellipse(114, 188, 12, 6), color: "jaune" },
+            { d: circle(100, 80, 32), color: "orange" },
+            {
+              d: "M68,112 Q100,128 132,112 L134,122 Q100,140 66,122 Z",
+              color: "rouge",
+            },
+            {
+              d: "M72,60 Q50,58 46,94 Q52,110 66,98 Q70,80 78,68 Z",
+              color: "marron",
+            },
+            {
+              d: "M128,60 Q150,58 154,94 Q148,110 134,98 Q130,80 122,68 Z",
+              color: "marron",
+            },
+            {
+              d: ellipse(86, 72, 11, 12),
+              color: "marron",
+              // Les yeux
+              deco: `<path class="ink" d="${circle(87, 73, 4)} ${circle(113, 73, 4)}"/>`,
+            },
+            {
+              d: ellipse(100, 96, 18, 13),
+              color: "jaune",
+              // La truffe et la bouche
+              deco: `<path class="ink" d="${ellipse(100, 89, 7, 5)}"/>
+                <path d="M100,94 V100 M100,100 Q94,104 89,100 M100,100 Q106,104 111,100"/>`,
+            },
+            { d: "M94,103 Q100,120 106,103 Z", color: "rose" },
+            { d: circle(100, 134, 6), color: "jaune" },
+          ],
+          deco: "",
+        },
+        {
+          name: "chat",
+          alive: "wobble",
+          palette: ["orange", "rose", "jaune", "vert", "violet"],
+          parts: [
+            {
+              d: "M138,176 Q190,170 182,120 Q178,104 168,110 Q176,130 170,150 Q164,164 136,160 Z",
+              color: "orange",
+            },
+            { d: "M64,64 L66,22 L96,48 Z", color: "orange" },
+            { d: "M136,64 L134,22 L104,48 Z", color: "orange" },
+            { d: "M70,56 L71,34 L88,48 Z", color: "rose" },
+            { d: "M130,56 L129,34 L112,48 Z", color: "rose" },
+            {
+              d: "M64,182 Q56,122 80,104 H120 Q144,122 136,182 Z",
+              color: "orange",
+            },
+            { d: ellipse(100, 148, 20, 26), color: "jaune" },
+            { d: ellipse(84, 182, 15, 9), color: "jaune" },
+            { d: ellipse(116, 182, 15, 9), color: "jaune" },
+            {
+              d: ellipse(100, 78, 42, 34),
+              color: "orange",
+              // Les rayures du front
+              deco: `<path d="M92,48 L94,58 M100,46 V58 M108,48 L106,58"/>`,
+            },
+            {
+              d: ellipse(82, 74, 9, 11),
+              color: "vert",
+              deco: `<path class="ink" d="${ellipse(82, 74, 2.5, 8)}"/>`,
+            },
+            {
+              d: ellipse(118, 74, 9, 11),
+              color: "vert",
+              deco: `<path class="ink" d="${ellipse(118, 74, 2.5, 8)}"/>`,
+            },
+            {
+              d: "M93,88 H107 L100,96 Z",
+              color: "rose",
+              // La bouche et les moustaches
+              deco: `<path d="M100,96 Q94,102 88,98 M100,96 Q106,102 112,98 M84,92 H58 M84,98 L60,104 M116,92 H142 M116,98 L140,104"/>`,
+            },
+            {
+              d: circle(164, 178, 16),
+              color: "violet",
+              // Les fils de la pelote
+              deco: `<path d="M152,168 Q164,178 154,190 M160,163 Q176,176 168,193 M150,180 Q164,172 178,176"/>`,
+            },
+          ],
+          deco: "",
+        },
       ];
 
       // Les détails dessinés en décor (les yeux, la barbe, les bulles) se
