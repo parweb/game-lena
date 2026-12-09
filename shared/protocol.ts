@@ -98,7 +98,7 @@ export const EVENT_STARS: Record<GameEventName, number> = {
 // Réussites payées dans un niveau, au plus
 export const MAX_STARS_PER_LEVEL = 60;
 // Niveaux différents payés dans une manche, au plus
-export const MAX_LEVELS_PER_RUN = 10;
+export const MAX_LEVELS_PER_RUN = 20;
 
 export interface RunState {
   // Réussites payées depuis le début du niveau en cours

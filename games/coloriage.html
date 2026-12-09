@@ -234,6 +234,11 @@
         animation: flutter 0.3s ease-in-out 6;
       }
 
+      .drawing.alive-jelly {
+        transform-origin: 50% 100%;
+        animation: jelly 0.5s ease-in-out 4;
+      }
+
       .drawing.alive-liftoff {
         animation: liftoff 1.9s ease-in forwards;
       }
@@ -300,6 +305,19 @@
         }
         50% {
           transform: scaleX(0.7) translateY(-4%);
+        }
+      }
+
+      @keyframes jelly {
+        0%,
+        100% {
+          transform: scale(1, 1);
+        }
+        30% {
+          transform: scale(1.12, 0.88);
+        }
+        60% {
+          transform: scale(0.92, 1.1);
         }
       }
 
@@ -436,10 +454,12 @@
       }
 
       #gallery {
-        --thumb: min(21vw, calc((100vh - 260px) / 3));
+        /* Les vignettes restent à la taille du doigt : la galerie défile */
+        --thumb: max(120px, min(17vw, calc((100vh - 260px) / 3)));
         position: fixed;
         inset: 0;
         padding: 80px 16px 16px;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -452,8 +472,9 @@
 
       #thumbs {
         display: grid;
-        grid-template-columns: repeat(4, var(--thumb));
+        grid-template-columns: repeat(5, var(--thumb));
         gap: 18px;
+        padding-bottom: 16px;
       }
 
       .thumb {
@@ -529,10 +550,10 @@
           --pot: clamp(60px, 9vw, 84px);
         }
         #gallery {
-          --thumb: min(28vw, calc((100vh - 300px) / 4));
+          --thumb: max(120px, min(21vw, calc((100vh - 300px) / 4)));
         }
         #thumbs {
-          grid-template-columns: repeat(3, var(--thumb));
+          grid-template-columns: repeat(4, var(--thumb));
         }
       }
     </style>
@@ -932,6 +953,151 @@
           // Les pois du foulard et la couture du ventre
           deco: `<path class="ink" d="${circle(88, 104, 1.8)} ${circle(100, 108, 1.8)} ${circle(112, 105, 1.8)} ${circle(78, 117, 1.8)} ${circle(84, 110, 1.8)}"/>
             <path d="M100,126 V144"/>`,
+        },
+        {
+          // Un dinosaure qui fait la fête, chapeau pointu sur la tête
+          name: "dinosaure",
+          alive: "hop",
+          palette: ["vert", "orange", "jaune", "violet", "rouge"],
+          parts: [
+            {
+              d: "M62,140 C30,140 10,120 4,96 C24,118 44,122 66,116 Z",
+              color: "vert",
+            },
+            {
+              d: "M62,100 L70,76 L86,94 Z M86,92 L98,66 L110,88 Z M110,90 L124,66 L132,96 Z",
+              color: "orange",
+            },
+            {
+              d: rect(66, 136, 26, 50, 11),
+              color: "vert",
+              deco: `<path d="M74,186 V180 M84,186 V180"/>`,
+            },
+            {
+              d: rect(116, 136, 26, 50, 11),
+              color: "vert",
+              deco: `<path d="M124,186 V180 M134,186 V180"/>`,
+            },
+            { d: ellipse(104, 124, 52, 36), color: "vert" },
+            { d: ellipse(110, 134, 30, 20), color: "jaune" },
+            {
+              d: `${circle(76, 116, 7)} ${circle(94, 104, 6)} ${circle(70, 136, 5)}`,
+              color: "violet",
+            },
+            {
+              d: "M126,108 C130,72 128,42 150,32 C176,20 198,36 194,54 C190,70 172,72 160,72 C154,86 152,100 152,112 Z",
+              color: "vert",
+              // L'œil qui louche, la narine et le grand sourire
+              deco: `<path class="white" d="${circle(168, 44, 9)}"/>
+                <path class="ink" d="${circle(171, 47, 4)} ${circle(188, 44, 2)}"/>
+                <path d="M160,60 Q176,70 190,58"/>
+                <path class="white" d="M170,64 L172,70 L176,65"/>`,
+            },
+            {
+              d: "M140,116 C152,116 162,122 158,130 C152,134 144,128 136,126 Z",
+              color: "vert",
+            },
+            { d: "M150,36 L168,2 L182,30 Q166,38 150,36 Z", color: "rouge" },
+            { d: circle(168, 4, 7), color: "jaune" },
+          ],
+          // Les confettis de la fête
+          deco: `<path d="M24,40 l8,4 M40,20 l2,8 M120,24 l6,-6 M190,96 l6,4"/>
+            <path class="ink" d="${circle(34, 64, 2.5)} ${circle(110, 40, 2.5)} ${circle(186, 120, 2.5)}"/>`,
+        },
+        {
+          // Une pieuvre à lunettes de soleil
+          name: "pieuvre",
+          alive: "jelly",
+          palette: ["rose", "violet", "bleu", "rouge", "orange", "jaune"],
+          parts: [
+            {
+              d: "M54,100 C40,130 20,140 14,170 C24,178 36,162 48,150 C58,138 66,122 72,108 Z",
+              color: "rose",
+              deco: `<path d="${circle(30, 160, 3)} ${circle(44, 140, 3)}"/>`,
+            },
+            {
+              d: "M74,110 C70,140 54,162 58,190 C72,194 80,170 86,150 C90,136 92,124 94,114 Z",
+              color: "rose",
+              deco: `<path d="${circle(68, 176, 3)} ${circle(78, 150, 3)}"/>`,
+            },
+            {
+              d: "M126,110 C130,140 146,162 142,190 C128,194 120,170 114,150 C110,136 108,124 106,114 Z",
+              color: "rose",
+              deco: `<path d="${circle(132, 176, 3)} ${circle(122, 150, 3)}"/>`,
+            },
+            {
+              d: "M146,100 C160,130 180,140 186,170 C176,178 164,162 152,150 C142,138 134,122 128,108 Z",
+              color: "rose",
+              deco: `<path d="${circle(170, 160, 3)} ${circle(156, 140, 3)}"/>`,
+            },
+            { d: ellipse(100, 70, 56, 50), color: "violet" },
+            {
+              d: rect(56, 54, 38, 26, 9),
+              color: "bleu",
+              deco: `<path class="white" d="M64,70 L74,60 L78,62 L68,72 Z"/>`,
+            },
+            {
+              d: rect(106, 54, 38, 26, 9),
+              color: "bleu",
+              deco: `<path class="white" d="M114,70 L124,60 L128,62 L118,72 Z"/>`,
+            },
+            { d: "M78,94 Q100,124 122,94 Q100,102 78,94 Z", color: "rouge" },
+            {
+              d: `${circle(56, 92, 8)} ${circle(144, 92, 8)}`,
+              color: "orange",
+            },
+            {
+              d: "M100,22 L80,8 Q74,22 80,36 Z M100,22 L120,8 Q126,22 120,36 Z",
+              color: "jaune",
+            },
+            { d: circle(100, 22, 7), color: "jaune" },
+          ],
+          // Le pont et les branches des lunettes, et des bulles
+          deco: `<path d="M94,64 H106 M56,62 L46,58 M144,62 L154,58"/>
+            <path d="${circle(176, 40, 7)} ${circle(188, 18, 4)} ${circle(22, 50, 5)}"/>`,
+        },
+        {
+          // Un petit monstre à trois yeux qui fait coucou
+          name: "monstre",
+          alive: "jelly",
+          palette: ["vert", "jaune", "orange", "rose", "violet", "rouge"],
+          parts: [
+            {
+              d: "M68,44 L54,6 L88,34 Z M132,44 L146,6 L112,34 Z",
+              color: "jaune",
+            },
+            {
+              d: "M44,108 C22,98 8,76 14,64 C24,58 36,82 52,94 Z",
+              color: "vert",
+            },
+            {
+              d: "M156,110 C178,120 192,140 184,152 C174,156 166,134 148,126 Z",
+              color: "vert",
+            },
+            {
+              d: `${ellipse(70, 186, 24, 11)} ${ellipse(130, 186, 24, 11)}`,
+              color: "orange",
+            },
+            {
+              d: "M100,28 C150,28 162,70 160,120 C158,160 140,184 100,184 C60,184 42,160 40,120 C38,70 50,28 100,28 Z",
+              color: "vert",
+              // Trois yeux qui regardent chacun ailleurs
+              deco: `<path class="white" d="${circle(70, 62, 12)} ${circle(100, 50, 15)} ${circle(130, 62, 12)}"/>
+                <path class="ink" d="${circle(66, 58, 5)} ${circle(104, 54, 6)} ${circle(134, 58, 5)}"/>`,
+            },
+            { d: ellipse(100, 154, 32, 22), color: "rose" },
+            {
+              d: `${circle(56, 130, 7)} ${circle(146, 92, 6)} ${circle(144, 150, 6)}`,
+              color: "violet",
+            },
+            { d: "M60,88 Q100,152 140,88 Q100,100 60,88 Z", color: "rouge" },
+            {
+              d: "M82,108 Q100,100 118,108 Q110,118 100,119 Q90,118 82,108 Z",
+              color: "rose",
+            },
+          ],
+          // La dent qui dépasse
+          deco: `<path class="white" d="M90,95 L92,106 L100,96 Z"/>`,
         },
       ];
 
