@@ -436,7 +436,7 @@
       }
 
       #gallery {
-        --thumb: min(28vw, calc((100vh - 230px) / 2));
+        --thumb: min(21vw, calc((100vh - 260px) / 3));
         position: fixed;
         inset: 0;
         padding: 80px 16px 16px;
@@ -452,7 +452,7 @@
 
       #thumbs {
         display: grid;
-        grid-template-columns: repeat(3, var(--thumb));
+        grid-template-columns: repeat(4, var(--thumb));
         gap: 18px;
       }
 
@@ -529,10 +529,10 @@
           --pot: clamp(60px, 9vw, 84px);
         }
         #gallery {
-          --thumb: min(40vw, calc((100vh - 260px) / 3));
+          --thumb: min(28vw, calc((100vh - 300px) / 4));
         }
         #thumbs {
-          grid-template-columns: repeat(2, var(--thumb));
+          grid-template-columns: repeat(3, var(--thumb));
         }
       }
     </style>
@@ -760,6 +760,178 @@
             { d: circle(100, 84, 15), color: "jaune" },
           ],
           deco: "",
+        },
+        {
+          name: "arbre",
+          alive: "sway",
+          palette: ["vert", "marron", "rouge", "jaune"],
+          parts: [
+            { d: circle(182, 18, 13), color: "jaune" },
+            {
+              d: "M82,186 C92,160 92,130 90,100 H110 C108,130 108,160 118,186 Z",
+              color: "marron",
+              // L'écorce et le trou de l'écureuil
+              deco: `<path d="M96,140 Q99,150 96,160 M104,154 Q101,164 104,172"/>
+                <path class="ink" d="${ellipse(100, 124, 5, 8)}"/>`,
+            },
+            {
+              d: "M4,184 Q100,166 196,184 V190 Q196,196 190,196 H10 Q4,196 4,190 Z",
+              color: "vert",
+            },
+            {
+              d: "M40,96 C20,96 18,66 38,62 C34,36 62,24 78,36 C86,14 120,12 128,34 C148,26 172,44 164,64 C184,70 180,100 160,100 C150,112 120,112 108,104 C96,114 60,112 54,100 C50,100 44,98 40,96 Z",
+              color: "vert",
+            },
+            { d: circle(64, 66, 11), color: "rouge" },
+            { d: circle(130, 56, 11), color: "rouge" },
+            { d: circle(112, 90, 11), color: "rouge" },
+            { d: circle(150, 172, 10), color: "rouge" },
+          ],
+          // Les queues des pommes, les feuilles, les rayons et l'herbe
+          deco: `<path d="M64,55 Q66,49 70,46 M130,45 Q132,39 136,36 M112,79 Q114,73 118,70 M150,162 Q152,156 156,153"/>
+            <path d="M46,82 q6,-6 12,0 M142,84 q6,-6 12,0 M92,44 q6,-6 12,0 M150,64 q6,-6 12,0"/>
+            <path d="M163,18 H159 M182,37 V41 M168,32 L165,35 M196,32 L199,35"/>
+            <path d="M20,192 l4,-8 l4,8 M40,190 l4,-8 l4,8 M170,193 l4,-8 l4,8"/>`,
+        },
+        {
+          name: "ordinateur",
+          alive: "wobble",
+          palette: ["violet", "bleu", "vert", "jaune", "orange", "rouge"],
+          parts: [
+            { d: "M88,108 H112 L118,140 H82 Z", color: "violet" },
+            { d: rect(60, 136, 80, 12, 6), color: "violet" },
+            {
+              d: rect(30, 14, 140, 100, 12),
+              color: "violet",
+              // Le voyant allumé
+              deco: `<path class="ink" d="${circle(100, 108, 3)}"/>`,
+            },
+            { d: rect(42, 26, 116, 76, 6), color: "bleu" },
+            {
+              d: "M42,88 Q72,68 100,86 Q128,70 158,84 V96 Q158,102 152,102 H48 Q42,102 42,96 Z",
+              color: "vert",
+            },
+            {
+              d: circle(68, 48, 11),
+              color: "jaune",
+              deco: `<path d="M68,31 V35 M68,61 V65 M51,48 H55 M81,48 H85 M56,36 L59,39 M80,36 L77,39 M56,60 L59,57 M80,60 L77,57"/>`,
+            },
+            {
+              d: "M22,156 H150 L160,192 H12 Z",
+              color: "orange",
+              // Les touches et la barre d'espace
+              deco: `<path d="M19,168 H153 M16,180 H157"/>
+                <path d="M40,156 V168 M58,156 V168 M76,156 V168 M94,156 V168 M112,156 V168 M130,156 V168"/>
+                <path d="M34,168 V180 M52,168 V180 M70,168 V180 M88,168 V180 M106,168 V180 M124,168 V180 M142,168 V180"/>
+                <path d="M50,180 V192 M120,180 V192"/>`,
+            },
+            { d: ellipse(180, 172, 14, 20), color: "rouge" },
+          ],
+          // Le fil et les boutons de la souris
+          deco: `<path d="M180,152 V170 M166,168 Q180,172 194,168"/>
+            <path d="M180,152 C180,136 166,138 160,128"/>`,
+        },
+        {
+          name: "manteau",
+          alive: "sway",
+          palette: ["bleu", "jaune", "vert", "rouge"],
+          parts: [
+            { d: "M60,54 C56,4 144,4 140,54 Z", color: "bleu" },
+            {
+              d: "M76,50 C76,22 124,22 124,50 Q100,58 76,50 Z",
+              color: "jaune",
+            },
+            {
+              d: "M58,48 Q40,52 34,80 L18,140 L42,150 L60,104 Z",
+              color: "bleu",
+            },
+            {
+              d: "M142,48 Q160,52 166,80 L182,140 L158,150 L140,104 Z",
+              color: "bleu",
+            },
+            { d: "M18,140 L42,150 L37,163 L13,153 Z", color: "jaune" },
+            { d: "M182,140 L158,150 L163,163 L187,153 Z", color: "jaune" },
+            {
+              d: "M56,48 Q100,64 144,48 L150,186 Q100,194 50,186 Z",
+              color: "bleu",
+              // Les deux pans qui se croisent, et les cordons de la capuche
+              deco: `<path d="M100,56 V189 M88,58 Q86,70 88,80 M112,58 Q114,70 112,80"/>
+                <path class="ink" d="${circle(88, 82, 3)} ${circle(112, 82, 3)}"/>`,
+            },
+            {
+              d: rect(60, 138, 28, 26, 5),
+              color: "vert",
+              deco: `<path d="M60,148 H88"/>`,
+            },
+            {
+              d: rect(112, 138, 28, 26, 5),
+              color: "vert",
+              deco: `<path d="M112,148 H140"/>`,
+            },
+            { d: circle(100, 100, 8), color: "rouge" },
+            { d: circle(100, 124, 8), color: "rouge" },
+          ],
+          // Les trous des boutons
+          deco: `<path class="ink" d="${circle(97, 100, 1.6)} ${circle(103, 100, 1.6)} ${circle(97, 124, 1.6)} ${circle(103, 124, 1.6)}"/>`,
+        },
+        {
+          // Le lapin doudou : grandes oreilles, foulard bleu à pois
+          name: "doudou",
+          alive: "hop",
+          palette: ["jaune", "orange", "bleu"],
+          parts: [
+            {
+              d: "M88,138 C86,160 76,176 70,186 C64,198 88,200 94,190 C98,178 100,160 100,138 Z",
+              color: "jaune",
+            },
+            {
+              d: "M100,138 C100,160 104,178 108,188 C112,200 136,196 132,186 C126,176 114,160 112,138 Z",
+              color: "jaune",
+            },
+            {
+              d: "M86,108 C74,100 60,84 52,88 C44,94 60,114 84,122 Z",
+              color: "jaune",
+            },
+            {
+              d: "M114,108 C128,114 150,136 148,146 C144,154 128,140 116,124 Z",
+              color: "jaune",
+            },
+            {
+              d: "M90,74 C70,56 44,16 52,4 C62,-6 92,30 100,70 Z",
+              color: "jaune",
+            },
+            {
+              d: "M91,64 C74,48 56,18 58,10 C64,4 88,34 95,62 Z",
+              color: "orange",
+            },
+            {
+              d: "M100,70 C106,40 140,4 158,10 C172,18 134,58 112,74 Z",
+              color: "jaune",
+            },
+            {
+              d: "M106,62 C114,38 140,16 154,16 C160,24 128,54 112,66 Z",
+              color: "orange",
+            },
+            {
+              d: "M84,100 C76,116 76,140 86,146 C94,150 106,150 114,146 C124,140 124,116 116,100 Z",
+              color: "jaune",
+            },
+            {
+              d: circle(100, 86, 17),
+              color: "jaune",
+              // Les yeux, la truffe et la bouche
+              deco: `<path class="ink" d="${circle(93, 83, 2.3)} ${circle(107, 83, 2.3)} M97,89 H103 L100,92 Z"/>
+                <path d="M100,92 Q97,96 94,94 M100,92 Q103,96 106,94"/>`,
+            },
+            { d: "M84,104 L70,122 L82,126 L92,108 Z", color: "bleu" },
+            {
+              d: "M80,96 Q100,108 120,96 L122,106 Q100,118 78,106 Z",
+              color: "bleu",
+            },
+          ],
+          // Les pois du foulard et la couture du ventre
+          deco: `<path class="ink" d="${circle(88, 104, 1.8)} ${circle(100, 108, 1.8)} ${circle(112, 105, 1.8)} ${circle(78, 117, 1.8)} ${circle(84, 110, 1.8)}"/>
+            <path d="M100,126 V144"/>`,
         },
       ];
 
