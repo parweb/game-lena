@@ -2049,4 +2049,60 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
       win: true,
     },
   },
+
+  // Six syllabes ou mots par niveau, quatre niveaux, la victoire. Une lettre
+  // touchée à tort ne coûte rien : la case attend la bonne
+  syllabes: {
+    successes: 24,
+    levels: 4,
+    play: async ({ until, result }) => {
+      for (let level = 1; level <= LEVELS.length; level++) {
+        for (let item = 0; item < LEVELS[level - 1].items.length; item++) {
+          await until(
+            () =>
+              GameKit.level === level &&
+              itemIndex === item &&
+              position === 0 &&
+              !busy,
+            "niveau " + level + ", mot " + (item + 1),
+          );
+          for (const letter of word) {
+            document
+              .querySelector('.tile[data-letter="' + letter + '"]')
+              .click();
+          }
+        }
+        (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+      }
+    },
+    poor: {
+      play: async ({ until, result }) => {
+        for (let level = 1; level <= LEVELS.length; level++) {
+          for (let item = 0; item < LEVELS[level - 1].items.length; item++) {
+            await until(
+              () =>
+                GameKit.level === level &&
+                itemIndex === item &&
+                position === 0 &&
+                !busy,
+              "niveau " + level + ", mot " + (item + 1),
+            );
+            for (const letter of word) {
+              // Une mauvaise lettre d'abord, puis la bonne
+              [...document.querySelectorAll(".tile")]
+                .find((tile) => tile.dataset.letter !== letter)
+                .click();
+              document
+                .querySelector('.tile[data-letter="' + letter + '"]')
+                .click();
+            }
+          }
+          (await result("bilan du niveau")).querySelector(".kit-next")?.click();
+        }
+      },
+      successes: 24,
+      levels: 4,
+      win: true,
+    },
+  },
 };

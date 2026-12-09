@@ -240,6 +240,13 @@ export const games: Game[] = [
     thumbnail: "🖍️",
     difficulty: "easy",
   },
+  {
+    id: "syllabes",
+    title: "J'écris des syllabes",
+    description: "Assemble les consonnes et les voyelles pour écrire !",
+    thumbnail: "✍️",
+    difficulty: "medium",
+  },
 ];
 // Anciens ids encore présents dans les données enregistrées
 // (historique, défis, liens /play/...)

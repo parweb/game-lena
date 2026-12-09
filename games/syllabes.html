@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>J'écris des syllabes</title>
+    <script src="_kit/kit.js"></script>
+    <link rel="stylesheet" href="_kit/kit.css" />
+    <link rel="stylesheet" href="_kit/template.css" />
+    <style>
+      :root {
+        --bg-top: #e3f2ff;
+        --bg-bottom: #fff0f3;
+        --ink: #2a2350;
+        --panel: rgba(255, 255, 255, 0.95);
+        --panel-border: #ffffff;
+        /* Consonnes en bleu, voyelles en rouge, comme à l'école */
+        --consonne: #2f7bff;
+        --consonne-soft: #a9c6ff;
+        --voyelle: #ff4d5e;
+        --voyelle-soft: #ffb3bb;
+
+        /* Thème du gabarit */
+        --kit-page-bg:
+          radial-gradient(
+            circle at 10% 85%,
+            rgba(47, 123, 255, 0.18) 0 8%,
+            transparent 8.5%
+          ),
+          radial-gradient(
+            circle at 90% 15%,
+            rgba(255, 77, 94, 0.18) 0 7%,
+            transparent 7.5%
+          ),
+          linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        --kit-help-bg: linear-gradient(160deg, #e3f2ff, #fff0f3);
+        --kit-play-bg: linear-gradient(135deg, #2f7bff, #ff4d5e);
+        --kit-hud-bg: rgba(255, 255, 255, 0.75);
+        --kit-rules-bg: rgba(47, 123, 255, 0.1);
+        --kit-accent: var(--consonne);
+        --kit-level-bg: linear-gradient(135deg, #2f7bff, #ff4d5e);
+
+        --tile: clamp(60px, 11vmin, 100px);
+        --slot: clamp(56px, 12vmin, 110px);
+      }
+
+      #board {
+        position: fixed;
+        inset: 0;
+        padding: 76px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(14px, 4vh, 40px);
+      }
+
+      /* ===================== CE QU'IL FAUT ÉCRIRE ===================== */
+      #target {
+        display: flex;
+        align-items: center;
+        gap: clamp(10px, 2.5vw, 24px);
+        padding: clamp(10px, 2vh, 20px) clamp(14px, 3vw, 30px);
+        background: var(--panel);
+        border-radius: 32px;
+        box-shadow: 0 10px 30px rgba(42, 35, 80, 0.15);
+      }
+
+      #picture {
+        font-size: calc(var(--slot) * 0.9);
+        line-height: 1;
+      }
+
+      #picture:empty {
+        display: none;
+      }
+
+      #listen {
+        width: calc(var(--slot) * 0.9);
+        height: calc(var(--slot) * 0.9);
+        border-radius: 50%;
+        border: 4px solid #ffffff;
+        background: linear-gradient(135deg, #ffd34d, #ff9a1a);
+        box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        font-size: calc(var(--slot) * 0.45);
+        cursor: pointer;
+        padding: 0;
+        flex: 0 0 auto;
+      }
+
+      #listen:active {
+        transform: translateY(3px);
+      }
+
+      #slots {
+        display: flex;
+        gap: clamp(4px, 1vw, 10px);
+      }
+
+      /* Les syllabes d'un mot, un peu écartées */
+      .syllable {
+        display: flex;
+        gap: clamp(3px, 0.6vw, 6px);
+      }
+
+      .syllable + .syllable {
+        margin-left: clamp(10px, 2vw, 22px);
+      }
+
+      .slot {
+        width: var(--slot);
+        height: calc(var(--slot) * 1.15);
+        border-radius: 18px;
+        border: 4px dashed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: calc(var(--slot) * 0.7);
+        line-height: 1;
+        background: #ffffff;
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+
+      /* Le modèle à recopier : la lettre en pâle */
+      .slot.consonne {
+        border-color: var(--consonne);
+        color: var(--consonne-soft);
+      }
+
+      .slot.voyelle {
+        border-color: var(--voyelle);
+        color: var(--voyelle-soft);
+      }
+
+      .slot.next {
+        animation: next-slot 1.2s ease-in-out infinite;
+      }
+
+      @keyframes next-slot {
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      .slot.filled {
+        border-style: solid;
+        color: #ffffff;
+      }
+
+      .slot.consonne.filled {
+        background: var(--consonne);
+      }
+
+      .slot.voyelle.filled {
+        background: var(--voyelle);
+      }
+
+      .slot.pop {
+        animation: kit-pop 0.5s ease;
+      }
+
+      /* ===================== LES LETTRES ===================== */
+      #letters {
+        display: flex;
+        gap: clamp(16px, 5vw, 60px);
+        align-items: flex-start;
+      }
+
+      .group {
+        display: grid;
+        grid-template-columns: repeat(3, var(--tile));
+        gap: clamp(8px, 1.6vmin, 16px);
+        padding: clamp(10px, 2vmin, 18px);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 6px 18px rgba(42, 35, 80, 0.1);
+      }
+
+      .tile {
+        width: var(--tile);
+        height: var(--tile);
+        border-radius: 22px;
+        border: 4px solid #ffffff;
+        color: #ffffff;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: calc(var(--tile) * 0.6);
+        line-height: 1;
+        cursor: pointer;
+        padding: 0;
+        box-shadow:
+          inset 0 -6px 0 rgba(0, 0, 0, 0.15),
+          0 5px 0 rgba(0, 0, 0, 0.12);
+        transition: transform 0.15s ease;
+      }
+
+      .tile:hover {
+        transform: translateY(-3px);
+      }
+
+      .tile.consonne {
+        background: var(--consonne);
+      }
+
+      .tile.voyelle {
+        background: var(--voyelle);
+      }
+
+      .tile.pop {
+        animation: kit-pop 0.4s ease;
+      }
+
+      .tile.wrong {
+        animation: kit-shake 0.4s ease;
+      }
+
+      @media (orientation: portrait) {
+        :root {
+          --tile: clamp(60px, 14vw, 100px);
+          --slot: clamp(50px, 12vw, 100px);
+        }
+        #letters {
+          flex-direction: column;
+          align-items: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Aide : ouverte par le bouton « Aide » de l'application -->
+    <div id="help">
+      <div class="help-panel">
+        <h1>J'écris des syllabes</h1>
+        <p class="subtitle">Écris avec les lettres !</p>
+        <div class="help-emojis">👂 🔤 ✏️</div>
+        <div class="rules">
+          <p>👂 Écoute ce qu'il faut écrire</p>
+          <p>👀 Regarde les lettres pâles</p>
+          <p>🟦 Les consonnes sont en bleu</p>
+          <p>🟥 Les voyelles sont en rouge</p>
+          <p>👆 Touche les lettres dans l'ordre</p>
+          <p>🔊 Touche le haut-parleur pour réécouter</p>
+        </div>
+        <button class="btn btn-play">Jouer !</button>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-icon">⭐</span>
+        <span data-kit="stars">0</span>
+      </div>
+      <div class="hud-level">Niveau <span data-kit="level">1</span></div>
+      <div class="hud-item">
+        <span class="hud-icon">✏️</span>
+        <span id="progress">0 / 6</span>
+      </div>
+    </div>
+
+    <div id="board">
+      <div id="target">
+        <div id="picture"></div>
+        <div id="slots"></div>
+        <button id="listen" aria-label="Réécouter">🔊</button>
+      </div>
+      <div id="letters">
+        <div id="consonnes" class="group"></div>
+        <div id="voyelles" class="group"></div>
+      </div>
+    </div>
+
+    <script>
+      // ===================== LES NIVEAUX =====================
+      // Peu de consonnes, et des simples : celles qu'on peut faire durer
+      // (M, L, R, S) ou qui sonnent net (P, T). Un mot est écrit par syllabes :
+      // ce sont elles que le modèle sépare
+      const VOYELLES = "AEIOU";
+      const LEVELS = [
+        {
+          consonnes: "MLP",
+          voyelles: "AOI",
+          stat: "syllabes écrites",
+          items: ["MA", "LO", "PI", "MI", "LA", "PO"].map((s) => ({
+            parts: [s],
+          })),
+        },
+        {
+          consonnes: "MLPRST",
+          voyelles: VOYELLES,
+          stat: "syllabes écrites",
+          items: ["RU", "SE", "TA", "MO", "LI", "PU"].map((s) => ({
+            parts: [s],
+          })),
+        },
+        {
+          consonnes: "MLPRST",
+          voyelles: VOYELLES,
+          stat: "mots écrits",
+          items: [
+            { parts: ["MUR"], emoji: "🧱" },
+            { parts: ["SEL"], emoji: "🧂" },
+            { parts: ["LIT"], emoji: "🛏️" },
+            { parts: ["POT"], emoji: "🍯" },
+            { parts: ["RAT"], emoji: "🐀" },
+            { parts: ["MER"], emoji: "🌊" },
+          ],
+        },
+        {
+          consonnes: "MLPRST",
+          voyelles: VOYELLES,
+          stat: "mots écrits",
+          items: [
+            { parts: ["PA", "PA"], emoji: "👨" },
+            { parts: ["MO", "TO"], emoji: "🏍️" },
+            { parts: ["LA", "MA"], emoji: "🦙" },
+            { parts: ["TI", "PI"], emoji: "⛺" },
+            { parts: ["TO", "MA", "TE"], emoji: "🍅" },
+            { parts: ["PA", "TA", "TE"], emoji: "🥔" },
+          ],
+        },
+      ];
+
+      // ===================== ÉTAT =====================
+      let items = [];
+      let itemIndex = 0;
+      let word = "";
+      let position = 0;
+      let busy = false;
+
+      const pictureEl = document.getElementById("picture");
+      const slotsEl = document.getElementById("slots");
+      const progressEl = document.getElementById("progress");
+      const consonnesEl = document.getElementById("consonnes");
+      const voyellesEl = document.getElementById("voyelles");
+
+      function kindOf(letter) {
+        return VOYELLES.includes(letter) ? "voyelle" : "consonne";
+      }
+
+      // Ce que dit la voix : la syllabe ou le mot, en minuscules pour qu'elle
+      // le lise comme un mot et non lettre par lettre
+      function sayTarget() {
+        GameKit.audio.say("Écris : " + word.toLowerCase());
+      }
+
+      // ===================== UN NIVEAU =====================
+      function loadLevel(level) {
+        const config = LEVELS[level - 1];
+        items = GameKit.shuffle(config.items);
+        itemIndex = 0;
+
+        // Les lettres du niveau : consonnes d'un côté, voyelles de l'autre
+        consonnesEl.innerHTML = "";
+        voyellesEl.innerHTML = "";
+        [...config.consonnes, ...config.voyelles].forEach((letter) => {
+          const tile = document.createElement("button");
+          tile.className = "tile " + kindOf(letter);
+          tile.textContent = letter;
+          tile.dataset.letter = letter;
+          tile.addEventListener("click", () => tap(tile));
+          (kindOf(letter) === "voyelle" ? voyellesEl : consonnesEl).appendChild(
+            tile,
+          );
+        });
+        loadItem();
+      }
+
+      function loadItem() {
+        const item = items[itemIndex];
+        word = item.parts.join("");
+        position = 0;
+        busy = false;
+        pictureEl.textContent = item.emoji || "";
+
+        // Le modèle : une case par lettre, les syllabes écartées
+        slotsEl.innerHTML = "";
+        item.parts.forEach((part) => {
+          const syllable = document.createElement("div");
+          syllable.className = "syllable";
+          [...part].forEach((letter) => {
+            const slot = document.createElement("div");
+            slot.className = "slot " + kindOf(letter);
+            slot.textContent = letter;
+            syllable.appendChild(slot);
+          });
+          slotsEl.appendChild(syllable);
+        });
+        markNext();
+        updateProgress();
+        sayTarget();
+      }
+
+      function slots() {
+        return [...slotsEl.querySelectorAll(".slot")];
+      }
+
+      function markNext() {
+        slots().forEach((slot, i) =>
+          slot.classList.toggle("next", i === position),
+        );
+      }
+
+      function updateProgress() {
+        progressEl.textContent = itemIndex + " / " + items.length;
+      }
+
+      // ===================== TOUCHER UNE LETTRE =====================
+      function tap(tile) {
+        if (busy) return;
+        const letter = tile.dataset.letter;
+        tile.classList.remove("pop", "wrong");
+        void tile.offsetWidth;
+
+        if (letter !== word[position]) {
+          // Pas celle-là : la lettre tremble, la case attend toujours
+          tile.classList.add("wrong");
+          GameKit.audio.error();
+          return;
+        }
+
+        tile.classList.add("pop");
+        const slot = slots()[position];
+        slot.classList.add("filled", "pop");
+        // Une note qui monte à chaque lettre posée
+        GameKit.audio.tone(440 * Math.pow(2, (position * 2) / 12), {
+          duration: 0.2,
+          type: "triangle",
+        });
+        position++;
+        markNext();
+        if (position === word.length) itemDone();
+      }
+
+      // ===================== SYLLABE OU MOT ÉCRIT =====================
+      function itemDone() {
+        busy = true;
+        GameKit.audio.success();
+        GameKit.audio.say(word.toLowerCase());
+        GameKit.star(items[itemIndex].emoji ? "Mot écrit" : "Syllabe écrite");
+        itemIndex++;
+        updateProgress();
+        setTimeout(() => {
+          if (itemIndex < items.length) {
+            loadItem();
+            return;
+          }
+          GameKit.levelEnd({
+            stats: [[items.length, LEVELS[GameKit.level - 1].stat]],
+          });
+        }, 1600);
+      }
+
+      document.getElementById("listen").addEventListener("click", sayTarget);
+
+      // Au clavier, une touche vaut la lettre du même nom
+      document.addEventListener("keydown", (event) => {
+        if (!/^[a-z]$/i.test(event.key)) return;
+        const tile = document.querySelector(
+          '.tile[data-letter="' + event.key.toUpperCase() + '"]',
+        );
+        if (tile) tile.click();
+      });
+
+      GameKit.game({ levels: LEVELS.length, load: loadLevel });
+    </script>
+  </body>
+</html>
