@@ -2003,7 +2003,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
             GameKit.level === level &&
             !busy &&
             filledCount === 0 &&
-            regions.length === DRAWINGS[level - 1].parts.length,
+            regions.length ===
+              DRAWINGS[level - 1].parts.filter((part) => part.color).length,
           "dessin du niveau " + level,
         );
         for (const region of regions) {
@@ -2025,7 +2026,8 @@ export const PERFECT_RUNS: Record<string, PerfectRun> = {
               GameKit.level === level &&
               !busy &&
               filledCount === 0 &&
-              regions.length === DRAWINGS[level - 1].parts.length,
+              regions.length ===
+                DRAWINGS[level - 1].parts.filter((part) => part.color).length,
             "dessin du niveau " + level,
           );
           // Une partie touchée avant d'avoir choisi une couleur

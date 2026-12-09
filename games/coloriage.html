@@ -210,6 +210,24 @@
         fill: #ffffff;
       }
 
+      /* Un détail sans couleur dans le jeu : un trait, pas une partie */
+      .still {
+        fill: #ffffff;
+        stroke: var(--line);
+        stroke-width: 3;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+
+      /* Un détail qui n'était qu'un contour (une bulle, la fumée) */
+      .still.clear {
+        fill: none;
+      }
+
+      .region.clear {
+        fill: transparent;
+      }
+
       /* Le dessin fini prend vie */
       .drawing.alive-wobble {
         transform-origin: 50% 95%;
@@ -1388,7 +1406,7 @@
             },
           ],
           // La fumée du pot d'échappement et la route
-          deco: `<path d="${circle(4, 146, 4)} M2,132 a6,6 0 1,0 0.1,0"/>
+          deco: `<path d="${circle(4, 146, 4)} ${circle(8, 134, 6)}"/>
             <path d="M10,184 H40 M70,184 H130 M160,184 H192"/>`,
         },
         {
@@ -1488,6 +1506,73 @@
         },
       ];
 
+      // Les détails dessinés en décor (les yeux, la barbe, les bulles) se
+      // colorient aussi dans le dessin libre ; les tout petits (un reflet, une
+      // ventouse) restent des traits. Dans le jeu, ils gardent leur blanc :
+      // les pots n'en ont pas. Chacun prend la place qu'il avait dans le décor
+      const ruler = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      ruler.style.cssText = "position: absolute; width: 0; height: 0";
+      const rulerPath = ruler.appendChild(
+        document.createElementNS("http://www.w3.org/2000/svg", "path"),
+      );
+      document.body.appendChild(ruler);
+      function bigEnough(d) {
+        rulerPath.setAttribute("d", d);
+        const box = rulerPath.getBBox();
+        return Math.min(box.width, box.height) >= 7;
+      }
+
+      // Le décor coupé en ce qui reste avant le premier détail (`head`), puis
+      // chaque détail avec les traits qui le suivent
+      function liberate(deco) {
+        let head = "";
+        const details = [];
+        const tail = (text) =>
+          details.length
+            ? (details[details.length - 1].deco += text)
+            : (head += text);
+        for (const tag of (deco || "").match(/<path[^>]*\/>/g) || []) {
+          const cls = (tag.match(/class="(\w+)"/) || [])[1];
+          const kept = [];
+          const found = [];
+          tag
+            .match(/\sd="([^"]*)"/)[1]
+            .split(/(?=M)/)
+            .map((shape) => shape.trim())
+            .forEach((shape) =>
+              (cls !== "ink" && shape.endsWith("Z") && bigEnough(shape)
+                ? found
+                : kept
+              ).push(shape),
+            );
+          if (kept.length) {
+            tail(
+              `<path${cls ? ` class="${cls}"` : ""} d="${kept.join(" ")}"/>`,
+            );
+          }
+          found.forEach((d) =>
+            details.push({ d, clear: cls !== "white", deco: "" }),
+          );
+        }
+        return { head, details };
+      }
+
+      DRAWINGS.forEach((item) => {
+        const parts = [];
+        item.parts.forEach((part) => {
+          const { head, details } = liberate(part.deco);
+          parts.push({ ...part, deco: head }, ...details);
+        });
+        const { head, details } = liberate(item.deco);
+        parts[parts.length - 1].deco += head;
+        item.parts = [...parts, ...details];
+        item.deco = "";
+      });
+      ruler.remove();
+
       // Chaque forme se colorie seule : une partie faite de plusieurs formes
       // (les boules du sapin, les pétales de la fleur) devient une partie par
       // forme, de la même couleur. Ses traits viennent après la dernière
@@ -1521,11 +1606,12 @@
 
       // ===================== CHARGEMENT D'UN NIVEAU =====================
       // `fills` : la couleur de chaque partie, ou rien pour un dessin blanc
-      function svgOf(item, regionClass, fills) {
+      // `free` : le dessin libre, où les détails sans couleur se colorient aussi
+      function svgOf(item, regionClass, fills, free) {
         const paths = item.parts
           .map(
             (part, i) =>
-              `<path class="${regionClass}" data-index="${i}" data-color="${part.color}" d="${part.d}"` +
+              `<path class="${!part.color && !free ? "still" : regionClass}${part.clear ? " clear" : ""}" data-index="${i}" data-color="${part.color}" d="${part.d}"` +
               (fills && fills[i] ? ` style="fill: ${fills[i]}"` : "") +
               "/>" +
               (part.deco ? `<g class="deco">${part.deco}</g>` : ""),
@@ -1547,7 +1633,7 @@
         modelEl.innerHTML = svgOf(
           drawing,
           "region model-region",
-          drawing.parts.map((part) => COLORS[part.color].hex),
+          drawing.parts.map((part) => part.color && COLORS[part.color].hex),
         );
         regions = [...drawingEl.querySelectorAll(".region")];
         modelRegions = [...modelEl.querySelectorAll(".region")];
@@ -1629,7 +1715,9 @@
           region.style.fill = COLORS[selectedColor].hex;
           region.classList.add("wrong");
           GameKit.audio.error();
-          const hint = modelRegions[index];
+          const hint = modelEl.querySelector(
+            '.region[data-index="' + index + '"]',
+          );
           hint.classList.remove("hint");
           void hint.getBoundingClientRect();
           hint.classList.add("hint");
@@ -1730,7 +1818,7 @@
           const thumb = document.createElement("button");
           thumb.className = "thumb";
           thumb.setAttribute("aria-label", item.name);
-          thumb.innerHTML = svgOf(item, "region", fillsOf(item));
+          thumb.innerHTML = svgOf(item, "region", fillsOf(item), true);
           thumb.addEventListener("click", () => openStudio(item));
           thumbsEl.appendChild(thumb);
         });
@@ -1749,7 +1837,7 @@
         freeItem = item;
         galleryEl.hidden = true;
         studioEl.hidden = false;
-        freeDrawingEl.innerHTML = svgOf(item, "region", fillsOf(item));
+        freeDrawingEl.innerHTML = svgOf(item, "region", fillsOf(item), true);
         freePaletteEl.innerHTML = "";
         Object.entries(FREE_COLORS).forEach(([name, color]) => {
           const wrap = document.createElement("div");
